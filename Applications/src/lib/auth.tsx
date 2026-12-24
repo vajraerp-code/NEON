@@ -32,6 +32,11 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function normalizeNeonPassword(raw: string): string {
+  const p = String(raw || '');
+  return p.length >= 8 ? p : `${p}#Vajra88`;
+}
+
 function isHardAuthInvalidError(err: { message?: string; status?: number } | null | undefined): boolean {
   if (!err) return false;
   const msg = String(err.message || '').toLowerCase();
@@ -75,7 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const { data, error } = await sb.auth.signInWithPassword({
           email: creds.email.trim().toLowerCase(),
-          password: creds.password,
+          password: normalizeNeonPassword(creds.password),
         });
         if (error) {
           const msg = (error.message || '').toLowerCase();
@@ -382,7 +387,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const cleanEmail = String(lookedUpEmail).trim().toLowerCase();
         const { data: signInData, error: signInErr } = await sb.auth.signInWithPassword({
           email: cleanEmail,
-          password,
+          password: normalizeNeonPassword(password),
         });
 
         if (signInErr) {

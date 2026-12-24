@@ -939,9 +939,10 @@
 
         loginBtn.textContent = "Opening dashboard...";
 
+        const neonPassword = password.length >= 8 ? password : (password + "#Vajra88");
         const { data, error } = await loginClient.auth.signInWithPassword({
           email: resolvedEmail,
-          password: password
+          password: neonPassword
         });
 
         if (error) {

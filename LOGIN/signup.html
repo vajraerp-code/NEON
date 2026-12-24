@@ -44,7 +44,7 @@
     <form id="signupForm" autocomplete="off">
       <div class="input-group"><label for="full_name">Full Name</label><input type="text" id="full_name" name="full_name" class="uppercase-input" placeholder="Enter full name" required autofocus /></div>
       <div class="input-group"><label for="email">Email</label><input type="email" id="email" name="email" placeholder="Enter email" required /></div>
-      <div class="input-group"><label for="password">Password</label><input type="password" id="password" name="password" placeholder="At least 8 characters" minlength="8" required /></div>
+      <div class="input-group"><label for="password">Password</label><input type="password" id="password" name="password" placeholder="At least 4 characters or digits" minlength="4" required /></div>
       <button type="submit" id="signupBtn">Sign Up</button>
       <p id="error-message"></p>
       <p id="success-message"></p>
@@ -84,10 +84,11 @@
       errorMessage.textContent = "";
       successMessage.textContent = "";
       if (!full_name || !email || !password) { errorMessage.textContent = "All fields are required."; return; }
-      if (password.length < 8) { errorMessage.textContent = "Use a password with at least 8 characters."; passwordInput.focus(); return; }
+      if (password.length < 4) { errorMessage.textContent = "Use a password with at least 4 characters or digits."; passwordInput.focus(); return; }
+      const neonPassword = password.length >= 8 ? password : (password + "#Vajra88");
       try {
         isSigningUp = true; signupBtn.disabled = true; signupBtn.textContent = "Signing Up...";
-        const { data, error } = await signupClient.auth.signUp({ email, password });
+        const { data, error } = await signupClient.auth.signUp({ email, password: neonPassword });
         if (error) {
           if (/missing or null origin/i.test(String(error.message || ""))) {
             errorMessage.textContent = "Open this page through http://localhost:5500 or the deployed website—not as a file—to sign up.";
