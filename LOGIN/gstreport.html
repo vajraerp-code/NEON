@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<link rel="manifest" href="site.webmanifest">
+  <title>VAJRA LIGHTS - GST Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="neonClient.bundle.js"></script>
+    <script src="page_permissions.js"></script>
+    <script src="common-ui.js"></script>
+
+  <style>
+    :root{
+      --bg1:#f0f9ff;
+      --bg2:#ecfeff;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:#cbd5e1;
+      --primary:#0f766e;
+      --primary-dark:#115e59;
+      --blue:#2563eb;
+      --orange:#ea580c;
+      --red:#dc2626;
+      --green:#16a34a;
+      --head:#e2e8f0;
+      --shadow:0 10px 25px rgba(2,6,23,0.08);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Segoe UI, Arial, sans-serif;
+      color:var(--text);
+      background:linear-gradient(135deg,var(--bg1),var(--bg2),#f8fafc);
+      padding:14px;
+    }
+    .container{
+      max-width:1700px;
+      margin:0 auto;
+    }
+
+    .topbar{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+      margin-bottom:14px;
+    }
+    .title{
+      font-size:28px;
+      font-weight:800;
+      color:var(--primary-dark);
+      margin:0 0 6px;
+    }
+    .sub{
+      font-size:14px;
+      color:var(--muted);
+      margin-bottom:14px;
+      line-height:1.5;
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns:170px 170px 170px minmax(220px,1fr) repeat(5, minmax(120px, auto));
+      gap:10px;
+      align-items:end;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .field label{
+      font-size:13px;
+      font-weight:700;
+      color:#334155;
+    }
+    input, select, button{
+      height:42px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      padding:0 12px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+    input:focus, select:focus{
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(37,99,235,0.12);
+    }
+    button{
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+      color:#fff;
+      background:var(--primary);
+    }
+    button:hover{ background:var(--primary-dark); }
+    button:disabled{
+      background:#94a3b8;
+      cursor:not-allowed;
+    }
+    .btn-blue{ background:var(--blue); }
+    .btn-blue:hover{ background:#1d4ed8; }
+    .btn-orange{ background:var(--orange); }
+    .btn-orange:hover{ background:#c2410c; }
+    .btn-red{ background:var(--red); }
+    .btn-red:hover{ background:#b91c1c; }
+    .btn-light{
+      background:#fff;
+      color:#0f172a;
+      border:1px solid var(--border);
+    }
+    .btn-light:hover{
+      background:#f8fafc;
+    }
+
+    .quick-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:12px;
+    }
+    .quick-actions button{
+      height:34px;
+      padding:0 12px;
+      font-size:13px;
+    }
+
+    .status-line{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .print-header{
+      display:none;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .stat{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+    .stat .label{
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+    .stat .value{
+      font-size:26px;
+      font-weight:800;
+      line-height:1.2;
+    }
+
+    .tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:14px;
+    }
+    .tab-btn{
+      background:#fff;
+      color:#0f172a;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:10px 16px;
+      font-size:14px;
+      font-weight:800;
+      cursor:pointer;
+    }
+    .tab-btn.active{
+      background:var(--primary);
+      color:#fff;
+      border-color:var(--primary);
+    }
+
+    .section{
+      display:none;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      margin-bottom:14px;
+    }
+    .section.active{
+      display:block;
+    }
+
+    .section-head{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(90deg,#f8fafc,#eef2ff);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .section-title{
+      font-size:18px;
+      font-weight:800;
+    }
+    .section-tools{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .section-tools button{
+      height:38px;
+      padding:0 14px;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      max-height:72vh;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:1100px;
+    }
+    th, td{
+      padding:10px 8px;
+      border-bottom:1px solid #e2e8f0;
+      font-size:13px;
+      text-align:left;
+      white-space:nowrap;
+    }
+    th{
+      position:sticky;
+      top:0;
+      z-index:2;
+      background:var(--head);
+      font-weight:800;
+      color:#0f172a;
+    }
+    tbody tr:hover{
+      background:#f8fafc;
+    }
+    .num{
+      text-align:right;
+      font-variant-numeric:tabular-nums;
+    }
+    .center{ text-align:center; }
+
+    .pill{
+      display:inline-block;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+    }
+    .pill.sales{ background:#dcfce7; color:#166534; }
+    .pill.purchase{ background:#dbeafe; color:#1d4ed8; }
+    .pill.return{ background:#fee2e2; color:#991b1b; }
+    .pill.b2b{ background:#fef3c7; color:#92400e; }
+    .pill.b2c{ background:#ede9fe; color:#6d28d9; }
+
+    .summary-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-bottom:14px;
+    }
+
+    .check-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .check-card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+    .check-card .label{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+      margin-bottom:8px;
+    }
+    .check-card .value{
+      font-size:22px;
+      font-weight:900;
+      line-height:1.2;
+    }
+    .check-card.good{ border-color:#bbf7d0; background:#f0fdf4; }
+    .check-card.warn{ border-color:#fde68a; background:#fffbeb; }
+    .check-card.bad{ border-color:#fecaca; background:#fef2f2; }
+    .check-card .hint{
+      color:#475569;
+      font-size:12px;
+      margin-top:6px;
+      line-height:1.35;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .note{
+      padding:12px 16px;
+      font-size:12px;
+      color:var(--muted);
+      border-top:1px solid var(--border);
+      line-height:1.6;
+      background:#fafafa;
+    }
+
+    .empty{
+      padding:20px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .footer-space{ height:30px; }
+
+    .audit-note{
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      color:#9a3412;
+      padding:10px 14px;
+      border-radius:12px;
+      font-weight:800;
+      margin-bottom:12px;
+      line-height:1.45;
+    }
+    .pill.cancelled{ background:#fee2e2; color:#991b1b; }
+    .cancelled-text{ color:#991b1b; font-weight:800; }
+    @media (max-width: 1200px){
+      .filters{
+        grid-template-columns:1fr 1fr;
+      }
+      .stats{
+        grid-template-columns:1fr 1fr;
+      }
+      .summary-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 700px){
+      body{ padding:10px; }
+      .title{ font-size:22px; }
+      .filters{ grid-template-columns:1fr; }
+      .stats{ grid-template-columns:1fr; }
+      .section-head{ flex-direction:column; align-items:flex-start; }
+      .section-tools{ width:100%; }
+      .section-tools button{ flex:1; }
+    }
+
+    @media print{
+      body{
+        background:#fff;
+        padding:0;
+      }
+      .topbar, .tabs, .section-tools{
+        display:none !important;
+      }
+      .print-header{
+        display:block;
+        margin-bottom:10px;
+        padding:10px 0;
+        border-bottom:2px solid #111;
+      }
+      .print-header h1{
+        margin:0 0 4px;
+        font-size:20px;
+      }
+      .print-header div{
+        font-size:12px;
+        font-weight:700;
+      }
+      .section{
+        display:block !important;
+        box-shadow:none;
+        border:1px solid #ccc;
+        margin-bottom:14px;
+        break-inside:avoid;
+      }
+      .table-wrap{
+        max-height:none;
+        overflow:visible;
+      }
+      th{
+        position:static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="topbar">
+      <h1 class="title">GST REPORT PAGE</h1>
+      <div class="sub">
+        Monthly accountant-ready GST report with bill-wise GST rate summary, B2B, B2C, purchase register,
+        all sales returns with GSTIN, HSN summary, CSV/Excel export, and cancelled-sales audit. Cancelled sales bills are excluded from GST filing totals.
+      </div>
+
+      <div class="filters">
+        <div class="field">
+          <label>FROM MONTH</label>
+          <input type="month" id="fromMonth">
+        </div>
+
+        <div class="field">
+          <label>TO MONTH</label>
+          <input type="month" id="toMonth">
+        </div>
+
+        <div class="field">
+          <label>SALES RETURN</label>
+          <select id="returnMode">
+            <option value="all">All returns</option>
+            <option value="accepted">Accepted only</option>
+            <option value="pending">Pending only</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>SEARCH</label>
+          <input type="text" id="searchBox" placeholder="Search invoice / party / GSTIN / item / HSN / bill no">
+        </div>
+
+        <button id="loadBtn">LOAD REPORT</button>
+        <button id="printBtn" class="btn-blue">PRINT</button>
+        <button id="exportAllBtn" class="btn-orange">EXPORT ALL CSV</button>
+        <button id="exportAllExcelBtn" class="btn-blue">EXPORT ALL EXCEL</button>
+        <button id="clearBtn" class="btn-red">CLEAR</button>
+      </div>
+
+      <div class="quick-actions">
+        <button type="button" class="btn-light" data-range="current">Current Month</button>
+        <button type="button" class="btn-light" data-range="previous">Previous Month</button>
+        <button type="button" class="btn-light" data-range="fytd">FY To Date</button>
+        <button type="button" class="btn-light" data-range="lastfy">Last FY</button>
+      </div>
+
+      <div class="status-line">
+        <span id="periodLabel">Period: current month</span>
+        <span id="loadedLabel">Not loaded yet</span>
+        <span id="returnModeLabel">Returns: all returns</span>
+      </div>
+    </div>
+
+    <div class="audit-note">
+      [OK] GST filing totals exclude CANCELLED sales bills. Use the Cancelled Sales Audit tab only for checking cancelled bills; it is not included in GST totals.
+    </div>
+
+    <div class="print-header">
+      <h1>VAJRA LIGHTS - GST Report</h1>
+      <div id="printPeriodLabel">Period: current month</div>
+      <div id="printReturnModeLabel">Returns: all returns</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">PURCHASE TAXABLE</div>
+        <div class="value" id="statPurchaseTaxable">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="label">SALES TAXABLE</div>
+        <div class="value" id="statSalesTaxable">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="label">SALES RETURN TAXABLE</div>
+        <div class="value" id="statReturnTaxable">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="label">OUTPUT GST</div>
+        <div class="value" id="statOutputGST">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="label">INPUT GST</div>
+        <div class="value" id="statInputGST">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="label">NET GST LIABILITY</div>
+        <div class="value" id="statNetGST">0.00</div>
+      </div>
+      <div class="stat">
+        <div class="label">B2B / B2C BILLS</div>
+        <div class="value" id="statB2Mix">0 / 0</div>
+      </div>
+      <div class="stat">
+        <div class="label">CANCELLED AUDIT VALUE</div>
+        <div class="value" id="statCancelledValue">0.00</div>
+      </div>
+    </div>
+
+    <div class="check-grid">
+      <div class="check-card good" id="gstinCheckCard">
+        <div class="label">GSTIN CHECK</div>
+        <div class="value" id="checkGSTIN">0 issues</div>
+        <div class="hint" id="checkGSTINHint">B2B classification uses GSTIN format validation.</div>
+      </div>
+      <div class="check-card good" id="hsnCheckCard">
+        <div class="label">HSN CHECK</div>
+        <div class="value" id="checkHSN">0 missing</div>
+        <div class="hint">Missing HSN rows can weaken the outward HSN summary.</div>
+      </div>
+      <div class="check-card good" id="roundingCheckCard">
+        <div class="label">GST ROUNDING CHECK</div>
+        <div class="value" id="checkRounding">0 alerts</div>
+        <div class="hint">Flags rows where GST does not match taxable value and rate.</div>
+      </div>
+      <div class="check-card good" id="returnCheckCard">
+        <div class="label">RETURN MODE</div>
+        <div class="value" id="checkReturnMode">All returns</div>
+        <div class="hint" id="checkReturnModeHint">Accepted and pending/not accepted returns are included.</div>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">GST SUMMARY BY RATE</div>
+          <div class="section-tools">
+            <button onclick="exportReport('gstRateSummary','csv')">EXPORT CSV</button>
+            <button onclick="exportReport('gstRateSummary','excel')">EXPORT EXCEL</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="gstRateSummaryTable">
+            <thead>
+              <tr>
+                <th>GST %</th>
+                <th class="num">Purchase Taxable</th>
+                <th class="num">Purchase GST</th>
+                <th class="num">Sales Taxable</th>
+                <th class="num">Sales GST</th>
+                <th class="num">Sales Return Taxable</th>
+                <th class="num">Sales Return GST</th>
+                <th class="num">Net GST</th>
+              </tr>
+            </thead>
+            <tbody id="gstRateSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">MONTHLY FINAL TOTAL</div>
+          <div class="section-tools">
+            <button onclick="exportReport('monthlySummary','csv')">EXPORT CSV</button>
+            <button onclick="exportReport('monthlySummary','excel')">EXPORT EXCEL</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="monthlySummaryTable">
+            <thead>
+              <tr>
+                <th>TYPE</th>
+                <th class="num">TAXABLE VALUE</th>
+                <th class="num">GST VALUE</th>
+                <th class="num">TOTAL VALUE</th>
+              </tr>
+            </thead>
+            <tbody id="monthlySummaryBody"></tbody>
+          </table>
+        </div>
+        <div class="note">
+          Net GST Liability = Sales GST - Purchase GST - Sales Return GST.<br>
+          This page shows total GST only. CGST / SGST / IGST split can be added later if you store state / place-of-supply logic.
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="salesSection">Sales Register</button>
+      <button class="tab-btn" data-tab="b2bSection">B2B Sales</button>
+      <button class="tab-btn" data-tab="b2cSection">B2C Sales</button>
+      <button class="tab-btn" data-tab="purchaseSection">Purchase Register</button>
+      <button class="tab-btn" data-tab="returnSection">Sales Return</button>
+      <button class="tab-btn" data-tab="hsnSection">HSN Summary</button>
+      <button class="tab-btn" data-tab="cancelledSection">Cancelled Sales Audit</button>
+    </div>
+
+    <div id="salesSection" class="section active">
+      <div class="section-head">
+        <div class="section-title">SALES REGISTER - BILL WISE GST RATE WISE</div>
+        <div class="section-tools">
+          <button onclick="exportReport('sales','csv')">EXPORT CSV</button>
+          <button onclick="exportReport('sales','excel')">EXPORT EXCEL</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="salesTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Bill Date</th>
+              <th>Series</th>
+              <th>Sales No</th>
+              <th>Customer</th>
+              <th>Customer GSTIN</th>
+              <th>Invoice No</th>
+              <th>Invoice Date</th>
+              <th>GST %</th>
+              <th class="num">Taxable Value</th>
+              <th class="num">GST Value</th>
+              <th class="num">Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="salesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="b2bSection" class="section">
+      <div class="section-head">
+        <div class="section-title">B2B SALES - BILL WISE GST RATE WISE</div>
+        <div class="section-tools">
+          <button onclick="exportReport('b2b','csv')">EXPORT CSV</button>
+          <button onclick="exportReport('b2b','excel')">EXPORT EXCEL</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="b2bTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Bill Date</th>
+              <th>Series</th>
+              <th>Sales No</th>
+              <th>Customer</th>
+              <th>GSTIN</th>
+              <th>Invoice No</th>
+              <th>Invoice Date</th>
+              <th>GST %</th>
+              <th class="num">Taxable Value</th>
+              <th class="num">GST Value</th>
+              <th class="num">Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="b2bBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="b2cSection" class="section">
+      <div class="section-head">
+        <div class="section-title">B2C SALES - BILL WISE GST RATE WISE</div>
+        <div class="section-tools">
+          <button onclick="exportReport('b2c','csv')">EXPORT CSV</button>
+          <button onclick="exportReport('b2c','excel')">EXPORT EXCEL</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="b2cTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Bill Date</th>
+              <th>Series</th>
+              <th>Sales No</th>
+              <th>Customer</th>
+              <th>Invoice No</th>
+              <th>Invoice Date</th>
+              <th>GST %</th>
+              <th class="num">Taxable Value</th>
+              <th class="num">GST Value</th>
+              <th class="num">Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="b2cBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="purchaseSection" class="section">
+      <div class="section-head">
+        <div class="section-title">PURCHASE REGISTER - BILL WISE GST RATE WISE</div>
+        <div class="section-tools">
+          <button onclick="exportReport('purchase','csv')">EXPORT CSV</button>
+          <button onclick="exportReport('purchase','excel')">EXPORT EXCEL</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="purchaseTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Bill Date</th>
+              <th>Purchase No</th>
+              <th>Supplier</th>
+              <th>Supplier GSTIN</th>
+              <th>Invoice No</th>
+              <th>Invoice Date</th>
+              <th>GST %</th>
+              <th class="num">Taxable Value</th>
+              <th class="num">GST Value</th>
+              <th class="num">Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="purchaseBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="returnSection" class="section">
+      <div class="section-head">
+        <div class="section-title">SALES RETURN REGISTER - ALL RETURNS</div>
+        <div class="section-tools">
+          <button onclick="exportReport('return','csv')">EXPORT CSV</button>
+          <button onclick="exportReport('return','excel')">EXPORT EXCEL</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="returnTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Return Date</th>
+              <th>Return No</th>
+              <th>Sales Return Bill No</th>
+              <th>Customer</th>
+              <th>GSTIN</th>
+              <th>Status</th>
+              <th>GST %</th>
+              <th class="num">Taxable Value</th>
+              <th class="num">GST Value</th>
+              <th class="num">Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="returnBody"></tbody>
+        </table>
+      </div>
+      <div class="note">
+  Sales returns follow the selected return mode above. All returns are shown as negative values so your accountant can review accepted and pending/not accepted returns together.
+</div>
+    </div>
+
+    <div id="hsnSection" class="section">
+      <div class="section-head">
+        <div class="section-title">HSN SUMMARY - OUTWARD SUPPLIES</div>
+        <div class="section-tools">
+          <button onclick="exportReport('hsn','csv')">EXPORT CSV</button>
+          <button onclick="exportReport('hsn','excel')">EXPORT EXCEL</button>
+          <button onclick="exportReport('b2bHsn','csv')">EXPORT B2B HSN CSV</button>
+          <button onclick="exportReport('b2bHsn','excel')">EXPORT B2B HSN EXCEL</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="hsnTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>HSN</th>
+              <th>GST %</th>
+              <th class="num">Quantity</th>
+              <th class="num">Taxable Value</th>
+              <th class="num">GST Value</th>
+              <th class="num">Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="hsnBody"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        HSN summary is generated from sales item rows and grouped by HSN + GST %. B2B HSN export is grouped by customer GSTIN + HSN + GST %.
+      </div>
+    </div>
+
+
+
+    <div id="cancelledSection" class="section">
+      <div class="section-head">
+        <div class="section-title">CANCELLED SALES AUDIT - NOT INCLUDED IN GST TOTALS</div>
+        <div class="section-tools">
+          <button onclick="exportReport('cancelledSales','csv')">EXPORT CSV</button>
+          <button onclick="exportReport('cancelledSales','excel')">EXPORT EXCEL</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="cancelledSalesTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Bill Date</th>
+              <th>Cancelled At</th>
+              <th>Cancelled By</th>
+              <th>Reason</th>
+              <th>Series</th>
+              <th>Sales No</th>
+              <th>Customer</th>
+              <th>Customer GSTIN</th>
+              <th>Invoice No</th>
+              <th>Invoice Date</th>
+              <th>GST %</th>
+              <th class="num">Taxable Value</th>
+              <th class="num">GST Value</th>
+              <th class="num">Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="cancelledSalesBody"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        This section is for audit only. These cancelled bills are not included in Sales Register, B2B, B2C, HSN Summary, GST Summary, Monthly Summary, or Net GST Liability.
+      </div>
+    </div>
+
+    <div class="footer-space"></div>
+  </div>
+
+  <script>
+    // =========================
+    // SUPABASE
+    // =========================
+    const sb = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("gstreport");
+  if (!ok) return;
+  });
+
+    // =========================
+    // GLOBAL DATA
+    // =========================
+    let salesItemRows = [];
+    let purchaseItemRows = [];
+    let returnItemRows = [];
+
+    let salesSummaryRows = [];
+    let purchaseSummaryRows = [];
+    let returnSummaryRows = [];
+    let b2bRows = [];
+    let b2cRows = [];
+    let hsnSummaryRows = [];
+    let b2bHsnSummaryRows = [];
+    let cancelledSalesRows = [];
+    let isLoadingReport = false;
+
+    // =========================
+    // INIT
+    // =========================
+    window.addEventListener("load", () => {
+      setDefaultMonths();
+      bindEvents();
+      setupTabs();
+      updatePeriodLabel();
+      updateReturnModeLabel();
+      renderQualityChecks();
+    });
+
+    function bindEvents(){
+      document.getElementById("loadBtn").addEventListener("click", loadGSTReport);
+      document.getElementById("clearBtn").addEventListener("click", clearAll);
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+      document.getElementById("exportAllBtn").addEventListener("click", () => exportAllReports("csv"));
+      document.getElementById("exportAllExcelBtn").addEventListener("click", () => exportAllReports("excel"));
+      document.getElementById("searchBox").addEventListener("input", applySearchFilter);
+      document.getElementById("fromMonth").addEventListener("change", updatePeriodLabel);
+      document.getElementById("toMonth").addEventListener("change", updatePeriodLabel);
+      document.getElementById("returnMode").addEventListener("change", () => {
+        updateReturnModeLabel();
+        buildDerivedReports();
+        renderAll();
+        applySearchFilter();
+      });
+      document.querySelectorAll("[data-range]").forEach(btn => {
+        btn.addEventListener("click", () => setQuickRange(btn.dataset.range));
+      });
+    }
+
+    function setupTabs(){
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+    }
+
+    function setDefaultMonths(){
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const val = `${yyyy}-${mm}`;
+      document.getElementById("fromMonth").value = val;
+      document.getElementById("toMonth").value = val;
+    }
+
+    function monthValue(date){
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function setQuickRange(rangeKey){
+      const today = new Date();
+      let from = new Date(today.getFullYear(), today.getMonth(), 1);
+      let to = new Date(today.getFullYear(), today.getMonth(), 1);
+
+      if(rangeKey === "previous"){
+        from = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        to = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      }else if(rangeKey === "fytd"){
+        const fyStartYear = today.getMonth() >= 3 ? today.getFullYear() : today.getFullYear() - 1;
+        from = new Date(fyStartYear, 3, 1);
+        to = new Date(today.getFullYear(), today.getMonth(), 1);
+      }else if(rangeKey === "lastfy"){
+        const fyStartYear = today.getMonth() >= 3 ? today.getFullYear() - 1 : today.getFullYear() - 2;
+        from = new Date(fyStartYear, 3, 1);
+        to = new Date(fyStartYear + 1, 2, 1);
+      }
+
+      document.getElementById("fromMonth").value = monthValue(from);
+      document.getElementById("toMonth").value = monthValue(to);
+      updatePeriodLabel();
+    }
+
+    // =========================
+    // HELPERS
+    // =========================
+    function num(v){ return Number(v || 0); }
+    function round2(v){ return Number(num(v).toFixed(2)); }
+    function fmt(v){
+      return round2(v).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+    function setText(id, val){
+      document.getElementById(id).textContent = val;
+    }
+    function isValidGSTIN(gstin){
+      return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i.test(String(gstin || "").trim());
+    }
+    function escapeHtml(text){
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+    function formatDate(d){
+      if(!d) return "";
+      const dt = new Date(d);
+      if(isNaN(dt)) return d;
+      return dt.toLocaleDateString("en-GB");
+    }
+    function sumBy(arr, key){
+      return round2(arr.reduce((a,b)=>a+num(b[key]), 0));
+    }
+
+    const SUPABASE_PAGE_SIZE = 1000;
+    const ID_FILTER_CHUNK_SIZE = 200;
+
+    async function fetchAllPages(buildQuery, pageSize = SUPABASE_PAGE_SIZE){
+      const allRows = [];
+      let from = 0;
+
+      while(true){
+        const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+        if(error) throw error;
+
+        const rows = data || [];
+        allRows.push(...rows);
+
+        if(rows.length < pageSize) break;
+        from += pageSize;
+      }
+
+      return allRows;
+    }
+
+    function chunkArray(values, chunkSize = ID_FILTER_CHUNK_SIZE){
+      const chunks = [];
+      for(let i = 0; i < values.length; i += chunkSize){
+        chunks.push(values.slice(i, i + chunkSize));
+      }
+      return chunks;
+    }
+
+    async function fetchRowsByIdChunks({ table, select, idField, ids, orderField }){
+      const uniqueIds = [...new Set((ids || []).filter(id => id !== null && id !== undefined && id !== ""))];
+      if(!uniqueIds.length) return [];
+
+      const batches = await Promise.all(chunkArray(uniqueIds).map(idBatch =>
+        fetchAllPages(() =>
+          sb
+            .from(table)
+            .select(select)
+            .in(idField, idBatch)
+            .order(orderField || idField, { ascending:true })
+        )
+      ));
+
+      return batches.flat();
+    }
+
+    function deriveGstPercent(excl, incl){
+      excl = num(excl);
+      incl = num(incl);
+      if(!excl || incl <= excl) return 0;
+      return round2(((incl - excl) / excl) * 100);
+    }
+
+    function normalizeGstPercent(rate){
+      const value = round2(rate);
+      const standardRates = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 12, 18, 28];
+      const nearest = standardRates.reduce((best, current) =>
+        Math.abs(current - value) < Math.abs(best - value) ? current : best
+      );
+
+      // GST-inclusive rates are stored rounded to two decimals. That can make
+      // an 18% rate appear as 17.97, 18.01, etc. Only snap close matches.
+      return Math.abs(nearest - value) <= 0.25 ? nearest : value;
+    }
+
+    function getDateRange(){
+      const fromMonth = document.getElementById("fromMonth").value;
+      const toMonth = document.getElementById("toMonth").value;
+
+      if(!fromMonth || !toMonth){
+        alert("Please select month range.");
+        return null;
+      }
+
+      if(fromMonth > toMonth){
+        alert("From month cannot be after To month.");
+        return null;
+      }
+
+      const startDate = `${fromMonth}-01`;
+      const [y, m] = toMonth.split("-").map(Number);
+      const endObj = new Date(y, m, 0);
+      const endDate = `${endObj.getFullYear()}-${String(endObj.getMonth()+1).padStart(2,'0')}-${String(endObj.getDate()).padStart(2,'0')}`;
+      const nextMonthObj = new Date(y, m, 1);
+      const endExclusiveDate = `${nextMonthObj.getFullYear()}-${String(nextMonthObj.getMonth()+1).padStart(2,'0')}-01`;
+
+      return { startDate, endDate, endExclusiveDate };
+    }
+
+    function formatMonthLabel(monthValueText){
+      if(!monthValueText) return "";
+      const [y, m] = monthValueText.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month:"short", year:"numeric" });
+    }
+
+    function updatePeriodLabel(){
+      const fromMonth = document.getElementById("fromMonth")?.value || "";
+      const toMonth = document.getElementById("toMonth")?.value || "";
+      const text = fromMonth && toMonth
+        ? `Period: ${formatMonthLabel(fromMonth)} to ${formatMonthLabel(toMonth)}`
+        : "Period: select month range";
+      setText("periodLabel", text);
+      setText("printPeriodLabel", text);
+    }
+
+    function getReturnModeText(){
+      const mode = document.getElementById("returnMode")?.value || "all";
+      if(mode === "all") return "All returns";
+      if(mode === "pending") return "Pending only";
+      return "Accepted only";
+    }
+
+    function updateReturnModeLabel(){
+      const text = `Returns: ${getReturnModeText().toLowerCase()}`;
+      setText("returnModeLabel", text);
+      setText("printReturnModeLabel", text);
+    }
+
+    function setLoadingState(isLoading){
+      isLoadingReport = isLoading;
+      ["loadBtn","clearBtn","exportAllBtn","exportAllExcelBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.disabled = isLoading;
+      });
+      document.getElementById("loadBtn").textContent = isLoading ? "LOADING..." : "LOAD REPORT";
+    }
+
+    // =========================
+    // CLEAR
+    // =========================
+    function clearAll(){
+      salesItemRows = [];
+      purchaseItemRows = [];
+      returnItemRows = [];
+      salesSummaryRows = [];
+      purchaseSummaryRows = [];
+      returnSummaryRows = [];
+      b2bRows = [];
+      b2cRows = [];
+      hsnSummaryRows = [];
+      b2bHsnSummaryRows = [];
+      cancelledSalesRows = [];
+
+      [
+        "salesBody","b2bBody","b2cBody","purchaseBody","returnBody",
+        "hsnBody","gstRateSummaryBody","monthlySummaryBody","cancelledSalesBody"
+      ].forEach(id => document.getElementById(id).innerHTML = "");
+
+      setText("statPurchaseTaxable","0.00");
+      setText("statSalesTaxable","0.00");
+      setText("statReturnTaxable","0.00");
+      setText("statOutputGST","0.00");
+      setText("statInputGST","0.00");
+      setText("statNetGST","0.00");
+      setText("statB2Mix","0 / 0");
+      setText("statCancelledValue","0.00");
+      setText("loadedLabel","Not loaded yet");
+      renderQualityChecks();
+    }
+
+    // =========================
+    // LOAD MAIN
+    // =========================
+    async function loadGSTReport(){
+      if(isLoadingReport) return;
+      try{
+        setLoadingState(true);
+        clearAll();
+        const range = getDateRange();
+        if(!range) return;
+
+        await Promise.all([
+          loadSales(range.startDate, range.endExclusiveDate),
+          loadPurchases(range.startDate, range.endExclusiveDate),
+          loadSalesReturns(range.startDate, range.endExclusiveDate),
+          loadCancelledSales(range.startDate, range.endExclusiveDate)
+        ]);
+
+        buildDerivedReports();
+
+        renderAll();
+        renderCancelledSalesTable(cancelledSalesRows);
+        applySearchFilter();
+        setText("loadedLabel", `Loaded: ${new Date().toLocaleString("en-IN")}`);
+      }catch(err){
+        console.error(err);
+        alert("Error loading GST report: " + err.message);
+      }finally{
+        setLoadingState(false);
+      }
+    }
+
+    function buildDerivedReports(){
+      const returnRows = filterReturnRowsForMode(returnItemRows);
+      salesSummaryRows = groupSalesByBillAndGst(salesItemRows);
+      purchaseSummaryRows = groupPurchaseByBillAndGst(purchaseItemRows);
+      returnSummaryRows = groupReturnByBillAndGst(returnRows);
+      b2bRows = groupB2BByBillAndGst(salesItemRows);
+      b2cRows = salesSummaryRows.filter(r => !isValidGSTIN(r.customer_gst));
+      hsnSummaryRows = generateHSNSummary(salesItemRows);
+      b2bHsnSummaryRows = generateB2BHSNSummary(salesItemRows);
+    }
+
+    function filterReturnRowsForMode(rows){
+      const mode = document.getElementById("returnMode")?.value || "all";
+      if(mode === "all") return rows;
+      return rows.filter(r => {
+        if(mode === "pending") return !isAcceptedReturn(r);
+        return isAcceptedReturn(r);
+      });
+    }
+
+    function isAcceptedReturn(row){
+      if(row.is_accepted === true) return true;
+      const status = String(row.status || "").trim().toUpperCase();
+      if(status === "ACCEPTED" || status === "APPROVED") return true;
+      return false;
+    }
+
+    // =========================
+    // SALES LOAD
+    // =========================
+    async function loadSales(startDate, endDate){
+      const heads = await fetchAllPages(() =>
+        sb
+          .from("sales_details")
+          .select("id, sales_number, bill_date, gst_number, customer_name, invoice_number, invoice_date, series_code, status")
+          .gte("bill_date", startDate)
+          .lt("bill_date", endDate)
+          .or("status.is.null,status.neq.CANCELLED")
+          .order("bill_date", { ascending:true })
+      );
+
+      const ids = (heads || []).map(x => x.id);
+      if(!ids.length) return;
+
+      const items = await fetchRowsByIdChunks({
+        table: "sales_item_details",
+        select: "sales_id, hsn_code, item_code, item_name, quantity, sales_price, sales_price_gst, gst_percent",
+        idField: "sales_id",
+        ids,
+        orderField: "sales_id"
+      });
+
+      const map = new Map((heads || []).map(h => [h.id, h]));
+
+      salesItemRows = (items || []).map((it, idx) => {
+        const h = map.get(it.sales_id) || {};
+        const qty = num(it.quantity);
+        const rateExcl = num(it.sales_price);
+        const rateIncl = num(it.sales_price_gst);
+        const gstPercent = normalizeGstPercent(
+          num(it.gst_percent) || deriveGstPercent(rateExcl, rateIncl)
+        );
+        const taxable = round2(qty * rateExcl);
+        const total = round2(qty * rateIncl);
+        const gstValue = round2(total - taxable);
+
+        return {
+          rowNo: idx + 1,
+          bill_id: it.sales_id,
+          type: "SALES",
+          bill_date: h.bill_date,
+          sales_number: h.sales_number || "",
+          series_code: h.series_code || "",
+          customer_name: h.customer_name || "",
+          customer_gst: h.gst_number || "",
+          invoice_number: h.invoice_number || "",
+          invoice_date: h.invoice_date || "",
+          status: h.status || "ACTIVE",
+          hsn_code: it.hsn_code || "",
+          item_code: it.item_code || "",
+          item_name: it.item_name || "",
+          qty,
+          gst_percent: gstPercent,
+          taxable_value: taxable,
+          gst_value: gstValue,
+          total_value: total
+        };
+      });
+    }
+
+
+    // =========================
+    // CANCELLED SALES AUDIT LOAD (NOT USED IN GST TOTALS)
+    // =========================
+    async function loadCancelledSales(startDate, endDate){
+      const heads = await fetchAllPages(() =>
+        sb
+          .from("sales_details")
+          .select("id, sales_number, bill_date, gst_number, customer_name, invoice_number, invoice_date, series_code, status, cancelled_at, cancelled_by, cancel_reason")
+          .gte("bill_date", startDate)
+          .lt("bill_date", endDate)
+          .eq("status", "CANCELLED")
+          .order("bill_date", { ascending:true })
+      );
+
+      const ids = (heads || []).map(x => x.id);
+      if(!ids.length){
+        cancelledSalesRows = [];
+        return;
+      }
+
+      const items = await fetchRowsByIdChunks({
+        table: "sales_item_details",
+        select: "sales_id, hsn_code, item_code, item_name, quantity, sales_price, sales_price_gst, gst_percent",
+        idField: "sales_id",
+        ids,
+        orderField: "sales_id"
+      });
+
+      const map = new Map((heads || []).map(h => [h.id, h]));
+      const tempRows = (items || []).map((it, idx) => {
+        const h = map.get(it.sales_id) || {};
+        const qty = num(it.quantity);
+        const rateExcl = num(it.sales_price);
+        const rateIncl = num(it.sales_price_gst);
+        const gstPercent = normalizeGstPercent(
+          num(it.gst_percent) || deriveGstPercent(rateExcl, rateIncl)
+        );
+        const taxable = round2(qty * rateExcl);
+        const total = round2(qty * rateIncl);
+        const gstValue = round2(total - taxable);
+
+        return {
+          rowNo: idx + 1,
+          bill_id: it.sales_id,
+          type: "CANCELLED SALES",
+          bill_date: h.bill_date,
+          cancelled_at: h.cancelled_at || "",
+          cancelled_by: h.cancelled_by || "",
+          cancel_reason: h.cancel_reason || "",
+          sales_number: h.sales_number || "",
+          series_code: h.series_code || "",
+          customer_name: h.customer_name || "",
+          customer_gst: h.gst_number || "",
+          invoice_number: h.invoice_number || "",
+          invoice_date: h.invoice_date || "",
+          hsn_code: it.hsn_code || "",
+          item_code: it.item_code || "",
+          item_name: it.item_name || "",
+          qty,
+          gst_percent: gstPercent,
+          taxable_value: taxable,
+          gst_value: gstValue,
+          total_value: total
+        };
+      });
+
+      cancelledSalesRows = groupCancelledSalesByBillAndGst(tempRows);
+    }
+
+    // =========================
+    // PURCHASE LOAD
+    // =========================
+    async function loadPurchases(startDate, endDate){
+      const heads = await fetchAllPages(() =>
+        sb
+          .from("purchase_details")
+          .select("id, purchase_number, bill_date, gst_number, supplier_name, invoice_number, invoice_date")
+          .gte("bill_date", startDate)
+          .lt("bill_date", endDate)
+          .order("bill_date", { ascending:true })
+      );
+
+      const ids = (heads || []).map(x => x.id);
+      if(!ids.length) return;
+
+      const items = await fetchRowsByIdChunks({
+        table: "purchase_item_details",
+        select: "purchase_id, hsn_code, item_code, item_name, quantity, purchase_price, purchase_price_gst, gst_percent",
+        idField: "purchase_id",
+        ids,
+        orderField: "purchase_id"
+      });
+
+      const map = new Map((heads || []).map(h => [h.id, h]));
+
+      purchaseItemRows = (items || []).map((it, idx) => {
+        const h = map.get(it.purchase_id) || {};
+        const qty = num(it.quantity);
+        const rateExcl = num(it.purchase_price);
+        const rateIncl = num(it.purchase_price_gst);
+        const gstPercent = normalizeGstPercent(
+          num(it.gst_percent) || deriveGstPercent(rateExcl, rateIncl)
+        );
+        const taxable = round2(qty * rateExcl);
+        const total = round2(qty * rateIncl);
+        const gstValue = round2(total - taxable);
+
+        return {
+          rowNo: idx + 1,
+          bill_id: it.purchase_id,
+          type: "PURCHASE",
+          bill_date: h.bill_date,
+          purchase_number: h.purchase_number || "",
+          supplier_name: h.supplier_name || "",
+          supplier_gst: h.gst_number || "",
+          invoice_number: h.invoice_number || "",
+          invoice_date: h.invoice_date || "",
+          status: h.status || "ACTIVE",
+          hsn_code: it.hsn_code || "",
+          item_code: it.item_code || "",
+          item_name: it.item_name || "",
+          qty,
+          gst_percent: gstPercent,
+          taxable_value: taxable,
+          gst_value: gstValue,
+          total_value: total
+        };
+      });
+    }
+
+    // =========================
+    // RETURN LOAD
+    // =========================
+    async function loadSalesReturns(startDate, endDate){
+      const heads = await fetchAllPages(() =>
+        sb
+          .from("sales_return_details")
+          .select("id, return_number, return_date, customer_name, gst_number, approval_status, is_accepted")
+          .gte("return_date", startDate)
+          .lt("return_date", endDate)
+          .order("return_date", { ascending:true })
+      );
+
+      const ids = (heads || []).map(x => x.id);
+      if(!ids.length) return;
+
+      const items = await fetchRowsByIdChunks({
+        table: "sales_return_item_details",
+        select: "return_id, item_code, item_name, sold_qty, return_qty, price, price_gst, hsn_code, gst_percent",
+        idField: "return_id",
+        ids,
+        orderField: "return_id"
+      });
+
+      const map = new Map((heads || []).map(h => [h.id, h]));
+
+      returnItemRows = (items || []).map((it, idx) => {
+        const h = map.get(it.return_id) || {};
+        const qty = num(it.return_qty);
+        const rateExcl = num(it.price);
+        const rateIncl = num(it.price_gst);
+        const gstPercent = normalizeGstPercent(
+          num(it.gst_percent) || deriveGstPercent(rateExcl, rateIncl)
+        );
+        const taxable = round2(qty * rateExcl);
+        const total = round2(qty * rateIncl);
+        const gstValue = round2(total - taxable);
+
+        return {
+          rowNo: idx + 1,
+          return_id: it.return_id,
+          type: "SALES RETURN",
+          return_date: h.return_date,
+          return_number: h.return_number || "",
+          sales_return_bill_number: h.id || "",
+          customer_name: h.customer_name || "",
+          customer_gst: h.gst_number || "",
+          status: h.approval_status || (h.is_accepted ? "ACCEPTED" : "PENDING"),
+          is_accepted: h.is_accepted === true,
+          hsn_code: it.hsn_code || "",
+          item_code: it.item_code || "",
+          item_name: it.item_name || "",
+          sold_qty: num(it.sold_qty),
+          return_qty: qty,
+          gst_percent: gstPercent,
+          taxable_value: -taxable,
+          gst_value: -gstValue,
+          total_value: -total
+        };
+      });
+    }
+
+    // =========================
+    // GROUPING
+    // =========================
+    function groupSalesByBillAndGst(rows){
+      const map = new Map();
+
+      rows.forEach(r => {
+        const key = `${r.bill_id}_${r.gst_percent}`;
+        if(!map.has(key)){
+          map.set(key, {
+            bill_id: r.bill_id,
+            type: r.type,
+            bill_date: r.bill_date,
+            series_code: r.series_code,
+            sales_number: r.sales_number,
+            customer_name: r.customer_name,
+            customer_gst: r.customer_gst,
+            invoice_number: r.invoice_number,
+            invoice_date: r.invoice_date,
+            gst_percent: r.gst_percent,
+            taxable_value: 0,
+            gst_value: 0,
+            total_value: 0
+          });
+        }
+
+        const row = map.get(key);
+        row.taxable_value += num(r.taxable_value);
+        row.gst_value += num(r.gst_value);
+        row.total_value += num(r.total_value);
+      });
+
+      return Array.from(map.values())
+        .map((r, i) => ({ rowNo:i+1, ...r }))
+        .sort((a,b) => new Date(a.bill_date) - new Date(b.bill_date) || num(a.sales_number)-num(b.sales_number) || num(a.gst_percent)-num(b.gst_percent));
+    }
+
+
+    function groupCancelledSalesByBillAndGst(rows){
+      const map = new Map();
+
+      rows.forEach(r => {
+        const key = `${r.bill_id}_${r.gst_percent}`;
+        if(!map.has(key)){
+          map.set(key, {
+            bill_id: r.bill_id,
+            type: r.type,
+            bill_date: r.bill_date,
+            cancelled_at: r.cancelled_at,
+            cancelled_by: r.cancelled_by,
+            cancel_reason: r.cancel_reason,
+            series_code: r.series_code,
+            sales_number: r.sales_number,
+            customer_name: r.customer_name,
+            customer_gst: r.customer_gst,
+            invoice_number: r.invoice_number,
+            invoice_date: r.invoice_date,
+            gst_percent: r.gst_percent,
+            taxable_value: 0,
+            gst_value: 0,
+            total_value: 0
+          });
+        }
+
+        const row = map.get(key);
+        row.taxable_value += num(r.taxable_value);
+        row.gst_value += num(r.gst_value);
+        row.total_value += num(r.total_value);
+      });
+
+      return Array.from(map.values())
+        .map((r, i) => ({ rowNo:i+1, ...r }))
+        .sort((a,b) => new Date(a.bill_date) - new Date(b.bill_date) || num(a.sales_number)-num(b.sales_number) || num(a.gst_percent)-num(b.gst_percent));
+    }
+
+    function groupPurchaseByBillAndGst(rows){
+      const map = new Map();
+
+      rows.forEach(r => {
+        const key = `${r.bill_id}_${r.gst_percent}`;
+        if(!map.has(key)){
+          map.set(key, {
+            bill_id: r.bill_id,
+            type: r.type,
+            bill_date: r.bill_date,
+            purchase_number: r.purchase_number,
+            supplier_name: r.supplier_name,
+            supplier_gst: r.supplier_gst,
+            invoice_number: r.invoice_number,
+            invoice_date: r.invoice_date,
+            gst_percent: r.gst_percent,
+            taxable_value: 0,
+            gst_value: 0,
+            total_value: 0
+          });
+        }
+
+        const row = map.get(key);
+        row.taxable_value += num(r.taxable_value);
+        row.gst_value += num(r.gst_value);
+        row.total_value += num(r.total_value);
+      });
+
+      return Array.from(map.values())
+        .map((r, i) => ({ rowNo:i+1, ...r }))
+        .sort((a,b) => new Date(a.bill_date) - new Date(b.bill_date) || String(a.purchase_number).localeCompare(String(b.purchase_number)) || num(a.gst_percent)-num(b.gst_percent));
+    }
+
+    function groupReturnByBillAndGst(rows){
+      const map = new Map();
+
+      rows.forEach(r => {
+        const key = `${r.return_id}_${r.gst_percent}`;
+        if(!map.has(key)){
+          map.set(key, {
+            return_id: r.return_id,
+            type: r.type,
+            return_date: r.return_date,
+            return_number: r.return_number,
+            sales_return_bill_number: r.sales_return_bill_number,
+            customer_name: r.customer_name,
+            customer_gst: r.customer_gst,
+            status: r.status,
+            gst_percent: r.gst_percent,
+            taxable_value: 0,
+            gst_value: 0,
+            total_value: 0
+          });
+        }
+
+        const row = map.get(key);
+        row.taxable_value += num(r.taxable_value);
+        row.gst_value += num(r.gst_value);
+        row.total_value += num(r.total_value);
+      });
+
+      return Array.from(map.values())
+        .map((r, i) => ({ rowNo:i+1, ...r }))
+        .sort((a,b) => new Date(a.return_date) - new Date(b.return_date) || num(a.return_number)-num(b.return_number) || num(a.gst_percent)-num(b.gst_percent));
+    }
+
+    function groupB2BByBillAndGst(rows){
+      const map = new Map();
+      const billTotals = new Map();
+      const b2bItems = rows.filter(r => isValidGSTIN(r.customer_gst));
+
+      b2bItems.forEach(r => {
+        billTotals.set(r.bill_id, (billTotals.get(r.bill_id) || 0) + num(r.total_value));
+      });
+
+      b2bItems.forEach(r => {
+        const key = `${r.bill_id}_${r.gst_percent}`;
+        if(!map.has(key)){
+          map.set(key, {
+            bill_id: r.bill_id,
+            type: "B2B SALES",
+            bill_date: r.bill_date,
+            series_code: r.series_code,
+            sales_number: r.sales_number,
+            customer_name: r.customer_name,
+            customer_gst: r.customer_gst,
+            invoice_number: r.invoice_number,
+            invoice_date: r.invoice_date,
+            gst_percent: r.gst_percent,
+            taxable_value: 0,
+            gst_value: 0,
+            total_value: billTotals.get(r.bill_id) || 0
+          });
+        }
+
+        const row = map.get(key);
+        row.taxable_value += num(r.taxable_value);
+        row.gst_value += num(r.gst_value);
+      });
+
+      return Array.from(map.values())
+        .map((r, i) => ({ rowNo:i+1, ...r }))
+        .sort((a,b) => new Date(a.bill_date) - new Date(b.bill_date) || num(a.sales_number)-num(b.sales_number));
+    }
+
+    function generateHSNSummary(rows){
+      const map = new Map();
+
+      rows.forEach(r => {
+        const key = `${r.hsn_code}_${r.gst_percent}`;
+        if(!map.has(key)){
+          map.set(key, {
+            hsn_code: r.hsn_code || "",
+            gst_percent: r.gst_percent,
+            qty: 0,
+            taxable_value: 0,
+            gst_value: 0,
+            total_value: 0
+          });
+        }
+
+        const row = map.get(key);
+        row.qty += num(r.qty);
+        row.taxable_value += num(r.taxable_value);
+        row.gst_value += num(r.gst_value);
+        row.total_value += num(r.total_value);
+      });
+
+      return Array.from(map.values())
+        .map((r, i) => ({ rowNo:i+1, ...r }))
+        .sort((a,b) => String(a.hsn_code).localeCompare(String(b.hsn_code)) || num(a.gst_percent)-num(b.gst_percent));
+    }
+
+    // =========================
+    // RENDER
+    // =========================
+    function renderAll(){
+      renderSalesTable(salesSummaryRows);
+      renderB2BTable(b2bRows);
+      renderB2CTable(b2cRows);
+      renderPurchaseTable(purchaseSummaryRows);
+      renderReturnTable(returnSummaryRows);
+      renderHSNTable(hsnSummaryRows);
+      renderCancelledSalesTable(cancelledSalesRows);
+      renderGSTRateSummary();
+      renderMonthlySummary();
+      renderTopStats();
+      renderQualityChecks();
+    }
+
+    function generateB2BHSNSummary(rows){
+      const map = new Map();
+
+      rows.filter(r => isValidGSTIN(r.customer_gst)).forEach(r => {
+        const gstin = String(r.customer_gst || "").trim().toUpperCase();
+        const hsn = String(r.hsn_code || "").trim();
+        const key = `${gstin}_${hsn}_${r.gst_percent}`;
+        if(!map.has(key)){
+          map.set(key, {
+            customer_name: r.customer_name || "",
+            customer_gst: gstin,
+            hsn_code: hsn,
+            gst_percent: r.gst_percent,
+            qty: 0,
+            taxable_value: 0,
+            gst_value: 0,
+            total_value: 0
+          });
+        }
+
+        const row = map.get(key);
+        row.qty += num(r.qty);
+        row.taxable_value += num(r.taxable_value);
+        row.gst_value += num(r.gst_value);
+        row.total_value += num(r.total_value);
+      });
+
+      return Array.from(map.values()).sort((a,b) =>
+        String(a.customer_name).localeCompare(String(b.customer_name)) ||
+        String(a.customer_gst).localeCompare(String(b.customer_gst)) ||
+        String(a.hsn_code).localeCompare(String(b.hsn_code)) ||
+        num(a.gst_percent) - num(b.gst_percent)
+      );
+    }
+
+    function renderSalesTable(rows){
+      const body = document.getElementById("salesBody");
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="13" class="empty">No sales records found</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.rowNo}</td>
+          <td><span class="pill sales">SALES</span></td>
+          <td>${formatDate(r.bill_date)}</td>
+          <td>${escapeHtml(r.series_code)}</td>
+          <td>${escapeHtml(r.sales_number)}</td>
+          <td>${escapeHtml(r.customer_name)}</td>
+          <td>${escapeHtml(r.customer_gst)}</td>
+          <td>${escapeHtml(r.invoice_number)}</td>
+          <td>${formatDate(r.invoice_date)}</td>
+          <td class="num">${fmt(r.gst_percent)}</td>
+          <td class="num">${fmt(r.taxable_value)}</td>
+          <td class="num">${fmt(r.gst_value)}</td>
+          <td class="num">${fmt(r.total_value)}</td>
+        </tr>
+      `).join("");
+    }
+
+
+    function renderCancelledSalesTable(rows){
+      const body = document.getElementById("cancelledSalesBody");
+      if(!body) return;
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="16" class="empty">No cancelled sales found</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.rowNo}</td>
+          <td><span class="pill cancelled">CANCELLED</span></td>
+          <td>${formatDate(r.bill_date)}</td>
+          <td>${formatDate(r.cancelled_at)}</td>
+          <td>${escapeHtml(r.cancelled_by)}</td>
+          <td class="cancelled-text">${escapeHtml(r.cancel_reason)}</td>
+          <td>${escapeHtml(r.series_code)}</td>
+          <td>${escapeHtml(r.sales_number)}</td>
+          <td>${escapeHtml(r.customer_name)}</td>
+          <td>${escapeHtml(r.customer_gst)}</td>
+          <td>${escapeHtml(r.invoice_number)}</td>
+          <td>${formatDate(r.invoice_date)}</td>
+          <td class="num">${fmt(r.gst_percent)}</td>
+          <td class="num">${fmt(r.taxable_value)}</td>
+          <td class="num">${fmt(r.gst_value)}</td>
+          <td class="num">${fmt(r.total_value)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderB2BTable(rows){
+      const body = document.getElementById("b2bBody");
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="13" class="empty">No B2B sales found</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.rowNo}</td>
+          <td><span class="pill b2b">B2B</span></td>
+          <td>${formatDate(r.bill_date)}</td>
+          <td>${escapeHtml(r.series_code)}</td>
+          <td>${escapeHtml(r.sales_number)}</td>
+          <td>${escapeHtml(r.customer_name)}</td>
+          <td>${escapeHtml(r.customer_gst)}</td>
+          <td>${escapeHtml(r.invoice_number)}</td>
+          <td>${formatDate(r.invoice_date)}</td>
+          <td class="num">${fmt(r.gst_percent)}</td>
+          <td class="num">${fmt(r.taxable_value)}</td>
+          <td class="num">${fmt(r.gst_value)}</td>
+          <td class="num">${fmt(r.total_value)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderB2CTable(rows){
+      const body = document.getElementById("b2cBody");
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="12" class="empty">No B2C sales found</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.rowNo}</td>
+          <td><span class="pill b2c">B2C</span></td>
+          <td>${formatDate(r.bill_date)}</td>
+          <td>${escapeHtml(r.series_code)}</td>
+          <td>${escapeHtml(r.sales_number)}</td>
+          <td>${escapeHtml(r.customer_name)}</td>
+          <td>${escapeHtml(r.invoice_number)}</td>
+          <td>${formatDate(r.invoice_date)}</td>
+          <td class="num">${fmt(r.gst_percent)}</td>
+          <td class="num">${fmt(r.taxable_value)}</td>
+          <td class="num">${fmt(r.gst_value)}</td>
+          <td class="num">${fmt(r.total_value)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderPurchaseTable(rows){
+      const body = document.getElementById("purchaseBody");
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="12" class="empty">No purchase records found</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.rowNo}</td>
+          <td><span class="pill purchase">PURCHASE</span></td>
+          <td>${formatDate(r.bill_date)}</td>
+          <td>${escapeHtml(r.purchase_number)}</td>
+          <td>${escapeHtml(r.supplier_name)}</td>
+          <td>${escapeHtml(r.supplier_gst)}</td>
+          <td>${escapeHtml(r.invoice_number)}</td>
+          <td>${formatDate(r.invoice_date)}</td>
+          <td class="num">${fmt(r.gst_percent)}</td>
+          <td class="num">${fmt(r.taxable_value)}</td>
+          <td class="num">${fmt(r.gst_value)}</td>
+          <td class="num">${fmt(r.total_value)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderReturnTable(rows){
+      const body = document.getElementById("returnBody");
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="12" class="empty">No sales returns found</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.rowNo}</td>
+          <td><span class="pill return">RETURN</span></td>
+          <td>${formatDate(r.return_date)}</td>
+          <td>${escapeHtml(r.return_number)}</td>
+          <td>${escapeHtml(r.sales_return_bill_number)}</td>
+          <td>${escapeHtml(r.customer_name)}</td>
+          <td>${escapeHtml(r.customer_gst)}</td>
+          <td>${escapeHtml(r.status)}</td>
+          <td class="num">${fmt(r.gst_percent)}</td>
+          <td class="num">${fmt(r.taxable_value)}</td>
+          <td class="num">${fmt(r.gst_value)}</td>
+          <td class="num">${fmt(r.total_value)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderHSNTable(rows){
+      const body = document.getElementById("hsnBody");
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="7" class="empty">No HSN summary found</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.rowNo}</td>
+          <td>${escapeHtml(r.hsn_code)}</td>
+          <td class="num">${fmt(r.gst_percent)}</td>
+          <td class="num">${fmt(r.qty)}</td>
+          <td class="num">${fmt(r.taxable_value)}</td>
+          <td class="num">${fmt(r.gst_value)}</td>
+          <td class="num">${fmt(r.total_value)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderGSTRateSummary(){
+      const rateMap = new Map();
+
+      function ensure(rate){
+        const k = round2(rate);
+        if(!rateMap.has(k)){
+          rateMap.set(k, {
+            rate:k,
+            purchase_taxable:0,
+            purchase_gst:0,
+            sales_taxable:0,
+            sales_gst:0,
+            return_taxable:0,
+            return_gst:0
+          });
+        }
+        return rateMap.get(k);
+      }
+
+      purchaseSummaryRows.forEach(r => {
+        const x = ensure(r.gst_percent);
+        x.purchase_taxable += num(r.taxable_value);
+        x.purchase_gst += num(r.gst_value);
+      });
+
+      salesSummaryRows.forEach(r => {
+        const x = ensure(r.gst_percent);
+        x.sales_taxable += num(r.taxable_value);
+        x.sales_gst += num(r.gst_value);
+      });
+
+      returnSummaryRows.forEach(r => {
+        const x = ensure(r.gst_percent);
+        x.return_taxable += num(r.taxable_value);
+        x.return_gst += num(r.gst_value);
+      });
+
+      const rows = Array.from(rateMap.values()).sort((a,b)=>a.rate-b.rate);
+      const body = document.getElementById("gstRateSummaryBody");
+
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="8" class="empty">No summary data found</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map(r => {
+        const net = round2(r.sales_gst - r.purchase_gst + r.return_gst);
+        return `
+          <tr>
+            <td class="num">${fmt(r.rate)}</td>
+            <td class="num">${fmt(r.purchase_taxable)}</td>
+            <td class="num">${fmt(r.purchase_gst)}</td>
+            <td class="num">${fmt(r.sales_taxable)}</td>
+            <td class="num">${fmt(r.sales_gst)}</td>
+            <td class="num">${fmt(r.return_taxable)}</td>
+            <td class="num">${fmt(r.return_gst)}</td>
+            <td class="num">${fmt(net)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMonthlySummary(){
+      const purchaseTaxable = sumBy(purchaseSummaryRows, "taxable_value");
+      const purchaseGST = sumBy(purchaseSummaryRows, "gst_value");
+      const purchaseTotal = sumBy(purchaseSummaryRows, "total_value");
+
+      const salesTaxable = sumBy(salesSummaryRows, "taxable_value");
+      const salesGST = sumBy(salesSummaryRows, "gst_value");
+      const salesTotal = sumBy(salesSummaryRows, "total_value");
+
+      const returnTaxable = sumBy(returnSummaryRows, "taxable_value");
+      const returnGST = sumBy(returnSummaryRows, "gst_value");
+      const returnTotal = sumBy(returnSummaryRows, "total_value");
+
+      const netGST = round2(salesGST - purchaseGST + returnGST);
+
+      document.getElementById("monthlySummaryBody").innerHTML = `
+        <tr>
+          <td>PURCHASE</td>
+          <td class="num">${fmt(purchaseTaxable)}</td>
+          <td class="num">${fmt(purchaseGST)}</td>
+          <td class="num">${fmt(purchaseTotal)}</td>
+        </tr>
+        <tr>
+          <td>SALES</td>
+          <td class="num">${fmt(salesTaxable)}</td>
+          <td class="num">${fmt(salesGST)}</td>
+          <td class="num">${fmt(salesTotal)}</td>
+        </tr>
+        <tr>
+          <td>SALES RETURN</td>
+          <td class="num">${fmt(returnTaxable)}</td>
+          <td class="num">${fmt(returnGST)}</td>
+          <td class="num">${fmt(returnTotal)}</td>
+        </tr>
+        <tr>
+          <td><b>NET GST LIABILITY</b></td>
+          <td class="num"><b>-</b></td>
+          <td class="num"><b>${fmt(netGST)}</b></td>
+          <td class="num"><b>-</b></td>
+        </tr>
+      `;
+    }
+
+    function renderTopStats(){
+      const purchaseTaxable = sumBy(purchaseSummaryRows, "taxable_value");
+      const salesTaxable = sumBy(salesSummaryRows, "taxable_value");
+      const returnTaxable = sumBy(returnSummaryRows, "taxable_value");
+      const outputGST = sumBy(salesSummaryRows, "gst_value");
+      const inputGST = sumBy(purchaseSummaryRows, "gst_value");
+      const netGST = round2(sumBy(salesSummaryRows, "gst_value") - sumBy(purchaseSummaryRows, "gst_value") + sumBy(returnSummaryRows, "gst_value"));
+      const cancelledValue = sumBy(cancelledSalesRows, "total_value");
+
+      setText("statPurchaseTaxable", fmt(purchaseTaxable));
+      setText("statSalesTaxable", fmt(salesTaxable));
+      setText("statReturnTaxable", fmt(returnTaxable));
+      setText("statOutputGST", fmt(outputGST));
+      setText("statInputGST", fmt(inputGST));
+      setText("statNetGST", fmt(netGST));
+      setText("statB2Mix", `${b2bRows.length} / ${b2cRows.length}`);
+      setText("statCancelledValue", fmt(cancelledValue));
+    }
+
+    function setCheckCard(id, severity){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.classList.remove("good","warn","bad");
+      el.classList.add(severity);
+    }
+
+    function getQualityMetrics(){
+      const invalidGstinRows = salesSummaryRows.filter(r => String(r.customer_gst || "").trim() && !isValidGSTIN(r.customer_gst));
+      const missingHsnRows = salesItemRows.filter(r => !String(r.hsn_code || "").trim());
+      const roundingRows = [...salesItemRows, ...purchaseItemRows, ...returnItemRows].filter(r => {
+        const expected = round2(Math.abs(num(r.taxable_value)) * num(r.gst_percent) / 100);
+        const actual = Math.abs(num(r.gst_value));
+        return num(r.gst_percent) > 0 && Math.abs(expected - actual) > 1;
+      });
+      const acceptedReturns = returnItemRows.filter(isAcceptedReturn).length;
+      const pendingReturns = returnItemRows.length - acceptedReturns;
+
+      return {
+        invalidGstinCount: invalidGstinRows.length,
+        missingHsnCount: missingHsnRows.length,
+        roundingCount: roundingRows.length,
+        acceptedReturns,
+        pendingReturns
+      };
+    }
+
+    function renderQualityChecks(){
+      const metrics = getQualityMetrics();
+      const returnModeText = getReturnModeText();
+
+      setText("checkGSTIN", `${metrics.invalidGstinCount} issue${metrics.invalidGstinCount === 1 ? "" : "s"}`);
+      setText("checkGSTINHint", metrics.invalidGstinCount
+        ? "GSTIN values that fail validation are treated as B2C."
+        : "All GSTIN values used for B2B classification look valid.");
+      setCheckCard("gstinCheckCard", metrics.invalidGstinCount ? "warn" : "good");
+
+      setText("checkHSN", `${metrics.missingHsnCount} missing`);
+      setCheckCard("hsnCheckCard", metrics.missingHsnCount ? "warn" : "good");
+
+      setText("checkRounding", `${metrics.roundingCount} alert${metrics.roundingCount === 1 ? "" : "s"}`);
+      setCheckCard("roundingCheckCard", metrics.roundingCount ? "bad" : "good");
+
+      setText("checkReturnMode", returnModeText);
+      setText("checkReturnModeHint", `${metrics.acceptedReturns} accepted item rows, ${metrics.pendingReturns} pending/not accepted item rows loaded.`);
+      setCheckCard("returnCheckCard", document.getElementById("returnMode")?.value === "all" ? "warn" : "good");
+    }
+
+    // =========================
+    // SEARCH FILTER
+    // =========================
+    function applySearchFilter(){
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+
+      renderSalesTable(filterRows(salesSummaryRows, q, [
+        "series_code","sales_number","customer_name","customer_gst","invoice_number","gst_percent"
+      ]));
+
+      renderB2BTable(filterRows(b2bRows, q, [
+        "series_code","sales_number","customer_name","customer_gst","invoice_number","hsn_code","gst_percent"
+      ]));
+
+      renderB2CTable(filterRows(b2cRows, q, [
+        "series_code","sales_number","customer_name","invoice_number","gst_percent"
+      ]));
+
+      renderPurchaseTable(filterRows(purchaseSummaryRows, q, [
+        "purchase_number","supplier_name","supplier_gst","invoice_number","gst_percent"
+      ]));
+
+      renderReturnTable(filterRows(returnSummaryRows, q, [
+        "return_number","sales_return_bill_number","customer_name","customer_gst","status","gst_percent"
+      ]));
+
+      renderHSNTable(filterRows(hsnSummaryRows, q, [
+        "hsn_code","gst_percent"
+      ]));
+
+      renderCancelledSalesTable(filterRows(cancelledSalesRows, q, [
+        "series_code","sales_number","customer_name","customer_gst","invoice_number","gst_percent","cancelled_by","cancel_reason"
+      ]));
+    }
+
+    function filterRows(rows, q, keys){
+      if(!q) return rows;
+      return rows.filter(r => keys.some(k => String(r[k] ?? "").toLowerCase().includes(q)));
+    }
+
+    // =========================
+    // EXPORT
+    // =========================
+    function makeInvoiceNumber(seriesCode, invoiceNumber, salesNumber){
+      const numVal = invoiceNumber ?? salesNumber ?? "";
+      const series = String(seriesCode || "").trim();
+      const numText = String(numVal || "").trim();
+      if(series && numText) return `${series}-${numText}`;
+      return numText || series || "";
+    }
+
+    function makeRowsExportable(rows){
+      return rows.map(r => {
+        const obj = {};
+        Object.keys(r || {}).forEach(k => {
+          const v = r[k];
+          obj[k] = typeof v === "number" ? round2(v) : (v ?? "");
+        });
+        return obj;
+      });
+    }
+
+    function getExportConfig(reportKey){
+      switch(reportKey){
+        case "sales":
+          return {
+            filename: "sales_register",
+            rows: makeRowsExportable(salesSummaryRows).map(r => ({
+              TYPE: r.type,
+              INVOICE_DATE: formatDate(r.invoice_date || r.bill_date),
+              INVOICE_NUMBER: makeInvoiceNumber(r.series_code, r.invoice_number, r.sales_number),
+              CUSTOMER: r.customer_name,
+              CUSTOMER_GSTIN: r.customer_gst,
+              GST_PERCENT: r.gst_percent,
+              TAXABLE_VALUE: r.taxable_value,
+              GST_VALUE: r.gst_value,
+              TOTAL_VALUE: r.total_value
+            }))
+          };
+        case "b2b":
+          return {
+            filename: "b2b_sales",
+            rows: makeRowsExportable(b2bRows).map(r => ({
+              TYPE: r.type,
+              INVOICE_DATE: formatDate(r.invoice_date || r.bill_date),
+              INVOICE_NUMBER: makeInvoiceNumber(r.series_code, r.invoice_number, r.sales_number),
+              CUSTOMER: r.customer_name,
+              GSTIN: r.customer_gst,
+              GST_PERCENT: r.gst_percent,
+              TAXABLE_VALUE: r.taxable_value,
+              GST_VALUE: r.gst_value,
+              TOTAL_VALUE: r.total_value
+            }))
+          };
+        case "b2c":
+          return {
+            filename: "b2c_sales",
+            rows: makeRowsExportable(b2cRows).map(r => ({
+              TYPE: r.type,
+              INVOICE_DATE: formatDate(r.invoice_date || r.bill_date),
+              INVOICE_NUMBER: makeInvoiceNumber(r.series_code, r.invoice_number, r.sales_number),
+              CUSTOMER: r.customer_name,
+              GST_PERCENT: r.gst_percent,
+              TAXABLE_VALUE: r.taxable_value,
+              GST_VALUE: r.gst_value,
+              TOTAL_VALUE: r.total_value
+            }))
+          };
+        case "purchase":
+          return {
+            filename: "purchase_register",
+            rows: makeRowsExportable(purchaseSummaryRows).map(r => ({
+              TYPE: r.type,
+              INVOICE_DATE: formatDate(r.invoice_date || r.bill_date),
+              PURCHASE_NUMBER: r.purchase_number,
+              SUPPLIER: r.supplier_name,
+              SUPPLIER_GSTIN: r.supplier_gst,
+              GST_PERCENT: r.gst_percent,
+              TAXABLE_VALUE: r.taxable_value,
+              GST_VALUE: r.gst_value,
+              TOTAL_VALUE: r.total_value
+            }))
+          };
+        case "return":
+          return {
+            filename: "sales_return_register",
+            rows: makeRowsExportable(returnSummaryRows).map(r => ({
+              TYPE: r.type,
+              INVOICE_DATE: formatDate(r.return_date),
+              SALES_RETURN_BILL_NUMBER: r.sales_return_bill_number,
+              CUSTOMER: r.customer_name,
+              GSTIN: r.customer_gst,
+              GST_PERCENT: Math.abs(num(r.gst_percent)),
+              TAXABLE_VALUE: Math.abs(num(r.taxable_value)),
+              GST_VALUE: Math.abs(num(r.gst_value)),
+              TOTAL_VALUE: Math.abs(num(r.total_value))
+            }))
+          };
+        case "hsn":
+          return {
+            filename: "hsn_summary",
+            rows: makeRowsExportable(hsnSummaryRows).map(r => ({
+              HSN: r.hsn_code,
+              GST_PERCENT: r.gst_percent,
+              QUANTITY: r.qty,
+              TAXABLE_VALUE: r.taxable_value,
+              GST_VALUE: r.gst_value,
+              TOTAL_VALUE: r.total_value
+            }))
+          };
+        case "b2bHsn":
+          return {
+            filename: "b2b_wise_hsn_summary",
+            rows: makeRowsExportable(b2bHsnSummaryRows).map(r => ({
+              CUSTOMER: r.customer_name,
+              GSTIN: r.customer_gst,
+              HSN: r.hsn_code,
+              GST_PERCENT: r.gst_percent,
+              QUANTITY: r.qty,
+              TAXABLE_VALUE: r.taxable_value,
+              GST_VALUE: r.gst_value,
+              TOTAL_VALUE: r.total_value
+            }))
+          };
+        case "cancelledSales":
+          return {
+            filename: "cancelled_sales_audit_not_for_gst_filing",
+            rows: makeRowsExportable(cancelledSalesRows).map(r => ({
+              TYPE: r.type,
+              BILL_DATE: formatDate(r.bill_date),
+              CANCELLED_AT: formatDate(r.cancelled_at),
+              CANCELLED_BY: r.cancelled_by,
+              CANCEL_REASON: r.cancel_reason,
+              INVOICE_NUMBER: makeInvoiceNumber(r.series_code, r.invoice_number, r.sales_number),
+              CUSTOMER: r.customer_name,
+              CUSTOMER_GSTIN: r.customer_gst,
+              GST_PERCENT: r.gst_percent,
+              TAXABLE_VALUE: r.taxable_value,
+              GST_VALUE: r.gst_value,
+              TOTAL_VALUE: r.total_value,
+              NOTE: "AUDIT ONLY - NOT INCLUDED IN GST TOTALS"
+            }))
+          };
+        case "gstRateSummary":
+          return {
+            filename: "gst_rate_summary",
+            rows: buildGstRateSummaryExportRows()
+          };
+        case "monthlySummary":
+          return {
+            filename: "monthly_summary",
+            rows: buildMonthlySummaryExportRows()
+          };
+        default:
+          return { filename: reportKey || "report", rows: [] };
+      }
+    }
+
+    function buildGstRateSummaryExportRows(){
+      const map = new Map();
+      const upsert = (gst, key, taxable, gstValue) => {
+        const rateKey = String(gst ?? 0);
+        if(!map.has(rateKey)){
+          map.set(rateKey, {
+            GST_PERCENT: num(gst),
+            PURCHASE_TAXABLE: 0,
+            PURCHASE_GST: 0,
+            SALES_TAXABLE: 0,
+            SALES_GST: 0,
+            SALES_RETURN_TAXABLE: 0,
+            SALES_RETURN_GST: 0,
+            NET_GST: 0
+          });
+        }
+        const row = map.get(rateKey);
+        row[key + '_TAXABLE'] += num(taxable);
+        row[key + '_GST'] += num(gstValue);
+      };
+      purchaseSummaryRows.forEach(r => upsert(r.gst_percent, 'PURCHASE', r.taxable_value, r.gst_value));
+      salesSummaryRows.forEach(r => upsert(r.gst_percent, 'SALES', r.taxable_value, r.gst_value));
+      returnSummaryRows.forEach(r => upsert(r.gst_percent, 'SALES_RETURN', r.taxable_value, r.gst_value));
+      return Array.from(map.values()).sort((a,b) => num(a.GST_PERCENT)-num(b.GST_PERCENT)).map(r => ({
+        GST_PERCENT: round2(r.GST_PERCENT),
+        PURCHASE_TAXABLE: round2(r.PURCHASE_TAXABLE),
+        PURCHASE_GST: round2(r.PURCHASE_GST),
+        SALES_TAXABLE: round2(r.SALES_TAXABLE),
+        SALES_GST: round2(r.SALES_GST),
+        SALES_RETURN_TAXABLE: round2(r.SALES_RETURN_TAXABLE),
+        SALES_RETURN_GST: round2(r.SALES_RETURN_GST),
+        NET_GST: round2(r.SALES_GST - r.PURCHASE_GST + r.SALES_RETURN_GST)
+      }));
+    }
+
+    function buildMonthlySummaryExportRows(){
+      const purchaseTaxable = sumBy(purchaseSummaryRows, "taxable_value");
+      const purchaseGST = sumBy(purchaseSummaryRows, "gst_value");
+      const purchaseTotal = sumBy(purchaseSummaryRows, "total_value");
+      const salesTaxable = sumBy(salesSummaryRows, "taxable_value");
+      const salesGST = sumBy(salesSummaryRows, "gst_value");
+      const salesTotal = sumBy(salesSummaryRows, "total_value");
+      const returnTaxable = sumBy(returnSummaryRows, "taxable_value");
+      const returnGST = sumBy(returnSummaryRows, "gst_value");
+      const returnTotal = sumBy(returnSummaryRows, "total_value");
+      const netGST = round2(salesGST - purchaseGST + returnGST);
+
+      return [
+        { TYPE: "PURCHASE", TAXABLE_VALUE: purchaseTaxable, GST_VALUE: purchaseGST, TOTAL_VALUE: purchaseTotal },
+        { TYPE: "SALES", TAXABLE_VALUE: salesTaxable, GST_VALUE: salesGST, TOTAL_VALUE: salesTotal },
+        { TYPE: "SALES RETURN", TAXABLE_VALUE: returnTaxable, GST_VALUE: returnGST, TOTAL_VALUE: returnTotal },
+        { TYPE: "NET GST LIABILITY", TAXABLE_VALUE: "-", GST_VALUE: netGST, TOTAL_VALUE: "-" }
+      ];
+    }
+
+    function exportReport(reportKey, format){
+      const cfg = getExportConfig(reportKey);
+      if(!cfg.rows || !cfg.rows.length){
+        alert("No data to export.");
+        return;
+      }
+      const filename = `${cfg.filename}${getExportPeriodSuffix()}`;
+      if(format === "excel"){
+        downloadExcel(cfg.rows, `${filename}.xlsx`, reportKey);
+      }else{
+        downloadCSVFromObjects(cfg.rows, `${filename}.csv`);
+      }
+    }
+
+    function exportAllReports(format){
+      ["sales","b2b","b2c","purchase","return","hsn","b2bHsn","gstRateSummary","monthlySummary","cancelledSales"].forEach((key, idx) => {
+        setTimeout(() => exportReport(key, format), idx * 120);
+      });
+    }
+
+    function downloadCSVFromObjects(rows, filename){
+      if(!rows.length){
+        alert("No data to export.");
+        return;
+      }
+      const headers = Object.keys(rows[0]);
+      const csv = [headers.join(",")].concat(rows.map(row => headers.map(h => {
+        const val = row[h] ?? "";
+        return `"${String(val).replace(/"/g, '""')}"`;
+      }).join(","))).join("\n");
+      downloadBlob(csv, filename, "text/csv;charset=utf-8;");
+    }
+
+    function getExportPeriodSuffix(){
+      const fromMonth = document.getElementById("fromMonth")?.value || "";
+      const toMonth = document.getElementById("toMonth")?.value || "";
+      if(!fromMonth || !toMonth) return "";
+      const mode = document.getElementById("returnMode")?.value || "all";
+      return `_${fromMonth}_to_${toMonth}_${mode}_returns`;
+    }
+
+    function downloadExcel(rows, filename, sheetName){
+      if(!rows.length){
+        alert("No data to export.");
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, String(sheetName || "Report").slice(0, 31));
+      XLSX.writeFile(wb, filename);
+    }
+
+    function downloadBlob(content, filename, mimeType){
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

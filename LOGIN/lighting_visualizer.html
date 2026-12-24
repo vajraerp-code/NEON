@@ -1,0 +1,2851 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>VAJRA Lighting Studio Pro · Visual Design Suite</title>
+  <link rel="icon" href="favicon.ico" />
+  <script src="neonClient.bundle.js"></script>
+  <style>
+    :root{
+      --bg:#060b14;
+      --bg-elev:#0c1424;
+      --panel:#101a2e;
+      --panel-2:#15233d;
+      --line:#233554;
+      --line-hi:#395582;
+      --text:#f1f5fb;
+      --text-soft:#c5d2e6;
+      --muted:#8599b8;
+      --accent:#f59e0b;
+      --accent-2:#fbbf24;
+      --violet:#7c3aed;
+      --cyan:#38bdf8;
+      --green:#10b981;
+      --red:#f43f5e;
+      --radius:14px;
+      --radius-sm:10px;
+      --shadow:0 18px 46px rgba(0,0,0,.45);
+      --top-h:64px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13.5px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer}
+    ::-webkit-scrollbar{width:7px;height:7px}
+    ::-webkit-scrollbar-thumb{background:#293d60;border-radius:999px}
+    ::-webkit-scrollbar-track{background:transparent}
+
+    /* TOP BAR */
+    .topbar{
+      height:var(--top-h);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:0 16px;
+      background:linear-gradient(180deg,rgba(13,22,39,.98),rgba(8,14,26,.96));
+      border-bottom:1px solid var(--line);
+      position:relative;
+      z-index:40;
+    }
+    .brand{display:flex;align-items:center;gap:11px;min-width:0}
+    .brand-mark{
+      width:40px;height:40px;border-radius:12px;flex:0 0 auto;
+      display:grid;place-items:center;font-size:19px;font-weight:900;color:#111;
+      background:linear-gradient(135deg,#fde047,#f59e0b 55%,#ea580c);
+      box-shadow:0 0 24px rgba(245,158,11,.35);
+    }
+    .brand-text b{display:block;font-size:15.5px;letter-spacing:.2px;white-space:nowrap}
+    .brand-text small{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+    .pro-pill{
+      display:inline-block;margin-left:6px;padding:2px 6px;border-radius:6px;
+      background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1020;font-size:10px;font-weight:900;letter-spacing:.06em;vertical-align:middle;
+    }
+
+    .top-center{display:flex;align-items:center;gap:6px;background:#091120;border:1px solid var(--line);border-radius:12px;padding:4px}
+    .mode-tab{
+      border:0;background:transparent;color:var(--text-soft);padding:7px 14px;border-radius:9px;
+      font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:.16s;
+    }
+    .mode-tab:hover{color:#fff;background:rgba(255,255,255,.05)}
+    .mode-tab.active{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.35)}
+
+    .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+    .budget-pill{
+      display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;
+      background:#0c172b;border:1px solid var(--line);font-size:12px;white-space:nowrap;
+    }
+    .budget-pill strong{color:#fde047;font-size:13.5px}
+
+    .btn{
+      height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);
+      background:linear-gradient(180deg,#182743,#111d34);color:#eff5ff;
+      font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      transition:.15s;white-space:nowrap;
+    }
+    .btn:hover{border-color:#5377ad;filter:brightness(1.08)}
+    .btn:disabled{opacity:.42;cursor:not-allowed;filter:none}
+    .btn.primary{border:0;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0b1020;font-weight:800}
+    .btn.blue{border:0;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff}
+    .btn.green{border:0;background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+    .btn.danger{border-color:rgba(244,63,94,.45);background:rgba(159,18,57,.22);color:#fda4af}
+    .btn.icon-only{width:36px;padding:0}
+    .btn.sm{height:30px;padding:0 10px;font-size:11.5px;border-radius:8px}
+
+    /* MAIN WORKBENCH */
+    .studio{
+      height:calc(100vh - var(--top-h));
+      display:grid;
+      grid-template-columns:320px minmax(0,1fr) 330px;
+    }
+
+    .sidebar{
+      background:var(--bg-elev);
+      border-right:1px solid var(--line);
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      overflow:hidden;
+    }
+    .sidebar.right{border-right:0;border-left:1px solid var(--line)}
+
+    .panel-tabs{
+      display:grid;grid-template-columns:1fr 1fr;gap:4px;
+      padding:10px 12px 8px;border-bottom:1px solid var(--line);background:#091120;flex:0 0 auto;
+    }
+    .panel-tab{
+      border:1px solid transparent;background:transparent;color:var(--muted);
+      padding:7px 8px;border-radius:9px;font-weight:700;font-size:12px;transition:.15s;
+    }
+    .panel-tab.active{background:var(--panel-2);border-color:var(--line-hi);color:#fff}
+
+    .sidebar-scroll{flex:1;overflow:auto;padding:12px}
+
+    .section-head{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      margin:12px 0 8px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    }
+    .section-head:first-child{margin-top:2px}
+
+    /* UPLOAD & SAMPLE ROOMS */
+    .upload-box{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+      padding:14px 12px;border-radius:12px;border:1.5px dashed #476696;
+      background:linear-gradient(180deg,rgba(23,39,69,.65),rgba(12,21,39,.7));
+      text-align:center;cursor:pointer;transition:.15s;
+    }
+    .upload-box:hover,.upload-box.dragover{border-color:var(--accent);background:rgba(245,158,11,.1)}
+    .upload-box input{display:none}
+    .upload-box b{font-size:13px;color:#fff}
+    .upload-box small{font-size:11px;color:var(--muted)}
+
+    .sample-rooms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+    .sample-btn{
+      border:1px solid var(--line);background:var(--panel);color:var(--text-soft);
+      border-radius:9px;padding:7px 8px;font-size:11.5px;font-weight:700;text-align:left;
+      display:flex;align-items:center;gap:6px;transition:.15s;
+    }
+    .sample-btn:hover{border-color:var(--accent);color:#fff;background:var(--panel-2)}
+
+    /* CATALOG */
+    .search-box{
+      width:100%;height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--line);
+      background:#07101f;color:#fff;outline:none;margin-bottom:8px;
+    }
+    .search-box:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+    .filter-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+    .toggle-pill{
+      display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-soft);cursor:pointer;user-select:none;
+    }
+    .toggle-pill input{accent-color:var(--accent)}
+
+    .cats{display:flex;gap:5px;overflow:auto;padding-bottom:6px;margin-bottom:8px}
+    .cat-chip{
+      white-space:nowrap;border:1px solid var(--line);background:#0c172b;color:var(--text-soft);
+      border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;transition:.14s;
+    }
+    .cat-chip.active{background:var(--accent);border-color:var(--accent);color:#09111f}
+
+    .catalog-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .prod-card{
+      border:1px solid var(--line);background:var(--panel);border-radius:11px;overflow:hidden;
+      cursor:pointer;transition:.15s;display:flex;flex-direction:column;min-width:0;position:relative;
+    }
+    .prod-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+    .prod-thumb{
+      height:88px;background:#f8fafc;display:grid;place-items:center;position:relative;overflow:hidden;
+    }
+    .prod-thumb img{width:100%;height:100%;object-fit:contain;padding:4px}
+    .prod-thumb .emoji{font-size:32px}
+    .prod-badge{
+      position:absolute;top:5px;right:5px;padding:2px 6px;border-radius:999px;
+      background:rgba(8,14,26,.82);color:#fde047;font-size:9.5px;font-weight:800;
+    }
+    .prod-meta{padding:7px 8px}
+    .prod-meta b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f8fbff}
+    .prod-meta small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+
+    /* CENTER STAGE */
+    .stage-wrap{
+      position:relative;
+      min-width:0;
+      min-height:0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(56,189,248,.1), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(245,158,11,.08), transparent 45%),
+        #050a12;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+
+    .stage-toolbar{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+      padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(9,16,30,.92);z-index:10;
+    }
+    .tool-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .ambient-strip{
+      display:flex;align-items:center;gap:6px;background:#07101f;border:1px solid var(--line);
+      border-radius:10px;padding:3px 8px;height:32px;font-size:11.5px;
+    }
+    .ambient-strip input[type="range"]{width:84px;accent-color:var(--accent)}
+    .scene-chip{
+      border:1px solid transparent;background:transparent;color:var(--text-soft);
+      padding:4px 8px;border-radius:7px;font-size:11.5px;font-weight:700;
+    }
+    .scene-chip:hover{background:rgba(255,255,255,.06);color:#fff}
+    .scene-chip.active{background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.55);color:#fde047}
+
+    .stage-viewport{
+      position:relative;flex:1;min-height:0;overflow:hidden;
+      display:flex;align-items:center;justify-content:center;padding:18px;
+    }
+
+    /* WELCOME OVERLAY */
+    .welcome-screen{
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;z-index:5;
+    }
+    .welcome-box{
+      max-width:640px;width:100%;text-align:center;
+      background:linear-gradient(180deg,rgba(16,26,46,.92),rgba(10,17,31,.94));
+      border:1px solid var(--line-hi);border-radius:20px;padding:28px 24px;box-shadow:var(--shadow);
+    }
+    .welcome-glow{
+      width:74px;height:74px;border-radius:22px;margin:0 auto 14px;display:grid;place-items:center;font-size:36px;
+      background:radial-gradient(circle at 30% 30%,rgba(253,224,71,.35),rgba(245,158,11,.15));
+      border:1px solid rgba(251,191,36,.45);box-shadow:0 0 36px rgba(245,158,11,.25);
+    }
+    .welcome-box h1{margin:0 0 8px;font-size:24px;letter-spacing:-.2px}
+    .welcome-box p{margin:0 0 18px;color:var(--text-soft);font-size:14px;line-height:1.55}
+    .welcome-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .welcome-samples{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+
+    /* PHOTO STAGE */
+    .photo-stage{
+      position:relative;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      height:100%;
+    }
+    .photo-board{
+      position:relative;
+      display:inline-block;
+      max-width:100%;
+      max-height:100%;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 24px 70px rgba(0,0,0,.65);
+      border:1px solid var(--line-hi);
+      background:#0b1220;
+      user-select:none;
+      touch-action:none;
+    }
+    .photo-board img.room-img{
+      display:block;
+      max-width:100%;
+      max-height:calc(100vh - var(--top-h) - 108px);
+      width:auto;
+      height:auto;
+      pointer-events:none;
+    }
+    .photo-board canvas.light-layer{
+      position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+      mix-blend-mode:screen;z-index:2;
+    }
+    .photo-board .ambient-veil{
+      position:absolute;inset:0;pointer-events:none;z-index:1;
+      transition:background .15s ease;
+    }
+    .photo-board .fixtures-layer{
+      position:absolute;inset:0;z-index:3;overflow:hidden;
+    }
+    /* BEFORE / AFTER COMPARISON OVERLAY */
+    .compare-before-wrap{
+      position:absolute;inset:0;z-index:6;pointer-events:none;display:none;overflow:hidden;
+    }
+    .compare-before-wrap.active{display:block}
+    .compare-before-wrap img{
+      position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;
+    }
+    .compare-divider{
+      position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fde047;z-index:8;
+      display:none;cursor:ew-resize;box-shadow:0 0 18px rgba(253,224,71,.75);
+    }
+    .compare-divider.active{display:block}
+    .compare-knob{
+      position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      width:38px;height:38px;border-radius:50%;background:#fde047;color:#0b1020;
+      font-weight:900;font-size:15px;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.5);
+    }
+    .compare-tag{
+      position:absolute;top:12px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;
+      background:rgba(8,14,26,.82);color:#fff;border:1px solid rgba(255,255,255,.2);z-index:7;pointer-events:none;display:none;
+    }
+    .compare-tag.active{display:block}
+    .compare-tag.before{left:12px}
+    .compare-tag.after{right:12px;color:#fde047}
+
+    /* PLACED FIXTURE */
+    .fixture-node{
+      position:absolute;
+      transform-origin:center center;
+      cursor:move;
+      touch-action:none;
+      user-select:none;
+    }
+    .fixture-node.locked{cursor:default}
+    .fixture-inner{
+      position:relative;width:100%;height:100%;transform-origin:center center;
+    }
+    .fixture-inner img{
+      width:100%;height:auto;display:block;pointer-events:none;
+    }
+    .fixture-inner .fixture-emoji{
+      width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:64px;pointer-events:none;
+    }
+    .fixture-node.selected .fixture-outline{
+      position:absolute;inset:-6px;border:1.5px dashed #38bdf8;border-radius:8px;pointer-events:none;
+      box-shadow:0 0 0 1px rgba(56,189,248,.25);
+    }
+    .fixture-handle{
+      display:none;position:absolute;width:16px;height:16px;border-radius:50%;
+      background:#38bdf8;border:2px solid #060b14;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:5;
+    }
+    .fixture-node.selected:not(.locked) .fixture-handle{display:block}
+    .fixture-handle.resize{right:-12px;bottom:-12px;cursor:nwse-resize}
+    .fixture-handle.rotate{
+      left:50%;top:-26px;transform:translateX(-50%);cursor:grab;background:#fde047;
+    }
+    .fixture-handle.rotate::after{
+      content:"";position:absolute;left:50%;top:100%;width:1.5px;height:12px;background:#fde047;transform:translateX(-50%);
+    }
+
+    /* 3D CANVAS */
+    .stage-3d{
+      position:absolute;inset:0;display:none;
+    }
+    .stage-3d canvas{width:100%;height:100%;display:block}
+    .hud-3d{
+      position:absolute;left:14px;bottom:14px;z-index:6;display:none;gap:6px;flex-wrap:wrap;align-items:center;
+      background:rgba(8,14,26,.85);border:1px solid var(--line);border-radius:12px;padding:7px 10px;backdrop-filter:blur(10px);
+    }
+    .hud-3d.show{display:flex}
+
+    /* RIGHT INSPECTOR */
+    .selected-preview{
+      display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;
+      border:1px solid var(--line);background:var(--panel);margin-bottom:10px;
+    }
+    .selected-preview img,.selected-preview .emoji{
+      width:54px;height:54px;border-radius:9px;object-fit:contain;background:#f8fafc;flex:0 0 auto;display:grid;place-items:center;font-size:26px;padding:3px;
+    }
+    .selected-preview b{display:block;font-size:13px;line-height:1.25}
+    .selected-preview small{color:var(--muted);font-size:11px}
+
+    .ctrl-card{
+      border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:11px;margin-bottom:10px;
+    }
+    .ctrl-card h4{margin:0 0 9px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--cyan);display:flex;align-items:center;justify-content:space-between}
+    .ctrl{margin:9px 0}
+    .ctrl:last-child{margin-bottom:0}
+    .ctrl label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-soft);margin-bottom:4px}
+    .ctrl label b{color:#fff;font-variant-numeric:tabular-nums;font-size:11.5px}
+    .ctrl input[type="range"]{width:100%;accent-color:var(--accent);height:5px}
+    .ctrl select,.ctrl input[type="number"],.ctrl input[type="text"]{
+      width:100%;height:34px;border-radius:8px;border:1px solid var(--line);background:#07101f;color:#fff;padding:0 10px;outline:none;
+    }
+
+    .kelvin-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}
+    .kelvin-btn{
+      border:1px solid var(--line);border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:800;
+      display:flex;flex-direction:column;align-items:center;gap:4px;background:#0a1324;color:var(--text-soft);
+    }
+    .kelvin-btn .swatch{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+    .kelvin-btn.active{border-color:#fff;background:#192946;color:#fff}
+
+    .beam-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:6px}
+    .beam-btn{
+      border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#0a1324;color:var(--text-soft);
+      font-size:11px;font-weight:700;text-align:left;
+    }
+    .beam-btn.active{border-color:var(--accent);background:rgba(245,158,11,.18);color:#fde047}
+
+    .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .btn-row .btn{flex:1 1 auto}
+
+    /* LAYERS & BOQ */
+    .layer-item{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      padding:8px 9px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+      margin-bottom:6px;cursor:pointer;transition:.14s;
+    }
+    .layer-item:hover{border-color:var(--line-hi)}
+    .layer-item.active{border-color:var(--cyan);background:#152642}
+    .layer-item .l-info{min-width:0;flex:1}
+    .layer-item .l-info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .layer-item .l-info small{font-size:10.5px;color:var(--muted)}
+
+    .boq-table{width:100%;border-collapse:collapse;font-size:12px}
+    .boq-table td,.boq-table th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+    .boq-table th{color:var(--muted);font-size:10.5px;text-transform:uppercase}
+    .boq-table .r{text-align:right;font-variant-numeric:tabular-nums}
+
+    /* MODAL */
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(4,8,16,.78);backdrop-filter:blur(5px);
+      display:none;align-items:center;justify-content:center;z-index:100;padding:16px;
+    }
+    .modal-backdrop.show{display:flex}
+    .modal-card{
+      width:min(480px,100%);max-height:90vh;overflow:auto;
+      background:var(--bg-elev);border:1px solid var(--line-hi);border-radius:16px;padding:18px;box-shadow:var(--shadow);
+    }
+    .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .modal-head h3{margin:0;font-size:16px}
+
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translate(-50%,24px);
+      background:#0f1d36;border:1px solid var(--cyan);color:#fff;padding:9px 16px;border-radius:999px;
+      font-size:12.5px;font-weight:700;z-index:120;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow);
+    }
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+
+    .empty-msg{color:var(--muted);font-size:12.5px;line-height:1.55;text-align:center;padding:16px 8px}
+
+    @media(max-width:1100px){
+      .studio{grid-template-columns:270px minmax(0,1fr) 285px}
+      .budget-pill{display:none}
+    }
+    @media(max-width:860px){
+      html,body{overflow:auto;height:auto}
+      .topbar{height:auto;flex-wrap:wrap;padding:10px 12px}
+      .studio{height:auto;grid-template-columns:1fr}
+      .stage-wrap{order:-1;min-height:540px}
+      .sidebar{max-height:460px;border:0;border-top:1px solid var(--line)}
+      .photo-board img.room-img{max-height:440px}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div class="brand-text">
+        <b>VAJRA Lighting Studio <span class="pro-pill">PRO</span></b>
+        <small>Real Photometric Glow · Day/Night Room Preview · 3D &amp; Quotation</small>
+      </div>
+    </div>
+
+    <div class="top-center" role="tablist" aria-label="Design mode">
+      <button class="mode-tab active" data-mode="photo" type="button">📷 Customer Photo</button>
+      <button class="mode-tab" data-mode="3d" type="button">🏠 3D Pro Room</button>
+    </div>
+
+    <div class="top-actions">
+      <div class="budget-pill" title="Estimated product total">
+        <span id="topCount">0 items</span> · <strong id="topBudget">₹0</strong>
+      </div>
+      <button class="btn icon-only" id="undoBtn" type="button" title="Undo (Ctrl+Z)" disabled>↶</button>
+      <button class="btn icon-only" id="redoBtn" type="button" title="Redo (Ctrl+Y)" disabled>↷</button>
+      <button class="btn" id="projectsBtn" type="button" title="Save or load customer designs">💾 Save</button>
+      <button class="btn blue" id="createQuoteBtn" type="button">🧾 Quotation</button>
+      <button class="btn primary" id="exportBtn" type="button">⬇ Download HD</button>
+      <button class="btn" type="button" onclick="location.href='dashboard.html'">Dashboard</button>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- LEFT SIDEBAR: ROOM + SHOWROOM CATALOG -->
+    <aside class="sidebar">
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-left-tab="catalog" type="button">💡 Showroom Catalog</button>
+        <button class="panel-tab" data-left-tab="room" type="button">🖼️ Room &amp; Presets</button>
+      </div>
+
+      <div class="sidebar-scroll" id="leftCatalogPane">
+        <input class="search-box" id="productSearch" placeholder="Search lights, fans, code, brand..." autocomplete="off" />
+        <div class="filter-row">
+          <label class="toggle-pill"><input type="checkbox" id="withPhotosOnly" checked /> Photos only</label>
+          <button class="btn sm" id="addCustomItemBtn" type="button">+ Unlisted Item</button>
+        </div>
+        <div class="cats" id="categoryStrip"></div>
+        <div class="catalog-grid" id="catalogGrid">
+          <div class="empty-msg" style="grid-column:1/-1">Loading Vajra showroom catalog...</div>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll" id="leftRoomPane" style="display:none">
+        <div class="section-head"><span>Customer Room Photo</span></div>
+        <label class="upload-box" id="photoDropZone">
+          <input id="photoInput" type="file" accept="image/*" />
+          <b>📷 Upload / Drop Room Photo</b>
+          <small>Phone photo, architect render, or paste (Ctrl+V)</small>
+        </label>
+
+        <div class="section-head"><span>Instant Demo Rooms (No Photo Needed)</span></div>
+        <div class="sample-rooms">
+          <button class="sample-btn" data-sample="living" type="button">🛋️ Modern Living</button>
+          <button class="sample-btn" data-sample="bedroom" type="button">🛏️ Luxury Bedroom</button>
+          <button class="sample-btn" data-sample="dining" type="button">🍽️ Dining Wall</button>
+          <button class="sample-btn" data-sample="exterior" type="button">🏛️ Exterior Facade</button>
+        </div>
+
+        <div class="section-head"><span>3D Room Presets &amp; Wall Colour</span></div>
+        <div class="ctrl-card">
+          <div class="ctrl">
+            <label>3D Room Style</label>
+            <select id="room3dPreset">
+              <option value="living">Luxury Living Hall</option>
+              <option value="bedroom">Cozy Master Bedroom</option>
+              <option value="dining">Modern Dining Room</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label>Wall Paint Colour <b id="wallColorHex">#2B3648</b></label>
+            <input id="wallColorPicker" type="color" value="#2b3648" style="width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:#07101f;padding:2px;cursor:pointer" />
+          </div>
+          <div class="ctrl">
+            <label>3D Cove Ceiling LED <b id="coveIntensityVal">65%</b></label>
+            <input id="coveIntensity" type="range" min="0" max="100" value="65" />
+          </div>
+        </div>
+
+        <div class="section-head"><span>Export Branding</span></div>
+        <div class="ctrl-card">
+          <label class="toggle-pill"><input type="checkbox" id="exportWatermark" checked /> Add VAJRA LIGHTS Pro header on HD PNG</label>
+          <div style="height:8px"></div>
+          <label class="toggle-pill"><input type="checkbox" id="exportShowEstimate" checked /> Include estimated product total badge</label>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn danger" id="clearDesignBtn" type="button">🗑 Clear Design</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE -->
+    <section class="stage-wrap" id="stageWrap">
+      <div class="stage-toolbar">
+        <div class="tool-group">
+          <button class="scene-chip" data-scene="day" type="button">☀️ Day</button>
+          <button class="scene-chip active" data-scene="evening" type="button">🌆 Evening</button>
+          <button class="scene-chip" data-scene="night" type="button">🌙 Night</button>
+          <div class="ambient-strip" title="Dim the room to see lights glow realistically">
+            <span>Room Light</span>
+            <input id="ambientSlider" type="range" min="15" max="110" value="62" />
+            <b id="ambientVal">62%</b>
+          </div>
+        </div>
+        <div class="tool-group">
+          <button class="btn sm" id="masterPowerBtn" type="button" title="Switch all placed lights ON or OFF">💡 All Lights: ON</button>
+          <button class="btn sm" id="compareBtn" type="button" title="Before vs After split slider">↔ Compare</button>
+          <button class="btn sm green" id="waShareBtn" type="button">💬 WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="stage-viewport" id="stageViewport">
+        <!-- WELCOME SCREEN -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-box">
+            <div class="welcome-glow">💡</div>
+            <h1>Show Customers Their Room Lit Up Before They Buy</h1>
+            <p>Upload any customer room photo (or pick a demo room), tap Vajra lights or fans, dim the room to <b>Evening / Night</b>, and watch realistic <b>Warm / Natural / Cool</b> light beams illuminate their walls &amp; ceilings live.</p>
+            <div class="welcome-actions">
+              <button class="btn primary" id="welcomeUploadBtn" type="button">📷 Upload Customer Photo</button>
+              <button class="btn blue" id="welcome3dBtn" type="button">🏠 Open 3D Pro Room</button>
+            </div>
+            <div class="welcome-samples">
+              <button class="btn sm" data-sample="living" type="button">🛋️ Try Living Room</button>
+              <button class="btn sm" data-sample="bedroom" type="button">🛏️ Try Bedroom</button>
+              <button class="btn sm" data-sample="dining" type="button">🍽️ Try Dining</button>
+              <button class="btn sm" data-sample="exterior" type="button">🏛️ Try Exterior</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHOTO STUDIO -->
+        <div class="photo-stage" id="photoStage">
+          <div class="photo-board" id="photoBoard">
+            <img class="room-img" id="roomImg" alt="Customer room" />
+            <div class="ambient-veil" id="ambientVeil"></div>
+            <canvas class="light-layer" id="lightCanvas"></canvas>
+            <div class="fixtures-layer" id="fixturesLayer"></div>
+            <div class="compare-before-wrap" id="compareBeforeWrap">
+              <img id="compareBeforeImg" alt="Original room" />
+            </div>
+            <div class="compare-tag before" id="compareTagBefore">BEFORE</div>
+            <div class="compare-tag after" id="compareTagAfter">AFTER · VAJRA</div>
+            <div class="compare-divider" id="compareDivider"><div class="compare-knob">↔</div></div>
+          </div>
+        </div>
+
+        <!-- 3D PRO ROOM -->
+        <div class="stage-3d" id="stage3d"></div>
+        <div class="hud-3d" id="hud3d">
+          <button class="btn sm" data-cam="corner" type="button">📐 Corner</button>
+          <button class="btn sm" data-cam="front" type="button">🧱 Front Wall</button>
+          <button class="btn sm" data-cam="ceiling" type="button">⬆️ Ceiling</button>
+          <button class="btn sm" data-cam="wide" type="button">🎥 Wide</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: INSPECTOR + LAYERS/BOQ -->
+    <aside class="sidebar right">
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-right-tab="inspector" type="button">🎛️ Light &amp; Fit</button>
+        <button class="panel-tab" data-right-tab="layers" type="button">📑 Layers &amp; Bill (<span id="layersCount">0</span>)</button>
+      </div>
+
+      <div class="sidebar-scroll" id="rightInspectorPane">
+        <div class="empty-msg" id="emptyInspector">
+          <div style="font-size:34px;margin-bottom:8px">✨</div>
+          <b>Select or place any product</b><br />
+          Tap a light, chandelier, or fan from the left catalog. Drag to position, resize from the corner handle, and tune Kelvin temperature, beam style, and 3D tilt right here.
+        </div>
+        <div id="inspectorControls" style="display:none"></div>
+      </div>
+
+      <div class="sidebar-scroll" id="rightLayersPane" style="display:none">
+        <div class="section-head"><span>Placed Products</span><button class="btn sm" id="addMoreFromLayers" type="button" onclick="switchLeftTab('catalog')">+ Add</button></div>
+        <div id="layersList"><div class="empty-msg">No products placed yet.</div></div>
+
+        <div class="section-head" style="margin-top:16px"><span>Live Estimate Summary</span></div>
+        <div class="ctrl-card" id="boqBox">
+          <div class="empty-msg" style="padding:8px">Place items to see live quantity and price summary.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- CUSTOM UNLISTED ITEM MODAL -->
+  <div class="modal-backdrop" id="customItemModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📷 Add Unlisted Showroom Product</h3>
+        <button class="btn sm" type="button" onclick="closeModal('customItemModal')">✕</button>
+      </div>
+      <div class="ctrl"><label>Product Name *</label><input id="customName" type="text" placeholder="e.g. Crystal Gold Chandelier 6-Light" /></div>
+      <div class="ctrl"><label>Item Code</label><input id="customCode" type="text" placeholder="Optional SKU / Model" /></div>
+      <div class="ctrl">
+        <label>Product Type</label>
+        <select id="customCategory">
+          <option value="Wall Lights">Wall Light (Up/Down Wash)</option>
+          <option value="Ceiling & Chandeliers">Ceiling Light / Chandelier (Halo)</option>
+          <option value="Spot & Downlights">Spot / Downlight / Pendant (Cone)</option>
+          <option value="Ceiling Fans">Ceiling Fan (3D Perspective)</option>
+          <option value="Showpieces & Antiques">Showpiece / Antique (Shadow Only)</option>
+          <option value="Plants & Wall Art">Plant / Wall Art (Shadow Only)</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="ctrl"><label>Selling Price (₹)</label><input id="customPrice" type="number" min="0" value="0" /></div>
+        <div class="ctrl"><label>GST %</label><input id="customGst" type="number" min="0" max="28" value="18" /></div>
+      </div>
+      <label class="upload-box" style="margin:10px 0">
+        <input id="customPhotoInput" type="file" accept="image/*" capture="environment" />
+        <b id="customPhotoLabel">📷 Take or Choose Product Photo</b>
+        <small>Plain light background will be removed automatically</small>
+      </label>
+      <div class="btn-row">
+        <button class="btn" id="customGoogleBtn" type="button">🔎 Find Image Online</button>
+        <button class="btn primary" id="customSaveUseBtn" type="button" disabled>✓ Add &amp; Place</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE / LOAD PROJECTS MODAL -->
+  <div class="modal-backdrop" id="projectsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>💾 Saved Customer Designs</h3>
+        <button class="btn sm" type="button" onclick="closeModal('projectsModal')">✕</button>
+      </div>
+      <div class="ctrl">
+        <label>Customer / Room Name</label>
+        <input id="projectTitleInput" type="text" placeholder="e.g. Rajesh Villa - Living Room" />
+      </div>
+      <button class="btn primary" id="saveCurrentProjectBtn" type="button" style="width:100%;margin-bottom:14px">💾 Save Current Design in Browser</button>
+      <div class="section-head"><span>Previously Saved</span></div>
+      <div id="savedProjectsList"><div class="empty-msg">No saved designs yet.</div></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    const $ = id => document.getElementById(id);
+    const STORAGE_CUSTOM = "vajra-custom-showroom-items";
+    const STORAGE_PROJECTS = "vajra-lighting-studio-pro-projects-v1";
+    const WHATSAPP_NUMBER = "918606808063";
+
+    const KELVIN_PRESETS = [
+      { k: 2700, name: "2700K", label: "Warm Gold", hex: "#ffae52", rgb: [255, 174, 82] },
+      { k: 3000, name: "3000K", label: "Warm White", hex: "#ffc878", rgb: [255, 200, 120] },
+      { k: 4000, name: "4000K", label: "Natural", hex: "#fff0d6", rgb: [255, 240, 214] },
+      { k: 5000, name: "5000K", label: "Daylight", hex: "#f5f9ff", rgb: [245, 249, 255] },
+      { k: 6500, name: "6500K", label: "Cool White", hex: "#cfe5ff", rgb: [207, 229, 255] }
+    ];
+
+    const BEAM_TYPES = [
+      { id: "halo", label: "💡 Halo Glow" },
+      { id: "updown", label: "🔦 Up/Down Wash" },
+      { id: "downlight", label: "⬇️ Downlight Cone" },
+      { id: "linear", label: "✨ Linear / Cove" },
+      { id: "none", label: "🚫 Décor (No Glow)" }
+    ];
+
+    const CATEGORY_NAMES = [
+      "All",
+      "Wall Lights",
+      "Ceiling & Chandeliers",
+      "Spot & Downlights",
+      "Ceiling Fans",
+      "Showpieces & Antiques",
+      "Plants & Wall Art",
+      "Other"
+    ];
+
+    const DEMO_PRODUCTS = [
+      { item_code: "VJ-WALL-01", item_name: "Architectural Up-Down Wall Sconce 12W", department: "Wall Lights", price1: 1450, gst_percent: 18, icon: "🔦", defaultBeam: "updown", defaultKelvin: 3000 },
+      { item_code: "VJ-CHAN-02", item_name: "Royal Gold Ring LED Chandelier 48W", department: "Ceiling & Chandeliers", price1: 8900, gst_percent: 18, icon: "✨", defaultBeam: "halo", defaultKelvin: 3000 },
+      { item_code: "VJ-SPOT-03", item_name: "Deep Anti-Glare COB Spotlight 15W", department: "Spot & Downlights", price1: 780, gst_percent: 18, icon: "💡", defaultBeam: "downlight", defaultKelvin: 4000 },
+      { item_code: "VJ-PEND-04", item_name: "Nordic Glass Pendant Hanging Light", department: "Ceiling & Chandeliers", price1: 2450, gst_percent: 18, icon: "🏮", defaultBeam: "downlight", defaultKelvin: 2700 },
+      { item_code: "VJ-COVE-05", item_name: "Aluminium Profile Linear Strip 24W", department: "Spot & Downlights", price1: 1150, gst_percent: 18, icon: "➖", defaultBeam: "linear", defaultKelvin: 3000 },
+      { item_code: "VJ-FAN-06", item_name: "BLDC Walnut Designer Ceiling Fan 1200mm", department: "Ceiling Fans", price1: 4850, gst_percent: 18, icon: "🌀", defaultBeam: "none", defaultKelvin: 4000 }
+    ];
+
+    // APPLICATION STATE
+    let mode = "photo";
+    let catalog = [];
+    let filteredCatalog = [];
+    let activeCategory = "All";
+    let roomPhotoSrc = "";
+    let ambientLevel = 62; // 15..110 (%)
+    let masterLightsOn = true;
+    let compareEnabled = false;
+    let compareSplit = 50; // %
+    let fixtures = []; // Photo-mode fixture state objects
+    let selectedId = null;
+    let nextFixtureUid = 1;
+    let undoStack = [];
+    let redoStack = [];
+    const cutoutCache = new Map(); // url|tol -> { dataUrl, img }
+
+    // 3D STATE
+    let THREE, OrbitControls, ARButton;
+    let threeLoadPromise = null;
+    let threeReady = false;
+    let scene, camera, renderer, controls, roomGroup, fixture3dGroup, hemiLight, dirLight, coveLight, raycaster, pointerVec;
+    let selected3d = null;
+    let fixtures3d = [];
+
+    function esc(v){
+      return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+    function money(v){
+      const n = Math.round(Number(v || 0));
+      return "₹" + n.toLocaleString("en-IN");
+    }
+    let toastTimer = null;
+    function showToast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    window.closeModal = id => $(id)?.classList.remove("show");
+    window.switchLeftTab = tab => {
+      document.querySelectorAll("[data-left-tab]").forEach(b => b.classList.toggle("active", b.dataset.leftTab === tab));
+      $("leftCatalogPane").style.display = tab === "catalog" ? "block" : "none";
+      $("leftRoomPane").style.display = tab === "room" ? "block" : "none";
+    };
+    function switchRightTab(tab){
+      document.querySelectorAll("[data-right-tab]").forEach(b => b.classList.toggle("active", b.dataset.rightTab === tab));
+      $("rightInspectorPane").style.display = tab === "inspector" ? "block" : "none";
+      $("rightLayersPane").style.display = tab === "layers" ? "block" : "none";
+    }
+
+    // PRODUCT CLASSIFICATION & SMART BEAM DEFAULTS
+    function productText(p){
+      return `${p.department || ""} ${p.category || ""} ${p.item_code || ""} ${p.item_name || ""} ${p.description || ""}`.toLowerCase();
+    }
+    function isCeilingFan(p){
+      const s = productText(p);
+      return /ceiling\s*fan|\bc\s*\/\s*f\b|bldc[^a-z]*(?:c\s*\/\s*f|fan)|\bfan\b/.test(s)
+        || (String(p.hsn_code || "") === "8414" && /\b(?:600|900|1200|1400)\s*mm\b/.test(s));
+    }
+    function classifyProduct(p){
+      const s = productText(p);
+      if(isCeilingFan(p)) return "Ceiling Fans";
+      if(/wall\s*light|sconce|up.?down|gate\s*light|mirror\s*light|picture\s*light|bulkhead|foot\s*light/.test(s)) return "Wall Lights";
+      if(/chandelier|pendant|hanging|jhumar|ceiling\s*decor|fancy\s*light|ring\s*light|ceiling\s*light/.test(s)) return "Ceiling & Chandeliers";
+      if(/spot|cob|downlight|panel|profile|strip|batten|tube|track|flood|led\s*bulb|cylinder/.test(s)) return "Spot & Downlights";
+      if(/antique|antic|show.?piece|figurine|statue|sculpture|vase|clock/.test(s)) return "Showpieces & Antiques";
+      if(/plant|flower|grass|bonsai|scenery|painting|wall\s*art|frame/.test(s)) return "Plants & Wall Art";
+      return "Other";
+    }
+    function inferDefaultBeam(p){
+      if(p.defaultBeam) return p.defaultBeam;
+      const cat = p.category || classifyProduct(p);
+      const s = productText(p);
+      if(cat === "Ceiling Fans" || cat === "Showpieces & Antiques" || cat === "Plants & Wall Art") return "none";
+      if(/profile|strip|linear|batten|tube|cove/.test(s)) return "linear";
+      if(cat === "Wall Lights") return "updown";
+      if(cat === "Spot & Downlights" || /pendant|hanging|downlight|cob|spot/.test(s)) return "downlight";
+      if(cat === "Ceiling & Chandeliers" || /light|lamp|led|bulb/.test(s)) return "halo";
+      return "none";
+    }
+    function optimizeCatalogUrl(url, width = 800){
+      if(!url) return "";
+      if(url.includes("res.cloudinary.com") && url.includes("/upload/")){
+        return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
+      }
+      return url;
+    }
+
+    // PROCEDURAL ARCHITECTURAL DEMO ROOM GENERATOR (Works offline, looks sleek!)
+    function generateDemoRoomDataUrl(kind){
+      const c = document.createElement("canvas");
+      c.width = 1600;
+      c.height = 1000;
+      const ctx = c.getContext("2d");
+
+      const palettes = {
+        living:   { wallTop:"#d6d0c4", wallBot:"#b8afa0", side:"#9e9586", ceil:"#ebe7df", floorTop:"#7c5c43", floorBot:"#4a3525", accent:"#2c3a4f" },
+        bedroom:  { wallTop:"#cfc9c2", wallBot:"#a8a098", side:"#8e867f", ceil:"#e8e4de", floorTop:"#6b4e38", floorBot:"#3d2a1c", accent:"#3a3240" },
+        dining:   { wallTop:"#d9d4cb", wallBot:"#bcb5a8", side:"#a49c8e", ceil:"#efece6", floorTop:"#82634a", floorBot:"#513b29", accent:"#273b36" },
+        exterior: { wallTop:"#9aa5b1", wallBot:"#6d7885", side:"#545f6b", ceil:"#2c3c54", floorTop:"#595d62", floorBot:"#35383c", accent:"#3b4654" }
+      };
+      const pal = palettes[kind] || palettes.living;
+
+      if(kind === "exterior"){
+        // Sky
+        const sky = ctx.createLinearGradient(0, 0, 0, 560);
+        sky.addColorStop(0, "#1e3a5f");
+        sky.addColorStop(1, "#6b8fb5");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 1600, 1000);
+
+        // Modern House Elevation
+        ctx.fillStyle = "#d9d5ce";
+        ctx.fillRect(190, 170, 1220, 620);
+        // Upper textured grey facade
+        ctx.fillStyle = "#5c6672";
+        ctx.fillRect(190, 170, 520, 320);
+        // Stone cladding columns
+        ctx.fillStyle = "#7a736a";
+        ctx.fillRect(190, 490, 130, 300);
+        ctx.fillRect(1280, 490, 130, 300);
+        // Roof overhang / soffit
+        ctx.fillStyle = "#2b3038";
+        ctx.fillRect(140, 145, 1320, 36);
+        ctx.fillStyle = "#40372e";
+        ctx.fillRect(170, 475, 1260, 26);
+        // Glass windows
+        const drawWindow = (x, y, w, h) => {
+          ctx.fillStyle = "#1c2838";
+          ctx.fillRect(x, y, w, h);
+          const wg = ctx.createLinearGradient(x, y, x + w, y + h);
+          wg.addColorStop(0, "rgba(255,214,153,.28)");
+          wg.addColorStop(1, "rgba(56,189,248,.12)");
+          ctx.fillStyle = wg;
+          ctx.fillRect(x + 8, y + 8, w - 16, h - 16);
+          ctx.strokeStyle = "#111827";
+          ctx.lineWidth = 6;
+          ctx.strokeRect(x, y, w, h);
+        };
+        drawWindow(260, 225, 360, 200);
+        drawWindow(830, 225, 480, 200);
+        drawWindow(440, 535, 340, 255);
+        // Teak main door
+        ctx.fillStyle = "#6e472b";
+        ctx.fillRect(920, 535, 190, 255);
+        ctx.strokeStyle = "#3e2514";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(920, 535, 190, 255);
+        // Courtyard / Driveway
+        const grd = ctx.createLinearGradient(0, 790, 0, 1000);
+        grd.addColorStop(0, "#757a80");
+        grd.addColorStop(1, "#3f444a");
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 790, 1600, 210);
+        // Garden bushes
+        ctx.fillStyle = "#2d4f32";
+        for(let i = 0; i < 6; i++){
+          ctx.beginPath();
+          ctx.arc(100 + i * 55, 790, 48, Math.PI, 0);
+          ctx.fill();
+        }
+        return c.toDataURL("image/jpeg", 0.92);
+      }
+
+      // INTERIOR PERSPECTIVE ROOM (Ceiling, Back Wall, Left/Right Side Walls, Wood Floor)
+      const bx1 = 220, by1 = 175, bx2 = 1380, by2 = 745;
+
+      // Ceiling
+      const cg = ctx.createLinearGradient(0, 0, 0, by1);
+      cg.addColorStop(0, "#f3f0ea");
+      cg.addColorStop(1, pal.ceil);
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(1600, 0); ctx.lineTo(bx2, by1); ctx.lineTo(bx1, by1);
+      ctx.closePath(); ctx.fill();
+
+      // Recessed False Ceiling Tray
+      ctx.fillStyle = "#dfd9ce";
+      ctx.beginPath();
+      ctx.moveTo(260, 32); ctx.lineTo(1340, 32); ctx.lineTo(1250, 138); ctx.lineTo(350, 138);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.14)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Left Wall
+      const lg = ctx.createLinearGradient(0, 0, bx1, 0);
+      lg.addColorStop(0, "#8f877b");
+      lg.addColorStop(1, pal.side);
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(bx1, by1); ctx.lineTo(bx1, by2); ctx.lineTo(0, 1000);
+      ctx.closePath(); ctx.fill();
+
+      // Right Wall
+      const rg = ctx.createLinearGradient(1600, 0, bx2, 0);
+      rg.addColorStop(0, "#8b8377");
+      rg.addColorStop(1, pal.side);
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(1600, 0); ctx.lineTo(bx2, by1); ctx.lineTo(bx2, by2); ctx.lineTo(1600, 1000);
+      ctx.closePath(); ctx.fill();
+
+      // Back Wall
+      const wg = ctx.createLinearGradient(0, by1, 0, by2);
+      wg.addColorStop(0, pal.wallTop);
+      wg.addColorStop(1, pal.wallBot);
+      ctx.fillStyle = wg;
+      ctx.fillRect(bx1, by1, bx2 - bx1, by2 - by1);
+
+      // Subtle Architectural Fluted Wood / Accent Panel on Back Wall
+      ctx.fillStyle = "rgba(0,0,0,.04)";
+      ctx.fillRect(bx1 + 90, by1 + 30, bx2 - bx1 - 180, by2 - by1 - 60);
+      ctx.strokeStyle = "rgba(0,0,0,.08)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx1 + 90, by1 + 30, bx2 - bx1 - 180, by2 - by1 - 60);
+
+      // Floor
+      const fg = ctx.createLinearGradient(0, by2, 0, 1000);
+      fg.addColorStop(0, pal.floorTop);
+      fg.addColorStop(1, pal.floorBot);
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(bx1, by2); ctx.lineTo(bx2, by2); ctx.lineTo(1600, 1000); ctx.lineTo(0, 1000);
+      ctx.closePath(); ctx.fill();
+
+      // Wood floor planks
+      ctx.strokeStyle = "rgba(0,0,0,.15)";
+      ctx.lineWidth = 1.5;
+      for(let i = 1; i <= 9; i++){
+        const t = i / 10;
+        const y = by2 + t * (1000 - by2);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1600, y); ctx.stroke();
+      }
+      // Skirting baseboard
+      ctx.fillStyle = "#e6e2da";
+      ctx.fillRect(bx1, by2 - 14, bx2 - bx1, 14);
+
+      // Furniture by Room Type
+      if(kind === "living"){
+        // Rug
+        ctx.fillStyle = "#cfc6b6";
+        ctx.beginPath();
+        ctx.moveTo(410, 795); ctx.lineTo(1190, 795); ctx.lineTo(1320, 955); ctx.lineTo(280, 955);
+        ctx.closePath(); ctx.fill();
+        // Modern Sofa
+        ctx.fillStyle = "#39485c";
+        ctx.beginPath(); ctx.roundRect(450, 565, 700, 185, 16); ctx.fill();
+        ctx.fillStyle = "#485b73";
+        ctx.beginPath(); ctx.roundRect(470, 625, 660, 115, 12); ctx.fill();
+        // Cushions
+        ctx.fillStyle = "#d99b52";
+        ctx.beginPath(); ctx.roundRect(500, 595, 76, 68, 12); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(1024, 595, 76, 68, 12); ctx.fill();
+        // Coffee Table
+        ctx.fillStyle = "#5c3f2b";
+        ctx.beginPath(); ctx.roundRect(610, 785, 380, 44, 10); ctx.fill();
+        ctx.fillStyle = "#2b1d14";
+        ctx.fillRect(640, 829, 14, 48); ctx.fillRect(946, 829, 14, 48);
+      } else if(kind === "bedroom"){
+        // Upholstered Headboard
+        ctx.fillStyle = "#4a4252";
+        ctx.beginPath(); ctx.roundRect(470, 470, 660, 275, 16); ctx.fill();
+        // Bed + Duvet
+        ctx.fillStyle = "#ebe8e1";
+        ctx.beginPath(); ctx.roundRect(450, 640, 700, 210, 18); ctx.fill();
+        ctx.fillStyle = "#8a7a6d";
+        ctx.beginPath(); ctx.roundRect(450, 735, 700, 115, 14); ctx.fill();
+        // Pillows
+        ctx.fillStyle = "#f7f5f0";
+        ctx.beginPath(); ctx.roundRect(520, 580, 240, 80, 18); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(840, 580, 240, 80, 18); ctx.fill();
+        // Side Tables
+        ctx.fillStyle = "#5b3f2b";
+        ctx.fillRect(320, 645, 115, 105);
+        ctx.fillRect(1165, 645, 115, 105);
+      } else if(kind === "dining"){
+        // Console sideboard
+        ctx.fillStyle = "#5c402c";
+        ctx.beginPath(); ctx.roundRect(480, 585, 640, 160, 8); ctx.fill();
+        // Dining Table in foreground
+        ctx.fillStyle = "#724e35";
+        ctx.beginPath(); ctx.roundRect(430, 765, 740, 56, 12); ctx.fill();
+        ctx.fillStyle = "#2b1d14";
+        ctx.fillRect(490, 821, 22, 110); ctx.fillRect(1088, 821, 22, 110);
+      }
+
+      // Corner ambient shadows for architectural depth
+      const vig = ctx.createRadialGradient(800, 480, 320, 800, 480, 960);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,.22)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, 1600, 1000);
+
+      return c.toDataURL("image/jpeg", 0.92);
+    }
+
+    // SMART BACKGROUND CUTOUT ENGINE (With soft feathered alpha edges)
+    function loadImageCORS(url){
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        const timer = setTimeout(() => reject(new Error("Image load timeout")), 10000);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); reject(new Error("Image load error")); };
+        img.src = url;
+      });
+    }
+
+    async function getCutoutImage(srcUrl, enabled = true, tolerance = 48){
+      if(!srcUrl) return null;
+      const key = `${srcUrl}|${enabled ? 1 : 0}|${tolerance}`;
+      if(cutoutCache.has(key)) return cutoutCache.get(key);
+
+      try{
+        const loadUrl = srcUrl.startsWith("data:") ? srcUrl : optimizeCatalogUrl(srcUrl, 900);
+        const img = await loadImageCORS(loadUrl);
+        if(!enabled){
+          const res = { dataUrl: loadUrl, img, cutoutOk: false };
+          cutoutCache.set(key, res);
+          return res;
+        }
+
+        const maxDim = 900;
+        const ratio = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const w = Math.max(1, Math.round((img.naturalWidth || 1) * ratio));
+        const h = Math.max(1, Math.round((img.naturalHeight || 1) * ratio));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        // If already mostly transparent around edges, keep as-is
+        const samplePts = [[0,0],[w-1,0],[0,h-1],[w-1,h-1],[Math.floor(w/2),0],[0,Math.floor(h/2)]];
+        const transparentEdges = samplePts.filter(([x,y]) => d[(y * w + x) * 4 + 3] < 20).length;
+        if(transparentEdges >= 4){
+          const dataUrl = canvas.toDataURL("image/png");
+          const outImg = await loadImageCORS(dataUrl);
+          const res = { dataUrl, img: outImg, cutoutOk: true };
+          cutoutCache.set(key, res);
+          return res;
+        }
+
+        // Compute corner background colour
+        let br = 0, bg = 0, bb = 0, cnt = 0;
+        for(const [x,y] of samplePts){
+          const q = (y * w + x) * 4;
+          if(d[q+3] > 200){ br += d[q]; bg += d[q+1]; bb += d[q+2]; cnt++; }
+        }
+        if(cnt > 0){ br /= cnt; bg /= cnt; bb /= cnt; }
+
+        const total = w * h;
+        const seen = new Uint8Array(total);
+        const mask = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let head = 0, tail = 0;
+        const tol = Math.max(10, Number(tolerance) || 48);
+
+        const isBg = idx => {
+          const q = idx * 4;
+          if(d[q+3] < 25) return true;
+          const dist = Math.hypot(d[q] - br, d[q+1] - bg, d[q+2] - bb);
+          return dist < tol;
+        };
+
+        const enqueue = idx => {
+          if(idx >= 0 && idx < total && !seen[idx] && isBg(idx)){
+            seen[idx] = 1;
+            queue[tail++] = idx;
+          }
+        };
+
+        for(let x = 0; x < w; x++){ enqueue(x); enqueue((h - 1) * w + x); }
+        for(let y = 0; y < h; y++){ enqueue(y * w); enqueue(y * w + (w - 1)); }
+
+        while(head < tail){
+          const idx = queue[head++];
+          mask[idx] = 1;
+          const x = idx % w;
+          if(x > 0) enqueue(idx - 1);
+          if(x < w - 1) enqueue(idx + 1);
+          if(idx >= w) enqueue(idx - w);
+          if(idx < total - w) enqueue(idx + w);
+        }
+
+        // Apply alpha removal + 1px soft feathering along boundary
+        for(let i = 0; i < total; i++){
+          const q = i * 4;
+          if(mask[i]){
+            d[q+3] = 0;
+          } else {
+            const x = i % w;
+            const adjBg =
+              (x > 0 && mask[i - 1]) ||
+              (x < w - 1 && mask[i + 1]) ||
+              (i >= w && mask[i - w]) ||
+              (i < total - w && mask[i + w]);
+            if(adjBg){
+              const dist = Math.hypot(d[q] - br, d[q+1] - bg, d[q+2] - bb);
+              if(dist < tol * 1.45){
+                d[q+3] = Math.round(d[q+3] * Math.min(1, Math.max(0.18, (dist - tol * 0.7) / (tol * 0.75))));
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+
+        // Trim excessive transparent margins so resize handles hug the fixture tightly
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        for(let y = 0; y < h; y++){
+          for(let x = 0; x < w; x++){
+            if(d[(y * w + x) * 4 + 3] > 20){
+              if(x < minX) minX = x;
+              if(x > maxX) maxX = x;
+              if(y < minY) minY = y;
+              if(y > maxY) maxY = y;
+            }
+          }
+        }
+        let finalCanvas = canvas;
+        if(maxX > minX + 10 && maxY > minY + 10){
+          const pad = 6;
+          const cx = Math.max(0, minX - pad);
+          const cy = Math.max(0, minY - pad);
+          const cw = Math.min(w - cx, (maxX - minX) + pad * 2);
+          const ch = Math.min(h - cy, (maxY - minY) + pad * 2);
+          finalCanvas = document.createElement("canvas");
+          finalCanvas.width = cw;
+          finalCanvas.height = ch;
+          finalCanvas.getContext("2d").drawImage(canvas, cx, cy, cw, ch, 0, 0, cw, ch);
+        }
+
+        const dataUrl = finalCanvas.toDataURL("image/png");
+        const outImg = await loadImageCORS(dataUrl);
+        const res = { dataUrl, img: outImg, cutoutOk: true };
+        cutoutCache.set(key, res);
+        return res;
+      }catch(err){
+        console.warn("Cutout fallback to raw image:", err);
+        return { dataUrl: srcUrl, img: null, cutoutOk: false };
+      }
+    }
+
+    // UNDO / REDO SNAPSHOTS (Photo Mode)
+    function pushHistory(){
+      const snap = JSON.stringify({ fixtures, ambientLevel, masterLightsOn });
+      if(undoStack.length && undoStack[undoStack.length - 1] === snap) return;
+      undoStack.push(snap);
+      if(undoStack.length > 40) undoStack.shift();
+      redoStack = [];
+      syncHistoryButtons();
+    }
+    function syncHistoryButtons(){
+      $("undoBtn").disabled = undoStack.length <= 1;
+      $("redoBtn").disabled = redoStack.length === 0;
+    }
+    function restoreSnapshot(snapJson){
+      const snap = JSON.parse(snapJson);
+      fixtures = snap.fixtures || [];
+      ambientLevel = snap.ambientLevel ?? 62;
+      masterLightsOn = snap.masterLightsOn ?? true;
+      $("ambientSlider").value = ambientLevel;
+      $("ambientVal").textContent = ambientLevel + "%";
+      $("masterPowerBtn").textContent = masterLightsOn ? "💡 All Lights: ON" : "💡 All Lights: OFF";
+      if(selectedId && !fixtures.some(f => f.uid === selectedId)) selectedId = null;
+      renderPhotoStage();
+      renderInspector();
+      renderLayersAndBoq();
+    }
+
+    // LOAD CATALOG FROM SUPABASE + LOCAL CUSTOM ITEMS
+    async function loadCatalog(){
+      let custom = [];
+      try{ custom = JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || "[]"); }catch(_){}
+      const demos = DEMO_PRODUCTS.map(x => ({ ...x, category: classifyProduct(x) }));
+      const customCodes = new Set(custom.map(x => String(x.item_code || "").toUpperCase()));
+      catalog = [...custom.map(x => ({ ...x, category: classifyProduct(x) })), ...demos];
+      renderCategories();
+      renderCatalog();
+
+      if(!window.neonClient) return;
+      try{
+        let from = 0;
+        const size = 1000;
+        const remote = [];
+        while(from < 15000){
+          const { data, error } = await window.neonClient
+            .from("stock_items")
+            .select("*")
+            .order("item_name", { ascending: true })
+            .range(from, from + size - 1);
+          if(error) throw error;
+          const batch = (data || []).map(x => ({
+            ...x,
+            image: x.product_image_url || x.image_url || "",
+            category: classifyProduct(x)
+          }));
+          remote.push(...batch);
+          const mergedRemote = remote.filter(x => !customCodes.has(String(x.item_code || "").toUpperCase()));
+          mergedRemote.sort((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)));
+          catalog = [...custom.map(x => ({ ...x, category: classifyProduct(x) })), ...mergedRemote, ...demos];
+          renderCatalog();
+          if(batch.length < size) break;
+          from += size;
+        }
+      }catch(err){
+        console.warn("Neon catalog load failed, using demo/local catalog:", err);
+      }
+    }
+
+    function renderCategories(){
+      $("categoryStrip").innerHTML = CATEGORY_NAMES.map(cat =>
+        `<button class="cat-chip ${cat === activeCategory ? "active" : ""}" data-cat="${esc(cat)}" type="button">${esc(cat)}</button>`
+      ).join("");
+      $("categoryStrip").querySelectorAll(".cat-chip").forEach(btn => {
+        btn.onclick = () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderCatalog();
+        };
+      });
+    }
+
+    function renderCatalog(){
+      const q = ($("productSearch").value || "").trim().toLowerCase();
+      const photosOnly = $("withPhotosOnly").checked;
+      filteredCatalog = catalog.filter(p => {
+        if(activeCategory !== "All" && p.category !== activeCategory) return false;
+        if(photosOnly && !p.image && !p.icon) return false;
+        if(q && !`${p.item_code || ""} ${p.item_name || ""} ${p.department || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = $("catalogGrid");
+      if(!filteredCatalog.length){
+        grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1">No matching items.<br><small>Uncheck “Photos only” or click “+ Unlisted Item”.</small></div>`;
+        return;
+      }
+      grid.innerHTML = filteredCatalog.slice(0, 120).map((p, idx) => `
+        <article class="prod-card" data-idx="${idx}" title="Click to place in room">
+          <div class="prod-thumb">
+            ${p.image ? `<img src="${esc(optimizeCatalogUrl(p.image, 320))}" loading="lazy" alt="${esc(p.item_name)}" />` : `<div class="emoji">${p.icon || "💡"}</div>`}
+            ${Number(p.price1 || 0) > 0 ? `<span class="prod-badge">${money(p.price1)}</span>` : ""}
+          </div>
+          <div class="prod-meta">
+            <b>${esc(p.item_name || p.item_code)}</b>
+            <small>${esc(p.item_code || p.category)}</small>
+          </div>
+        </article>
+      `).join("");
+      grid.querySelectorAll(".prod-card").forEach(el => {
+        el.onclick = () => placeProduct(filteredCatalog[Number(el.dataset.idx)]);
+      });
+    }
+
+    // ROOM LOADING & MODE SWITCHING
+    function setMode(nextMode){
+      mode = nextMode;
+      document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      $("compareBtn").style.display = mode === "photo" ? "inline-flex" : "none";
+      if(mode === "3d"){
+        $("welcomeScreen").style.display = "none";
+        $("photoStage").style.display = "none";
+        $("stage3d").style.display = "block";
+        $("hud3d").classList.add("show");
+        init3d();
+      } else {
+        $("stage3d").style.display = "none";
+        $("hud3d").classList.remove("show");
+        if(roomPhotoSrc){
+          $("welcomeScreen").style.display = "none";
+          $("photoStage").style.display = "flex";
+          requestAnimationFrame(() => renderPhotoStage());
+        } else {
+          $("welcomeScreen").style.display = "flex";
+          $("photoStage").style.display = "none";
+        }
+      }
+      renderInspector();
+      renderLayersAndBoq();
+    }
+
+    function loadRoomSource(dataUrl, label = "Customer room loaded"){
+      roomPhotoSrc = dataUrl;
+      $("roomImg").onload = () => {
+        $("welcomeScreen").style.display = "none";
+        $("photoStage").style.display = "flex";
+        $("compareBeforeImg").src = dataUrl;
+        setMode("photo");
+        renderPhotoStage();
+        showToast(label);
+      };
+      $("roomImg").src = dataUrl;
+    }
+
+    function loadPhotoFile(file){
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = e => loadRoomSource(String(e.target.result || ""), "Room photo ready — click any light to place");
+      reader.readAsDataURL(file);
+    }
+
+    // PLACE PRODUCT (PHOTO OR 3D)
+    async function placeProduct(product){
+      if(!product) return;
+      if(mode === "3d"){
+        await add3dFixture(product);
+        return;
+      }
+      if(!roomPhotoSrc){
+        loadRoomSource(generateDemoRoomDataUrl("living"), "Demo Living Room loaded — upload your photo anytime");
+      }
+
+      const beam = inferDefaultBeam(product);
+      const fan = isCeilingFan(product);
+      const wall = product.category === "Wall Lights";
+      const ceiling = product.category === "Ceiling & Chandeliers" || product.category === "Spot & Downlights";
+
+      const uid = "fx-" + (nextFixtureUid++);
+      const offset = (fixtures.length % 5) * 4;
+      const item = {
+        uid,
+        item_code: product.item_code || "",
+        item_name: product.item_name || "Showroom Light",
+        category: product.category || classifyProduct(product),
+        price1: Number(product.price1 || 0),
+        gst_percent: Number(product.gst_percent || 18),
+        image: product.image || "",
+        icon: product.icon || "💡",
+        xPct: Math.min(82, Math.max(18, 36 + offset * 2.5)),
+        yPct: fan ? 16 : ceiling ? 20 : wall ? 40 : 62,
+        widthPct: fan ? 24 : ceiling ? 16 : wall ? 11 : 15,
+        rotate: 0,
+        tiltX: fan ? 54 : 0,
+        yawY: 0,
+        flipX: false,
+        opacity: 100,
+        shadow: 55,
+        cutout: true,
+        cutoutTolerance: 48,
+        locked: false,
+        lightOn: beam !== "none",
+        beamType: beam,
+        kelvin: product.defaultKelvin || (beam === "updown" || beam === "halo" ? 3000 : 4000),
+        intensity: beam === "none" ? 0 : 88,
+        spread: beam === "updown" ? 130 : beam === "halo" ? 140 : 120
+      };
+
+      fixtures.push(item);
+      selectedId = uid;
+      pushHistory();
+      renderPhotoStage();
+      renderInspector();
+      renderLayersAndBoq();
+
+      if(item.image){
+        await getCutoutImage(item.image, item.cutout, item.cutoutTolerance);
+        renderPhotoStage();
+      }
+    }
+
+    // PHOTOMETRIC LIGHT COMPOSITOR (Draws realistic Kelvin beams & wall washes!)
+    function kelvinToRgb(k){
+      const match = KELVIN_PRESETS.find(p => p.k === Number(k));
+      return match ? match.rgb : [255, 210, 140];
+    }
+
+    function drawLightBeams(ctx, W, H, list){
+      ctx.clearRect(0, 0, W, H);
+      if(!masterLightsOn) return;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      const nightBoost = 1 + Math.max(0, (75 - ambientLevel) / 75) * 0.75;
+
+      for(const fx of list){
+        if(!fx.lightOn || fx.beamType === "none" || fx.intensity <= 0) continue;
+        const cx = (fx.xPct / 100) * W;
+        const cy = (fx.yPct / 100) * H;
+        const baseR = Math.max(40, (fx.widthPct / 100) * W * (fx.spread / 100));
+        const [r, g, b] = kelvinToRgb(fx.kelvin);
+        const alpha = Math.min(0.95, (fx.intensity / 100) * 0.62 * nightBoost);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((fx.rotate || 0) * Math.PI / 180);
+
+        if(fx.beamType === "halo"){
+          // Soft luxury chandelier / ambient bloom
+          const outer = ctx.createRadialGradient(0, 0, baseR * 0.04, 0, 0, baseR * 1.85);
+          outer.addColorStop(0, `rgba(255,252,240,${Math.min(1, alpha * 1.15)})`);
+          outer.addColorStop(0.22, `rgba(${r},${g},${b},${alpha * 0.85})`);
+          outer.addColorStop(0.58, `rgba(${r},${g},${b},${alpha * 0.32})`);
+          outer.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = outer;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 1.85, 0, Math.PI * 2);
+          ctx.fill();
+        } else if(fx.beamType === "updown"){
+          // Parabolic architectural Up & Down Wall Wash
+          const coneLen = baseR * 2.15;
+          const coneWide = baseR * 0.92;
+          for(const dir of [-1, 1]){
+            ctx.save();
+            ctx.scale(1, dir);
+            const gCone = ctx.createRadialGradient(0, baseR * 0.08, 4, 0, coneLen * 0.38, coneLen);
+            gCone.addColorStop(0, `rgba(255,250,235,${Math.min(1, alpha * 1.1)})`);
+            gCone.addColorStop(0.28, `rgba(${r},${g},${b},${alpha * 0.78})`);
+            gCone.addColorStop(0.68, `rgba(${r},${g},${b},${alpha * 0.24})`);
+            gCone.addColorStop(1, `rgba(${r},${g},${b},0)`);
+            ctx.fillStyle = gCone;
+            ctx.beginPath();
+            ctx.moveTo(-baseR * 0.14, 0);
+            ctx.quadraticCurveTo(-coneWide * 0.85, coneLen * 0.55, -coneWide, coneLen);
+            ctx.lineTo(coneWide, coneLen);
+            ctx.quadraticCurveTo(coneWide * 0.85, coneLen * 0.55, baseR * 0.14, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          // Core hot glow
+          const core = ctx.createRadialGradient(0, 0, 2, 0, 0, baseR * 0.55);
+          core.addColorStop(0, `rgba(255,252,240,${Math.min(1, alpha * 0.85)})`);
+          core.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = core;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        } else if(fx.beamType === "downlight"){
+          // Focused Spotlight / Pendant Downward Beam
+          const coneLen = baseR * 2.8;
+          const coneWide = baseR * 1.25;
+          const gCone = ctx.createLinearGradient(0, 0, 0, coneLen);
+          gCone.addColorStop(0, `rgba(255,252,242,${Math.min(1, alpha * 1.1)})`);
+          gCone.addColorStop(0.25, `rgba(${r},${g},${b},${alpha * 0.65})`);
+          gCone.addColorStop(0.7, `rgba(${r},${g},${b},${alpha * 0.2})`);
+          gCone.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = gCone;
+          ctx.beginPath();
+          ctx.moveTo(-baseR * 0.22, 0);
+          ctx.lineTo(-coneWide, coneLen);
+          ctx.lineTo(coneWide, coneLen);
+          ctx.lineTo(baseR * 0.22, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Bright bulb source
+          const src = ctx.createRadialGradient(0, 4, 2, 0, 4, baseR * 0.65);
+          src.addColorStop(0, `rgba(255,255,248,${Math.min(1, alpha * 1.1)})`);
+          src.addColorStop(0.4, `rgba(${r},${g},${b},${alpha * 0.5})`);
+          src.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = src;
+          ctx.beginPath();
+          ctx.arc(0, 4, baseR * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        } else if(fx.beamType === "linear"){
+          // Wide Cove / Profile Linear Glow
+          ctx.save();
+          ctx.scale(2.1, 0.55);
+          const lg = ctx.createRadialGradient(0, 0, baseR * 0.05, 0, 0, baseR * 1.3);
+          lg.addColorStop(0, `rgba(255,252,245,${Math.min(1, alpha * 1.15)})`);
+          lg.addColorStop(0.35, `rgba(${r},${g},${b},${alpha * 0.72})`);
+          lg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseR * 1.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function updateAmbientVisuals(){
+      const veil = $("ambientVeil");
+      const img = $("roomImg");
+      if(ambientLevel < 100){
+        const darkness = ((100 - ambientLevel) / 100) * 0.78;
+        const coolTint = ambientLevel < 50 ? "rgba(6,13,28," : "rgba(10,14,24,";
+        veil.style.background = `${coolTint}${darkness.toFixed(3)})`;
+        img.style.filter = `brightness(${Math.max(0.32, ambientLevel / 100)}) contrast(${1 + (100 - ambientLevel) * 0.002})`;
+      } else {
+        veil.style.background = "transparent";
+        img.style.filter = `brightness(${ambientLevel / 100})`;
+      }
+
+      // Sync 3D lighting too
+      if(threeReady && hemiLight && dirLight){
+        const t = Math.max(0.08, ambientLevel / 100);
+        hemiLight.intensity = 0.25 + t * 1.25;
+        dirLight.intensity = 0.15 + t * 1.65;
+        if(scene){
+          const bgVal = Math.round(6 + t * 18);
+          scene.background = new THREE.Color(`rgb(${bgVal},${bgVal + 6},${bgVal + 16})`);
+        }
+      }
+    }
+
+    function renderLightCanvas(){
+      const board = $("photoBoard");
+      const canvas = $("lightCanvas");
+      if(!board || !canvas) return;
+      const w = Math.max(1, Math.round(board.clientWidth));
+      const h = Math.max(1, Math.round(board.clientHeight));
+      if(canvas.width !== w || canvas.height !== h){
+        canvas.width = w;
+        canvas.height = h;
+      }
+      drawLightBeams(canvas.getContext("2d"), w, h, fixtures);
+    }
+
+    function renderPhotoStage(){
+      updateAmbientVisuals();
+      const layer = $("fixturesLayer");
+      layer.innerHTML = "";
+
+      for(const fx of fixtures){
+        const node = document.createElement("div");
+        node.className = "fixture-node" + (fx.uid === selectedId ? " selected" : "") + (fx.locked ? " locked" : "");
+        node.dataset.uid = fx.uid;
+        node.style.left = fx.xPct + "%";
+        node.style.top = fx.yPct + "%";
+        node.style.width = fx.widthPct + "%";
+        node.style.transform = "translate(-50%,-50%)";
+        node.style.opacity = String((fx.opacity ?? 100) / 100);
+
+        const inner = document.createElement("div");
+        inner.className = "fixture-inner";
+        const flip = fx.flipX ? -1 : 1;
+        inner.style.transform = `perspective(700px) rotateX(${fx.tiltX || 0}deg) rotateY(${fx.yawY || 0}deg) rotateZ(${fx.rotate || 0}deg) scaleX(${flip})`;
+
+        const shadowAlpha = ((fx.shadow ?? 55) / 100) * 0.72;
+        const glowFilter = (masterLightsOn && fx.lightOn && fx.beamType !== "none")
+          ? `brightness(${1 + (fx.intensity / 100) * 0.25})`
+          : "";
+        inner.style.filter = `drop-shadow(0 10px 14px rgba(0,0,0,${shadowAlpha.toFixed(2)})) ${glowFilter}`.trim();
+
+        if(fx.image){
+          const cached = cutoutCache.get(`${fx.image}|${fx.cutout ? 1 : 0}|${fx.cutoutTolerance || 48}`);
+          const img = document.createElement("img");
+          img.src = cached?.dataUrl || optimizeCatalogUrl(fx.image, 700);
+          img.alt = fx.item_name;
+          img.draggable = false;
+          inner.appendChild(img);
+        } else {
+          const em = document.createElement("div");
+          em.className = "fixture-emoji";
+          em.textContent = fx.icon || "💡";
+          inner.appendChild(em);
+        }
+
+        const outline = document.createElement("div");
+        outline.className = "fixture-outline";
+        const resizeHandle = document.createElement("div");
+        resizeHandle.className = "fixture-handle resize";
+        resizeHandle.title = "Drag to resize";
+        const rotateHandle = document.createElement("div");
+        rotateHandle.className = "fixture-handle rotate";
+        rotateHandle.title = "Drag to rotate";
+
+        node.appendChild(inner);
+        node.appendChild(outline);
+        node.appendChild(resizeHandle);
+        node.appendChild(rotateHandle);
+        bindFixtureInteractions(node, resizeHandle, rotateHandle, fx);
+        layer.appendChild(node);
+      }
+
+      renderLightCanvas();
+      updateCompareOverlay();
+    }
+
+    function bindFixtureInteractions(node, resizeHandle, rotateHandle, fx){
+      // DRAG MOVE
+      node.addEventListener("pointerdown", e => {
+        if(e.target === resizeHandle || e.target === rotateHandle) return;
+        e.stopPropagation();
+        selectedId = fx.uid;
+        renderInspector();
+        renderLayersAndBoq();
+        document.querySelectorAll(".fixture-node").forEach(n => n.classList.toggle("selected", n.dataset.uid === selectedId));
+        if(fx.locked) return;
+
+        const board = $("photoBoard").getBoundingClientRect();
+        const startX = e.clientX, startY = e.clientY;
+        const origXPct = fx.xPct, origYPct = fx.yPct;
+        let moved = false;
+        node.setPointerCapture(e.pointerId);
+
+        const onMove = ev => {
+          moved = true;
+          fx.xPct = Math.max(2, Math.min(98, origXPct + ((ev.clientX - startX) / board.width) * 100));
+          fx.yPct = Math.max(2, Math.min(98, origYPct + ((ev.clientY - startY) / board.height) * 100));
+          node.style.left = fx.xPct + "%";
+          node.style.top = fx.yPct + "%";
+          renderLightCanvas();
+        };
+        const onUp = () => {
+          node.removeEventListener("pointermove", onMove);
+          node.removeEventListener("pointerup", onUp);
+          if(moved) pushHistory();
+        };
+        node.addEventListener("pointermove", onMove);
+        node.addEventListener("pointerup", onUp);
+      });
+
+      // CORNER RESIZE
+      resizeHandle.addEventListener("pointerdown", e => {
+        e.stopPropagation();
+        if(fx.locked) return;
+        const board = $("photoBoard").getBoundingClientRect();
+        const startX = e.clientX;
+        const origW = fx.widthPct;
+        resizeHandle.setPointerCapture(e.pointerId);
+        const onMove = ev => {
+          const deltaPct = ((ev.clientX - startX) / board.width) * 200;
+          fx.widthPct = Math.max(4, Math.min(70, origW + deltaPct));
+          node.style.width = fx.widthPct + "%";
+          const sizeSlider = $("insWidth");
+          if(sizeSlider){ sizeSlider.value = Math.round(fx.widthPct); $("insWidthVal").textContent = Math.round(fx.widthPct) + "%"; }
+          renderLightCanvas();
+        };
+        const onUp = () => {
+          resizeHandle.removeEventListener("pointermove", onMove);
+          resizeHandle.removeEventListener("pointerup", onUp);
+          pushHistory();
+        };
+        resizeHandle.addEventListener("pointermove", onMove);
+        resizeHandle.addEventListener("pointerup", onUp);
+      });
+
+      // TOP ROTATE HANDLE
+      rotateHandle.addEventListener("pointerdown", e => {
+        e.stopPropagation();
+        if(fx.locked) return;
+        const rect = node.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        rotateHandle.setPointerCapture(e.pointerId);
+        const onMove = ev => {
+          const angle = Math.round(Math.atan2(ev.clientY - cy, ev.clientX - cx) * (180 / Math.PI) + 90);
+          fx.rotate = ((angle + 180) % 360 + 360) % 360 - 180;
+          const inner = node.querySelector(".fixture-inner");
+          const flip = fx.flipX ? -1 : 1;
+          inner.style.transform = `perspective(700px) rotateX(${fx.tiltX || 0}deg) rotateY(${fx.yawY || 0}deg) rotateZ(${fx.rotate}deg) scaleX(${flip})`;
+          const rotSlider = $("insRotate");
+          if(rotSlider){ rotSlider.value = fx.rotate; $("insRotateVal").textContent = fx.rotate + "°"; }
+          renderLightCanvas();
+        };
+        const onUp = () => {
+          rotateHandle.removeEventListener("pointermove", onMove);
+          rotateHandle.removeEventListener("pointerup", onUp);
+          pushHistory();
+        };
+        rotateHandle.addEventListener("pointermove", onMove);
+        rotateHandle.addEventListener("pointerup", onUp);
+      });
+    }
+
+    // BEFORE / AFTER SPLIT COMPARISON
+    function updateCompareOverlay(){
+      const wrap = $("compareBeforeWrap");
+      const div = $("compareDivider");
+      const tB = $("compareTagBefore");
+      const tA = $("compareTagAfter");
+      const active = compareEnabled && mode === "photo" && Boolean(roomPhotoSrc);
+      wrap.classList.toggle("active", active);
+      div.classList.toggle("active", active);
+      tB.classList.toggle("active", active);
+      tA.classList.toggle("active", active);
+      $("compareBtn").classList.toggle("primary", active);
+      if(active){
+        wrap.style.clipPath = `inset(0 ${100 - compareSplit}% 0 0)`;
+        div.style.left = compareSplit + "%";
+      }
+    }
+
+    $("compareDivider").addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      const board = $("photoBoard").getBoundingClientRect();
+      const div = $("compareDivider");
+      div.setPointerCapture(e.pointerId);
+      const onMove = ev => {
+        compareSplit = Math.max(5, Math.min(95, ((ev.clientX - board.left) / board.width) * 100));
+        updateCompareOverlay();
+      };
+      const onUp = () => {
+        div.removeEventListener("pointermove", onMove);
+        div.removeEventListener("pointerup", onUp);
+      };
+      div.addEventListener("pointermove", onMove);
+      div.addEventListener("pointerup", onUp);
+    });
+
+    // RIGHT INSPECTOR PANEL (PHOTO & 3D)
+    function renderInspector(){
+      const empty = $("emptyInspector");
+      const box = $("inspectorControls");
+
+      if(mode === "3d"){
+        if(!selected3d){
+          empty.style.display = "block";
+          box.style.display = "none";
+          return;
+        }
+        empty.style.display = "none";
+        box.style.display = "block";
+        const u = selected3d.userData;
+        box.innerHTML = `
+          <div class="selected-preview">
+            ${u.image ? `<img src="${esc(optimizeCatalogUrl(u.image, 200))}" alt="" />` : `<div class="emoji">${u.icon || "💡"}</div>`}
+            <div><b>${esc(u.item_name)}</b><small>${esc(u.item_code || u.category)} ${u.price1 ? "· " + money(u.price1) : ""}</small></div>
+          </div>
+
+          <div class="ctrl-card">
+            <h4>💡 3D Real Light Emitter <label class="toggle-pill"><input id="ins3dOn" type="checkbox" ${u.lightOn ? "checked" : ""} /> ON</label></h4>
+            <div class="kelvin-grid">
+              ${KELVIN_PRESETS.map(p => `<button class="kelvin-btn ${u.kelvin === p.k ? "active" : ""}" data-k3="${p.k}" type="button"><span class="swatch" style="background:${p.hex}"></span>${p.name}</button>`).join("")}
+            </div>
+            <div class="ctrl"><label>Brightness <b id="ins3dIntVal">${Math.round(u.intensity)}%</b></label><input id="ins3dInt" type="range" min="0" max="180" value="${Math.round(u.intensity)}" /></div>
+          </div>
+
+          <div class="ctrl-card">
+            <h4>📐 3D Position &amp; Size</h4>
+            <div class="ctrl"><label>Scale <b id="ins3dScaleVal">${Math.round(selected3d.scale.x * 100)}%</b></label><input id="ins3dScale" type="range" min="35" max="220" value="${Math.round(selected3d.scale.x * 100)}" /></div>
+            <div class="ctrl"><label>Left / Right <b id="ins3dXVal">${selected3d.position.x.toFixed(1)}m</b></label><input id="ins3dX" type="range" min="-42" max="42" value="${Math.round(selected3d.position.x * 10)}" /></div>
+            <div class="ctrl"><label>Height <b id="ins3dYVal">${selected3d.position.y.toFixed(1)}m</b></label><input id="ins3dY" type="range" min="2" max="36" value="${Math.round(selected3d.position.y * 10)}" /></div>
+            <div class="ctrl"><label>Front / Back <b id="ins3dZVal">${selected3d.position.z.toFixed(1)}m</b></label><input id="ins3dZ" type="range" min="-32" max="28" value="${Math.round(selected3d.position.z * 10)}" /></div>
+            <div class="ctrl"><label>Rotation <b id="ins3dRotVal">${Math.round(THREE.MathUtils.radToDeg(selected3d.rotation.y))}°</b></label><input id="ins3dRot" type="range" min="-180" max="180" value="${Math.round(THREE.MathUtils.radToDeg(selected3d.rotation.y))}" /></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn" id="dup3dBtn" type="button">⧉ Duplicate</button>
+            <button class="btn danger" id="del3dBtn" type="button">🗑 Remove</button>
+          </div>
+        `;
+
+        $("ins3dOn").onchange = e => { u.lightOn = e.target.checked; sync3dFixtureLight(selected3d); };
+        box.querySelectorAll("[data-k3]").forEach(btn => btn.onclick = () => {
+          u.kelvin = Number(btn.dataset.k3);
+          sync3dFixtureLight(selected3d);
+          renderInspector();
+        });
+        $("ins3dInt").oninput = e => { u.intensity = Number(e.target.value); $("ins3dIntVal").textContent = e.target.value + "%"; sync3dFixtureLight(selected3d); };
+        $("ins3dScale").oninput = e => { const s = Number(e.target.value) / 100; selected3d.scale.setScalar(s); $("ins3dScaleVal").textContent = e.target.value + "%"; };
+        $("ins3dX").oninput = e => { selected3d.position.x = Number(e.target.value) / 10; $("ins3dXVal").textContent = selected3d.position.x.toFixed(1) + "m"; };
+        $("ins3dY").oninput = e => { selected3d.position.y = Number(e.target.value) / 10; $("ins3dYVal").textContent = selected3d.position.y.toFixed(1) + "m"; };
+        $("ins3dZ").oninput = e => { selected3d.position.z = Number(e.target.value) / 10; $("ins3dZVal").textContent = selected3d.position.z.toFixed(1) + "m"; };
+        $("ins3dRot").oninput = e => { selected3d.rotation.y = THREE.MathUtils.degToRad(Number(e.target.value)); $("ins3dRotVal").textContent = e.target.value + "°"; };
+        $("dup3dBtn").onclick = () => add3dFixture(u);
+        $("del3dBtn").onclick = () => {
+          fixture3dGroup.remove(selected3d);
+          fixtures3d = fixtures3d.filter(m => m !== selected3d);
+          selected3d = null;
+          renderInspector();
+          renderLayersAndBoq();
+        };
+        return;
+      }
+
+      const fx = fixtures.find(f => f.uid === selectedId);
+      if(!fx){
+        empty.style.display = "block";
+        box.style.display = "none";
+        return;
+      }
+      empty.style.display = "none";
+      box.style.display = "block";
+
+      box.innerHTML = `
+        <div class="selected-preview">
+          ${fx.image ? `<img src="${esc(optimizeCatalogUrl(fx.image, 200))}" alt="" />` : `<div class="emoji">${fx.icon || "💡"}</div>`}
+          <div style="min-width:0">
+            <b>${esc(fx.item_name)}</b>
+            <small>${esc(fx.item_code || fx.category)} ${fx.price1 ? "· " + money(fx.price1) : ""}</small>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <h4>💡 Photometric Lighting <label class="toggle-pill"><input id="insLightOn" type="checkbox" ${fx.lightOn ? "checked" : ""} /> Glow ON</label></h4>
+          <div class="beam-grid">
+            ${BEAM_TYPES.map(b => `<button class="beam-btn ${fx.beamType === b.id ? "active" : ""}" data-beam="${b.id}" type="button">${b.label}</button>`).join("")}
+          </div>
+          <div class="ctrl" style="margin-top:10px">
+            <label>Colour Temperature (Kelvin) <b>${fx.kelvin}K</b></label>
+            <div class="kelvin-grid">
+              ${KELVIN_PRESETS.map(p => `<button class="kelvin-btn ${fx.kelvin === p.k ? "active" : ""}" data-kelvin="${p.k}" type="button"><span class="swatch" style="background:${p.hex}"></span>${p.name}</button>`).join("")}
+            </div>
+          </div>
+          <div class="ctrl"><label>Light Brightness <b id="insIntVal">${fx.intensity}%</b></label><input id="insIntensity" type="range" min="0" max="150" value="${fx.intensity}" /></div>
+          <div class="ctrl"><label>Beam Spread <b id="insSpreadVal">${fx.spread}%</b></label><input id="insSpread" type="range" min="40" max="240" value="${fx.spread}" /></div>
+        </div>
+
+        <div class="ctrl-card">
+          <h4>📐 Size, Rotation &amp; 3D Perspective</h4>
+          <div class="ctrl"><label>Size <b id="insWidthVal">${Math.round(fx.widthPct)}%</b></label><input id="insWidth" type="range" min="4" max="70" value="${Math.round(fx.widthPct)}" /></div>
+          <div class="ctrl"><label>Rotate <b id="insRotateVal">${fx.rotate}°</b></label><input id="insRotate" type="range" min="-180" max="180" value="${fx.rotate}" /></div>
+          <div class="ctrl"><label>Ceiling / Wall Tilt (X) <b id="insTiltVal">${fx.tiltX}°</b></label><input id="insTilt" type="range" min="-65" max="75" value="${fx.tiltX}" /></div>
+          <div class="ctrl"><label>Side Angle (Y) <b id="insYawVal">${fx.yawY}°</b></label><input id="insYaw" type="range" min="-60" max="60" value="${fx.yawY}" /></div>
+          <div class="ctrl"><label>Opacity <b id="insOpVal">${fx.opacity}%</b></label><input id="insOpacity" type="range" min="25" max="100" value="${fx.opacity}" /></div>
+          <div class="ctrl"><label>Drop Shadow <b id="insShadVal">${fx.shadow}%</b></label><input id="insShadow" type="range" min="0" max="100" value="${fx.shadow}" /></div>
+          <div class="btn-row">
+            <button class="btn sm" id="insFlipBtn" type="button">⇄ Flip</button>
+            <button class="btn sm" id="insFrontBtn" type="button">⬆ Front</button>
+            <button class="btn sm" id="insBackBtn" type="button">⬇ Back</button>
+            <button class="btn sm" id="insLockBtn" type="button">${fx.locked ? "🔒 Locked" : "🔓 Lock"}</button>
+          </div>
+        </div>
+
+        ${fx.image ? `
+        <div class="ctrl-card">
+          <h4>✂️ Smart Background Cutout <label class="toggle-pill"><input id="insCutout" type="checkbox" ${fx.cutout ? "checked" : ""} /> Auto Cutout</label></h4>
+          <div class="ctrl"><label>Edge Cleanliness <b id="insTolVal">${fx.cutoutTolerance}</b></label><input id="insTol" type="range" min="15" max="95" value="${fx.cutoutTolerance}" /></div>
+        </div>` : ""}
+
+        <div class="btn-row">
+          <button class="btn" id="insDupBtn" type="button">⧉ Duplicate</button>
+          <button class="btn danger" id="insDelBtn" type="button">🗑 Remove</button>
+        </div>
+      `;
+
+      const commit = () => { renderPhotoStage(); pushHistory(); };
+
+      $("insLightOn").onchange = e => { fx.lightOn = e.target.checked; commit(); };
+      box.querySelectorAll("[data-beam]").forEach(btn => btn.onclick = () => {
+        fx.beamType = btn.dataset.beam;
+        fx.lightOn = fx.beamType !== "none";
+        if(fx.lightOn && fx.intensity === 0) fx.intensity = 85;
+        commit(); renderInspector();
+      });
+      box.querySelectorAll("[data-kelvin]").forEach(btn => btn.onclick = () => {
+        fx.kelvin = Number(btn.dataset.kelvin);
+        commit(); renderInspector();
+      });
+
+      const bindSlider = (id, valId, prop, suffix = "", liveOnly = false) => {
+        const el = $(id);
+        if(!el) return;
+        el.oninput = () => {
+          fx[prop] = Number(el.value);
+          $(valId).textContent = el.value + suffix;
+          if(liveOnly) renderLightCanvas();
+          else renderPhotoStage();
+        };
+        el.onchange = () => pushHistory();
+      };
+      bindSlider("insIntensity", "insIntVal", "intensity", "%");
+      bindSlider("insSpread", "insSpreadVal", "spread", "%", true);
+      bindSlider("insWidth", "insWidthVal", "widthPct", "%");
+      bindSlider("insRotate", "insRotateVal", "rotate", "°");
+      bindSlider("insTilt", "insTiltVal", "tiltX", "°");
+      bindSlider("insYaw", "insYawVal", "yawY", "°");
+      bindSlider("insOpacity", "insOpVal", "opacity", "%");
+      bindSlider("insShadow", "insShadVal", "shadow", "%");
+
+      $("insFlipBtn").onclick = () => { fx.flipX = !fx.flipX; commit(); };
+      $("insLockBtn").onclick = () => { fx.locked = !fx.locked; commit(); renderInspector(); };
+      $("insFrontBtn").onclick = () => {
+        const idx = fixtures.indexOf(fx);
+        if(idx >= 0 && idx < fixtures.length - 1){ fixtures.splice(idx, 1); fixtures.push(fx); commit(); renderLayersAndBoq(); }
+      };
+      $("insBackBtn").onclick = () => {
+        const idx = fixtures.indexOf(fx);
+        if(idx > 0){ fixtures.splice(idx, 1); fixtures.unshift(fx); commit(); renderLayersAndBoq(); }
+      };
+      $("insDupBtn").onclick = () => {
+        const clone = { ...fx, uid: "fx-" + (nextFixtureUid++), xPct: Math.min(92, fx.xPct + 6), yPct: Math.min(92, fx.yPct + 4), locked: false };
+        fixtures.push(clone);
+        selectedId = clone.uid;
+        commit(); renderInspector(); renderLayersAndBoq();
+      };
+      $("insDelBtn").onclick = () => deleteSelectedFixture();
+
+      if(fx.image){
+        $("insCutout").onchange = async e => {
+          fx.cutout = e.target.checked;
+          await getCutoutImage(fx.image, fx.cutout, fx.cutoutTolerance);
+          commit();
+        };
+        $("insTol").oninput = e => { $("insTolVal").textContent = e.target.value; };
+        $("insTol").onchange = async e => {
+          fx.cutoutTolerance = Number(e.target.value);
+          await getCutoutImage(fx.image, fx.cutout, fx.cutoutTolerance);
+          commit();
+        };
+      }
+    }
+
+    function deleteSelectedFixture(){
+      if(mode === "3d"){
+        if(!selected3d) return;
+        fixture3dGroup.remove(selected3d);
+        fixtures3d = fixtures3d.filter(m => m !== selected3d);
+        selected3d = null;
+        renderInspector();
+        renderLayersAndBoq();
+        return;
+      }
+      if(!selectedId) return;
+      fixtures = fixtures.filter(f => f.uid !== selectedId);
+      selectedId = null;
+      pushHistory();
+      renderPhotoStage();
+      renderInspector();
+      renderLayersAndBoq();
+    }
+
+    // LAYERS & LIVE BILL OF QUANTITIES
+    function getActiveProductList(){
+      if(mode === "3d") return fixtures3d.map(m => m.userData);
+      return fixtures;
+    }
+
+    function buildQuotationLines(){
+      const grouped = new Map();
+      for(const p of getActiveProductList()){
+        const key = p.item_code || p.item_name;
+        const prev = grouped.get(key);
+        if(prev){ prev.qty += 1; }
+        else {
+          grouped.set(key, {
+            item_code: p.item_code || "",
+            name: `${p.item_code ? p.item_code + " - " : ""}${p.item_name || "Light"}`,
+            qty: 1,
+            rate: Number(p.price1 || 0),
+            gst: Number(p.gst_percent || 18),
+            image: p.image || ""
+          });
+        }
+      }
+      return [...grouped.values()];
+    }
+
+    function renderLayersAndBoq(){
+      const activeList = getActiveProductList();
+      const count = activeList.length;
+      const lines = buildQuotationLines();
+      const grandTotal = lines.reduce((sum, l) => sum + l.qty * l.rate, 0);
+
+      $("topCount").textContent = `${count} item${count === 1 ? "" : "s"}`;
+      $("topBudget").textContent = money(grandTotal);
+      $("layersCount").textContent = String(count);
+
+      const layersEl = $("layersList");
+      if(!count){
+        layersEl.innerHTML = `<div class="empty-msg">No products placed yet.</div>`;
+      } else if(mode === "3d"){
+        layersEl.innerHTML = fixtures3d.map((m, i) => `
+          <div class="layer-item ${m === selected3d ? "active" : ""}" data-l3="${i}">
+            <div class="l-info"><b>${esc(m.userData.item_name)}</b><small>${m.userData.lightOn ? `💡 ${m.userData.kelvin}K` : "Off"} · ${money(m.userData.price1)}</small></div>
+            <button class="btn sm danger" data-del3="${i}" type="button">×</button>
+          </div>
+        `).join("");
+        layersEl.querySelectorAll("[data-l3]").forEach(el => el.onclick = e => {
+          if(e.target.dataset.del3 !== undefined) return;
+          selected3d = fixtures3d[Number(el.dataset.l3)];
+          renderInspector(); renderLayersAndBoq(); switchRightTab("inspector");
+        });
+        layersEl.querySelectorAll("[data-del3]").forEach(btn => btn.onclick = e => {
+          e.stopPropagation();
+          const m = fixtures3d[Number(btn.dataset.del3)];
+          if(m){ fixture3dGroup.remove(m); fixtures3d = fixtures3d.filter(x => x !== m); if(selected3d === m) selected3d = null; }
+          renderInspector(); renderLayersAndBoq();
+        });
+      } else {
+        layersEl.innerHTML = [...fixtures].reverse().map(fx => `
+          <div class="layer-item ${fx.uid === selectedId ? "active" : ""}" data-uid="${fx.uid}">
+            <div class="l-info">
+              <b>${fx.locked ? "🔒 " : ""}${esc(fx.item_name)}</b>
+              <small>${fx.lightOn && fx.beamType !== "none" ? `💡 ${fx.kelvin}K · ${fx.beamType}` : "Décor"} ${fx.price1 ? "· " + money(fx.price1) : ""}</small>
+            </div>
+            <button class="btn sm danger" data-del="${fx.uid}" type="button">×</button>
+          </div>
+        `).join("");
+        layersEl.querySelectorAll("[data-uid]").forEach(el => el.onclick = e => {
+          if(e.target.dataset.del) return;
+          selectedId = el.dataset.uid;
+          renderPhotoStage(); renderInspector(); renderLayersAndBoq(); switchRightTab("inspector");
+        });
+        layersEl.querySelectorAll("[data-del]").forEach(btn => btn.onclick = e => {
+          e.stopPropagation();
+          fixtures = fixtures.filter(f => f.uid !== btn.dataset.del);
+          if(selectedId === btn.dataset.del) selectedId = null;
+          pushHistory(); renderPhotoStage(); renderInspector(); renderLayersAndBoq();
+        });
+      }
+
+      const boq = $("boqBox");
+      if(!lines.length){
+        boq.innerHTML = `<div class="empty-msg" style="padding:6px">Place items to see live quantity and price summary.</div>`;
+      } else {
+        boq.innerHTML = `
+          <table class="boq-table">
+            <thead><tr><th>Product</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead>
+            <tbody>
+              ${lines.map(l => `<tr><td>${esc(l.name.slice(0, 34))}</td><td class="r">${l.qty}</td><td class="r">${money(l.qty * l.rate)}</td></tr>`).join("")}
+              <tr style="font-weight:900;color:#fde047"><td colspan="2">Estimated Total</td><td class="r">${money(grandTotal)}</td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    // TRUE NATIVE 2X HD CANVAS EXPORT (Zero html2canvas CORS breakage!)
+    async function renderExportCanvas(){
+      if(mode === "3d" && renderer){
+        renderer.render(scene, camera);
+        return renderer.domElement;
+      }
+      const roomImg = $("roomImg");
+      if(!roomPhotoSrc || !roomImg.naturalWidth){
+        throw new Error("Upload a customer room photo (or pick a demo room) first.");
+      }
+
+      const W = Math.min(2400, Math.max(1200, roomImg.naturalWidth));
+      const H = Math.round(W * (roomImg.naturalHeight / roomImg.naturalWidth));
+      const out = document.createElement("canvas");
+      out.width = W;
+      out.height = H;
+      const ctx = out.getContext("2d");
+
+      // 1. Room background with ambient brightness
+      ctx.save();
+      if(ambientLevel < 100){
+        ctx.filter = `brightness(${Math.max(0.32, ambientLevel / 100)}) contrast(${1 + (100 - ambientLevel) * 0.002})`;
+      } else {
+        ctx.filter = `brightness(${ambientLevel / 100})`;
+      }
+      ctx.drawImage(roomImg, 0, 0, W, H);
+      ctx.restore();
+
+      // 2. Ambient night veil
+      if(ambientLevel < 100){
+        const darkness = ((100 - ambientLevel) / 100) * 0.78;
+        ctx.fillStyle = ambientLevel < 50 ? `rgba(6,13,28,${darkness})` : `rgba(10,14,24,${darkness})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 3. Additive light beams on offscreen layer
+      const beamCanvas = document.createElement("canvas");
+      beamCanvas.width = W;
+      beamCanvas.height = H;
+      drawLightBeams(beamCanvas.getContext("2d"), W, H, fixtures);
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.drawImage(beamCanvas, 0, 0);
+      ctx.restore();
+
+      // 4. Placed fixtures with cutout, rotation, tilt approximation, shadow & flip
+      for(const fx of fixtures){
+        const cx = (fx.xPct / 100) * W;
+        const cy = (fx.yPct / 100) * H;
+        const drawW = (fx.widthPct / 100) * W;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = (fx.opacity ?? 100) / 100;
+        ctx.rotate((fx.rotate || 0) * Math.PI / 180);
+        const scaleY = Math.max(0.32, Math.cos((fx.tiltX || 0) * Math.PI / 180));
+        const scaleX = (fx.flipX ? -1 : 1) * Math.max(0.35, Math.cos((fx.yawY || 0) * Math.PI / 180));
+        ctx.scale(scaleX, scaleY);
+
+        const shadowAlpha = ((fx.shadow ?? 55) / 100) * 0.65;
+        ctx.shadowColor = `rgba(0,0,0,${shadowAlpha})`;
+        ctx.shadowBlur = Math.round(W * 0.012);
+        ctx.shadowOffsetY = Math.round(W * 0.008);
+
+        if(fx.image){
+          const cut = await getCutoutImage(fx.image, fx.cutout, fx.cutoutTolerance);
+          const img = cut?.img || await loadImageCORS(optimizeCatalogUrl(fx.image, 900)).catch(() => null);
+          if(img && img.naturalWidth){
+            const drawH = drawW * (img.naturalHeight / img.naturalWidth);
+            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+          }
+        } else {
+          ctx.font = `${Math.round(drawW * 0.72)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(fx.icon || "💡", 0, 0);
+        }
+        ctx.restore();
+      }
+
+      // 5. Optional VAJRA Pro showroom branding bar
+      if($("exportWatermark").checked){
+        const barH = Math.round(H * 0.068);
+        ctx.fillStyle = "rgba(7,13,25,0.82)";
+        ctx.fillRect(0, H - barH, W, barH);
+        ctx.fillStyle = "#fde047";
+        ctx.font = `800 ${Math.round(barH * 0.42)}px Inter, Segoe UI, Arial, sans-serif`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("✦ VAJRA LIGHTS & ELECTRICALS · LIGHTING PREVIEW", Math.round(W * 0.024), H - barH / 2);
+
+        if($("exportShowEstimate").checked && fixtures.length){
+          const lines = buildQuotationLines();
+          const est = lines.reduce((s, l) => s + l.qty * l.rate, 0);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.textAlign = "right";
+          ctx.font = `700 ${Math.round(barH * 0.36)}px Inter, Segoe UI, Arial, sans-serif`;
+          ctx.fillText(`${fixtures.length} Fixture${fixtures.length === 1 ? "" : "s"} · Est. ${money(est)} · +91 86068 08063`, W - Math.round(W * 0.024), H - barH / 2);
+        }
+      }
+
+      return out;
+    }
+
+    async function downloadDesignHD(){
+      const btn = $("exportBtn");
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Rendering HD…";
+      try{
+        const canvas = await renderExportCanvas();
+        const a = document.createElement("a");
+        a.download = `vajra-lighting-design-${Date.now()}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("✓ HD design image downloaded!");
+      }catch(err){
+        showToast(err.message || "Could not export image.");
+      }finally{
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    async function shareToWhatsApp(){
+      const lines = buildQuotationLines();
+      const total = lines.reduce((s, l) => s + l.qty * l.rate, 0);
+      const summary = [
+        "*VAJRA LIGHTS & ELECTRICALS — Lighting Preview*",
+        "",
+        ...(lines.length
+          ? lines.map((l, i) => `${i + 1}. ${l.name} × ${l.qty} ${l.rate ? `(${money(l.qty * l.rate)})` : ""}`)
+          : ["Custom room lighting concept ready."]),
+        total ? `\n*Estimated Product Total:* ${money(total)} (Additional showroom discounts applicable)` : "",
+        "\nContact: +91 86068 08063"
+      ].filter(Boolean).join("\n");
+
+      try{
+        const canvas = await renderExportCanvas();
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png", 0.96));
+        if(blob && navigator.canShare){
+          const file = new File([blob], "vajra-lighting-preview.png", { type: "image/png" });
+          if(navigator.canShare({ files: [file] }) && navigator.share){
+            await navigator.share({ title: "VAJRA Lighting Preview", text: summary, files: [file] });
+            return;
+          }
+        }
+        if(blob && navigator.clipboard && window.ClipboardItem){
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).catch(() => {});
+          showToast("Preview copied to clipboard — paste inside WhatsApp!");
+        }
+      }catch(_){}
+      window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, "_blank", "noopener");
+    }
+
+    // 3D ARCHITECTURAL ROOM ENGINE (Three.js PBR + Real Dynamic Lights!)
+    async function ensureThree(){
+      if(THREE) return;
+      if(!threeLoadPromise){
+        threeLoadPromise = Promise.all([
+          import("three"),
+          import("three/addons/controls/OrbitControls.js"),
+          import("three/addons/webxr/ARButton.js")
+        ]).then(([core, orbit, ar]) => {
+          THREE = core;
+          OrbitControls = orbit.OrbitControls;
+          ARButton = ar.ARButton;
+        });
+      }
+      return threeLoadPromise;
+    }
+
+    function createWoodTexture(){
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#6c4c33";
+      ctx.fillRect(0, 0, 512, 512);
+      for(let i = 0; i < 8; i++){
+        const y = i * 64;
+        ctx.fillStyle = i % 2 === 0 ? "#745238" : "#65452e";
+        ctx.fillRect(0, y, 512, 62);
+        ctx.fillStyle = "rgba(0,0,0,.22)";
+        ctx.fillRect(0, y + 62, 512, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function build3dRoomGeometry(preset = "living", wallHex = "#2b3648"){
+      if(!roomGroup) return;
+      roomGroup.clear();
+
+      const wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(wallHex), roughness: 0.85, metalness: 0.04 });
+      const ceilMat = new THREE.MeshStandardMaterial({ color: 0xe9e6df, roughness: 0.9 });
+      const woodMat = new THREE.MeshStandardMaterial({ map: createWoodTexture(), roughness: 0.55, metalness: 0.05 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.5 });
+      const fabricMat = new THREE.MeshStandardMaterial({ color: preset === "bedroom" ? 0x4b4158 : preset === "dining" ? 0x2b4540 : 0x334863, roughness: 0.92 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.65 });
+
+      const addBox = (size, pos, mat, cast = true) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+        m.position.set(...pos);
+        m.receiveShadow = true;
+        m.castShadow = cast;
+        roomGroup.add(m);
+        return m;
+      };
+
+      // Floor, Back Wall, Left Wall, Ceiling + Recessed False Ceiling Tray
+      addBox([10, 0.16, 7.6], [0, -0.08, 0], woodMat, false);
+      addBox([10, 4.2, 0.16], [0, 2.1, -3.72], wallMat, false);
+      addBox([0.16, 4.2, 7.6], [-4.92, 2.1, 0], wallMat, false);
+      addBox([10, 0.16, 7.6], [0, 4.2, 0], ceilMat, false);
+
+      // False ceiling perimeter drop (tray ceiling)
+      const dropMat = new THREE.MeshStandardMaterial({ color: 0xf4f1eb, roughness: 0.85 });
+      addBox([10, 0.24, 1.0], [0, 4.0, -3.2], dropMat, false);
+      addBox([10, 0.24, 1.0], [0, 4.0, 3.2], dropMat, false);
+      addBox([1.1, 0.24, 5.4], [-4.35, 4.0, 0], dropMat, false);
+      addBox([1.1, 0.24, 5.4], [4.35, 4.0, 0], dropMat, false);
+
+      // Fluted wooden accent slats on back wall
+      for(let i = -3; i <= 3; i++){
+        addBox([0.09, 3.2, 0.06], [-3.2 + i * 0.22, 1.75, -3.61], darkWoodMat, false);
+      }
+
+      // Baseboard
+      addBox([10, 0.14, 0.05], [0, 0.07, -3.62], dropMat, false);
+
+      // Furniture by preset
+      if(preset === "living"){
+        addBox([4.0, 0.45, 1.35], [0.2, 0.25, -2.55], fabricMat);
+        addBox([4.0, 0.65, 0.28], [0.2, 0.72, -3.1], fabricMat);
+        addBox([0.26, 0.55, 1.35], [-1.72, 0.52, -2.55], fabricMat);
+        addBox([0.26, 0.55, 1.35], [2.12, 0.52, -2.55], fabricMat);
+        addBox([0.52, 0.44, 0.18], [-1.1, 0.68, -2.8], accentMat);
+        addBox([0.52, 0.44, 0.18], [1.5, 0.68, -2.8], accentMat);
+        // Coffee table
+        addBox([2.1, 0.12, 1.05], [0.2, 0.45, -0.55], darkWoodMat);
+        // Rug
+        addBox([4.8, 0.02, 3.2], [0.2, 0.01, -1.1], new THREE.MeshStandardMaterial({ color: 0xbdb5a8, roughness: 1 }), false);
+      } else if(preset === "bedroom"){
+        addBox([3.4, 1.35, 0.18], [0.1, 0.75, -3.5], fabricMat);
+        addBox([3.1, 0.48, 2.7], [0.1, 0.28, -2.0], new THREE.MeshStandardMaterial({ color: 0xeae6df, roughness: 0.92 }));
+        addBox([3.14, 0.22, 1.4], [0.1, 0.48, -1.3], fabricMat);
+        addBox([0.9, 0.22, 0.55], [-0.55, 0.62, -3.05], dropMat);
+        addBox([0.9, 0.22, 0.55], [0.75, 0.62, -3.05], dropMat);
+        addBox([0.75, 0.52, 0.55], [-2.15, 0.26, -3.1], darkWoodMat);
+        addBox([0.75, 0.52, 0.55], [2.35, 0.26, -3.1], darkWoodMat);
+      } else if(preset === "dining"){
+        addBox([3.2, 0.12, 1.4], [0.2, 0.84, -0.5], darkWoodMat);
+        addBox([0.14, 0.82, 0.14], [-1.15, 0.41, -1.0], darkWoodMat);
+        addBox([0.14, 0.82, 0.14], [1.55, 0.41, -1.0], darkWoodMat);
+        addBox([0.14, 0.82, 0.14], [-1.15, 0.41, 0.0], darkWoodMat);
+        addBox([0.14, 0.82, 0.14], [1.55, 0.41, 0.0], darkWoodMat);
+        addBox([3.6, 0.85, 0.6], [0.2, 0.43, -3.25], darkWoodMat);
+      }
+    }
+
+    async function init3d(){
+      if(threeReady){ resize3d(); return; }
+      try{
+        showToast("Loading 3D Pro Room…");
+        await ensureThree();
+      }catch(err){
+        showToast("Could not load 3D engine — Photo Studio is ready.");
+        return;
+      }
+      threeReady = true;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1220);
+      camera = new THREE.PerspectiveCamera(46, 1, 0.1, 80);
+      camera.position.set(6.8, 3.4, 6.9);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+      renderer.xr.enabled = true;
+
+      $("stage3d").appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 1.5, -1.2);
+      controls.enableDamping = true;
+      controls.maxPolarAngle = Math.PI * 0.52;
+      controls.minDistance = 2.5;
+      controls.maxDistance = 15;
+
+      hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3b2a1e, 0.85);
+      scene.add(hemiLight);
+
+      dirLight = new THREE.DirectionalLight(0xfff1dc, 1.15);
+      dirLight.position.set(4.5, 6.5, 4.5);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+      scene.add(dirLight);
+
+      coveLight = new THREE.PointLight(0xffbe72, 18, 12, 1.7);
+      coveLight.position.set(0, 3.85, -0.5);
+      scene.add(coveLight);
+
+      roomGroup = new THREE.Group();
+      scene.add(roomGroup);
+      build3dRoomGeometry($("room3dPreset").value, $("wallColorPicker").value);
+
+      fixture3dGroup = new THREE.Group();
+      scene.add(fixture3dGroup);
+
+      raycaster = new THREE.Raycaster();
+      pointerVec = new THREE.Vector2();
+
+      renderer.domElement.addEventListener("pointerdown", e => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerVec, camera);
+        const hits = raycaster.intersectObjects(fixture3dGroup.children, true);
+        if(hits.length){
+          let obj = hits[0].object;
+          while(obj.parent && obj.parent !== fixture3dGroup) obj = obj.parent;
+          selected3d = obj;
+          renderInspector();
+          renderLayersAndBoq();
+        }
+      });
+
+      const arBtn = ARButton.createButton(renderer, { optionalFeatures: ["dom-overlay"], domOverlay: { root: document.body } });
+      arBtn.textContent = "🥽 VIEW IN AR";
+      arBtn.style.cssText += ";position:absolute!important;right:14px!important;bottom:14px!important;left:auto!important;width:auto!important;z-index:8;border-radius:10px!important";
+      $("stage3d").appendChild(arBtn);
+
+      updateAmbientVisuals();
+      resize3d();
+      renderer.setAnimationLoop(() => {
+        fixtures3d.forEach(m => {
+          if(m.userData.rotor) m.userData.rotor.rotation.y += 0.03;
+        });
+        controls.update();
+        renderer.render(scene, camera);
+      });
+    }
+
+    function sync3dFixtureLight(group){
+      const u = group.userData;
+      const light = u.emitter;
+      const glowBulb = u.glowMesh;
+      const preset = KELVIN_PRESETS.find(k => k.k === Number(u.kelvin)) || KELVIN_PRESETS[1];
+      const on = masterLightsOn && u.lightOn && u.beamType !== "none";
+      if(light){
+        light.color.set(preset.hex);
+        light.intensity = on ? (u.intensity / 100) * 22 : 0;
+      }
+      if(glowBulb && glowBulb.material){
+        glowBulb.material.emissive.set(preset.hex);
+        glowBulb.material.emissiveIntensity = on ? 2.5 : 0;
+      }
+    }
+
+    function build3dCeilingFanMesh(){
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3b2c22, metalness: 0.45, roughness: 0.35 });
+      const bladeMat = new THREE.MeshStandardMaterial({ color: 0x6b472d, roughness: 0.45 });
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.55, 14), bodyMat);
+      rod.position.y = 0.28; g.add(rod);
+      const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.2, 24), bodyMat);
+      g.add(motor);
+      const rotor = new THREE.Group();
+      for(let i = 0; i < 3; i++){
+        const arm = new THREE.Group();
+        arm.rotation.y = (i * Math.PI * 2) / 3;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.035, 0.22), bladeMat);
+        blade.position.x = 0.68;
+        blade.rotation.x = 0.14;
+        blade.castShadow = true;
+        arm.add(blade);
+        rotor.add(arm);
+      }
+      rotor.position.y = -0.1;
+      g.add(rotor);
+      return { group: g, rotor };
+    }
+
+    async function add3dFixture(product){
+      await init3d();
+      if(!threeReady) return;
+      const idx = fixtures3d.length;
+      const fan = isCeilingFan(product);
+      const beam = inferDefaultBeam(product);
+      const wall = product.category === "Wall Lights";
+      const ceiling = product.category === "Ceiling & Chandeliers" || product.category === "Spot & Downlights";
+
+      const group = new THREE.Group();
+      let rotor = null;
+      let glowMesh = null;
+
+      if(fan){
+        const fObj = build3dCeilingFanMesh();
+        group.add(fObj.group);
+        rotor = fObj.rotor;
+      } else if(product.image){
+        try{
+          const cut = await getCutoutImage(product.image, true, 48);
+          if(cut?.img){
+            const tex = new THREE.Texture(cut.img);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.needsUpdate = true;
+            const aspect = (cut.img.naturalWidth || 1) / (cut.img.naturalHeight || 1);
+            const h = wall ? 0.85 : ceiling ? 1.15 : 0.95;
+            const w = h * aspect;
+            const plane = new THREE.Mesh(
+              new THREE.PlaneGeometry(w, h),
+              new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide, roughness: 0.4 })
+            );
+            plane.castShadow = true;
+            group.add(plane);
+          }
+        }catch(_){}
+      }
+
+      if(group.children.length === 0){
+        const geo = wall ? new THREE.CylinderGeometry(0.12, 0.12, 0.45, 20)
+          : ceiling ? new THREE.TorusGeometry(0.45, 0.05, 16, 48)
+          : new THREE.SphereGeometry(0.24, 24, 18);
+        const mat = new THREE.MeshStandardMaterial({ color: 0xe2c08d, metalness: 0.65, roughness: 0.25, emissive: 0xffc878, emissiveIntensity: beam === "none" ? 0 : 1.5 });
+        glowMesh = new THREE.Mesh(geo, mat);
+        if(ceiling) glowMesh.rotation.x = Math.PI / 2;
+        glowMesh.castShadow = true;
+        group.add(glowMesh);
+      }
+
+      let emitter = null;
+      if(beam !== "none"){
+        emitter = new THREE.PointLight(0xffc878, 18, 10, 1.7);
+        emitter.position.set(0, wall ? 0 : -0.2, wall ? 0.28 : 0);
+        emitter.castShadow = true;
+        group.add(emitter);
+      }
+
+      const xSpread = -2.0 + (idx % 3) * 2.0;
+      group.position.set(
+        xSpread,
+        fan ? 3.55 : ceiling ? 3.25 : wall ? 2.15 : 1.0,
+        wall ? -3.48 : ceiling || fan ? -1.0 + Math.floor(idx / 3) * 1.4 : -0.6
+      );
+
+      group.userData = {
+        ...product,
+        category: product.category || classifyProduct(product),
+        lightOn: beam !== "none",
+        beamType: beam,
+        kelvin: product.defaultKelvin || 3000,
+        intensity: beam === "none" ? 0 : 95,
+        emitter,
+        glowMesh,
+        rotor
+      };
+
+      sync3dFixtureLight(group);
+      fixture3dGroup.add(group);
+      fixtures3d.push(group);
+      selected3d = group;
+      renderInspector();
+      renderLayersAndBoq();
+      showToast(`Placed ${product.item_name} in 3D room`);
+    }
+
+    function set3dCamera(view){
+      if(!camera || !controls) return;
+      const presets = {
+        corner:  { pos: [6.8, 3.4, 6.9], target: [0, 1.5, -1.2] },
+        front:   { pos: [0, 2.0, 5.8],   target: [0, 1.9, -3.5] },
+        ceiling: { pos: [0.5, 1.1, 3.2], target: [0, 3.8, -1.2] },
+        wide:    { pos: [8.4, 4.2, 8.2], target: [0, 1.4, -1.0] }
+      };
+      const p = presets[view] || presets.corner;
+      camera.position.set(...p.pos);
+      controls.target.set(...p.target);
+      controls.update();
+    }
+
+    function resize3d(){
+      if(!renderer || !camera) return;
+      const el = $("stage3d");
+      const w = el.clientWidth || 1, h = el.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    // SAVE / LOAD CUSTOMER DESIGNS
+    function readProjects(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_PROJECTS) || "[]"); }catch(_){ return []; }
+    }
+    function renderSavedProjects(){
+      const list = readProjects();
+      const box = $("savedProjectsList");
+      if(!list.length){
+        box.innerHTML = `<div class="empty-msg">No saved designs yet.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((proj, idx) => `
+        <div class="layer-item">
+          <div class="l-info">
+            <b>${esc(proj.title)}</b>
+            <small>${proj.fixtures.length} items · ${new Date(proj.savedAt).toLocaleString("en-IN")}</small>
+          </div>
+          <button class="btn sm blue" data-load-proj="${idx}" type="button">Load</button>
+          <button class="btn sm danger" data-del-proj="${idx}" type="button">×</button>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-load-proj]").forEach(btn => btn.onclick = async () => {
+        const proj = list[Number(btn.dataset.loadProj)];
+        if(!proj) return;
+        fixtures = proj.fixtures || [];
+        ambientLevel = proj.ambientLevel ?? 62;
+        masterLightsOn = proj.masterLightsOn ?? true;
+        $("ambientSlider").value = ambientLevel;
+        $("ambientVal").textContent = ambientLevel + "%";
+        if(proj.roomPhotoSrc) loadRoomSource(proj.roomPhotoSrc, `Loaded "${proj.title}"`);
+        else renderPhotoStage();
+        for(const fx of fixtures){
+          if(fx.image) await getCutoutImage(fx.image, fx.cutout, fx.cutoutTolerance);
+        }
+        renderPhotoStage(); renderInspector(); renderLayersAndBoq();
+        closeModal("projectsModal");
+      });
+      box.querySelectorAll("[data-del-proj]").forEach(btn => btn.onclick = () => {
+        const next = list.filter((_, i) => i !== Number(btn.dataset.delProj));
+        localStorage.setItem(STORAGE_PROJECTS, JSON.stringify(next));
+        renderSavedProjects();
+      });
+    }
+
+    // CUSTOM UNLISTED ITEM MODAL
+    let customPhotoData = "";
+    $("addCustomItemBtn").onclick = () => {
+      customPhotoData = "";
+      $("customName").value = "";
+      $("customCode").value = "CUSTOM-" + String(Date.now()).slice(-5);
+      $("customPrice").value = "0";
+      $("customGst").value = "18";
+      $("customPhotoLabel").textContent = "📷 Take or Choose Product Photo";
+      $("customSaveUseBtn").disabled = true;
+      $("customItemModal").classList.add("show");
+    };
+    $("customGoogleBtn").onclick = () => {
+      const q = $("customName").value.trim();
+      if(!q){ showToast("Enter product name first"); return; }
+      window.open("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q), "_blank", "noopener");
+    };
+    $("customPhotoInput").onchange = async e => {
+      const file = e.target.files?.[0];
+      if(!file) return;
+      $("customPhotoLabel").textContent = "✂️ Removing background…";
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        const cut = await getCutoutImage(String(ev.target.result || ""), true, 48);
+        customPhotoData = cut?.dataUrl || String(ev.target.result || "");
+        $("customPhotoLabel").textContent = "✓ Transparent cutout ready!";
+        $("customSaveUseBtn").disabled = false;
+      };
+      reader.readAsDataURL(file);
+    };
+    $("customSaveUseBtn").onclick = () => {
+      const name = $("customName").value.trim();
+      if(!name){ showToast("Enter product name"); return; }
+      const item = {
+        item_code: $("customCode").value.trim() || ("CUSTOM-" + String(Date.now()).slice(-5)),
+        item_name: name,
+        department: $("customCategory").value,
+        category: $("customCategory").value,
+        price1: Number($("customPrice").value || 0),
+        gst_percent: Number($("customGst").value || 18),
+        image: customPhotoData,
+        custom: true
+      };
+      catalog.unshift(item);
+      try{
+        localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(catalog.filter(x => x.custom).slice(0, 20)));
+      }catch(_){}
+      renderCatalog();
+      closeModal("customItemModal");
+      placeProduct(item);
+      showToast(`Added & placed "${name}"`);
+    };
+
+    // WIRE ALL UI CONTROLS
+    document.querySelectorAll(".mode-tab").forEach(btn => btn.onclick = () => setMode(btn.dataset.mode));
+    document.querySelectorAll("[data-left-tab]").forEach(btn => btn.onclick = () => window.switchLeftTab(btn.dataset.leftTab));
+    document.querySelectorAll("[data-right-tab]").forEach(btn => btn.onclick = () => switchRightTab(btn.dataset.rightTab));
+
+    $("welcomeUploadBtn").onclick = () => $("photoInput").click();
+    $("welcome3dBtn").onclick = () => setMode("3d");
+    $("photoInput").onchange = e => loadPhotoFile(e.target.files?.[0]);
+
+    document.querySelectorAll("[data-sample]").forEach(btn => {
+      btn.onclick = () => loadRoomSource(generateDemoRoomDataUrl(btn.dataset.sample), `${btn.textContent.trim()} ready — click any light to place`);
+    });
+
+    // Drag & drop + Ctrl+V paste room photo
+    const dropZone = $("photoDropZone");
+    ["dragenter","dragover"].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add("dragover"); }));
+    ["dragleave","drop"].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove("dragover"); }));
+    dropZone.addEventListener("drop", e => { const f = e.dataTransfer?.files?.[0]; if(f) loadPhotoFile(f); });
+    document.addEventListener("paste", e => {
+      if(["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)) return;
+      const imgItem = Array.from(e.clipboardData?.items || []).find(it => it.type.startsWith("image/"));
+      if(imgItem){ e.preventDefault(); loadPhotoFile(imgItem.getAsFile()); }
+    });
+
+    // Ambient scene presets
+    const applyAmbient = (val, sceneName = "") => {
+      ambientLevel = Number(val);
+      $("ambientSlider").value = ambientLevel;
+      $("ambientVal").textContent = ambientLevel + "%";
+      document.querySelectorAll("[data-scene]").forEach(b => b.classList.toggle("active", b.dataset.scene === sceneName));
+      updateAmbientVisuals();
+      renderLightCanvas();
+    };
+    document.querySelectorAll("[data-scene]").forEach(btn => btn.onclick = () => {
+      const map = { day: 100, evening: 62, night: 26 };
+      applyAmbient(map[btn.dataset.scene] ?? 62, btn.dataset.scene);
+      pushHistory();
+    });
+    $("ambientSlider").oninput = e => applyAmbient(e.target.value, "");
+    $("ambientSlider").onchange = () => pushHistory();
+
+    $("masterPowerBtn").onclick = () => {
+      masterLightsOn = !masterLightsOn;
+      $("masterPowerBtn").textContent = masterLightsOn ? "💡 All Lights: ON" : "💡 All Lights: OFF";
+      renderPhotoStage();
+      fixtures3d.forEach(sync3dFixtureLight);
+      pushHistory();
+    };
+
+    $("compareBtn").onclick = () => {
+      if(!roomPhotoSrc){ showToast("Load a room photo first"); return; }
+      compareEnabled = !compareEnabled;
+      updateCompareOverlay();
+    };
+
+    $("room3dPreset").onchange = () => build3dRoomGeometry($("room3dPreset").value, $("wallColorPicker").value);
+    $("wallColorPicker").oninput = e => {
+      $("wallColorHex").textContent = e.target.value.toUpperCase();
+      build3dRoomGeometry($("room3dPreset").value, e.target.value);
+    };
+    $("coveIntensity").oninput = e => {
+      $("coveIntensityVal").textContent = e.target.value + "%";
+      if(coveLight) coveLight.intensity = (Number(e.target.value) / 100) * 28;
+    };
+    document.querySelectorAll("[data-cam]").forEach(btn => btn.onclick = () => set3dCamera(btn.dataset.cam));
+
+    $("productSearch").oninput = renderCatalog;
+    $("withPhotosOnly").onchange = renderCatalog;
+
+    $("undoBtn").onclick = () => {
+      if(undoStack.length <= 1) return;
+      redoStack.push(undoStack.pop());
+      restoreSnapshot(undoStack[undoStack.length - 1]);
+      syncHistoryButtons();
+    };
+    $("redoBtn").onclick = () => {
+      if(!redoStack.length) return;
+      const next = redoStack.pop();
+      undoStack.push(next);
+      restoreSnapshot(next);
+      syncHistoryButtons();
+    };
+
+    $("projectsBtn").onclick = () => {
+      renderSavedProjects();
+      $("projectsModal").classList.add("show");
+    };
+    $("saveCurrentProjectBtn").onclick = () => {
+      const title = $("projectTitleInput").value.trim() || `Customer Room (${new Date().toLocaleDateString("en-IN")})`;
+      const list = readProjects();
+      list.unshift({
+        title,
+        savedAt: new Date().toISOString(),
+        ambientLevel,
+        masterLightsOn,
+        fixtures,
+        roomPhotoSrc: roomPhotoSrc.length < 1800000 ? roomPhotoSrc : ""
+      });
+      try{
+        localStorage.setItem(STORAGE_PROJECTS, JSON.stringify(list.slice(0, 10)));
+        $("projectTitleInput").value = "";
+        renderSavedProjects();
+        showToast(`Saved "${title}"`);
+      }catch(_){
+        showToast("Room photo is large; try a smaller photo to save in browser.");
+      }
+    };
+
+    $("clearDesignBtn").onclick = () => {
+      if(!confirm("Clear all placed items and start fresh?")) return;
+      fixtures = [];
+      selectedId = null;
+      if(fixture3dGroup){ fixture3dGroup.clear(); fixtures3d = []; selected3d = null; }
+      compareEnabled = false;
+      pushHistory();
+      renderPhotoStage();
+      renderInspector();
+      renderLayersAndBoq();
+      showToast("Design cleared");
+    };
+
+    $("createQuoteBtn").onclick = () => {
+      const lines = buildQuotationLines();
+      if(!lines.length){ showToast("Place at least one product first"); return; }
+      localStorage.setItem("vajra-studio-quotation", JSON.stringify({
+        lines,
+        source: mode,
+        createdAt: new Date().toISOString()
+      }));
+      location.href = "smart_quotation.html?source=studio";
+    };
+
+    $("exportBtn").onclick = downloadDesignHD;
+    $("waShareBtn").onclick = shareToWhatsApp;
+
+    // Click empty photo space to deselect
+    $("fixturesLayer").addEventListener("pointerdown", e => {
+      if(e.target === $("fixturesLayer")){
+        selectedId = null;
+        renderPhotoStage();
+        renderInspector();
+        renderLayersAndBoq();
+      }
+    });
+
+    // Keyboard shortcuts (Delete, Arrow nudge, Ctrl+Z/Y, Ctrl+D, Escape)
+    document.addEventListener("keydown", e => {
+      if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)) return;
+      if(e.key === "Escape"){
+        closeModal("customItemModal");
+        closeModal("projectsModal");
+        selectedId = null; selected3d = null;
+        renderPhotoStage(); renderInspector(); renderLayersAndBoq();
+        return;
+      }
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){
+        e.preventDefault();
+        if(e.shiftKey) $("redoBtn").click();
+        else $("undoBtn").click();
+        return;
+      }
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y"){
+        e.preventDefault(); $("redoBtn").click(); return;
+      }
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d" && selectedId && mode === "photo"){
+        e.preventDefault(); $("insDupBtn")?.click(); return;
+      }
+      if((e.key === "Delete" || e.key === "Backspace") && (selectedId || selected3d)){
+        e.preventDefault(); deleteSelectedFixture(); return;
+      }
+      if(mode === "photo" && selectedId && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
+        const fx = fixtures.find(f => f.uid === selectedId);
+        if(!fx || fx.locked) return;
+        e.preventDefault();
+        const step = e.shiftKey ? 2.0 : 0.4;
+        if(e.key === "ArrowLeft") fx.xPct = Math.max(2, fx.xPct - step);
+        if(e.key === "ArrowRight") fx.xPct = Math.min(98, fx.xPct + step);
+        if(e.key === "ArrowUp") fx.yPct = Math.max(2, fx.yPct - step);
+        if(e.key === "ArrowDown") fx.yPct = Math.min(98, fx.yPct + step);
+        renderPhotoStage();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      renderLightCanvas();
+      resize3d();
+    });
+
+    // INITIALIZE
+    pushHistory();
+    renderLayersAndBoq();
+    loadCatalog();
+  </script>
+</body>
+</html>

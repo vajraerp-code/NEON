@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <title>VAJRA Dashboard Ultra Pro</title>
+
+  <style>
+    :root{
+      --bg1:#06111f;
+      --bg2:#0d1b2a;
+      --panel:rgba(10,18,32,.76);
+      --panel-2:rgba(255,255,255,.08);
+      --stroke:rgba(255,255,255,.08);
+      --text:#eaf2ff;
+      --muted:#a8b7d1;
+      --blue:#2f7cff;
+      --blue2:#52a8ff;
+      --green:#11b981;
+      --green2:#34d399;
+      --red:#ef4444;
+      --red2:#fb7185;
+      --amber:#f59e0b;
+      --amber2:#fbbf24;
+      --violet:#7c3aed;
+      --cyan:#06b6d4;
+      --shadow:0 16px 40px rgba(0,0,0,.28);
+      --radius:20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+
+  background:
+    radial-gradient(circle at top right, rgba(82,168,255,.18), transparent 22%),
+    radial-gradient(circle at top left, rgba(239,68,68,.14), transparent 18%),
+    linear-gradient(rgba(3,8,18,.78), rgba(3,8,18,.84)),
+    url("download.jpg") center center / cover no-repeat fixed;
+}
+
+    body.dashboard-page {
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .po-alert-backdrop{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(1,6,15,.76);backdrop-filter:blur(8px)}
+    .po-alert-backdrop.show{display:flex}
+    .po-alert-box{width:min(460px,100%);padding:26px;border-radius:22px;text-align:center;background:linear-gradient(160deg,#13233d,#091426);border:1px solid rgba(251,191,36,.45);box-shadow:0 25px 80px rgba(0,0,0,.55)}
+    .po-alert-count{font-size:58px;line-height:1;font-weight:950;color:#fbbf24;margin:14px 0 8px}
+    .po-alert-actions{display:flex;justify-content:center;gap:10px;margin-top:22px}
+    .po-alert-actions button{border:0;border-radius:12px;padding:11px 20px;color:white;font-weight:800;cursor:pointer}
+    .po-alert-ok{background:#475569}.po-alert-view{background:linear-gradient(135deg,#0284c7,#2563eb)}
+
+    .dashboard-shell {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .overlay {
+      display: none;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, rgba(6,16,30,.96), rgba(9,20,38,.92));
+      border-right: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 1100;
+      overflow-y: auto;
+      backdrop-filter: blur(16px);
+      transition: transform .28s ease;
+    }
+
+    .sidebar-header {
+      padding: 18px 18px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      position: sticky;
+      top: 0;
+      background: rgba(6,16,30,.92);
+      backdrop-filter: blur(14px);
+      z-index: 2;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff7b7b 0%, #ff2d2d 48%, #8d0000 100%);
+      box-shadow: 0 0 10px #ff2d2d, 0 0 20px rgba(255,45,45,.7);
+      flex: 0 0 auto;
+    }
+
+    .brand-text-small {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #f8fbff;
+    }
+
+    .sidebar-section-title {
+      padding: 16px 20px 10px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .nav-list, .submenu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .nav-list > li {
+      margin: 4px 10px;
+    }
+
+    .nav-list a,
+    .menu-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text);
+      text-decoration: none;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      transition: .18s ease;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .nav-list a:hover,
+    .menu-link:hover {
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.06);
+      transform: translateX(2px);
+    }
+
+    .menu-link::after {
+      content: "▸";
+      opacity: .75;
+      transition: transform .18s ease;
+    }
+
+    .has-submenu.open > .menu-link::after {
+      transform: rotate(90deg);
+    }
+
+    .submenu {
+      display: none;
+      margin-top: 6px;
+      padding-left: 10px;
+      border-left: 1px solid rgba(255,255,255,.06);
+    }
+
+    .has-submenu.open > .submenu {
+      display: block;
+    }
+
+    .submenu li {
+      margin: 4px 0 4px 10px;
+    }
+
+    .submenu a {
+      font-size: 14px;
+      color: #d7e6ff;
+      padding: 10px 12px;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: 0;
+      padding: 18px;
+      padding-bottom: 92px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 20px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 12% 50%, rgba(255,45,45,.15), transparent 20%),
+        radial-gradient(circle at 28% 40%, rgba(82,168,255,.15), transparent 24%);
+      pointer-events: none;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+
+    .crm-overdue-reminder {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 1500;
+      display: none;
+      align-items: center;
+      width: 54px;
+      height: 54px;
+      padding: 8px;
+      border: 1px solid rgba(255,255,255,.32);
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, #25d366, #128c3e);
+      box-shadow: 0 12px 30px rgba(18,140,62,.38);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    .crm-overdue-reminder.show { display: inline-flex; }
+    .dashboard-page.crm-reminder-active .topbar { padding-right: 82px; }
+    .crm-overdue-reminder:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(18,140,62,.48);
+    }
+
+    .crm-reminder-icon {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: rgba(255,255,255,.17);
+    }
+
+    .crm-reminder-icon svg { width: 24px; height: 24px; fill: currentColor; }
+    .crm-reminder-count {
+      position: absolute;
+      top: -7px;
+      right: -8px;
+      display: grid;
+      place-items: center;
+      min-width: 23px;
+      height: 23px;
+      padding: 0 6px;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      color: #fff;
+      background: #ef4444;
+      font-size: 12px;
+      line-height: 1;
+      box-shadow: 0 4px 10px rgba(0,0,0,.25);
+    }
+
+    .crm-reminder-copy { display: none; }
+
+    .mobile-menu-btn,
+    .header-action-btn,
+    .backup-btn,
+    .close-cash-btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 14px;
+      color: white;
+      min-height: 44px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform .16s ease, box-shadow .18s ease, opacity .18s ease;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+    }
+
+    .mobile-menu-btn:hover,
+    .header-action-btn:hover,
+    .backup-btn:hover,
+    .close-cash-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+
+    .backup-btn {
+      background: linear-gradient(135deg, #0f766e, #0ea5e9);
+      width: 46px;
+      padding-inline: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .close-cash-btn {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      white-space: nowrap;
+    }
+
+    .backup-btn:disabled,
+    .close-cash-btn:disabled {
+      opacity: .72;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .backup-status {
+      min-width: 110px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .vajra-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 4px rgba(255,255,255,.85),
+        0 0 10px rgba(82,168,255,.55),
+        0 0 20px rgba(82,168,255,.35);
+    }
+
+    .vajra-v {
+      display: inline-block;
+      color: #ff3b3b;
+      font-size: 1.22em;
+      margin-right: 1px;
+      text-shadow:
+        0 0 4px rgba(255,170,170,.95),
+        0 0 14px rgba(255,59,59,.9),
+        0 0 28px rgba(255,59,59,.55);
+    }
+
+    .title-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #c7d4ea;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .role-badge {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #dbeafe;
+      background: rgba(59,130,246,.18);
+      border: 1px solid rgba(96,165,250,.25);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.4fr .85fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .hero-panel,
+    .mini-panel,
+    .summary-card,
+    .card,
+    .user-info,
+    .closing-panel,
+    .list-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-panel {
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(82,168,255,.22), transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-topline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #d7e6ff;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .hero-main {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .hero-balance-title {
+      font-size: 14px;
+      color: #c7d4ea;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hero-balance-value {
+      font-size: clamp(34px, 5vw, 52px);
+      font-weight: 900;
+      letter-spacing: -.5px;
+      line-height: 1;
+    }
+
+    .hero-balance-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 650px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .hero-tag {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.06);
+      min-width: 120px;
+    }
+
+    .hero-tag-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 800;
+    }
+
+    .hero-tag-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: white;
+    }
+
+    .mini-stack { min-width: 0; }
+
+    .workboard {
+      height: 100%;
+      min-height: 248px;
+      padding: 17px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .workboard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .workboard-title { margin: 0; font-size: 15px; font-weight: 900; color: #fff; }
+    .workboard-note { color: var(--muted); font-size: 12px; }
+    .workboard-list { flex: 1; min-height: 92px; max-height: 172px; overflow: auto; padding: 1px 5px 1px 1px; }
+    .workboard-empty { padding: 23px 10px; color: var(--muted); font-size: 13px; text-align: center; }
+    .work-item { margin: 0 0 9px; padding: 11px; border: 1px solid rgba(96,165,250,.3); border-left: 4px solid #60a5fa; border-radius: 11px; background: rgba(30,58,138,.18); box-shadow: 0 2px 9px rgba(0,0,0,.13); }
+    .work-item:nth-child(even) { border-color: rgba(45,212,191,.28); border-left-color: #2dd4bf; background: rgba(15,118,110,.16); }
+    .work-item:nth-child(3n) { border-color: rgba(167,139,250,.3); border-left-color: #a78bfa; background: rgba(91,33,182,.16); }
+    .work-message-line { display: flex; align-items: flex-start; gap: 8px; }
+    .work-body { flex: 1; min-width: 0; color: #f5f8ff; font-size: 13px; line-height: 1.38; overflow-wrap: anywhere; }
+    .work-meta { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .work-replies { margin: 9px 0 0 8px; padding-left: 9px; border-left: 2px solid rgba(255,255,255,.25); }
+    .work-reply { margin-top: 7px; padding: 7px 8px; border-radius: 8px; background: rgba(7,16,35,.26); }
+    .work-delete { flex: 0 0 auto; border: 0; border-radius: 8px; padding: 3px 7px; color: #fecaca; background: rgba(239,68,68,.13); cursor: pointer; font: inherit; font-size: 11px; font-weight: 800; }
+    .work-delete:hover { background: rgba(239,68,68,.28); }
+    .work-compose { display: flex; gap: 7px; margin-top: 10px; }
+    .work-compose input { min-width: 0; flex: 1; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 10px 11px; color: #fff; background: rgba(7,16,35,.5); outline: none; font: inherit; font-size: 13px; }
+    .work-compose input:focus { border-color: rgba(96,165,250,.8); }
+    .work-send { border: 0; border-radius: 10px; padding: 0 12px; color: #fff; background: linear-gradient(135deg,#2563eb,#1d4ed8); cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; }
+    .work-reply-form { display: flex; gap: 6px; margin: 9px 0 0 8px; }
+    .work-reply-form input { min-width: 0; flex: 1; border: 1px solid rgba(255,255,255,.13); border-radius: 8px; padding: 7px 9px; color: #fff; background: rgba(7,16,35,.36); outline: none; font: inherit; font-size: 12px; }
+    .work-reply-form button { border: 0; border-radius: 8px; padding: 0 9px; color: #dbeafe; background: rgba(59,130,246,.25); cursor: pointer; font: inherit; font-size: 11px; font-weight: 800; }
+
+    .mini-panel {
+      padding: 18px;
+    }
+
+    .mini-panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .mini-panel .big-value {
+      font-size: 28px;
+      font-weight: 900;
+      color: white;
+    }
+
+    .mini-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #dbe7fb;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(245,158,11,.12);
+      color: #fde68a;
+      border: 1px solid rgba(245,158,11,.2);
+    }
+
+    .user-info {
+      margin-top: 18px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-wrap h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .welcome-wrap p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .today-chip {
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #cffafe;
+      background: rgba(6,182,212,.12);
+      border: 1px solid rgba(6,182,212,.18);
+    }
+
+    .summary-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .summary-card {
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .summary-card:hover,
+    .card:hover,
+    .list-card:hover,
+    .closing-panel:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 46px rgba(0,0,0,.32);
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .summary-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      height: 4px;
+      width: 100%;
+      background: rgba(255,255,255,.35);
+      opacity: .75;
+    }
+
+    .summary-card.balance-card::before { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+    .summary-card.cash-sales-card::before { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    .summary-card.credit-sales-card::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .summary-card.advance-credit-sales-card::before { background: linear-gradient(90deg, #7c3aed, #06b6d4); }
+    .summary-card.receipt-card::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .summary-card.return-card::before { background: linear-gradient(90deg, #fb7185, #ef4444); }
+    .summary-card.credit-return-card::before { background: linear-gradient(90deg, #f59e0b, #f97316); }
+    .summary-card.payment-card::before { background: linear-gradient(90deg, #f43f5e, #e11d48); }
+    .summary-card.pending-card::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    .summary-card.close-card::before { background: linear-gradient(90deg, #14b8a6, #06b6d4); }
+
+    .summary-title {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .9px;
+      margin-bottom: 10px;
+    }
+
+    .summary-value {
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 900;
+      color: white;
+      letter-spacing: -.4px;
+    }
+
+    .summary-note {
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #c5d2e7;
+    }
+
+    .summary-subline {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: #d5e2f6;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cards-wrap {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+    }
+
+    .cards-panel,
+    .closing-panel {
+      padding: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: .4px;
+      color: white;
+    }
+
+    .section-sub {
+      margin: -6px 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      min-height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.35;
+      color: white;
+    }
+
+    .card:hover {
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08));
+    }
+
+    .card-icon {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .closing-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .cash-box {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .cash-box-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .cash-box-value {
+      font-size: 26px;
+      font-weight: 900;
+      color: white;
+    }
+
+    .cash-box-note {
+      margin-top: 8px;
+      color: #c5d2e7;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .cash-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .shift-history-card {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .shift-history-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: white;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 10px;
+    }
+
+    .shift-history-list {
+      display: grid;
+      gap: 10px;
+      max-height: 260px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .shift-row {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(15,23,42,.72);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .shift-row-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #f8fbff;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .shift-row-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .shift-mini {
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.05);
+    }
+
+    .shift-mini span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      margin-bottom: 4px;
+    }
+
+    .shift-mini strong {
+      color: white;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .remaining-positive { color: #fbbf24 !important; }
+    .remaining-zero { color: #34d399 !important; }
+    .remaining-negative { color: #fb7185 !important; }
+
+
+    .primary-btn,
+    .secondary-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: white;
+      transition: transform .16s ease, opacity .16s ease;
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    }
+
+    .secondary-btn {
+      background: linear-gradient(135deg, #0f766e, #0891b2);
+    }
+
+    .list-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .list-card {
+      padding: 18px;
+    }
+
+    .info-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.05);
+    }
+
+    .info-row .label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .info-row .value {
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .action-bar {
+      position: fixed;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      z-index: 1200;
+      padding: 10px;
+      border-radius: 22px;
+      background: rgba(7,16,30,.86);
+      border: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .action-bar button {
+      border: none;
+      border-radius: 16px;
+      min-height: 52px;
+      font-size: 14px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      transition: transform .16s ease, opacity .16s ease;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+
+    .action-bar button:hover {
+      transform: translateY(-1px);
+    }
+
+    .action-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .action-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .action-violet { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .action-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .action-cyan { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+
+
+    .top-nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.05));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .top-nav button {
+      border: none;
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(15,23,42,.95), rgba(30,41,59,.95));
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .16s ease, background .16s ease, box-shadow .16s ease;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+
+    .top-nav button:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+
+    .command-strip {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+    }
+
+    .command-panel,
+    .health-panel {
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .command-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .command-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 12px;
+      min-height: 82px;
+      color: white;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 800;
+      font-size: 14px;
+      transition: transform .16s ease, opacity .16s ease;
+      box-shadow: 0 10px 26px rgba(0,0,0,.16);
+    }
+
+    .command-btn:hover { transform: translateY(-2px); }
+    .command-btn.blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .command-btn.green { background: linear-gradient(135deg, #059669, #10b981); }
+    .command-btn.amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .command-btn.violet { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+
+    .command-btn small {
+      display: block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,.82);
+    }
+
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .health-tile {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .health-tile .label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .health-tile .value {
+      color: white;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .health-tile .note {
+      color: #c5d2e7;
+      font-size: 12px;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 86px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 1300;
+      box-shadow: 0 16px 32px rgba(0,0,0,.32);
+      user-select: none;
+    }
+
+    .fab-menu {
+      position: fixed;
+      right: 20px;
+      bottom: 156px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1300;
+      max-height: calc(100vh - 180px);
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .fab-menu button {
+      border: none;
+      border-radius: 14px;
+      min-height: 44px;
+      padding: 10px 14px;
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      background: linear-gradient(135deg, rgba(15,23,42,.98), rgba(30,41,59,.98));
+      box-shadow: 0 10px 26px rgba(0,0,0,.28);
+    }
+
+    .fab-menu button.fab-feature {
+      background: linear-gradient(135deg, rgba(91,33,182,.98), rgba(14,116,144,.98));
+      border: 1px solid rgba(165,180,252,.28);
+    }
+
+    .fab-menu button.fab-old-report {
+      background: linear-gradient(135deg, rgba(180,83,9,.98), rgba(120,53,15,.98));
+      border: 1px solid rgba(253,224,71,.38);
+    }
+
+    .old-reports-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(2, 6, 23, .72);
+      backdrop-filter: blur(6px);
+    }
+
+    .old-reports-backdrop.show {
+      display: flex;
+    }
+
+    .old-reports-modal {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 1px solid rgba(253, 224, 71, .32);
+      border-radius: 20px;
+      padding: 22px;
+      color: #f8fafc;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    }
+
+    .old-reports-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .old-reports-head h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #fde047;
+    }
+
+    .old-reports-close {
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .old-reports-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .old-reports-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #bbf7d0;
+      background: rgba(22, 163, 74, .2);
+      border: 1px solid rgba(134, 239, 172, .32);
+    }
+
+    .old-reports-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .old-report-choice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .06);
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .14s ease, background .14s ease, border-color .14s ease;
+    }
+
+    .old-report-choice:hover {
+      transform: translateY(-1px);
+      background: rgba(253, 224, 71, .14);
+      border-color: rgba(253, 224, 71, .5);
+    }
+
+    .old-report-choice-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .old-report-choice-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .old-report-choice-arrow {
+      font-size: 18px;
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .fab-menu.show {
+      display: flex;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+    .summary-btn{
+  background: linear-gradient(135deg,#ff9800,#ff5722);
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.summary-btn:hover{
+  opacity: 0.9;
+}
+
+    @media (max-width: 1320px) {
+      .summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .cards-wrap,
+      .hero-grid,
+      .list-grid,
+      .command-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .action-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 14px;
+        padding-bottom: 110px;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0,0,0,.45);
+      }
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .topbar {
+        border-radius: 20px;
+      }
+      .vajra-title {
+        font-size: 22px;
+      }
+      .hero-balance-value {
+        font-size: 34px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid,
+      .cards,
+      .list-grid,
+      .cash-actions,
+      .action-bar,
+      .command-actions,
+      .health-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-right,
+      .topbar-left,
+      .hero-main,
+      .user-info {
+        align-items: stretch;
+      }
+      .backup-status {
+        min-width: 0;
+        text-align: left;
+      }
+      .summary-value {
+        font-size: 26px;
+      }
+      .card {
+        min-height: 88px;
+      }
+      .crm-overdue-reminder {
+        top: 9px;
+        right: 9px;
+        width: 48px;
+        height: 48px;
+        padding: 6px;
+      }
+      .dashboard-page.crm-reminder-active .topbar { padding-right: 68px; }
+    }
+    .change-password-btn{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border:none;
+  cursor:pointer;
+  padding:10px 16px;
+  border-radius:18px;
+  min-height:54px;
+
+  background:
+    linear-gradient(135deg,#0ad436,#bdda1d);
+
+  color:#fff;
+  box-shadow:
+    0 10px 28px rgba(5, 230, 42, 0.35),
+    inset 0 1px 0 rgba(255,255,255,.12);
+
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    opacity .18s ease;
+}
+
+.change-password-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:
+    0 16px 34px rgba(13, 231, 42, 0.45),
+    inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+.change-password-btn:active{
+  transform:scale(.98);
+}
+
+.cp-icon{
+  width:34px;
+  height:34px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  background:rgba(255,255,255,.14);
+  font-size:18px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+.cp-text{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  line-height:1.1;
+}
+
+.cp-title{
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.2px;
+}
+
+.cp-sub{
+  margin-top:3px;
+  font-size:11px;
+  color:rgba(255,255,255,.75);
+  font-weight:700;
+  letter-spacing:.4px;
+}
+
+@media (max-width:640px){
+
+  .change-password-btn{
+    width:100%;
+    justify-content:center;
+  }
+
+  .cp-sub{
+    display:none;
+  }
+}
+  </style>
+
+
+
+<script src="page-loading.js"></script>
+</head>
+<body class="dashboard-page">
+  <button id="crmOverdueReminder" class="crm-overdue-reminder" type="button"
+    title="Open overdue CRM follow-ups" aria-label="Open overdue CRM follow-ups"
+    onclick="go('crm.html')">
+    <span class="crm-reminder-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2a9.5 9.5 0 0 0-8.21 14.28L2.5 21.5l5.37-1.25A9.5 9.5 0 1 0 12 2Zm0 17a7.45 7.45 0 0 1-3.8-1.04l-.42-.25-2.3.54.56-2.22-.28-.44A7.5 7.5 0 1 1 12 19Zm4.1-5.62c-.22-.11-1.32-.65-1.52-.73-.2-.07-.35-.11-.5.11-.15.23-.57.73-.7.88-.13.15-.26.17-.48.06-.22-.11-.94-.35-1.79-1.1a6.7 6.7 0 0 1-1.23-1.53c-.13-.22-.01-.34.1-.45.1-.1.22-.26.33-.39.11-.13.15-.22.22-.37.08-.15.04-.28-.02-.39-.05-.11-.5-1.2-.68-1.64-.18-.43-.36-.37-.5-.38h-.42c-.15 0-.39.06-.59.28-.2.22-.77.75-.77 1.84s.79 2.13.9 2.28c.11.15 1.56 2.38 3.78 3.34.53.23.94.36 1.26.46.53.17 1.01.14 1.39.09.43-.06 1.32-.54 1.5-1.06.19-.52.19-.97.13-1.06-.05-.09-.2-.14-.42-.25Z"/></svg>
+      <span id="crmOverdueCount" class="crm-reminder-count">0</span>
+    </span>
+    <span class="crm-reminder-copy">
+      <span>CRM Overdue</span>
+      <small>Open pending follow-ups</small>
+    </span>
+  </button>
+  <div class="dashboard-shell">
+
+
+    <main class="main-content">
+      <nav class="topbar">
+        <div class="topbar-left">
+          <div>
+            <h1 class="vajra-title"><span class="vajra-v">V</span>AJRA LIGHTS &amp; ELECTRICALS</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="backupStatus" class="backup-status"></span>
+          <button class="change-password-btn" onclick="location.href='change_password.html'">
+  <span class="cp-icon">🔐</span>
+  <span class="cp-text">
+    <span class="cp-title">Change Password</span>
+    <span class="cp-sub">Security Settings</span>
+  </span>
+</button>
+           <button class="summary-btn" type="button"onclick="openSummaryPrint()">🧾 Summary Print</button>
+          <button id="closeCashTopBtn" class="close-cash-btn" type="button">🔒 Close My Cash</button>
+          <button id="backupBtn" class="backup-btn" title="Full Backup to Excel" aria-label="Full Backup to Excel" type="button">💾</button>
+        </div>
+      
+      </nav>
+
+      <section class="top-nav" aria-label="Quick Navigation">
+        <button type="button" onclick="go('newsoq.html')">🧾 Sales</button>
+        <button type="button" onclick="go('sales_return_report.html')">↩️ Returns</button>
+        <button type="button" onclick="go('purchase_report.html')">📦 Purchase</button>
+        <button type="button" onclick="go('paymentreceipt.html')">💰 Cash</button>
+        <button type="button" onclick="go('credit.html')">🟠 Credit</button>
+        <button type="button" onclick="go('stockledger.html')">🏷️ Stock</button>
+        <button type="button" onclick="go('crm.html')">🛠 CRM</button>
+      </section>
+
+
+      <section class="hero-grid">
+
+        <div class="hero-panel">
+          <div class="hero-topline">⚡ Live business pulse for today</div>
+
+          <div class="hero-main">
+            <div>
+              <div class="hero-balance-title">Today's Balance</div>
+              <div class="hero-balance-value" id="todayBalance">₹ 0.00</div>
+            </div>
+
+            <div class="hero-tags">
+              <div class="hero-tag">
+                <div class="hero-tag-label">Cash Sales</div>
+                <div class="hero-tag-value" id="todaySalesHero">₹ 0.00</div>
+              </div>
+              <div class="hero-tag">
+                <div class="hero-tag-label">Credit Sales</div>
+                <div class="hero-tag-value" id="todayCreditSalesHero">₹ 0.00</div>
+              </div>
+              <div class="hero-tag">
+                <div class="hero-tag-label">Advance Credit</div>
+                <div class="hero-tag-value" id="todayAdvanceCreditSalesHero">₹ 0.00</div>
+              </div>
+              <div class="hero-tag">
+                <div class="hero-tag-label">Pending</div>
+                <div class="hero-tag-value" id="pendingApprovalsHero">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-stack">
+          <section class="mini-panel workboard" aria-labelledby="workboardTitle">
+            <div class="workboard-list" id="workboardList" aria-live="polite"><div class="workboard-empty">Loading team work…</div></div>
+            <form class="work-compose" id="workboardForm">
+              <input id="workboardInput" maxlength="500" autocomplete="off" placeholder="Add a task or message…" aria-label="New task or message">
+              <button class="work-send" type="submit">Post</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="user-info">
+        <div class="welcome-wrap">
+          <h2 id="welcomeHeading">Welcome</h2>
+          <p id="welcome">Loading user information...</p>
+        </div>
+        <div class="today-chip" id="todayChip">Today</div>
+      </section>
+
+      <section class="summary-grid">
+        <div class="summary-card balance-card">
+          <div class="summary-title">Today's Balance</div>
+          <div class="summary-value" id="todayBalanceCard">₹ 0.00</div>
+          <div class="summary-note">Real cash position based on approved transactions only.</div>
+        </div>
+
+        <div class="summary-card cash-sales-card">
+          <div class="summary-title">Cash Sales</div>
+          <div class="summary-value" id="todaySales">₹ 0.00</div>
+          <div class="summary-note">Only cash bills are counted here.</div>
+        </div>
+
+        <div class="summary-card credit-sales-card">
+          <div class="summary-title">Credit Sales</div>
+          <div class="summary-value" id="todayCreditSales">₹ 0.00</div>
+          <div class="summary-note">Normal credit bills only. Excluded from today's cash balance.</div>
+        </div>
+
+        <div class="summary-card advance-credit-sales-card">
+          <div class="summary-title">Advance Credit</div>
+          <div class="summary-value" id="todayAdvanceCreditSales">₹ 0.00</div>
+          <div class="summary-note">Sales order converted bills only. Balance collection comes through Approved Receipt.</div>
+        </div>
+
+        <div class="summary-card receipt-card">
+          <div class="summary-title">Approved Receipt</div>
+          <div class="summary-value" id="todayReceipt">₹ 0.00</div>
+          <div class="summary-note">Only approved receipt lines that need approval should affect this.</div>
+        </div>
+
+        <div class="summary-card return-card">
+          <div class="summary-title">Approved Cash Return</div>
+          <div class="summary-value" id="todaySalesReturn">₹ 0.00</div>
+          <div class="summary-note">Only CASH REFUND returns reduce today\'s cash balance.</div>
+        </div>
+
+        <div class="summary-card credit-return-card">
+          <div class="summary-title">Credit Return Adjustment</div>
+          <div class="summary-value" id="todayCreditReturnAdjustment">₹ 0.00</div>
+          <div class="summary-note">Credit returns reduce customer outstanding, not cash balance.</div>
+        </div>
+
+        <div class="summary-card payment-card">
+          <div class="summary-title">Approved Payment</div>
+          <div class="summary-value" id="todayPayment">₹ 0.00</div>
+          <div class="summary-note">Only approved payment lines reduce today's balance.</div>
+        </div>
+
+        <div class="summary-card pending-card">
+          <div class="summary-title">Pending Approvals</div>
+          <div class="summary-value" id="pendingApprovals">0</div>
+          <div class="summary-subline">
+            <span>Payments: <strong id="pendingPayments">0</strong></span>
+            <span>Returns: <strong id="pendingReturns">0</strong></span>
+          </div>
+        </div>
+
+        <div class="summary-card close-card">
+          <div class="summary-title">Cash To Be Closed</div>
+          <div class="summary-value" id="cashToClose">₹ 0.00</div>
+          <div class="summary-note">Use this when cashier leaves shop.</div>
+        </div>
+      </section>
+
+      <section class="cards-wrap">
+        <div class="cards-panel">
+          <h3 class="section-title">Quick Access</h3>
+          <div class="section-sub">Fast actions for your daily billing, cash, reports, and control pages.</div>
+
+          <div class="cards">
+            <div class="card" onclick="window.location.href='quocom.html'"><div><span class="card-icon">⚖️</span>Quotation Comparison</div></div>
+            <div class="card" onclick="window.location.href='barcode.html'"><div><span class="card-icon">🏷️</span>Barcode</div></div>
+            <div class="card" onclick="window.location.href='product_image_upload.html'"><div><span class="card-icon">🖼️</span>Product Image Upload</div></div>
+            <div class="card" onclick="window.location.href='website_enquiries.html'"><div><span class="card-icon">🛒</span>Website Enquiries</div></div>
+            <div class="card" onclick="window.location.href='hsn.html'"><div><span class="card-icon">🧾</span>HSN Codes</div></div>
+            <div class="card" onclick="window.location.href='customer_manager.html'"><div><span class="card-icon">👥</span>Customer</div></div>
+            <div class="card" onclick="window.location.href='history.html'"><div><span class="card-icon">🕘</span>Customer History</div></div>
+            <div class="card" onclick="window.location.href='gstreport.html'"><div><span class="card-icon">📑</span>GST Report</div></div>
+            <div class="card" onclick="window.location.href='gstbillwise.html'"><div><span class="card-icon">📘</span>GST Bill-wise</div></div>
+            <div class="card" onclick="window.location.href='users.html'"><div><span class="card-icon">⚙️</span>User Settings</div></div>
+            <div class="card" onclick="window.location.href='user_accessibility.html'"><div><span class="card-icon">👤</span>Profile</div></div>
+          </div>
+        </div>
+
+        <div class="closing-panel">
+          <h3 class="section-title">Counter Cash Closing Control</h3>
+          <div class="section-sub">When cashier leaves early, close and store the amount here. Later you can compare physical cash and system totals wisely.</div>
+
+          <div class="closing-grid">
+            <div class="cash-box">
+              <div class="cash-box-label">Current Shift Expected Cash</div>
+              <div class="cash-box-value" id="systemExpectedCash">₹ 0.00</div>
+              <div class="cash-box-note">Live cash expected for the current / next shift after previous closing.</div>
+            </div>
+
+            <div class="cash-box">
+              <div class="cash-box-label">Staff Closed Cash Amount</div>
+              <div class="cash-box-value" id="savedClosingCash">₹ 0.00</div>
+              <div class="cash-box-note" id="savedClosingNote">No cash entered for current shift yet.</div>
+            </div>
+
+            <div class="cash-box">
+              <div class="cash-box-label">Current Shift Balance</div>
+              <div class="cash-box-value" id="balanceToCollect">₹ 0.00</div>
+              <div class="cash-box-note">Current shift expected cash - current staff closed cash amount.</div>
+            </div>
+
+            <div class="cash-actions">
+              <button type="button" class="primary-btn" id="closeCashBtn">🔒 Save Shift Cash Closing</button>
+              <button type="button" class="secondary-btn" id="refreshSummaryBtn">🔄 Refresh Dashboard</button>
+            </div>
+
+            <div class="shift-history-card">
+              <div class="shift-history-title">
+                <span>Today Shift History</span>
+                <span id="shiftCountBadge">0 Shifts</span>
+              </div>
+              <div class="shift-history-list" id="shiftHistoryList">
+                <div class="cash-box-note">No shift closing saved today.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <div class="fab-menu" id="fabMenu">
+    <button class="fab-feature" type="button" onclick="go('chat.html')">💬 Stock &amp; Price Chat</button>
+    <button class="fab-feature" type="button" onclick="go('website.html')">🌐 Website</button>
+    <button class="fab-feature" type="button" onclick="go('website_enquiries.html')">🛒 Website Enquiries</button>
+    <button class="fab-feature" type="button" onclick="go('lighting_visualizer.html')">🏡 Visual Design Studio + AR</button>
+    <button class="fab-feature" type="button" onclick="go('smart_quotation.html')">✨ Smart Quotation</button>
+    <button type="button" onclick="go('newsoq.html')">🧾 Open Sales</button>
+    <button type="button" onclick="go('paymentreceipt.html')">💰 Cash</button>
+    <button type="button" onclick="go('credit.html')">📒 Credit Accounts</button>
+    <button type="button" onclick="go('purchasenew.html')">📦 New Purchase</button>
+    <button class="fab-old-report" type="button" onclick="openOldReportsMenu()">🗂️ Old Reports</button>
+    <button type="button" onclick="go('report.html')">📊 Open Reports</button>
+  </div>
+  <div class="fab" id="fabBtn" title="Quick Actions" aria-label="Quick Actions">＋</div>
+
+  <div class="old-reports-backdrop" id="oldReportsModal" role="dialog" aria-modal="true" aria-labelledby="oldReportsTitle">
+    <div class="old-reports-modal">
+      <div class="old-reports-head">
+        <h2 id="oldReportsTitle">🗂️ Old Reports (Archive)</h2>
+        <button type="button" class="old-reports-close" onclick="closeOldReportsMenu()" aria-label="Close">✕</button>
+      </div>
+      <div class="old-reports-badge">🔒 Read-Only Archive · Live Stock Safe</div>
+      <p class="old-reports-sub">Select which historical report you want to view (2017–2026):</p>
+      <div class="old-reports-choices">
+        <button type="button" class="old-report-choice" onclick="go('old_report.html?mode=sales')">
+          <div>
+            <div class="old-report-choice-title">🧾 Old Sales Report</div>
+            <div class="old-report-choice-meta">2017–2026 · All Bills, Series &amp; Item Details</div>
+          </div>
+          <span class="old-report-choice-arrow">→</span>
+        </button>
+        <button type="button" class="old-report-choice" onclick="go('old_report.html?mode=purchase')">
+          <div>
+            <div class="old-report-choice-title">📦 Old Purchase Report</div>
+            <div class="old-report-choice-meta">2017–2026 · Supplier Invoices &amp; Item Details</div>
+          </div>
+          <span class="old-report-choice-arrow">→</span>
+        </button>
+        <button type="button" class="old-report-choice" onclick="go('old_report.html?mode=sales_order')">
+          <div>
+            <div class="old-report-choice-title">📋 Old Sales Order Report</div>
+            <div class="old-report-choice-meta">2022–2025 · Orders, Advance, Status &amp; Items</div>
+          </div>
+          <span class="old-report-choice-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="po-alert-backdrop" id="poPendingPopup" role="dialog" aria-modal="true" aria-labelledby="poPendingTitle">
+    <div class="po-alert-box">
+      <h2 id="poPendingTitle">Pending purchase orders</h2>
+      <div class="po-alert-count" id="poPendingCount">0</div>
+      <div id="poPendingMessage">Purchase orders are pending receipt and are more than 10 days old.</div>
+      <div class="po-alert-actions">
+        <button type="button" class="po-alert-ok" onclick="closePendingPOPopup()">OK</button>
+        <button type="button" class="po-alert-view" onclick="viewPendingPOReport()">View</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+
+  <script>
+    const sb = window.neonClient;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await pageLoading.run("Loading dashboard...", async () => {
+      if (!sb) {
+        alert("Neon client not loaded. Check neonClient.bundle.js");
+        return;
+      }
+
+      try {
+        const profile = await getLoggedInProfile();
+        if (!profile) return;
+
+        setupTodayChip();
+        loadUserInfo();
+        applyRolePermissions();
+        setupFab();
+        setupBackupButton();
+        setupCashClosingButtons();
+        setupWorkboard(profile);
+        loadCRMOverdueReminder();
+        loadPendingPOLoginPopup();
+
+        await loadTodayDashboardSummary();
+        await loadLatestCashClosing();
+        await loadShiftHistory();
+      } catch (err) {
+        console.error(err);
+        alert("Dashboard failed to load.");
+      }
+      });
+    });
+
+    function pendingPOCutoffISO() {
+      const cutoff = new Date();
+      cutoff.setHours(0, 0, 0, 0);
+      cutoff.setDate(cutoff.getDate() - 10);
+      return [cutoff.getFullYear(), String(cutoff.getMonth() + 1).padStart(2, "0"), String(cutoff.getDate()).padStart(2, "0")].join("-");
+    }
+
+    async function loadPendingPOLoginPopup() {
+      if (sessionStorage.getItem("show_pending_po_login_popup") !== "true") return;
+      sessionStorage.removeItem("show_pending_po_login_popup");
+
+      try {
+        const cutoff = pendingPOCutoffISO();
+        const pageSize = 1000;
+        const orders = [];
+        for (let from = 0; ; from += pageSize) {
+          const { data, error } = await sb.from("purchase_order_details")
+            .select("*").lte("order_date", cutoff)
+            .order("id", { ascending: true })
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+          orders.push(...(data || []));
+          if (!data || data.length < pageSize) break;
+        }
+
+        const orderIds = (orders || []).filter(order =>
+          !order.is_cancelled && !order.cancelled && String(order.status || "").toUpperCase() !== "CANCELLED"
+        ).map(order => order.id).filter(Boolean);
+        if (!orderIds.length) return;
+
+        const items = [];
+        const idBatchSize = 100;
+        for (let i = 0; i < orderIds.length; i += idBatchSize) {
+          const idBatch = orderIds.slice(i, i + idBatchSize);
+          for (let from = 0; ; from += pageSize) {
+            const { data, error } = await sb.from("purchase_order_item_details")
+              .select("*").in("purchase_order_id", idBatch)
+              .order("id", { ascending: true })
+              .range(from, from + pageSize - 1);
+            if (error) throw error;
+            items.push(...(data || []));
+            if (!data || data.length < pageSize) break;
+          }
+        }
+
+        const pendingOrderIds = new Set((items || []).filter(item =>
+          !item.is_cancelled &&
+          String(item.status || "").toUpperCase() !== "CANCELLED" &&
+          Number(item.quantity || item.qty || 0) > Number(item.received_qty || 0)
+        ).map(item => item.purchase_order_id));
+        if (!pendingOrderIds.size) return;
+
+        const pendingOrderIdKeys = new Set(Array.from(pendingOrderIds, id => String(id)));
+        const supplierKeys = new Set((orders || []).filter(order =>
+          pendingOrderIdKeys.has(String(order.id))
+        ).map(order => {
+          const gst = String(order.supplier_gst || "").trim().toUpperCase();
+          const name = String(order.supplier_name || "").trim().toLowerCase().replace(/\s+/g, " ");
+          return gst ? `gst:${gst}` : name ? `name:${name}` : "";
+        }).filter(Boolean));
+
+        document.getElementById("poPendingCount").textContent = String(pendingOrderIds.size);
+        document.getElementById("poPendingMessage").textContent = `${pendingOrderIds.size === 1 ? "Purchase order is" : "Purchase orders are"} pending receipt from ${supplierKeys.size} ${supplierKeys.size === 1 ? "supplier" : "suppliers"} and dated 10 or more days ago.`;
+        document.getElementById("poPendingPopup").classList.add("show");
+      } catch (err) {
+        console.warn("Unable to load pending purchase order popup:", err?.message || err);
+      }
+    }
+
+    function closePendingPOPopup() {
+      document.getElementById("poPendingPopup")?.classList.remove("show");
+    }
+
+    function viewPendingPOReport() {
+      window.location.href = `purchase_order_report.html?view=order&pending=pending&to=${encodeURIComponent(pendingPOCutoffISO())}`;
+    }
+
+    function setupTodayChip() {
+      const el = document.getElementById("todayChip");
+      if (!el) return;
+      const now = new Date();
+      const formatted = now.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+      el.innerText = "Today • " + formatted;
+    }
+
+    function isCRMComplaintClosed(notes) {
+      const marker = "[[CRM_META_V1]]";
+      const text = String(notes || "");
+      const markerIndex = text.indexOf(marker);
+      if (markerIndex === -1) return false;
+
+      try {
+        const meta = JSON.parse(text.slice(markerIndex + marker.length).trim());
+        const status = String(meta?.complaint_status || "").trim().toUpperCase();
+        return status === "SOLVED" || status === "CLOSED";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function loadCRMOverdueReminder() {
+      const reminder = document.getElementById("crmOverdueReminder");
+      const countEl = document.getElementById("crmOverdueCount");
+      if (!reminder || !countEl) return;
+
+      try {
+        const now = new Date();
+        const today = [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, "0"),
+          String(now.getDate()).padStart(2, "0")
+        ].join("-");
+        const { data, error } = await sb
+          .from("crm_customers")
+          .select("next_followup_date, notes")
+          .lt("next_followup_date", today)
+          .not("next_followup_date", "is", null);
+
+        if (error) throw error;
+
+        const overdueCount = (data || []).filter(row => !isCRMComplaintClosed(row.notes)).length;
+        countEl.textContent = overdueCount > 99 ? "99+" : String(overdueCount);
+        reminder.classList.toggle("show", overdueCount > 0);
+        document.body.classList.toggle("crm-reminder-active", overdueCount > 0);
+        reminder.setAttribute("aria-label", `Open ${overdueCount} overdue CRM follow-up${overdueCount === 1 ? "" : "s"}`);
+        reminder.title = `${overdueCount} overdue CRM follow-up${overdueCount === 1 ? "" : "s"}`;
+      } catch (err) {
+        reminder.classList.remove("show");
+        document.body.classList.remove("crm-reminder-active");
+        console.warn("Unable to load CRM overdue reminder:", err?.message || err);
+      }
+    }
+
+    async function loadUserInfo() {
+      const username = localStorage.getItem("username") || "User";
+
+      const welcomeEl = document.getElementById("welcome");
+      const welcomeHeading = document.getElementById("welcomeHeading");
+
+      if (welcomeHeading) {
+        welcomeHeading.innerText = `Welcome, ${username}`;
+      }
+
+      if (welcomeEl) {
+        welcomeEl.innerText = 'This dashboard is optimized for approval-aware cash control and CASH / CREDIT / ADVANCE CREDIT tracking.';
+      }
+    }
+
+    function applyRolePermissions() {
+      const role = (localStorage.getItem("role") || "").toUpperCase();
+
+      if (role !== "OWNER" && role !== "ADMIN") {
+        document.querySelectorAll('[onclick*="users.html"], [onclick*="user_accessibility.html"]').forEach(card => {
+          card.style.display = "none";
+        });
+
+        const backupBtn = document.getElementById("backupBtn");
+        if (backupBtn) backupBtn.style.display = "none";
+      } else {
+        document.querySelectorAll('[onclick*="users.html"], [onclick*="user_accessibility.html"]').forEach(card => {
+          card.style.display = "";
+        });
+
+        const backupBtn = document.getElementById("backupBtn");
+        if (backupBtn) backupBtn.style.display = "";
+      }
+
+      if (!["OWNER", "ADMIN", "MANAGER"].includes(role)) {
+        const createMenu = document.getElementById("createMenu");
+        if (createMenu && createMenu.parentElement) {
+          createMenu.parentElement.style.display = "none";
+        }
+      }
+
+      if (!["OWNER", "ADMIN", "MANAGER", "SALES & PURCHASE"].includes(role)) {
+        document.querySelectorAll('[href="purchasenew.html"]').forEach(el => {
+          if (el.parentElement) el.parentElement.style.display = "none";
+        });
+      }
+
+      if (role === "SALES MAN") {
+        document.querySelectorAll(".has-submenu").forEach(menu => {
+          if (menu.innerText.includes("Reports")) {
+            menu.style.display = "none";
+          }
+        });
+      }
+    }
+
+    document.getElementById("logout")?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      try {
+        await sb.auth.signOut();
+      } catch (err) {
+        console.error("Logout error:", err);
+      }
+      localStorage.clear();
+      window.location.href = "index.html";
+    });
+
+
+
+    function go(page) {
+      window.location.href = page;
+    }
+
+    function openOldReportsMenu() {
+      const fabMenu = document.getElementById("fabMenu");
+      if (fabMenu) fabMenu.classList.remove("show");
+      const modal = document.getElementById("oldReportsModal");
+      if (modal) modal.classList.add("show");
+    }
+
+    function closeOldReportsMenu() {
+      const modal = document.getElementById("oldReportsModal");
+      if (modal) modal.classList.remove("show");
+    }
+
+    document.getElementById("oldReportsModal")?.addEventListener("click", (e) => {
+      if (e.target && e.target.id === "oldReportsModal") closeOldReportsMenu();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeOldReportsMenu();
+    });
+
+    function setupFab() {
+      const fabBtn = document.getElementById("fabBtn");
+      const fabMenu = document.getElementById("fabMenu");
+
+      fabBtn?.addEventListener("click", () => {
+        fabMenu?.classList.toggle("show");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!fabMenu || !fabBtn) return;
+        if (fabMenu.contains(e.target) || fabBtn.contains(e.target)) return;
+        fabMenu.classList.remove("show");
+      });
+    }
+
+    let workboardProfile = null;
+    let workboardRefreshTimer = null;
+
+    function setupWorkboard(profile) {
+      workboardProfile = profile;
+      const form = document.getElementById("workboardForm");
+      const list = document.getElementById("workboardList");
+      form?.addEventListener("submit", postWorkboardMessage);
+      list?.addEventListener("submit", handleWorkboardReply);
+      list?.addEventListener("click", handleWorkboardDelete);
+      loadWorkboard();
+      clearInterval(workboardRefreshTimer);
+      workboardRefreshTimer = setInterval(loadWorkboard, 20000);
+    }
+
+    function workboardDate(value) {
+      const date = value ? new Date(value) : null;
+      if (!date || Number.isNaN(date.getTime())) return "";
+      return date.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function loadWorkboard() {
+      const list = document.getElementById("workboardList");
+      if (!list) return;
+      try {
+        const { data, error } = await sb.from("dashboard_work_messages")
+          .select("id, body, author_name, parent_id, created_at")
+          .order("created_at", { ascending: false })
+          .limit(200);
+        if (error) throw error;
+
+        const rows = data || [];
+        const roots = rows.filter(row => !row.parent_id);
+        const replies = new Map();
+        rows.filter(row => row.parent_id).forEach(row => {
+          const group = replies.get(row.parent_id) || [];
+          group.push(row);
+          replies.set(row.parent_id, group);
+        });
+        roots.forEach(row => (replies.get(row.id) || []).sort((a, b) => new Date(a.created_at) - new Date(b.created_at)));
+        list.innerHTML = roots.length ? roots.map(row => renderWorkboardItem(row, replies.get(row.id) || [])).join("") :
+          '<div class="workboard-empty">No open work yet. Add the first task above.</div>';
+      } catch (err) {
+        console.warn("Unable to load team workboard:", err?.message || err);
+        list.innerHTML = '<div class="workboard-empty">Team Workboard needs its database table enabled. Run <code>supabase_dashboard_workboard.sql</code>.</div>';
+      }
+    }
+
+    function renderWorkboardItem(item, replies) {
+      const replyHtml = replies.map(reply => `
+        <div class="work-message-line work-reply">
+          <div class="work-body">${escapeHtml(reply.body)}<span class="work-meta">${escapeHtml(reply.author_name || "Team member")} · ${workboardDate(reply.created_at)}</span></div>
+          <button class="work-delete" type="button" data-work-delete="${reply.id}" aria-label="Delete reply">Delete</button>
+        </div>`).join("");
+      return `<article class="work-item">
+        <div class="work-message-line">
+          <div class="work-body">${escapeHtml(item.body)}<span class="work-meta">${escapeHtml(item.author_name || "Team member")} · ${workboardDate(item.created_at)}</span></div>
+          <button class="work-delete" type="button" data-work-delete="${item.id}" aria-label="Delete task">Delete</button>
+        </div>
+        ${replies.length ? `<div class="work-replies">${replyHtml}</div>` : ""}
+        <form class="work-reply-form" data-work-reply="${item.id}">
+          <input maxlength="500" autocomplete="off" placeholder="Write an update or response…" aria-label="Reply to task">
+          <button type="submit">Reply</button>
+        </form>
+      </article>`;
+    }
+
+    async function postWorkboardMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById("workboardInput");
+      await saveWorkboardMessage(input?.value, null, input);
+    }
+
+    async function handleWorkboardReply(event) {
+      const form = event.target.closest("form[data-work-reply]");
+      if (!form) return;
+      event.preventDefault();
+      await saveWorkboardMessage(form.querySelector("input")?.value, form.dataset.workReply, form.querySelector("input"));
+    }
+
+    async function saveWorkboardMessage(body, parentId, input) {
+      const cleanBody = String(body || "").trim();
+      if (!cleanBody || !workboardProfile) return;
+      input.disabled = true;
+      try {
+        const { error } = await sb.from("dashboard_work_messages").insert({
+          body: cleanBody,
+          parent_id: parentId || null,
+          author_id: workboardProfile.id,
+          author_name: workboardProfile.full_name || workboardProfile.email || "Team member"
+        });
+        if (error) throw error;
+        input.value = "";
+        await loadWorkboard();
+      } catch (err) {
+        console.error("Unable to post team work:", err);
+        alert("Could not save this message. Please make sure the Team Workboard SQL has been run.");
+      } finally {
+        input.disabled = false;
+        input.focus();
+      }
+    }
+
+    async function handleWorkboardDelete(event) {
+      const button = event.target.closest("[data-work-delete]");
+      if (!button) return;
+      if (!confirm("Delete this message? Replies under a deleted task will be removed too.")) return;
+      button.disabled = true;
+      try {
+        const { error } = await sb.from("dashboard_work_messages").delete().eq("id", button.dataset.workDelete);
+        if (error) throw error;
+        await loadWorkboard();
+      } catch (err) {
+        console.error("Unable to delete team work:", err);
+        alert("Could not delete this message.");
+        button.disabled = false;
+      }
+    }
+
+    function updateV2HealthStatus(todayBalance, todayCreditSales, pendingCount) {
+      setText("cashStrengthText", todayBalance > 0 ? "Strong" : todayBalance < 0 ? "Tight" : "Stable");
+      setText("creditPressureText", todayCreditSales > 0 ? (todayCreditSales >= 50000 ? "High" : "Medium") : "Low");
+      setText("approvalQueueText", pendingCount > 0 ? `${pendingCount} Pending` : "Clear");
+      setText("closingReadinessText", todayBalance > 0 ? "Ready" : "Check");
+    }
+
+
+    function setupBackupButton() {
+      const btn = document.getElementById("backupBtn");
+      if (btn) btn.addEventListener("click", handleFullBackup);
+    }
+
+    async function handleFullBackup() {
+      const btn = document.getElementById("backupBtn");
+      const role = (localStorage.getItem("role") || "").toUpperCase();
+
+      if (!["OWNER", "ADMIN"].includes(role)) {
+        alert("Backup allowed only for Owner / Admin.");
+        return;
+      }
+
+      if (!window.XLSX) {
+        alert("Excel library not loaded.");
+        return;
+      }
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "⏳";
+        }
+
+        setBackupStatus("Finding tables...");
+        const tablesToBackup = await getAllPublicTables();
+
+        if (!tablesToBackup.length) {
+          throw new Error("No public tables found for backup.");
+        }
+
+        const workbook = XLSX.utils.book_new();
+
+        for (let i = 0; i < tablesToBackup.length; i++) {
+          const tableName = tablesToBackup[i];
+          setBackupStatus(`Backup ${i + 1}/${tablesToBackup.length}: ${tableName}`);
+
+          try {
+            const rows = await fetchAllRowsFromTable(tableName);
+            const safeRows = Array.isArray(rows) && rows.length ? rows : [{ info: "No data" }];
+
+            const worksheet = XLSX.utils.json_to_sheet(safeRows);
+            autoFitColumns(worksheet, safeRows);
+            XLSX.utils.book_append_sheet(workbook, worksheet, safeSheetName(tableName));
+          } catch (tableErr) {
+            console.error(`Backup failed for table ${tableName}:`, tableErr);
+            const errorRows = [{
+              error: `Failed to backup table ${tableName}`,
+              details: tableErr.message || String(tableErr)
+            }];
+            const errorSheet = XLSX.utils.json_to_sheet(errorRows);
+            autoFitColumns(errorSheet, errorRows);
+            XLSX.utils.book_append_sheet(workbook, errorSheet, safeSheetName(tableName));
+          }
+        }
+
+        const fileName = `supabase_full_backup_${getDateTimeStamp()}.xlsx`;
+        XLSX.writeFile(workbook, fileName);
+
+        setBackupStatus("Backup done");
+        setTimeout(() => setBackupStatus(""), 4000);
+      } catch (err) {
+        console.error("Backup failed:", err);
+        alert("Backup failed: " + (err.message || String(err)));
+        setBackupStatus("Backup failed");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "💾";
+        }
+      }
+    }
+
+    async function getAllPublicTables() {
+      const { data, error } = await sb.rpc("get_public_table_names");
+      if (error) {
+        throw new Error("Could not fetch public table names: " + error.message);
+      }
+      if (!Array.isArray(data)) return [];
+      return data.map(row => row.table_name).filter(Boolean);
+    }
+
+    async function fetchAllRowsFromTable(tableName) {
+      const pageSize = 1000;
+      let from = 0;
+      let allRows = [];
+
+      while (true) {
+        const { data, error } = await sb
+          .from(tableName)
+          .select("*")
+          .range(from, from + pageSize - 1);
+
+        if (error) {
+          throw new Error(`${tableName}: ${error.message}`);
+        }
+
+        if (Array.isArray(data) && data.length) {
+          allRows = allRows.concat(data);
+        }
+
+        if (!data || data.length < pageSize) break;
+        from += pageSize;
+      }
+
+      return allRows;
+    }
+
+    function safeSheetName(name) {
+      return String(name).replace(/[\\\/\?\*\[\]\:]/g, "_").slice(0, 31);
+    }
+
+    function autoFitColumns(worksheet, rows) {
+      if (!rows || !rows.length) return;
+      const headers = Object.keys(rows[0]);
+      const colWidths = headers.map(header => ({ wch: Math.max(12, String(header).length + 2) }));
+
+      rows.forEach(row => {
+        headers.forEach((header, index) => {
+          const value = row && row[header] != null ? String(row[header]) : "";
+          colWidths[index].wch = Math.min(50, Math.max(colWidths[index].wch, value.length + 2));
+        });
+      });
+
+      worksheet["!cols"] = colWidths;
+    }
+
+    function getDateTimeStamp() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mi = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}_${hh}-${mi}-${ss}`;
+    }
+
+    function setBackupStatus(text) {
+      const el = document.getElementById("backupStatus");
+      if (el) el.innerText = text || "";
+    }
+
+    function todayLocalISODate(){
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    function moneyFromRow(row, keys){
+      for(const key of keys){
+        const n = Number(row?.[key] || 0);
+        if(Number.isFinite(n) && n) return n;
+      }
+      return 0;
+    }
+
+    function normalizePaymentType(value){
+      return String(value || "CASH")
+        .trim()
+        .toUpperCase()
+        .replace(/[\s_\-]+/g, " ");
+    }
+
+    function isAdvanceCreditPaymentType(value){
+      return normalizePaymentType(value) === "ADVANCE CREDIT";
+    }
+
+    function isCreditPaymentType(value){
+      return normalizePaymentType(value) === "CREDIT";
+    }
+
+    function isCashPaymentType(value){
+      return normalizePaymentType(value) === "CASH";
+    }
+
+    function normalizeReturnPaymentType(row){
+      const raw = row?.return_payment_type ?? row?.settlement_mode ?? row?.payment_type ?? "CASH";
+      const normalized = String(raw || "CASH").trim().toUpperCase().replace(/[\s_\-]+/g, " ");
+      if(normalized.includes("CREDIT")) return "CREDIT";
+      return "CASH";
+    }
+
+    function getCashRefundAmount(row){
+      const cashRefund = Number(row?.cash_refund_amount || 0);
+      if(Number.isFinite(cashRefund) && cashRefund > 0) return cashRefund;
+      return moneyFromRow(row, ["total_return_amount", "payable", "total_amount"]);
+    }
+
+    function getCreditAdjustmentAmount(row){
+      const creditAdjustment = Number(row?.credit_adjustment_amount || 0);
+      if(Number.isFinite(creditAdjustment) && creditAdjustment > 0) return creditAdjustment;
+      return moneyFromRow(row, ["total_return_amount", "payable", "total_amount"]);
+    }
+
+    function isSalesOrderAdvanceCashTxn(row){
+      const text = `${row?.voucher_no || ""} ${row?.reference_type || ""} ${row?.remarks || ""}`.toLowerCase().replace(/[\s\-_]+/g, "");
+      return text.includes("salesorderadvance") || text.includes("advanceforsalesorder");
+    }
+
+    function isCancelledRow(row){
+      const cancelFlag = String(row?.is_cancelled ?? row?.cancelled ?? row?.is_canceled ?? "").trim().toLowerCase();
+      const statusText = String(row?.status ?? row?.bill_status ?? row?.packing_status ?? "").trim().toLowerCase();
+      return cancelFlag === "true" || cancelFlag === "1" || cancelFlag === "yes" || statusText === "cancelled" || statusText === "canceled";
+    }
+
+    async function safeSelectToday(table, dateColumn, columns = "*"){
+      try{
+        const { data, error } = await sb.from(table).select(columns).eq(dateColumn, todayLocalISODate());
+        if(error) throw error;
+        return Array.isArray(data) ? data : [];
+      }catch(err){
+        console.warn(`Dashboard skipped ${table}.${dateColumn}:`, err.message || err);
+        return [];
+      }
+    }
+
+    async function filterRowsWithItems(rows, itemTable, idField){
+      const validRows = Array.isArray(rows) ? rows : [];
+      const ids = validRows.map(row => row?.id).filter(id => id !== null && id !== undefined && id !== "");
+      if(!ids.length) return [];
+
+      try{
+        const { data, error } = await sb
+          .from(itemTable)
+          .select(idField)
+          .in(idField, ids);
+
+        if(error) throw error;
+
+        const idsWithItems = new Set((data || [])
+          .map(row => String(row?.[idField] || ""))
+          .filter(Boolean));
+
+        return validRows.filter(row => idsWithItems.has(String(row.id || "")));
+      }catch(err){
+        console.warn(`Dashboard could not verify ${itemTable}.${idField}:`, err.message || err);
+        return validRows;
+      }
+    }
+
+    async function getDirectDashboardSummary(){
+      const rawSalesRows = await safeSelectToday("sales_details", "bill_date", "*");
+      const rawPackRows = await safeSelectToday("sales_packing_details", "packing_date", "*");
+      const cashRows = await safeSelectToday("cash_transactions", "txn_date", "*");
+      const returnRows = await safeSelectToday("sales_return_details", "return_date", "*");
+      const salesRows = await filterRowsWithItems(rawSalesRows, "sales_item_details", "sales_id");
+      const packRows = await filterRowsWithItems(rawPackRows, "sales_packing_item_details", "packing_id");
+      const linkedSalesIds = salesRows.map(row => row.id).filter(id => id !== null && id !== undefined && id !== "");
+      let linkedPackRows = [];
+      if(linkedSalesIds.length){
+        try{
+          const { data, error } = await sb
+            .from("sales_packing_details")
+            .select("*")
+            .in("sales_id", linkedSalesIds);
+          if(error) throw error;
+          linkedPackRows = Array.isArray(data) ? data : [];
+        }catch(err){
+          console.warn("Dashboard could not load linked packing bills:", err.message || err);
+        }
+      }
+      const linkedPackingBySalesId = new Map();
+      linkedPackRows.forEach(row => {
+        const salesId = String(row.sales_id || "");
+        if(salesId && !isCancelledRow(row) && !linkedPackingBySalesId.has(salesId)){
+          linkedPackingBySalesId.set(salesId, row);
+        }
+      });
+      const rawSalesIds = new Set(rawSalesRows.map(row => String(row.id || "")));
+      const validSalesIds = new Set(salesRows.map(row => String(row.id || "")));
+      const autoSalesReceiptTypes = new Set([
+        "sales_credit",
+        "sales_pack_credit",
+        "sales_order_conversion_receipt"
+      ]);
+
+      let today_cash_sales = 0;
+      let today_credit_sales = 0;
+      let today_advance_credit_sales = 0;
+
+      salesRows.forEach(row => {
+        if(isCancelledRow(row)) return;
+
+        const paymentType = normalizePaymentType(row.payment_type);
+        const linkedPack = linkedPackingBySalesId.get(String(row.id || ""));
+        const linkedPackAmount = Number(linkedPack?.packing_amount || 0);
+        const amount = linkedPackAmount > 0
+          ? linkedPackAmount
+          : moneyFromRow(row, ["payable", "invoice_amount", "total_amount"]);
+
+        if(isAdvanceCreditPaymentType(paymentType)){
+          today_advance_credit_sales += amount;
+        }else if(isCreditPaymentType(paymentType)){
+          today_credit_sales += amount;
+        }else{
+          today_cash_sales += amount;
+        }
+      });
+
+      const salesIds = new Set(salesRows.map(r => String(r.id || "")));
+      packRows.forEach(row => {
+        if(isCancelledRow(row)) return;
+
+        const linkedSalesId = String(row.sales_id || "");
+        if(linkedSalesId && !rawSalesIds.has(linkedSalesId)) return;
+        if(linkedSalesId && salesIds.has(linkedSalesId)) return;
+
+        const paymentType = normalizePaymentType(row.payment_type);
+        const amount = moneyFromRow(row, ["packing_amount", "payable", "invoice_amount", "total_amount"]);
+
+        if(isAdvanceCreditPaymentType(paymentType)){
+          today_advance_credit_sales += amount;
+        }else if(isCreditPaymentType(paymentType)){
+          today_credit_sales += amount;
+        }else{
+          today_cash_sales += amount;
+        }
+      });
+
+      let today_receipt = 0;
+      let today_payment = 0;
+      let pending_payments = 0;
+      cashRows.forEach(row => {
+        const txnType = String(row.txn_type || "").trim().toLowerCase();
+        const status = String(row.approval_status || "").trim().toLowerCase();
+        const refType = String(row.reference_type || "").trim().toLowerCase();
+        const refId = String(row.reference_id || "");
+        const amount = Number(row.amount || 0) || 0;
+        const isOrphanAutoSalesReceipt = txnType === "receipt"
+          && autoSalesReceiptTypes.has(refType)
+          && refId
+          && !validSalesIds.has(refId);
+
+        // ADVANCE CREDIT converted-bill balance amount is saved as a normal approved receipt.
+        // So it affects Today's Balance through today_receipt, not by adding the bill total into cash sales.
+        if(txnType === "receipt" && status === "approved" && !isOrphanAutoSalesReceipt) today_receipt += amount;
+        if(txnType === "payment" && status === "approved") today_payment += amount;
+        if(status === "pending" && !isOrphanAutoSalesReceipt && (txnType === "payment" || isSalesOrderAdvanceCashTxn(row))) pending_payments += 1;
+      });
+
+      let today_sales_return = 0;
+      let today_credit_return_adjustment = 0;
+      let pending_returns = 0;
+      returnRows.forEach(row => {
+        if(isCancelledRow(row)) return;
+
+        const status = String(row.approval_status || "").trim().toLowerCase();
+        const accepted = row.is_accepted === true || status === "approved";
+
+        if(accepted){
+          const returnType = normalizeReturnPaymentType(row);
+
+          if(returnType === "CREDIT"){
+            // CREDIT ADJUSTMENT reduces customer outstanding only.
+            // It must not reduce today's cash balance.
+            today_credit_return_adjustment += getCreditAdjustmentAmount(row);
+          }else{
+            // CASH REFUND only is treated as cash going out.
+            today_sales_return += getCashRefundAmount(row);
+          }
+        }else{
+          pending_returns += 1;
+        }
+      });
+
+      return {
+        today_cash_sales,
+        today_credit_sales,
+        today_advance_credit_sales,
+        today_receipt,
+        today_sales_return,
+        today_credit_return_adjustment,
+        today_payment,
+        pending_payments,
+        pending_returns,
+        today_balance: today_cash_sales + today_receipt - today_sales_return - today_payment
+      };
+    }
+
+    async function loadTodayDashboardSummary() {
+      try {
+        const row = await getDirectDashboardSummary();
+        const todaySales = Number(row.today_cash_sales || 0);
+        const todayCreditSales = Number(row.today_credit_sales || 0);
+        const todayAdvanceCreditSales = Number(row.today_advance_credit_sales || 0);
+        const todayReceipt = Number(row.today_receipt || 0);
+        const todaySalesReturn = Number(row.today_sales_return || 0);
+        const todayCreditReturnAdjustment = Number(row.today_credit_return_adjustment || 0);
+        const todayPayment = Number(row.today_payment || 0);
+        const pendingPayments = Number(row.pending_payments || 0);
+        const pendingReturns = Number(row.pending_returns || 0);
+        const todayBalance = Number(row.today_balance || 0);
+
+        setText("todaySales", formatCurrency(todaySales));
+        setText("todaySalesHero", formatCurrency(todaySales));
+        setText("todayCreditSales", formatCurrency(todayCreditSales));
+        setText("todayCreditSalesHero", formatCurrency(todayCreditSales));
+        setText("todayAdvanceCreditSales", formatCurrency(todayAdvanceCreditSales));
+        setText("todayAdvanceCreditSalesHero", formatCurrency(todayAdvanceCreditSales));
+        setText("todayReceipt", formatCurrency(todayReceipt));
+        setText("todaySalesReturn", formatCurrency(todaySalesReturn));
+        setText("todayCreditReturnAdjustment", formatCurrency(todayCreditReturnAdjustment));
+        setText("todayPayment", formatCurrency(todayPayment));
+        setText("todayBalance", formatCurrency(todayBalance));
+        setText("todayBalanceCard", formatCurrency(todayBalance));
+        setText("pendingApprovals", pendingPayments + pendingReturns);
+        setText("pendingApprovalsHero", String(pendingPayments + pendingReturns));
+        setText("pendingApprovalsMini", String(pendingPayments + pendingReturns));
+        setText("pendingPayments", String(pendingPayments));
+        setText("pendingReturns", String(pendingReturns));
+        setText("pendingPaymentsText", String(pendingPayments));
+        setText("pendingReturnsText", String(pendingReturns));
+        setText("cashToClose", formatCurrency(todayBalance));
+        setText("systemExpectedCash", formatCurrency(todayBalance));
+        updateBalanceToCollect();
+        updateV2HealthStatus(todayBalance, todayCreditSales + todayAdvanceCreditSales, pendingPayments + pendingReturns);
+      } catch (err) {
+        console.error("loadTodayDashboardSummary error:", err);
+        alert("Unexpected error while loading dashboard.");
+      }
+    }
+
+    function setupCashClosingButtons() {
+      document.getElementById("closeCashBtn")?.addEventListener("click", closeTodayCash);
+      document.getElementById("closeCashTopBtn")?.addEventListener("click", closeTodayCash);
+      document.getElementById("bottomCloseCashBtn")?.addEventListener("click", closeTodayCash);
+      document.getElementById("refreshSummaryBtn")?.addEventListener("click", async () => {
+        await loadTodayDashboardSummary();
+        await loadLatestCashClosing();
+        await loadShiftHistory();
+      });
+    }
+
+    function openSummaryPrint() {
+  const date = document.getElementById('closingDate')?.value || '';
+  const staff = document.getElementById('counterName')?.value || '';
+  
+  const url = `summary_print.html?date=${date}&staff=${encodeURIComponent(staff)}`;
+  window.open(url, '_blank');
+}
+
+    async function closeTodayCash() {
+      try {
+        const amountText = prompt("Enter current shift closing cash amount");
+        if (amountText === null) return;
+
+        const amount = Number(String(amountText).replace(/,/g, "").trim());
+
+        if (!Number.isFinite(amount) || amount < 0) {
+          alert("Please enter a valid cash amount.");
+          return;
+        }
+
+        const defaultStaff = localStorage.getItem("username") || "Staff";
+        const staffName = prompt("Enter staff name", defaultStaff) || defaultStaff;
+        const notes = prompt("Enter note if needed (difference / timing / remarks)") || "";
+
+        const userRes = await sb.auth.getUser();
+        const user = userRes?.data?.user;
+
+        if (!user) {
+          alert("User not found. Please login again.");
+          return;
+        }
+
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0).toISOString();
+        const end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999).toISOString();
+
+        const { data: shifts, error: shiftError } = await sb
+          .from("daily_cash_closing")
+          .select("*")
+          .gte("closing_time", start)
+          .lte("closing_time", end)
+          .order("shift_no", { ascending: true })
+          .order("closing_time", { ascending: true });
+
+        if (shiftError) {
+          console.error("Shift check error:", shiftError);
+          alert("Could not read today's shift closing records. Please check daily_cash_closing table columns.");
+          return;
+        }
+
+        // Always take live dashboard balance from Today's Balance, not from System Expected Cash,
+        // because System Expected Cash may already be showing the last frozen shift value.
+        const liveTodayBalance = getMoneyValue("todayBalance");
+
+        let shiftNo = 1;
+        let expectedCash = liveTodayBalance;
+
+        if (Array.isArray(shifts) && shifts.length > 0) {
+          const lastShift = shifts[shifts.length - 1];
+          const lastShiftNo = Number(lastShift.shift_no || shifts.length || 1);
+          const previousExpected = Number(lastShift.system_expected_cash || 0);
+          const previousRemaining = Number(lastShift.remaining_cash ?? (previousExpected - Number(lastShift.closing_amount || 0)));
+          const newCashFlowAfterLastShift = liveTodayBalance - previousExpected;
+
+          shiftNo = lastShiftNo + 1;
+          expectedCash = previousRemaining + newCashFlowAfterLastShift;
+        }
+
+        const remainingCash = expectedCash - amount;
+
+        const payload = {
+          user_id: user.id,
+          shift_no: shiftNo,
+          staff_name: staffName,
+          closing_amount: amount,
+          system_expected_cash: expectedCash,
+          remaining_cash: remainingCash,
+          notes: notes
+        };
+
+        let insertError = null;
+
+        const directInsert = await sb.from("daily_cash_closing").insert([payload]).select().maybeSingle();
+        if (directInsert.error) {
+          insertError = directInsert.error;
+        }
+
+        if (insertError) {
+          console.error("Cash closing save error:", insertError);
+          alert(
+            "Could not save shift closing. Please run the daily_cash_closing multi-shift SQL first."
+          );
+          return;
+        }
+
+        alert(`Shift ${shiftNo} saved successfully. Remaining cash: ${formatCurrency(remainingCash)}`);
+        await loadLatestCashClosing();
+        await loadShiftHistory();
+      } catch (err) {
+        console.error("closeTodayCash error:", err);
+        alert("Failed to save shift cash closing.");
+      }
+    }
+
+    async function loadLatestCashClosing() {
+      try {
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0).toISOString();
+        const end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999).toISOString();
+
+        const { data, error } = await sb
+          .from("daily_cash_closing")
+          .select("*")
+          .gte("closing_time", start)
+          .lte("closing_time", end)
+          .order("shift_no", { ascending: false })
+          .order("closing_time", { ascending: false })
+          .limit(1);
+
+        if (error) {
+          console.warn("Cash closing table not available or query failed:", error.message);
+          setText("lastClosingAmount", "₹ 0.00");
+          setText("savedClosingCash", "₹ 0.00");
+          setText("lastClosedBy", "—");
+          setText("lastClosedAt", "—");
+          setText("savedClosingNote", "No shift closing saved today or table not upgraded yet.");
+          setText("closingStatusChip", "Create / upgrade daily_cash_closing table to use multi-shift closing");
+          updateBalanceToCollect();
+          return;
+        }
+
+        const row = Array.isArray(data) ? data[0] : null;
+
+        const liveTodayBalance = getMoneyValue("todayBalance");
+
+        if (!row) {
+          // Before first closing, the current shift expected cash is the live Today's Balance.
+          setText("lastClosingAmount", "₹ 0.00");
+          setText("savedClosingCash", "₹ 0.00");
+          setText("systemExpectedCash", formatCurrency(liveTodayBalance));
+          setText("balanceToCollect", formatCurrency(liveTodayBalance));
+          setText("lastClosedBy", "—");
+          setText("lastClosedAt", "—");
+          setText("savedClosingNote", "No cash entered for current shift yet.");
+          setText("closingStatusChip", "No shift closing yet today");
+          applyRemainingColor(liveTodayBalance);
+          return;
+        }
+
+        const lastExpected = Number(row.system_expected_cash || 0);
+        const lastClosed = Number(row.closing_amount || 0);
+        const lastRemaining = Number(row.remaining_cash ?? (lastExpected - lastClosed));
+        const shiftNo = Number(row.shift_no || 1);
+
+        // After one shift is closed, the top 3 boxes must show the NEXT/CURRENT live shift,
+        // not the already closed shift. Formula:
+        // current expected = last remaining + cash flow happened after last shift closing.
+        const newCashFlowAfterLastShift = liveTodayBalance - lastExpected;
+        const currentShiftExpected = lastRemaining + newCashFlowAfterLastShift;
+        const currentShiftClosed = 0;
+        const currentShiftBalance = currentShiftExpected - currentShiftClosed;
+
+        const closeTime = row.closing_time ? new Date(row.closing_time) : null;
+        const timeText = closeTime
+          ? closeTime.toLocaleString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit"
+            })
+          : "—";
+
+        // Mini snapshot shows latest saved shift.
+        setText("lastClosingAmount", formatCurrency(lastClosed));
+        setText("lastClosedBy", row.staff_name || (row.user_id ? String(row.user_id).slice(0, 8) + "..." : "—"));
+        setText("lastClosedAt", timeText);
+        setText("closingStatusChip", `Latest saved: Shift ${shiftNo}`);
+
+        // Main closing boxes show current / next shift live position.
+        setText("systemExpectedCash", formatCurrency(currentShiftExpected));
+        setText("savedClosingCash", formatCurrency(currentShiftClosed));
+        setText("balanceToCollect", formatCurrency(currentShiftBalance));
+        setText("savedClosingNote", `Ready for Shift ${shiftNo + 1}. Last saved Shift ${shiftNo}: ${formatCurrency(lastClosed)} closed, ${formatCurrency(lastRemaining)} remaining.`);
+        applyRemainingColor(currentShiftBalance);
+      } catch (err) {
+        console.error("loadLatestCashClosing error:", err);
+      }
+    }
+
+    async function loadShiftHistory() {
+      try {
+        const list = document.getElementById("shiftHistoryList");
+        if (!list) return;
+
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0).toISOString();
+        const end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999).toISOString();
+
+        const { data, error } = await sb
+          .from("daily_cash_closing")
+          .select("*")
+          .gte("closing_time", start)
+          .lte("closing_time", end)
+          .order("shift_no", { ascending: true })
+          .order("closing_time", { ascending: true });
+
+        if (error) {
+          console.warn("Shift history error:", error.message);
+          list.innerHTML = `<div class="cash-box-note">Shift history unavailable. Please upgrade daily_cash_closing table.</div>`;
+          setText("shiftCountBadge", "0 Shifts");
+          return;
+        }
+
+        if (!Array.isArray(data) || data.length === 0) {
+          list.innerHTML = `<div class="cash-box-note">No shift closing saved today.</div>`;
+          setText("shiftCountBadge", "0 Shifts");
+          return;
+        }
+
+        setText("shiftCountBadge", `${data.length} Shift${data.length > 1 ? "s" : ""}`);
+
+        list.innerHTML = data.map(row => {
+          const expected = Number(row.system_expected_cash || 0);
+          const closed = Number(row.closing_amount || 0);
+          const remaining = Number(row.remaining_cash ?? (expected - closed));
+          const shiftNo = Number(row.shift_no || 1);
+          const cls = remaining === 0 ? "remaining-zero" : remaining > 0 ? "remaining-positive" : "remaining-negative";
+          const closeTime = row.closing_time ? new Date(row.closing_time).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "—";
+          const staff = escapeHtml(row.staff_name || "Staff");
+
+          return `
+            <div class="shift-row">
+              <div class="shift-row-top">
+                <span>Shift ${shiftNo} • ${staff}</span>
+                <span>${closeTime}</span>
+              </div>
+              <div class="shift-row-grid">
+                <div class="shift-mini"><span>Expected</span><strong>${formatCurrency(expected)}</strong></div>
+                <div class="shift-mini"><span>Closed</span><strong>${formatCurrency(closed)}</strong></div>
+                <div class="shift-mini"><span>Remaining</span><strong class="${cls}">${formatCurrency(remaining)}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error("loadShiftHistory error:", err);
+      }
+    }
+
+    function updateBalanceToCollect() {
+      const expected = getMoneyValue("systemExpectedCash");
+      const closed = getMoneyValue("savedClosingCash");
+      const balance = expected - closed;
+
+      setText("balanceToCollect", formatCurrency(balance));
+      applyRemainingColor(balance);
+    }
+
+    function getMoneyValue(id) {
+      const text = document.getElementById(id)?.innerText || "0";
+      return Number(String(text).replace(/[₹,\s]/g, "")) || 0;
+    }
+
+    function applyRemainingColor(value) {
+      const el = document.getElementById("balanceToCollect");
+      if (!el) return;
+      el.classList.remove("remaining-positive", "remaining-zero", "remaining-negative");
+      const amount = Number(value || 0);
+      if (amount === 0) el.classList.add("remaining-zero");
+      else if (amount > 0) el.classList.add("remaining-positive");
+      else el.classList.add("remaining-negative");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.innerText = value;
+    }
+
+    function formatCurrency(value) {
+      return `₹ ${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+  </script>
+</body>
+</html>

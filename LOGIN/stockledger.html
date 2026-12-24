@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<link rel="manifest" href="site.webmanifest">
+  <title>Readable Stock Ledger + Reorder Filter - VAJRA LIGHTS</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="neonClient.bundle.js"></script>
+    <script src="page_permissions.js"></script>
+    <script src="common-ui.js"></script>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --bg-soft:#11182c;
+      --panel:#131c31;
+      --panel-2:#18233b;
+      --panel-3:#0f1728;
+      --text:#e8eefc;
+      --text-soft:#b9c5dd;
+      --muted:#8fa1bf;
+      --border:#263552;
+      --border-soft:#1e2b45;
+      --accent:#60a5fa;
+      --accent-2:#38bdf8;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --err:#f43f5e;
+      --info:#06b6d4;
+      --shadow:0 12px 30px rgba(0,0,0,.28);
+      --radius:16px;
+      --radius-sm:12px;
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      min-height:100%;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(96,165,250,.08), transparent 24%),
+        linear-gradient(180deg, #09101d 0%, #0b1020 100%);
+      color:var(--text);
+      font:14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body{padding:20px 0 40px;}
+
+    .wrap{
+      max-width:1700px;
+      margin:0 auto;
+      padding:0 16px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:16px;
+      flex-wrap:wrap;
+    }
+
+    .title h1{
+      margin:0;
+      font-size:28px;
+      letter-spacing:.2px;
+    }
+
+    .title p{
+      margin:6px 0 0;
+      color:var(--text-soft);
+      font-size:13px;
+    }
+
+    .chip-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .chip{
+      padding:8px 12px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:rgba(19,28,49,.92);
+      color:var(--text-soft);
+      font-size:12px;
+      box-shadow:var(--shadow);
+    }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(19,28,49,.98), rgba(14,22,39,.98));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      backdrop-filter: blur(6px);
+      margin-bottom:14px;
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
+      gap:10px;
+      align-items:end;
+    }
+
+    .field{display:flex;flex-direction:column;gap:6px;position:relative;}
+    .field label{font-size:12px;color:var(--muted);font-weight:600;}
+
+    .input, .select, .btn{
+      height:44px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, #0f1728, #0c1424);
+      color:var(--text);
+      padding:0 12px;
+      outline:none;
+      transition:border-color .15s, box-shadow .15s, background .15s, opacity .15s;
+    }
+
+    .input:focus, .select:focus{
+      border-color:#5ea0ff;
+      box-shadow:0 0 0 3px rgba(96,165,250,.18);
+      background:#101a2d;
+    }
+
+    .btn{
+      cursor:pointer;
+      font-weight:700;
+      box-shadow:0 8px 18px rgba(0,0,0,.18);
+      padding:0 18px;
+    }
+
+    .btn.primary{background:linear-gradient(180deg,#3b82f6,#2563eb);}
+    .btn.secondary{background:linear-gradient(180deg,#1b2944,#13203a);}
+    .btn:hover{filter:brightness(1.06)}
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap:12px;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(17,24,41,.82), rgba(11,17,31,.82));
+      border:1px solid rgba(38,53,82,.85);
+      border-radius:14px;
+      padding:14px;
+    }
+
+    .card .label{color:var(--muted);font-size:12px;margin-bottom:6px;}
+    .card .value{font-size:24px;font-weight:800;letter-spacing:.2px;}
+    .card .sub{margin-top:4px;color:var(--text-soft);font-size:12px;}
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--border-soft);
+      border-radius:14px;
+      background:rgba(9,15,28,.45);
+    }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      min-width:1750px;
+    }
+
+    thead th{
+      position:sticky;
+      top:0;
+      z-index:5;
+      background:linear-gradient(180deg, rgba(16,24,42,.98), rgba(16,24,42,.95));
+      color:#9eb0cf;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      border-bottom:1px solid var(--border);
+      padding:12px 10px;
+      text-align:left;
+      white-space:nowrap;
+    }
+
+    tbody td{
+      padding:12px 10px;
+      border-bottom:1px solid rgba(38,53,82,.65);
+      vertical-align:middle;
+    }
+
+    tbody tr.data-row:nth-child(4n+1),
+    tbody tr.data-row:nth-child(4n+2){
+      background:linear-gradient(180deg, rgba(17,24,41,.78), rgba(11,17,31,.78));
+    }
+
+    tbody tr.data-row:nth-child(4n+3),
+    tbody tr.data-row:nth-child(4n+4){
+      background:linear-gradient(180deg, rgba(21,30,49,.78), rgba(12,20,36,.78));
+    }
+
+    tbody tr.data-row:hover{
+      background:linear-gradient(180deg, rgba(22,34,58,.95), rgba(14,24,42,.95));
+    }
+
+    .num{text-align:right;white-space:nowrap;}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}
+    .name-cell{font-weight:700;}
+    .code-cell{color:var(--text-soft);font-size:12px;}
+    .print-qty-option{justify-content:flex-end;}
+    .checkbox-control{height:44px;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--text-soft);font-size:12px;}
+    .checkbox-control input{width:17px;height:17px;accent-color:var(--accent);}
+
+    .status-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:92px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      border:1px solid transparent;
+    }
+
+    .pill-ok{background:rgba(34,197,94,.14); color:#86efac; border-color:rgba(34,197,94,.32);}
+    .pill-low{background:rgba(245,158,11,.14); color:#fcd34d; border-color:rgba(245,158,11,.32);}
+    .pill-zero{background:rgba(244,63,94,.14); color:#fda4af; border-color:rgba(244,63,94,.32);}\n    .pill-order{background:rgba(168,85,247,.16); color:#ddd6fe; border-color:rgba(168,85,247,.36);} \n    .order-qty{color:#ddd6fe;font-weight:950;}\n    .reorder-row td{background:linear-gradient(180deg, rgba(88,28,135,.20), rgba(15,23,42,.84)) !important;}
+
+    .expand-btn{
+      min-width:82px;
+      height:34px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg,#1b2944,#13203a);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:700;
+      padding:0 10px;
+    }
+
+    .details-row{display:none;background:#0c1424;}
+    .details-row.open{display:table-row;}
+    .details-cell{padding:0;border-bottom:1px solid rgba(38,53,82,.65);}
+
+    .details-box{padding:14px;display:grid;grid-template-columns:1fr;gap:14px;}
+    .subpanel{
+      background:linear-gradient(180deg, rgba(17,24,41,.82), rgba(11,17,31,.82));
+      border:1px solid rgba(38,53,82,.85);
+      border-radius:14px;
+      padding:12px;
+    }
+
+    .subpanel h3{margin:0 0 10px;font-size:14px;color:#dce7ff;}
+    .mini-table-wrap{max-height:420px;overflow:auto;border:1px solid var(--border-soft);border-radius:12px;}
+    .mini-table{width:100%;min-width:1100px;border-collapse:separate;border-spacing:0;}
+    .mini-table th, .mini-table td{padding:10px 8px;border-bottom:1px solid rgba(38,53,82,.65);font-size:12px;}
+    .mini-table th{position:sticky;top:0;background:#0f1728;color:#9eb0cf;text-align:left;}
+
+    .staff-filter{
+      height:36px;
+      width:180px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, #0f1728, #0c1424);
+      color:var(--text);
+      padding:0 10px;
+      outline:none;
+      font-weight:700;
+    }
+
+    .staff-badge{
+      display:inline-flex;
+      align-items:center;
+      max-width:170px;
+      padding:5px 9px;
+      border-radius:999px;
+      background:rgba(56,189,248,.14);
+      color:#7dd3fc;
+      border:1px solid rgba(56,189,248,.28);
+      font-size:12px;
+      font-weight:800;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+
+    .movement-summary{
+      display:grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap:10px;
+      margin:0 0 12px;
+    }
+
+    .movement-card{
+      border:1px solid rgba(38,53,82,.85);
+      border-radius:13px;
+      background:linear-gradient(180deg, rgba(15,23,42,.9), rgba(8,13,25,.9));
+      padding:10px;
+      min-height:66px;
+    }
+
+    .movement-card .mini-label{
+      font-size:11px;
+      color:var(--muted);
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      margin-bottom:4px;
+    }
+
+    .movement-card .mini-value{
+      font-size:18px;
+      font-weight:900;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .movement-insight{
+      margin:0 0 12px;
+      padding:10px 12px;
+      border-radius:13px;
+      border:1px solid rgba(96,165,250,.28);
+      background:rgba(37,99,235,.10);
+      color:#bfdbfe;
+      font-weight:800;
+    }
+
+    .trend-box{
+      display:none;
+      margin:0 0 12px;
+      padding:10px;
+      border-radius:13px;
+      border:1px solid rgba(38,53,82,.85);
+      background:rgba(8,13,25,.55);
+    }
+
+    .trend-box.open{display:block;}
+
+    .effect-in{color:#22c55e;font-weight:900;}
+    .effect-out{color:#fb7185;font-weight:900;}
+    .effect-zero{color:var(--muted);font-weight:700;}
+    .balance-pos{color:#86efac;font-weight:900;}
+    .balance-neg{color:#fda4af;font-weight:900;}
+
+    .type-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      padding:5px 9px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:900;
+      white-space:nowrap;
+      border:1px solid transparent;
+    }
+
+    .type-sales{
+      background:rgba(244,63,94,.15);
+      color:#fda4af;
+      border-color:rgba(244,63,94,.30);
+    }
+
+    .type-purchase{
+      background:rgba(34,197,94,.15);
+      color:#86efac;
+      border-color:rgba(34,197,94,.30);
+    }
+
+    .type-return{
+      background:rgba(245,158,11,.16);
+      color:#fcd34d;
+      border-color:rgba(245,158,11,.32);
+    }
+
+    .type-other{
+      background:rgba(96,165,250,.14);
+      color:#bfdbfe;
+      border-color:rgba(96,165,250,.30);
+    }
+
+    .risk-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      margin-left:6px;
+      padding:2px 7px;
+      border-radius:999px;
+      background:rgba(244,63,94,.16);
+      color:#fda4af;
+      border:1px solid rgba(244,63,94,.35);
+      font-size:10px;
+      font-weight:900;
+    }
+
+    .staff-filter{
+      height:36px;
+      width:190px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, #0f1728, #0c1424);
+      color:var(--text);
+      padding:0 10px;
+      outline:none;
+      font-weight:700;
+    }
+
+    .staff-badge{
+      display:inline-flex;
+      align-items:center;
+      max-width:190px;
+      padding:5px 9px;
+      border-radius:999px;
+      background:rgba(56,189,248,.14);
+      color:#7dd3fc;
+      border:1px solid rgba(56,189,248,.28);
+      font-size:12px;
+      font-weight:900;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    @media (max-width: 1000px){
+      .movement-summary{grid-template-columns: repeat(2, 1fr);}
+    }
+
+    .empty, .loading{
+      padding:18px;
+      text-align:center;
+      color:var(--text-soft);
+    }
+
+    .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+    .footer-note{margin-top:10px;color:var(--muted);font-size:12px;}
+
+    @media (max-width: 1300px){
+      .filters{grid-template-columns: repeat(3, 1fr);}
+      .stats{grid-template-columns: repeat(3, 1fr);}
+    }
+
+    @media (max-width: 760px){
+      .wrap{padding:0 10px;}
+      .filters{grid-template-columns:1fr;}
+      .stats{grid-template-columns: repeat(2, 1fr);}
+      .title h1{font-size:22px;}
+    }
+  
+/* =========================
+   ULTRA READABLE VERSION
+   ========================= */
+html, body{
+  font-size:16px;
+  line-height:1.62;
+}
+
+body.readable-zoom{
+  zoom:1.16;
+}
+
+.title h1{
+  font-size:34px;
+  font-weight:950;
+}
+
+.title p{
+  font-size:15px;
+}
+
+.panel{
+  padding:18px;
+}
+
+.input, .select, .btn{
+  height:50px;
+  font-size:16px;
+  font-weight:800;
+}
+
+.field label{
+  font-size:14px;
+  font-weight:900;
+}
+
+.card{
+  padding:18px;
+}
+
+.card .label{
+  font-size:14px;
+  font-weight:900;
+}
+
+.card .value{
+  font-size:32px;
+}
+
+.card .sub{
+  font-size:13px;
+}
+
+thead th{
+  font-size:14px;
+  padding:16px 14px;
+  color:#d7e4ff;
+}
+
+tbody td{
+  font-size:16px;
+  padding:18px 14px;
+}
+
+.name-cell{
+  font-size:17px;
+  font-weight:950;
+}
+
+.code-cell{
+  font-size:14px;
+  margin-top:3px;
+}
+
+.mono{
+  font-size:15px;
+  font-weight:800;
+}
+
+.status-pill{
+  font-size:14px;
+  min-width:110px;
+  padding:8px 12px;
+}
+
+.expand-btn{
+  min-width:104px;
+  height:42px;
+  font-size:15px;
+}
+
+.details-box{
+  padding:18px;
+}
+
+.subpanel{
+  padding:16px;
+}
+
+.subpanel h3{
+  font-size:20px;
+  font-weight:950;
+}
+
+.mini-table{
+  min-width:1150px;
+}
+
+.mini-table th{
+  font-size:15px;
+  padding:15px 12px;
+  color:#e0eaff;
+  font-weight:950;
+}
+
+.mini-table td{
+  font-size:16px;
+  padding:16px 12px;
+  font-weight:700;
+}
+
+.mini-table-wrap{
+  max-height:560px;
+}
+
+.staff-filter{
+  height:44px;
+  width:230px;
+  font-size:15px;
+}
+
+.staff-badge{
+  font-size:14px;
+  max-width:250px;
+  padding:7px 12px;
+}
+
+.type-badge{
+  font-size:14px;
+  padding:8px 12px;
+}
+
+.effect-in, .effect-out, .effect-zero,
+.balance-pos, .balance-neg{
+  font-size:18px;
+}
+
+.risk-badge{
+  font-size:12px;
+  padding:4px 9px;
+}
+
+.movement-summary{
+  grid-template-columns: repeat(3, minmax(170px, 1fr));
+  gap:14px;
+}
+
+.movement-card{
+  padding:16px;
+  min-height:92px;
+}
+
+.movement-card .mini-label{
+  font-size:13px;
+}
+
+.movement-card .mini-value{
+  font-size:26px;
+  line-height:1.2;
+}
+
+.movement-insight{
+  font-size:17px;
+  padding:14px 16px;
+}
+
+.trend-box{
+  padding:14px;
+}
+
+.footer-note{
+  font-size:14px;
+}
+
+body.compact-columns .hide-compact{
+  display:none !important;
+}
+
+body.compact-columns table{
+  min-width:1050px;
+}
+
+@media (max-width: 1000px){
+  .movement-summary{
+    grid-template-columns: repeat(2, 1fr);
+  }
+  body.readable-zoom{
+    zoom:1;
+  }
+}
+
+@media (max-width: 760px){
+  html, body{
+    font-size:15px;
+  }
+  .title h1{
+    font-size:26px;
+  }
+  .card .value{
+    font-size:26px;
+  }
+  tbody td{
+    font-size:15px;
+    padding:14px 10px;
+  }
+  .mini-table th, .mini-table td{
+    font-size:14px;
+  }
+}
+
+  </style>
+
+<script src="page-loading.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>Readable Stock Ledger + Reorder Filter</h1>
+        <p>Easy-to-read stock ledger with minimum/maximum qty, suggested order qty, movement details, staff filter, and visual stock flow.</p>
+      </div>
+      <div class="chip-row">
+        <button class="btn secondary" onclick="toggleReadableZoom()">🔍 Zoom</button>
+        <button class="btn secondary" onclick="toggleColumnMode()">📋 Compact / Full</button>
+        <button class="btn secondary" onclick="location.href='stock_correction.html'">Stock Correction</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="filters">
+        <div class="field">
+          <label>Search Item</label>
+          <input id="searchInput" class="input" placeholder="Type item name / code / barcode" />
+        </div>
+        <div class="field">
+          <label>View Items</label>
+          <select id="statusFilter" class="select">
+            <option value="all">All Items</option>
+            <option value="reorder">Reorder Items</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sort By</label>
+          <select id="sortBy" class="select">
+            <option value="name_asc">Name A-Z</option>
+            <option value="name_desc">Name Z-A</option>
+            <option value="stock_desc">Stock High-Low</option>
+            <option value="stock_asc">Stock Low-High</option>
+            <option value="value_desc">Value High-Low</option>
+            <option value="value_asc">Value Low-High</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Rows</label>
+          <select id="pageSize" class="select">
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="200">200</option>
+            <option value="500">500</option>
+            <option value="all">All Rows</option>
+          </select>
+        </div>
+        <button class="btn secondary" id="refreshBtn">Refresh</button>
+        <button class="btn primary" id="exportBtn">Export CSV</button>
+        <label class="field print-qty-option">
+          <span>Print Qty</span>
+          <span class="checkbox-control"><input type="checkbox" id="includeQty"> Include quantity</span>
+        </label>
+        <button class="btn primary" id="printItemsBtn">Print Item List</button>
+      </div>
+      <div class="legend">
+        <span class="status-pill pill-ok">Normal</span>
+        <span class="status-pill pill-zero">Zero / Negative</span>
+        <span class="status-pill pill-order">Reorder Needed</span>
+      </div>
+    </div>
+
+    <div class="stats" id="statsCards">
+      <div class="card"><div class="label">Total Items</div><div class="value" id="statItems">0</div><div class="sub">All visible items</div></div>
+      <div class="card"><div class="label">Total Stock Qty</div><div class="value" id="statQty">0</div><div class="sub">Sum of visible balances</div></div>
+      <div class="card"><div class="label">Zero Stock</div><div class="value" id="statZero">0</div><div class="sub">Items with zero balance</div></div>
+      <div class="card"><div class="label">Negative Stock</div><div class="value" id="statNegative">0</div><div class="sub">Items below zero</div></div>
+      <div class="card"><div class="label">Reorder Items</div><div class="value" id="statReorder">0</div><div class="sub">Stock below minimum qty</div></div>
+      <div class="card"><div class="label">Suggested Order Qty</div><div class="value" id="statSuggestedQty">0</div><div class="sub">Qty needed up to maximum</div></div>
+      <div class="card"><div class="label">Stock Value</div><div class="value" id="statValue">0</div><div class="sub">Balance × landing</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:90px">Action</th>
+              <th style="width:120px">Item Code</th>
+              <th>Item Name</th>
+              <th class="hide-compact" style="width:140px">Barcode</th>
+              <th class="hide-compact" style="width:90px">HSN</th>
+              <th class="num" style="width:120px">Stock</th>
+              <th class="num" style="width:120px">Min Qty</th>
+              <th class="num" style="width:120px">Max Qty</th>
+              <th class="num" style="width:150px">Order Suggestion</th>
+              <th class="num hide-compact" style="width:130px">Purchase</th>
+              <th class="num hide-compact" style="width:130px">Purchase+GST</th>
+              <th class="num" style="width:120px">Landing</th>
+              <th class="num" style="width:120px">P1</th>
+              <th class="num" style="width:120px">P2</th>
+              <th class="num" style="width:120px">P3</th>
+              <th class="num" style="width:130px">Stock Value</th>
+              <th style="width:120px">Status</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody">
+            <tr><td colspan="17" class="loading">Loading stock report...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer-note">Tip: use <b>Compact / Full</b> to hide/show less important columns. Use <b>View Items = Reorder Items</b> to see items below minimum qty. Click <b>Details</b> for readable movement history.</div>
+    </div>
+  </div>
+
+  <script>
+    const sb = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("sales");
+  if (!ok) return;
+  });
+
+    let stockRows = [];
+    let filteredRows = [];
+    let detailsCache = {};
+    let sortState = {};
+
+    function getDefaultSort(itemCode){
+      if(!sortState[itemCode]) sortState[itemCode] = 'asc';
+      return sortState[itemCode];
+    }
+
+    const els = {
+      searchInput: document.getElementById('searchInput'),
+      statusFilter: document.getElementById('statusFilter'),
+      sortBy: document.getElementById('sortBy'),
+      pageSize: document.getElementById('pageSize'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      exportBtn: document.getElementById('exportBtn'),
+      includeQty: document.getElementById('includeQty'),
+      printItemsBtn: document.getElementById('printItemsBtn'),
+      reportBody: document.getElementById('reportBody'),
+      statItems: document.getElementById('statItems'),
+      statQty: document.getElementById('statQty'),
+      statZero: document.getElementById('statZero'),
+      statNegative: document.getElementById('statNegative'),
+      statReorder: document.getElementById('statReorder'),
+      statSuggestedQty: document.getElementById('statSuggestedQty'),
+      statValue: document.getElementById('statValue')
+    };
+
+    function toNum(v){ return Number(v || 0); }
+    function money(v){ return toNum(v).toFixed(2); }
+    function qtyFmt(v){ return Number(toNum(v).toFixed(2)).toString(); }
+    function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function normalize(s){ return String(s || '').toLowerCase().trim(); }
+
+    function fmtDate(dt){
+      if(!dt) return '';
+      const d = new Date(dt);
+      if(Number.isNaN(d.getTime())) return String(dt);
+      return d.toLocaleString('en-IN', {
+        year:'numeric',
+        month:'short',
+        day:'2-digit',
+        hour:'2-digit',
+        minute:'2-digit'
+      });
+    }
+
+    function parseLedgerDate(value){
+      if(!value) return null;
+      if(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)){
+        const [y, m, d] = value.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function ledgerDateMs(value){
+      const date = parseLedgerDate(value);
+      return date ? date.getTime() : 0;
+    }
+
+    function getReorderInfo(row){
+      const stock = toNum(row.balance);
+      const min = toNum(row.minimum_qty);
+      const max = toNum(row.maximum_qty);
+      const hasLevels = min > 0 && max > 0;
+      const needed = hasLevels && stock < min ? Math.max(0, max - stock) : 0;
+      return { min, max, needed, reorder: needed > 0 };
+    }
+
+    function getStatus(row){
+      const qty = toNum(row.balance);
+      const order = getReorderInfo(row);
+      if(order.reorder) return { text:'Reorder', cls:'pill-order' };
+      if(qty < 0) return { text:'Negative', cls:'pill-zero' };
+      if(qty === 0) return { text:'Zero', cls:'pill-zero' };
+      return { text:'Normal', cls:'pill-ok' };
+    }
+
+    async function loadStockReport(){
+      els.reportBody.innerHTML = `<tr><td colspan="17" class="loading">Loading stock report...</td></tr>`;
+      stockRows = [];
+      filteredRows = [];
+      detailsCache = {};
+      sortState = {};
+
+      let from = 0;
+      const size = 1000;
+
+      while(true){
+        const { data, error } = await sb
+          .from('stock_balance_view')
+          .select('*')
+          .order('item_code', { ascending: true })
+          .range(from, from + size - 1);
+
+        if(error){
+          console.error(error);
+          els.reportBody.innerHTML = `<tr><td colspan="17" class="empty">Failed to load stock report: ${esc(error.message)}</td></tr>`;
+          return;
+        }
+
+        if(!data || !data.length) break;
+        stockRows = stockRows.concat(data);
+        if(data.length < size) break;
+        from += size;
+      }
+
+      applyFilters();
+    }
+
+function applyFilters(){
+  const q = normalize(els.searchInput.value);
+  const status = els.statusFilter.value;
+  const sortBy = els.sortBy.value;
+  const showAllRows = els.pageSize.value === 'all';
+  const pageSize = toNum(els.pageSize.value) || 100;
+
+  const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+
+  filteredRows = stockRows.filter(row => {
+    const balance = toNum(row.balance);
+
+    const searchFields = [
+      normalize(row.item_code),
+      normalize(row.item_name),
+      normalize(row.barcode),
+      normalize(row.hsn_code)
+    ];
+
+    const matchText =
+      !terms.length ||
+      terms.every(term => searchFields.some(field => field.includes(term)));
+
+    let matchStatus = true;
+    if(status === 'reorder') matchStatus = getReorderInfo(row).reorder;
+
+    return matchText && matchStatus;
+  });
+
+  filteredRows.sort((a,b) => {
+    const av = toNum(a.balance) * toNum(a.landing);
+    const bv = toNum(b.balance) * toNum(b.landing);
+
+    switch(sortBy){
+      case 'name_desc': return String(b.item_name || '').localeCompare(String(a.item_name || ''));
+      case 'stock_desc': return toNum(b.balance) - toNum(a.balance);
+      case 'stock_asc': return toNum(a.balance) - toNum(b.balance);
+      case 'value_desc': return bv - av;
+      case 'value_asc': return av - bv;
+      default: return String(a.item_name || '').localeCompare(String(b.item_name || ''));
+    }
+  });
+
+  updateStats(filteredRows);
+  renderTable(showAllRows ? filteredRows : filteredRows.slice(0, pageSize));
+}
+    function updateStats(rows){
+      const totalItems = rows.length;
+      const totalQty = rows.reduce((s,r)=>s + toNum(r.balance), 0);
+      const zero = rows.filter(r => toNum(r.balance) === 0).length;
+      const negative = rows.filter(r => toNum(r.balance) < 0).length;
+      const reorderRows = rows.filter(r => getReorderInfo(r).reorder);
+      const reorder = reorderRows.length;
+      const suggestedQty = reorderRows.reduce((s,r)=>s + getReorderInfo(r).needed, 0);
+      const value = rows.reduce((s,r)=>s + (toNum(r.balance) * toNum(r.landing)), 0);
+
+      els.statItems.textContent = totalItems;
+      els.statQty.textContent = qtyFmt(totalQty);
+      els.statZero.textContent = zero;
+      els.statNegative.textContent = negative;
+      els.statReorder.textContent = reorder;
+      els.statSuggestedQty.textContent = qtyFmt(suggestedQty);
+      els.statValue.textContent = money(value);
+    }
+
+    function renderTable(rows){
+      if(!rows.length){
+        els.reportBody.innerHTML = `<tr><td colspan="17" class="empty">No stock items found.</td></tr>`;
+        return;
+      }
+
+      els.reportBody.innerHTML = rows.map((row, idx) => {
+        const status = getStatus(row);
+        const order = getReorderInfo(row);
+        const stockValue = toNum(row.balance) * toNum(row.landing);
+        const rawKey = row.item_code || `row_${idx}`;
+        const key = String(rawKey).replace(/'/g, "\\'");
+
+        return `
+          <tr class="data-row ${order.reorder ? 'reorder-row' : ''}" data-code="${esc(rawKey)}">
+            <td><button class="expand-btn" onclick="toggleDetails('${key}')">Details</button></td>
+            <td>
+              <div class="mono">${esc(row.item_code)}</div>
+            </td>
+            <td>
+              <div class="name-cell">${esc(row.item_name)}</div>
+              <div class="code-cell">GST ${money(row.gst_percent)}%</div>
+            </td>
+            <td class="mono hide-compact">${esc(row.barcode)}</td>
+            <td class="mono hide-compact">${esc(row.hsn_code)}</td>
+            <td class="num"><b>${qtyFmt(row.balance)}</b></td>
+            <td class="num">${qtyFmt(order.min)}</td>
+            <td class="num">${qtyFmt(order.max)}</td>
+            <td class="num order-qty"><b>${order.reorder ? qtyFmt(order.needed) : '-'}</b></td>
+            <td class="num hide-compact">${money(row.purchase_price)}</td>
+            <td class="num hide-compact">${money(row.purchase_price_gst)}</td>
+            <td class="num">${money(row.landing)}</td>
+            <td class="num">${money(row.price1)}</td>
+            <td class="num">${money(row.price2)}</td>
+            <td class="num">${money(row.price3)}</td>
+            <td class="num"><b>${money(stockValue)}</b></td>
+            <td><span class="status-pill ${status.cls}">${status.text}</span></td>
+          </tr>
+
+          <tr class="details-row" id="details_${esc(rawKey)}">
+            <td colspan="17" class="details-cell">
+              <div class="details-box">
+                <div class="subpanel" style="grid-column:1 / -1;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                    <h3 style="margin:0;">Stock Movement Details</h3>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                      <input type="date" id="detailFrom_${esc(rawKey)}" class="input" style="height:36px;width:160px;padding:0 10px;" />
+                      <input type="date" id="detailTo_${esc(rawKey)}" class="input" style="height:36px;width:160px;padding:0 10px;" />
+                      <select id="staffFilter_${esc(rawKey)}" class="staff-filter" onchange="applyDetailDateFilter('${key}')">
+                        <option value="">All Billed By</option>
+                      </select>
+                      <button class="expand-btn" onclick="applyDetailDateFilter('${key}')">Filter</button>
+                      <button class="expand-btn" onclick="toggleSort('${key}')">Old/New</button>
+                      <button class="expand-btn" onclick="repairBulkEditReversals('${key}')">Repair Stock</button>
+                    </div>
+                  </div>
+                  <div class="mini-table-wrap" id="groupWrap_${esc(rawKey)}">
+                    <div class="loading">Loading grouped movement...</div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function fetchDetails(itemCode){
+      if(detailsCache[itemCode]) return detailsCache[itemCode];
+
+      const groupedRes = await sb
+        .from('stock_transaction_final')
+        .select('*')
+        .eq('item_code', itemCode)
+        .order('last_updated', { ascending: true })
+        .limit(300);
+
+      const grouped = groupedRes.data || [];
+      const referenceIds = [...new Set(
+        grouped
+          .map(r => r.reference_id)
+          .filter(v => v !== null && v !== undefined && v !== '')
+      )];
+
+      const salesItemRows = [];
+      let salesItemError = null;
+      let salesItemFrom = 0;
+      const salesItemPageSize = 1000;
+      let salesItemMore = true;
+
+      while(salesItemMore){
+        const { data, error } = await sb
+          .from('sales_item_details')
+          .select('sales_id,item_code,item_name,quantity')
+          .eq('item_code', itemCode)
+          .gt('quantity', 0)
+          .range(salesItemFrom, salesItemFrom + salesItemPageSize - 1);
+
+        if(error){
+          salesItemError = error;
+          break;
+        }
+
+        if(data && data.length){
+          salesItemRows.push(...data);
+          salesItemFrom += salesItemPageSize;
+          salesItemMore = data.length === salesItemPageSize;
+        }else{
+          salesItemMore = false;
+        }
+      }
+
+      if(salesItemError){
+        console.warn('Current sales item movement load failed:', salesItemError);
+      }
+
+      const salesItemIds = [...new Set(
+        salesItemRows
+          .map(r => r.sales_id)
+          .filter(v => v !== null && v !== undefined && v !== '')
+      )];
+
+      const linkedReferenceIds = [...new Set([...referenceIds, ...salesItemIds])];
+
+      let salesMap = {};
+      let purchaseMap = {};
+      let salesReturnMap = {};
+
+      if(linkedReferenceIds.length){
+        const [salesRes, purchaseRes, salesReturnRes] = await Promise.all([
+          sb
+            .from('sales_details')
+            .select('id, sales_number, series_code, customer_name, customer_mobile, bill_date, created_by, status')
+            .in('id', linkedReferenceIds),
+
+          sb
+            .from('purchase_details')
+            .select('id, purchase_number, supplier_name, invoice_number, bill_date')
+            .in('id', linkedReferenceIds),
+
+          sb
+            .from('sales_return_details')
+            .select('id, return_number, customer_name, customer_mobile, return_date, original_sales_id')
+            .in('id', linkedReferenceIds)
+        ]);
+
+        (salesRes.data || []).forEach(r => {
+          salesMap[String(r.id)] = r;
+        });
+
+        (purchaseRes.data || []).forEach(r => {
+          purchaseMap[String(r.id)] = r;
+        });
+
+        (salesReturnRes.data || []).forEach(r => {
+          salesReturnMap[String(r.id)] = r;
+        });
+      }
+
+      const isSalesMovement = (row) => {
+        const refId = String(row.reference_id ?? '');
+        const txnType = String(row.txn_type || '').toUpperCase();
+        if(txnType.includes('RETURN')) return false;
+        if(txnType.includes('PURCHASE')) return false;
+        if(txnType.includes('SALE')) return true;
+        return !!salesMap[refId] && Number(row.final_effect || 0) < 0;
+      };
+
+      const nonSalesGrouped = grouped.filter(row => !isSalesMovement(row));
+      const liveSalesRows = salesItemRows.map(row => {
+        const sales = salesMap[String(row.sales_id)] || {};
+        if(String(sales.status || '').toUpperCase() === 'CANCELLED') return null;
+        return {
+          item_code: row.item_code || itemCode,
+          item_name: row.item_name || '',
+          reference_id: row.sales_id,
+          txn_type: 'SALE',
+          final_effect: -Math.abs(Number(row.quantity || 0)),
+          last_updated: sales.bill_date || ''
+        };
+      }).filter(Boolean);
+
+      const mergedGrouped = [...nonSalesGrouped, ...liveSalesRows];
+
+      detailsCache[itemCode] = {
+        grouped: mergedGrouped,
+        groupedError: groupedRes.error,
+        salesMap,
+        purchaseMap,
+        salesReturnMap
+      };
+
+      return detailsCache[itemCode];
+    }
+
+    function getMovementMeta(r, extra = {}){
+      const salesMap = extra.salesMap || {};
+      const purchaseMap = extra.purchaseMap || {};
+      const salesReturnMap = extra.salesReturnMap || {};
+
+      const refId = String(r.reference_id ?? '');
+      const eff = Number(r.final_effect || 0);
+      const txnType = String(r.txn_type || '').toUpperCase();
+
+      const sales = salesMap[refId];
+      const purchase = purchaseMap[refId];
+      const salesReturn = salesReturnMap[refId];
+
+      let type = "UNKNOWN";
+      let billNo = "";
+      let billedBy = "";
+      let partyName = "";
+      let mobile = "";
+      let documentDate = "";
+
+      if (txnType.includes('RETURN')) {
+        type = "SALES RETURN";
+      } else if (txnType.includes('PURCHASE')) {
+        type = "PURCHASE";
+      } else if (txnType.includes('SALE')) {
+        type = "SALES";
+      } else {
+        if (salesReturn) type = "SALES RETURN";
+        else if (purchase) type = "PURCHASE";
+        else if (sales) type = "SALES";
+        else if (eff > 0) type = "IN";
+        else if (eff < 0) type = "OUT";
+      }
+
+      if(type === "SALES" && sales){
+        billNo = sales.series_code
+          ? `${sales.series_code}-${sales.sales_number ?? ''}`
+          : `${sales.sales_number ?? ''}`;
+        billedBy = sales.created_by || "";
+        partyName = sales.customer_name || "";
+        mobile = sales.customer_mobile || "";
+        documentDate = sales.bill_date || "";
+      }
+      else if(type === "PURCHASE" && purchase){
+        billNo = purchase.purchase_number || "";
+        billedBy = "";
+        partyName = purchase.supplier_name || "";
+        mobile = "";
+        documentDate = purchase.bill_date || "";
+      }
+      else if(type === "SALES RETURN" && salesReturn){
+        billNo = `${salesReturn.return_number || ''}`;
+        billedBy = "";
+        partyName = salesReturn.customer_name || "";
+        mobile = salesReturn.customer_mobile || "";
+        documentDate = salesReturn.return_date || "";
+      }
+
+      return { type, billNo, billedBy, partyName, mobile, documentDate };
+    }
+
+    function getMovementDate(row, meta = null){
+      const movementMeta = meta || row._meta || {};
+      return movementMeta.documentDate || row.bill_date || row.transaction_date || row.last_updated || "";
+    }
+
+    function populateStaffFilter(itemCode, rows, extra = {}){
+      const filter = document.getElementById(`staffFilter_${itemCode}`);
+      if(!filter) return;
+
+      const current = filter.value || "";
+      const names = [...new Set(
+        rows
+          .map(r => getMovementMeta(r, extra).billedBy)
+          .filter(Boolean)
+      )].sort((a,b) => String(a).localeCompare(String(b)));
+
+      filter.innerHTML = [
+        `<option value="">All Billed By</option>`,
+        ...names.map(name => `<option value="${esc(name)}">${esc(name)}</option>`)
+      ].join('');
+
+      if(names.includes(current)) filter.value = current;
+    }
+
+    function getTypeVisual(type){
+      if(type === "SALES") return { icon:"🔻", cls:"type-sales" };
+      if(type === "PURCHASE") return { icon:"🟢", cls:"type-purchase" };
+      if(type === "SALES RETURN") return { icon:"🟡", cls:"type-return" };
+      return { icon:"🔵", cls:"type-other" };
+    }
+
+    function getEffectClass(effect){
+      if(effect > 0) return "effect-in";
+      if(effect < 0) return "effect-out";
+      return "effect-zero";
+    }
+
+    function getBalanceClass(balance){
+      return Number(balance || 0) >= 0 ? "balance-pos" : "balance-neg";
+    }
+
+    function getCurrentStock(itemCode){
+      const row = stockRows.find(r => String(r.item_code || '') === String(itemCode || ''));
+      return row || {};
+    }
+
+    function renderGroupedTable(rows, itemCode, extra = {}){
+      const isAsc = getDefaultSort(itemCode) === 'asc';
+
+      const fromEl = document.getElementById(`detailFrom_${itemCode}`);
+      const toEl = document.getElementById(`detailTo_${itemCode}`);
+      const staffEl = document.getElementById(`staffFilter_${itemCode}`);
+
+      const fromVal = fromEl?.value ? new Date(fromEl.value + 'T00:00:00') : null;
+      const toVal = toEl?.value ? new Date(toEl.value + 'T23:59:59') : null;
+      const staffVal = staffEl?.value || "";
+
+      let filtered = [...(rows || [])].filter(r => {
+        const meta = getMovementMeta(r, extra);
+        const d = parseLedgerDate(getMovementDate(r, meta));
+        const effect = Number(r.final_effect || 0);
+
+        // Ultra clean ledger: hide useless zero movement rows.
+        if(effect === 0) return false;
+
+        if(fromVal && d && d < fromVal) return false;
+        if(toVal && d && d > toVal) return false;
+
+        if(staffVal){
+          if(meta.billedBy !== staffVal) return false;
+        }
+
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const aMeta = getMovementMeta(a, extra);
+        const bMeta = getMovementMeta(b, extra);
+        return isAsc
+          ? ledgerDateMs(getMovementDate(a, aMeta)) - ledgerDateMs(getMovementDate(b, bMeta))
+          : ledgerDateMs(getMovementDate(b, bMeta)) - ledgerDateMs(getMovementDate(a, aMeta));
+      });
+
+      let running = 0;
+      const withBalance = filtered.map(r => {
+        const eff = Number(r.final_effect || 0);
+        running += eff;
+        const meta = getMovementMeta(r, extra);
+        return { ...r, running_balance: running, _meta: meta };
+      });
+
+      if(!withBalance.length){
+        return `<div class="empty">No real stock movement found for this filter.</div>`;
+      }
+
+      const totalIn = withBalance
+        .filter(r => Number(r.final_effect || 0) > 0)
+        .reduce((s,r)=>s + Number(r.final_effect || 0), 0);
+
+      const totalOut = Math.abs(withBalance
+        .filter(r => Number(r.final_effect || 0) < 0)
+        .reduce((s,r)=>s + Number(r.final_effect || 0), 0));
+
+      const net = totalIn - totalOut;
+      const saleRows = withBalance.filter(r => Number(r.final_effect || 0) < 0);
+      const avgSaleQty = saleRows.length ? totalOut / saleRows.length : 0;
+      const abnormalRows = saleRows.filter(r => Math.abs(Number(r.final_effect || 0)) > Math.max(10, avgSaleQty * 2.5));
+      const current = getCurrentStock(itemCode);
+      const currentStock = Number(current.balance || 0);
+      const landing = Number(current.landing || 0);
+      const salePrice = Number(current.price1 || current.price2 || current.price3 || 0);
+      const profitPerUnit = Math.max(0, salePrice - landing);
+      const estimatedProfit = profitPerUnit * totalOut;
+
+      const firstDate = withBalance.length ? parseLedgerDate(getMovementDate(withBalance[withBalance.length - 1])) : null;
+      const lastDate = withBalance.length ? parseLedgerDate(getMovementDate(withBalance[0])) : null;
+      const dateDays = (firstDate && lastDate)
+        ? Math.max(1, Math.ceil(Math.abs(lastDate - firstDate) / 86400000) + 1)
+        : 1;
+
+      const avgPerDay = totalOut / dateDays;
+      const daysLeft = avgPerDay > 0 ? currentStock / avgPerDay : 9999;
+      const demand7 = avgPerDay * 7;
+
+      let speed = "SLOW";
+      if(avgPerDay > 20) speed = "FAST";
+      else if(avgPerDay > 5) speed = "MEDIUM";
+
+      let reorder = "✅ Stock Safe";
+      if(daysLeft < 3) reorder = "🚨 Urgent Reorder";
+      else if(daysLeft < 7) reorder = "⚠️ Reorder Soon";
+
+      const staffStats = {};
+      saleRows.forEach(r => {
+        const name = r._meta?.billedBy || "";
+        if(!name) return;
+        staffStats[name] = (staffStats[name] || 0) + Math.abs(Number(r.final_effect || 0));
+      });
+
+      const topStaff = Object.entries(staffStats).sort((a,b)=>b[1]-a[1])[0];
+
+      let insight = "";
+      if(speed === "FAST") insight += "⚡ Fast moving item. Keep enough stock ready. ";
+      else if(speed === "MEDIUM") insight += "📊 Medium movement item. Watch reorder level. ";
+      else insight += "🐢 Slow moving item. Avoid over-purchase. ";
+
+      if(abnormalRows.length) insight += "🚨 Check unusual large movements. ";
+      if(daysLeft < 7) insight += "📦 Purchase planning needed. ";
+      if(!insight.trim()) insight = "✅ Movement looks normal.";
+
+      const chartId = `trendCanvas_${String(itemCode).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+
+      setTimeout(() => renderTrendChart(chartId, withBalance), 50);
+
+      return `
+        <div class="movement-summary">
+          <div class="movement-card">
+            <div class="mini-label">Stock In</div>
+            <div class="mini-value effect-in">+${qtyFmt(totalIn)}</div>
+          </div>
+          <div class="movement-card">
+            <div class="mini-label">Stock Out</div>
+            <div class="mini-value effect-out">-${qtyFmt(totalOut)}</div>
+          </div>
+          <div class="movement-card">
+            <div class="mini-label">Net Movement</div>
+            <div class="mini-value ${net >= 0 ? 'effect-in' : 'effect-out'}">${net > 0 ? '+' : ''}${qtyFmt(net)}</div>
+          </div>
+          <div class="movement-card">
+            <div class="mini-label">Speed</div>
+            <div class="mini-value">${esc(speed)}</div>
+          </div>
+          <div class="movement-card">
+            <div class="mini-label">7 Day Demand</div>
+            <div class="mini-value">${qtyFmt(demand7)}</div>
+          </div>
+          <div class="movement-card">
+            <div class="mini-label">Reorder</div>
+            <div class="mini-value" style="font-size:14px;">${esc(reorder)}</div>
+          </div>
+        </div>
+
+        <div class="movement-summary">
+          <div class="movement-card">
+            <div class="mini-label">Est. Profit</div>
+            <div class="mini-value effect-in">₹${money(estimatedProfit)}</div>
+          </div>
+          <div class="movement-card">
+            <div class="mini-label">Top Billed By</div>
+            <div class="mini-value" style="font-size:14px;">${topStaff ? esc(topStaff[0]) + ' (' + qtyFmt(topStaff[1]) + ')' : '-'}</div>
+          </div>
+          <div class="movement-card">
+            <div class="mini-label">Days Left</div>
+            <div class="mini-value ${daysLeft < 7 ? 'effect-out' : 'effect-in'}">${daysLeft >= 9999 ? '∞' : qtyFmt(daysLeft)}</div>
+          </div>
+          <div class="movement-card">
+            <div class="mini-label">Risk Alerts</div>
+            <div class="mini-value ${abnormalRows.length ? 'effect-out' : 'effect-in'}">${abnormalRows.length}</div>
+          </div>
+        </div>
+
+        <div class="movement-insight">💡 ${esc(insight)}</div>
+
+        <div class="trend-box open">
+          <canvas id="${esc(chartId)}" height="105"></canvas>
+        </div>
+
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Bill No</th>
+              <th>Billed By</th>
+              <th>Customer / Supplier</th>
+              <th>Mobile</th>
+              <th class="num">Effect</th>
+              <th class="num">Running Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${withBalance.map(r => {
+              const meta = r._meta || getMovementMeta(r, extra);
+              const visual = getTypeVisual(meta.type);
+              const eff = Number(r.final_effect || 0);
+              const abnormal = abnormalRows.includes(r);
+              const billedByHtml = meta.billedBy
+                ? `<span class="staff-badge" title="${esc(meta.billedBy)}">${esc(meta.billedBy)}</span>`
+                : `<span style="color:var(--muted);">-</span>`;
+
+              return `
+                <tr>
+                  <td>${esc(fmtDate(getMovementDate(r, meta)))}</td>
+                  <td><span class="type-badge ${visual.cls}">${visual.icon} ${esc(meta.type)}</span>${abnormal ? '<span class="risk-badge">RISK</span>' : ''}</td>
+                  <td class="mono">${esc(meta.billNo)}</td>
+                  <td>${billedByHtml}</td>
+                  <td>${esc(meta.partyName)}</td>
+                  <td class="mono">${esc(meta.mobile)}</td>
+                  <td class="num ${getEffectClass(eff)}"><b>${eff > 0 ? '+' : ''}${qtyFmt(eff)}</b></td>
+                  <td class="num ${getBalanceClass(r.running_balance)}">${qtyFmt(r.running_balance)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderTrendChart(chartId, rows){
+      if(!window.Chart) return;
+      const canvas = document.getElementById(chartId);
+      if(!canvas) return;
+
+      if(canvas._chartInstance){
+        canvas._chartInstance.destroy();
+      }
+
+      const ordered = [...rows].sort((a,b)=>ledgerDateMs(getMovementDate(a)) - ledgerDateMs(getMovementDate(b)));
+      let running = 0;
+      const labels = [];
+      const data = [];
+
+      ordered.forEach(r => {
+        running += Number(r.final_effect || 0);
+        const d = parseLedgerDate(getMovementDate(r));
+        labels.push(d ? d.toLocaleDateString('en-IN') : '');
+        data.push(Number(running.toFixed(2)));
+      });
+
+      canvas._chartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Running Stock Movement',
+            data,
+            tension: .35,
+            fill: true,
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display:false } },
+          scales: {
+            x: { display:false },
+            y: { ticks: { color:'#9eb0cf' }, grid: { color:'rgba(148,163,184,.12)' } }
+          }
+        }
+      });
+    }
+
+    function applyDetailDateFilter(itemCode){
+      const groupedWrap = document.getElementById(`groupWrap_${itemCode}`);
+      const data = detailsCache[itemCode];
+      if(!groupedWrap || !data) return;
+
+      const maps = {
+        salesMap: data.salesMap,
+        purchaseMap: data.purchaseMap,
+        salesReturnMap: data.salesReturnMap
+      };
+
+      populateStaffFilter(itemCode, data.grouped, maps);
+      groupedWrap.innerHTML = renderGroupedTable(data.grouped, itemCode, maps);
+    }
+    window.applyDetailDateFilter = applyDetailDateFilter;
+
+    function toggleSort(itemCode){
+      sortState[itemCode] = sortState[itemCode] === 'asc' ? 'desc' : 'asc';
+      applyDetailDateFilter(itemCode);
+    }
+    window.toggleSort = toggleSort;
+
+    async function repairBulkEditReversals(itemCode){
+      const ok = confirm(`Remove duplicate positive bulk-edit stock reversal rows for ${itemCode}?\n\nThis only deletes stock_ledger rows where txn_type is SALE_DELETE_REVERSAL and qty_in is greater than qty_out for this item.`);
+      if(!ok) return;
+
+      const groupedWrap = document.getElementById(`groupWrap_${itemCode}`);
+      if(groupedWrap){
+        groupedWrap.innerHTML = `<div class="loading">Repairing stock movement...</div>`;
+      }
+
+      const { data: reversalRows, error: selectError } = await sb
+        .from('stock_ledger')
+        .select('id,qty_in,qty_out')
+        .eq('item_code', itemCode)
+        .eq('txn_type', 'SALE_DELETE_REVERSAL');
+
+      if(selectError){
+        alert('Repair failed: ' + selectError.message);
+        if(groupedWrap) groupedWrap.innerHTML = `<div class="empty">Repair failed: ${esc(selectError.message)}</div>`;
+        return;
+      }
+
+      const reversalIds = (reversalRows || [])
+        .filter(row => toNum(row.qty_in) > toNum(row.qty_out))
+        .map(row => row.id)
+        .filter(Boolean);
+
+      let data = [];
+      if(reversalIds.length){
+        const deleteRes = await sb
+          .from('stock_ledger')
+          .delete()
+          .in('id', reversalIds)
+          .select('id');
+
+        if(deleteRes.error){
+          alert('Repair failed: ' + deleteRes.error.message);
+          if(groupedWrap) groupedWrap.innerHTML = `<div class="empty">Repair failed: ${esc(deleteRes.error.message)}</div>`;
+          return;
+        }
+
+        data = deleteRes.data || [];
+      }
+
+      delete detailsCache[itemCode];
+      await loadStockReport();
+
+      const removed = (data || []).length;
+      alert(`Repair complete. Removed ${removed} duplicate reversal row(s).`);
+
+      setTimeout(() => toggleDetails(itemCode), 100);
+    }
+    window.repairBulkEditReversals = repairBulkEditReversals;
+
+    async function toggleDetails(itemCode){
+      const safeId = `details_${itemCode}`;
+      const row = document.getElementById(safeId);
+      if(!row) return;
+
+      const isOpen = row.classList.contains('open');
+      document.querySelectorAll('.details-row.open').forEach(r => r.classList.remove('open'));
+      if(isOpen) return;
+
+      row.classList.add('open');
+
+      const groupedWrap = document.getElementById(`groupWrap_${itemCode}`);
+      groupedWrap.innerHTML = `<div class="loading">Loading grouped movement...</div>`;
+
+      const data = await fetchDetails(itemCode);
+
+      if(data.groupedError){
+        groupedWrap.innerHTML = `<div class="empty">Failed: ${esc(data.groupedError.message)}</div>`;
+      } else {
+        const maps = {
+          salesMap: data.salesMap,
+          purchaseMap: data.purchaseMap,
+          salesReturnMap: data.salesReturnMap
+        };
+        populateStaffFilter(itemCode, data.grouped, maps);
+        groupedWrap.innerHTML = renderGroupedTable(data.grouped, itemCode, maps);
+      }
+
+      setTimeout(() => row.scrollIntoView({ behavior:'smooth', block:'nearest' }), 50);
+    }
+    window.toggleDetails = toggleDetails;
+
+
+    function toggleReadableZoom(){
+      document.body.classList.toggle('readable-zoom');
+    }
+    window.toggleReadableZoom = toggleReadableZoom;
+
+    function toggleColumnMode(){
+      document.body.classList.toggle('compact-columns');
+    }
+    window.toggleColumnMode = toggleColumnMode;
+
+    // Start with fewer columns so the report is easier to read.
+    document.body.classList.add('compact-columns');
+
+    function printItemList(){
+      if(!filteredRows.length){
+        alert('No matching items to print.');
+        return;
+      }
+
+      const includeQty = els.includeQty.checked;
+      const columns = [
+        '<th>Item Code</th>',
+        '<th>Item Name</th>',
+        includeQty ? '<th class="qty">Qty</th>' : '',
+        '<th class="notes">Notes / Writing</th>'
+      ].join('');
+
+      const rows = filteredRows.map(row => `
+        <tr>
+          <td class="code">${esc(row.item_code)}</td>
+          <td>${esc(row.item_name)}</td>
+          ${includeQty ? `<td class="qty">${qtyFmt(row.balance)}</td>` : ''}
+          <td class="notes"></td>
+        </tr>
+      `).join('');
+
+      const printWindow = window.open('', '_blank', 'width=1000,height=750');
+      if(!printWindow){
+        alert('Please allow pop-ups to print the item list.');
+        return;
+      }
+
+      printWindow.document.write(`<!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <title>Stock Item List</title>
+          <style>
+            @page{size:A4 portrait;margin:12mm;}
+            *{box-sizing:border-box;}
+            body{margin:0;color:#111;font:12px Arial,sans-serif;}
+            h1{margin:0 0 4px;font-size:18px;}
+            .meta{margin:0 0 12px;color:#555;font-size:11px;}
+            table{width:100%;border-collapse:collapse;table-layout:fixed;}
+            th,td{border:1px solid #222;padding:8px 7px;text-align:left;vertical-align:middle;}
+            th{background:#eee;font-weight:700;}
+            th:first-child,td:first-child{width:24%;}
+            th:nth-child(2),td:nth-child(2){width:${includeQty ? '34%' : '40%'};}
+            .qty{width:12%;text-align:right;}
+            .notes{width:${includeQty ? '30%' : '36%'};height:34px;}
+            .code{font-family:Consolas,monospace;}
+            tr{page-break-inside:avoid;}
+          </style>
+</head>
+        <body>
+          <h1>Stock Item List</h1>
+          <p class="meta">${filteredRows.length} item(s) | Printed ${new Date().toLocaleDateString('en-IN')}</p>
+          <table><thead><tr>${columns}</tr></thead><tbody>${rows}</tbody></table>
+        </body>
+        </html>`);
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.addEventListener('load', () => printWindow.print());
+    }
+
+    function exportCSV(){
+      if(!filteredRows.length) return;
+
+          const header = ['Item Code','Item Name','Barcode','HSN','Stock','Minimum Qty','Maximum Qty','Suggested Order Qty','Purchase','Purchase+GST','Landing','P1','P2','P3','Stock Value','Status'];
+
+      const lines = filteredRows.map(r => {
+        const status = getStatus(r).text;
+        const stockValue = toNum(r.balance) * toNum(r.landing);
+
+        const order = getReorderInfo(r);
+        return [
+          r.item_code, r.item_name, r.barcode, r.hsn_code,
+          qtyFmt(r.balance), qtyFmt(order.min), qtyFmt(order.max), order.reorder ? qtyFmt(order.needed) : '',
+          money(r.purchase_price), money(r.purchase_price_gst), money(r.landing),
+          money(r.price1), money(r.price2), money(r.price3), money(stockValue), status
+        ].map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',');
+      });
+
+      const csv = [header.join(','), ...lines].join('\n');
+      const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `stock_report_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    let searchTimer;
+    els.searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(applyFilters, 180);
+    });
+
+    els.statusFilter.addEventListener('change', applyFilters);
+    els.sortBy.addEventListener('change', applyFilters);
+    els.pageSize.addEventListener('change', applyFilters);
+    els.refreshBtn.addEventListener('click', loadStockReport);
+    els.exportBtn.addEventListener('click', exportCSV);
+    els.printItemsBtn.addEventListener('click', printItemList);
+
+    pageLoading.run("Loading stock ledger...", loadStockReport);
+  </script>
+</body>
+</html>

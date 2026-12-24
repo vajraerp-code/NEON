@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<script src="common-ui.js"></script>
+<link rel="manifest" href="site.webmanifest">
+  <title>Create / Edit Supplier</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Your stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <h1 id="formTitle">Create Supplier</h1>
+    <!-- Important: type="button" so it doesn’t submit the form -->
+    <button id="backBtn" type="button">⬅ Back</button>
+  </header>
+
+  <!-- Main content -->
+  <main>
+    <section class="card">
+      <form id="supplierForm" class="inline-form">
+        <label>Name
+          <input type="text" id="supplierName" required>
+        </label>
+        <label>Mobile
+          <input type="tel" id="supplierMobile" required>
+        </label>
+        <label>Address
+          <input type="text" id="supplierAddress" required>
+        </label>
+        <label>GST Number
+          <input type="text" id="supplierGST" required>
+        </label>
+        <label>State Code
+          <input type="text" id="supplierStateCode" required>
+        </label>
+        <button type="submit" id="saveBtn">Save Supplier</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Scripts -->
+  <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+  <script>
+        const supabaseClient = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("purchase");
+  if (!ok) return;
+  });
+
+// ✅ Back button
+document.getElementById("backBtn").addEventListener("click", () => {
+  // Go back to supplier list page
+  window.location.href = "supplier-list.html";
+  // Or use history.back() if you want true browser back navigation:
+  // window.history.back();
+});
+
+// ✅ Get supplier_id from query string
+const params = new URLSearchParams(window.location.search);
+const supplierId = params.get("id");
+
+// ✅ Load supplier details if editing
+async function loadSupplier(id) {
+  const { data, error } = await supabaseClient
+    .from("suppliers") // ✅ consistent table name
+    .select("*")
+    .eq("supplier_id", id)
+    .single();
+
+  if (error) {
+    alert("Error loading supplier: " + error.message);
+    return;
+  }
+
+  document.getElementById("formTitle").textContent = "Edit Supplier";
+  document.getElementById("supplierName").value = data.name || "";
+  document.getElementById("supplierMobile").value = data.mobile || "";
+  document.getElementById("supplierAddress").value = data.address || "";
+  document.getElementById("supplierGST").value = data.gst_number || "";
+  document.getElementById("supplierStateCode").value = data.state_code || "";
+  document.getElementById("saveBtn").textContent = "Update Supplier";
+}
+
+if (supplierId) {
+  loadSupplier(supplierId);
+}
+
+// ✅ Save or Update supplier
+let saving = false; // guard against double save
+document.getElementById("supplierForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (saving) return; // prevent duplicate submission
+  saving = true;
+
+  const saveBtn = document.getElementById("saveBtn");
+  saveBtn.disabled = true;
+
+  const name = document.getElementById("supplierName").value.trim();
+  const mobile = document.getElementById("supplierMobile").value.trim();
+  const address = document.getElementById("supplierAddress").value.trim();
+  const gst = document.getElementById("supplierGST").value.trim();
+  const stateCode = document.getElementById("supplierStateCode").value.trim();
+
+  try {
+    if (supplierId) {
+      // Update existing supplier
+      const { error } = await supabaseClient.from("suppliers").update({
+        name,
+        mobile,
+        address,
+        gst_number: gst,
+        state_code: stateCode
+      }).eq("supplier_id", supplierId);
+
+      if (error) {
+        alert("Error updating supplier: " + error.message);
+      } else {
+        alert("Supplier updated successfully!");
+        window.location.href = "supplier-list.html";
+      }
+    } else {
+      // Insert new supplier
+      const { error } = await supabaseClient.from("suppliers").insert([{
+        name,
+        mobile,
+        address,
+        gst_number: gst,
+        state_code: stateCode
+      }]);
+
+      if (error) {
+        alert("Error saving supplier: " + error.message);
+      } else {
+        alert("Supplier saved successfully!");
+        document.getElementById("supplierForm").reset();
+        document.getElementById("formTitle").textContent = "Create Supplier";
+        document.getElementById("saveBtn").textContent = "Save Supplier";
+      }
+    }
+  } catch (err) {
+    alert("Unexpected error: " + (err?.message || String(err)));
+  } finally {
+    saving = false;
+    saveBtn.disabled = false;
+  }
+});
+  </script>
+</body>
+</html>

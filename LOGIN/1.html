@@ -1,0 +1,21 @@
+  <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+
+
+
+    const sb = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("sales");
+  if (!ok) return;
+  });
+
+
+
+
+
+    const supabaseClient = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("sales");
+  if (!ok) return;
+  });
+

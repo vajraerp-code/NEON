@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Ultra Item Wise Purchase Order Report</title>
+
+<script src="neonClient.bundle.js"></script>
+<script src="common-ui.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<style>
+:root{
+  --bg:#06111f;
+  --panel:#0b1729;
+  --panel2:#102039;
+  --card:#12243c;
+  --line:rgba(148,163,184,.24);
+  --text:#eef6ff;
+  --muted:#9fb0c6;
+  --blue:#38bdf8;
+  --green:#22c55e;
+  --red:#fb7185;
+  --orange:#f59e0b;
+  --purple:#a78bfa;
+  --shadow:0 18px 45px rgba(0,0,0,.35);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(56,189,248,.15), transparent 32%),
+    radial-gradient(circle at top right, rgba(167,139,250,.12), transparent 30%),
+    linear-gradient(180deg,#050b14,#091426 55%,#06101d);
+  color:var(--text);
+  min-height:100vh;
+  overflow:hidden;
+}
+html{height:100%}
+.app{padding:10px;max-width:1700px;margin:auto;height:100vh;display:flex;flex-direction:column;gap:10px}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  padding:14px 16px;
+  background:rgba(11,23,41,.86);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  position:relative;
+  z-index:50;
+  backdrop-filter:blur(16px);
+}
+.logo{
+  width:44px;height:44px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#38bdf8,#2563eb);
+  font-weight:950;
+}
+.title{display:flex;gap:12px;align-items:center}
+h1{font-size:20px;margin:0}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.whatsapp-mode-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:800}
+.whatsapp-mode-switch{display:inline-flex;padding:3px;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:rgba(0,0,0,.35)}
+.whatsapp-mode-switch button{margin:0;color:#fff;background:transparent}
+.whatsapp-mode-switch button[aria-pressed="true"]{color:#052e1a;background:#86efac}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{
+  border:0;
+  border-radius:12px;
+  padding:9px 12px;
+  font-weight:900;
+  cursor:pointer;
+  color:white;
+  background:#1f3657;
+}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#0284c7,#2563eb)}
+.green{background:linear-gradient(135deg,#16a34a,#15803d)}
+.red{background:linear-gradient(135deg,#e11d48,#be123c)}
+.orange{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+/* View toggle active state */
+.viewActive{background:linear-gradient(135deg,#10b981,#059669);color:white;border:0}
+.viewGhost{background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.12)}
+.filters{
+  margin-top:14px;
+  display:grid;
+  grid-template-columns:1.3fr .8fr .8fr .8fr .8fr auto;
+  gap:10px;
+  padding:14px;
+  background:rgba(11,23,41,.76);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+label{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:5px;
+  font-weight:900;
+  text-transform:uppercase;
+}
+input,select{
+  width:100%;
+  min-height:42px;
+  border-radius:12px;
+  border:1px solid rgba(148,163,184,.28);
+  background:#071426;
+  color:#fff;
+  padding:10px 12px;
+  font-weight:800;
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:rgba(56,189,248,.7);
+  box-shadow:0 0 0 3px rgba(56,189,248,.12);
+}
+.stats{
+  margin-top:14px;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+}
+.stat{
+  padding:14px;
+  background:rgba(16,31,53,.84);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+}
+.stat .name{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:900;
+}
+.stat .val{
+  margin-top:6px;
+  font-size:24px;
+  font-weight:950;
+}
+.tablewrap{
+  margin-top:14px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  background:rgba(11,23,41,.8);
+  box-shadow:var(--shadow);
+}
+.tablehead{
+  padding:12px 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.035);
+}
+.tabletitle{font-weight:950}
+.hint{font-size:12px;color:var(--muted)}
+.tablebox{
+  overflow:auto;
+  max-height:calc(100vh - 335px);
+}
+table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  min-width:1450px;
+}
+th,td{
+  padding:10px;
+  border-bottom:1px solid rgba(148,163,184,.14);
+  font-size:13px;
+  vertical-align:top;
+}
+th{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:#102039;
+  color:#dbeafe;
+  font-size:12px;
+  text-transform:uppercase;
+}
+tr:hover td{background:rgba(56,189,248,.045)}
+.right{text-align:right}
+.center{text-align:center}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.badge{
+  padding:5px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:950;
+  display:inline-flex;
+}
+.open{background:rgba(56,189,248,.12);color:#7dd3fc}
+.partial{background:rgba(245,158,11,.16);color:#fbbf24}
+.closed{background:rgba(34,197,94,.14);color:#86efac}
+.cancelled{background:rgba(251,113,133,.16);color:#fda4af}
+.pendingText{color:#fbbf24;font-weight:950}
+.okText{color:#86efac;font-weight:950}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.supplier-response-editor{min-width:280px}
+.supplier-response-editor textarea{display:block;width:100%;min-height:58px;padding:8px;border:1px solid rgba(148,163,184,.28);border-radius:9px;background:#071426;color:#eef6ff;font:inherit;font-size:12px;resize:vertical}
+.supplier-response-editor textarea::placeholder{color:#8194ad}
+.supplier-response-status{min-height:16px;margin-top:4px;font-size:11px}
+.smallbtn{padding:7px 9px;font-size:12px;border-radius:10px}
+.iconbtn{
+  width:36px;
+  height:36px;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 36px;
+}
+.iconbtn svg{
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.editbtn{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.receivebtn{background:linear-gradient(135deg,#16a34a,#15803d)}
+.whatsappbtn{background:linear-gradient(135deg,#22c55e,#15803d)}
+.cancelbtn{background:linear-gradient(135deg,#e11d48,#be123c)}
+.order-summary-row{cursor:pointer}
+.order-summary-row .order-chevron{display:inline-block;margin-right:7px;color:var(--blue);transition:transform .16s ease}
+.order-summary-row.expanded .order-chevron{transform:rotate(90deg)}
+.order-detail-row>td{padding:0!important;position:static!important;background:#071426!important;box-shadow:none!important}
+.order-detail-panel{padding:14px 18px 18px;border-bottom:1px solid rgba(56,189,248,.28)}
+.order-detail-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-weight:900;color:#bae6fd}
+.order-detail-table{min-width:760px;background:#09182b;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.order-detail-table th{position:static;background:#132744}
+.order-detail-table td:first-child,.order-detail-table th:first-child{position:static;box-shadow:none;background:inherit}
+.order-detail-table .detail-total td{font-weight:950;background:rgba(56,189,248,.08)}
+.empty{
+  padding:35px;
+  text-align:center;
+  color:var(--muted);
+  font-weight:900;
+}
+.modal{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.68);
+  z-index:100;
+  padding:14px;
+}
+.modal.show{display:flex}
+.modalbox{
+  width:min(620px,100%);
+  background:#081427;
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55);
+  overflow:hidden;
+}
+.modalhead{
+  padding:14px;
+  background:#0c1b31;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.modalbody{padding:14px}
+.receiveGrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.notice{
+  padding:10px;
+  border-radius:12px;
+  background:rgba(245,158,11,.13);
+  border:1px solid rgba(245,158,11,.35);
+  color:#fde68a;
+  font-weight:800;
+  margin-bottom:12px;
+}
+
+.orderReceiveList{
+  display:grid;
+  gap:10px;
+  margin-top:14px;
+}
+.orderReceiveItem{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:12px 14px;
+  border-radius:14px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(148,163,184,.16);
+}
+.orderReceiveItem .meta{display:grid;gap:4px;}
+.orderReceiveItem button{white-space:nowrap;}
+
+.mobileToggleBar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  background:rgba(56,189,248,.10);
+  border:1px solid rgba(56,189,248,.28);
+  border-radius:14px;
+}
+.mobileToggleBar b{font-size:13px}
+.mobileToggleBar .hint{font-size:11px}
+.toggleTopBtn{
+  min-width:118px;
+  padding:8px 10px;
+  background:linear-gradient(135deg,#0ea5e9,#2563eb);
+}
+.topSections{
+  display:none;
+  flex-shrink:0;
+  animation:dropIn .16s ease-out;
+}
+.topSections.show{display:block}
+@keyframes dropIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.tablewrap{
+  flex:1;
+  min-height:0;
+  margin-top:0;
+  display:flex;
+  flex-direction:column;
+}
+.tablebox{
+  flex:1;
+  max-height:none;
+  overflow:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:auto;
+  scrollbar-gutter:auto;
+  cursor:default;
+}
+.tablebox::-webkit-scrollbar{width:14px;height:14px}
+.tablebox::-webkit-scrollbar-track{background:#071426}
+.tablebox::-webkit-scrollbar-thumb{background:#64748b;border-radius:8px;border:3px solid #071426}
+.mobileList::-webkit-scrollbar{width:14px;height:14px}
+.mobileList::-webkit-scrollbar-track{background:#071426}
+.mobileList::-webkit-scrollbar-thumb{background:#64748b;border-radius:8px;border:3px solid #071426}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+td:first-child, th:first-child{
+  position:sticky;
+  left:0;
+  z-index:12;
+  background:#0d1c31;
+  box-shadow:1px 0 0 rgba(148,163,184,.18);
+}
+th:first-child{z-index:30;background:#102039}
+.excelCell{white-space:nowrap}
+.mobileOnly{display:none}
+.compactStats{
+  display:none;
+  gap:8px;
+  overflow:auto;
+  padding-bottom:2px;
+}
+.miniStat{
+  min-width:112px;
+  padding:8px 10px;
+  border-radius:12px;
+  background:rgba(16,31,53,.84);
+  border:1px solid var(--line);
+}
+.miniStat span{display:block;font-size:10px;color:var(--muted);font-weight:900;text-transform:uppercase}
+.miniStat b{display:block;margin-top:2px;font-size:15px}
+.mobileActions{display:none;flex-shrink:0}
+.mobileList{display:none;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.mobileCard{border:1px solid var(--line);border-radius:14px;background:rgba(16,31,53,.96);padding:10px;margin-bottom:8px}
+.mobileCardHeader{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px}
+.mobileCardTitle{min-width:0;font-weight:950;line-height:1.25}
+.mobileCardMeta{font-size:11px;color:var(--muted);margin-top:3px}
+.mobileCardGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mobileMetric{border:1px solid rgba(148,163,184,.14);border-radius:9px;background:rgba(255,255,255,.035);padding:7px}
+.mobileMetric span{display:block;font-size:9px;color:var(--muted);font-weight:900;text-transform:uppercase}
+.mobileMetric b{display:block;margin-top:2px;font-size:13px}
+.mobileCardActions{display:flex;gap:6px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap}
+.mobileCardActions .iconbtn{width:38px;height:38px}
+
+@media(max-width:900px){
+  .topbar{position:relative;top:0;flex-direction:column;align-items:flex-start}
+  .filters{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .stats{grid-template-columns:1fr}
+}
+
+@media(max-width:900px){
+  body{overflow:hidden}
+  .app{padding:6px;height:100dvh;gap:6px}
+  .topbar{padding:8px 10px;border-radius:14px;flex-direction:row;align-items:center;gap:8px}
+  .logo{width:34px;height:34px;border-radius:11px;font-size:13px}
+  h1{font-size:14px;line-height:1.1}
+  .sub{display:none}
+  .actions{display:none}
+  .mobileOnly{display:flex}
+  .filters{grid-template-columns:1fr;margin-top:8px;padding:10px;gap:8px;border-radius:14px}
+  input,select{min-height:39px;padding:8px 10px;border-radius:10px;font-size:14px}
+  button{padding:8px 10px;border-radius:10px;font-size:13px}
+  .stats{grid-template-columns:1fr 1fr;margin-top:8px;gap:8px}
+  .stat{padding:9px;border-radius:13px}
+  .stat .name{font-size:10px}
+  .stat .val{font-size:17px;margin-top:2px}
+  .compactStats{display:flex}
+  .tablewrap{border-radius:14px}
+  .tablewrap{display:none}
+  .mobileList{display:block!important}
+  .tablehead{padding:8px 10px;align-items:flex-start}
+  .tabletitle{font-size:14px}
+  .hint{font-size:10px}
+  table{min-width:1080px}
+  th,td{padding:7px 8px;font-size:12px;white-space:nowrap}
+  th{font-size:10px}
+  td:nth-child(6){white-space:normal;min-width:230px}
+  .row-actions{justify-content:flex-start;flex-wrap:nowrap}
+  .smallbtn{padding:6px 7px;font-size:11px;white-space:nowrap}
+  .iconbtn{width:34px;height:34px;padding:0;flex-basis:34px}
+  .modal{align-items:flex-end;padding:0}
+  .modalbox{width:100%;border-radius:20px 20px 0 0}
+  .receiveGrid{grid-template-columns:1fr 1fr}
+  .mobileActions{display:flex!important;gap:6px;margin-left:auto}
+  .mobileActions button{min-width:38px;height:38px;padding:0;display:inline-grid;place-items:center;font-size:16px}
+}
+@media(max-width:600px){
+  .stats{grid-template-columns:1fr 1fr}
+  table{min-width:1020px}
+  th,td{padding:7px 7px;font-size:11.5px}
+  .badge{padding:4px 7px;font-size:10px}
+}
+
+
+/* Hidden clean purchase-order print image stage for WhatsApp sharing */
+.po-share-stage{position:fixed;left:-10000px;top:0;width:900px;background:#fff;color:#000;z-index:-1}
+.po-share-card{background:#fff;color:#000;padding:18px 20px;font-family:Arial,Helvetica,sans-serif;border:2px solid #111;width:900px}
+.po-share-title{text-align:center;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}
+.po-share-title h2{margin:0;font-size:24px;letter-spacing:.4px;color:#000;font-weight:900}
+.po-share-title div{font-size:14px;font-weight:800;color:#111;margin-top:2px}
+.po-share-meta{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #111;margin-bottom:10px}
+.po-share-meta div{border:1px solid #111;padding:6px 8px;font-size:13px;color:#000;font-weight:700;min-height:30px}
+.po-share-table{width:100%;border-collapse:collapse;color:#000;font-size:13px}
+.po-share-table th,.po-share-table td{border:1px solid #111;padding:6px 7px;vertical-align:top;color:#000}
+.po-share-table th{background:#f2f2f2;font-weight:900;text-transform:uppercase;text-align:left}
+.po-share-table .right{text-align:right;font-variant-numeric:tabular-nums}
+.po-share-footer{display:flex;justify-content:space-between;gap:12px;margin-top:10px;border:1px solid #111;padding:8px;font-size:13px;font-weight:800;color:#000}
+
+.po-exact-print-stage{position:fixed;left:-10000px;top:0;width:900px;background:#fff;color:#000;z-index:-1}
+.po-exact-print-card{width:900px;background:#fff!important;color:#000!important;font-family:Arial,Helvetica,sans-serif!important;font-size:11px!important;line-height:1.22!important;padding:0!important;margin:0!important}
+.po-print-brand{display:block;text-align:center;margin:0 0 8px;border:2px solid #000;padding:7px 6px;color:#000;background:#fff}
+.po-print-brand h2{margin:0;font-size:18px;font-weight:900;letter-spacing:.3px;color:#000}
+.po-print-header{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid #000;margin:0 0 8px;font-size:11px;font-weight:800;color:#000;background:#fff}
+.po-print-header span{border:1px solid #000;padding:5px 7px;min-height:24px;color:#000;background:#fff}
+.po-print-grid{display:grid;grid-template-columns:36px 110px 1.8fr 80px 1fr;gap:0;align-items:stretch;width:100%;color:#000;background:#fff}
+.po-print-grid-head{border:1px solid #000;background:#eaeaea;break-inside:avoid}
+.po-print-grid-head>div{font-size:10px;font-weight:900;color:#000;text-transform:uppercase;border-right:1px solid #000;padding:5px 4px;background:#eaeaea;display:flex;align-items:center}
+.po-print-grid-head>div:last-child{border-right:none}
+.po-print-row{display:grid;grid-template-columns:36px 110px 1.8fr 80px 1fr;gap:0;align-items:stretch;width:100%;break-inside:avoid;border-left:1px solid #000;border-right:1px solid #000;border-bottom:1px solid #000;background:#fff;min-height:25px;color:#000}
+.po-cell{border-right:1px solid #000;padding:4px 5px;min-height:25px;display:flex;align-items:center;color:#000;background:#fff;font-size:11px;font-weight:800;white-space:normal;word-break:break-word}
+.po-cell:last-child{border-right:none}
+.po-right{text-align:right!important;justify-content:flex-end!important;font-variant-numeric:tabular-nums!important}
+.po-center{text-align:center!important;justify-content:center!important}
+.po-print-total{display:flex;justify-content:flex-end;border:1px solid #000;border-top:none;color:#000;background:#fff;font-size:11px;font-weight:900}
+.po-print-total span{padding:6px 10px;color:#000;background:#fff}
+
+/* Match the sales report visual language. */
+body{
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background-image:url('https://www.transparenttextures.com/patterns/dark-wood.png');
+  background-color:#3b2a1e;
+  color:#fff;
+  font-size:14px;
+  overflow:auto;
+}
+.app{
+  max-width:100%;
+  padding:0;
+  gap:10px;
+  height:auto;
+  min-height:calc(100vh - 40px);
+}
+.topbar{
+  padding:0 0 14px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.logo{
+  width:42px;
+  height:42px;
+  border-radius:8px;
+  background:#ffd700;
+  color:#332500;
+  font-size:14px;
+}
+h1{font-size:22px}
+.sub{font-size:12px;color:#fff;opacity:.85}
+button{
+  padding:6px 10px;
+  border-radius:6px;
+  background:#ffd700;
+  color:#000;
+  font-size:14px;
+}
+button:hover{background:#ffcc00;filter:none}
+.primary,.green,.orange,.viewActive,.toggleTopBtn{
+  background:#ffd700;
+  color:#000;
+}
+.red{background:#dc2626;color:#fff}
+.ghost,.viewGhost{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.24);
+  color:#fff;
+}
+.filters{
+  margin-top:10px;
+  padding:14px;
+  gap:8px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+label{font-size:12px;color:#fff;margin-bottom:4px}
+input,select{
+  min-height:34px;
+  padding:6px;
+  border-radius:6px;
+  border:1px solid #aaa;
+  background:rgba(255,255,255,.92);
+  color:#111;
+  font-size:14px;
+  font-weight:400;
+}
+input:focus,select:focus{
+  border-color:#ffd700;
+  box-shadow:0 0 0 2px rgba(255,215,0,.2);
+}
+.stats{margin-top:10px;gap:8px}
+.stat{
+  padding:12px 14px;
+  background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:6px;
+}
+.stat .name{font-size:12px;color:#fff}
+.stat .val{font-size:22px;color:#ffd700}
+.tablewrap{
+  margin-top:10px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  box-shadow:none;
+}
+.tablehead{
+  padding:10px 12px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+}
+.tabletitle{font-size:16px;color:#fff}
+.hint{font-size:12px;color:#fff;opacity:.85}
+table{
+  min-width:1450px;
+  border-collapse:collapse;
+  margin-top:0;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(4px);
+}
+th,td{
+  border:1px solid rgba(255,255,255,.15);
+  padding:10px;
+  font-size:14px;
+  color:#fff;
+}
+th{
+  background:rgba(0,0,0,.8);
+  color:#ffd700;
+  font-size:14px;
+}
+tr:hover td{background:rgba(255,255,255,.05)}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td:first-child,th:first-child{background:rgba(0,0,0,.8)}
+.badge{font-size:11px}
+.mobileToggleBar{
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:8px;
+}
+.mobileToggleBar .hint{color:#fff}
+.order-detail-row>td{background:rgba(0,0,0,.72)!important}
+.order-detail-panel{border-bottom:1px solid rgba(255,215,0,.3)}
+.order-detail-table{background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.25)}
+.order-detail-table th{background:#c89f6d;color:#000}
+.order-detail-table td{color:#000;background:rgba(255,255,255,.85)}
+.empty{color:#fff}
+
+</style>
+
+
+
+<script src="page-loading.js"></script>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="title">
+      <div class="logo">PO</div>
+      <div>
+        <h1>Ultra Item Wise Purchase Order Report</h1>
+        <div class="sub">Supplier + mobile on every item line, pending-only default, cancel and full PO print system</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="ghost" onclick="location.href='dashboard.html'">🏠 Dashboard</button>
+      <button class="primary" onclick="location.href='purchase_order.html'">➕ New PO</button>
+      <button class="green" onclick="exportCSV()">⬇️ CSV</button>
+      <button class="orange" onclick="loadReport()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="whatsapp-mode-bar">
+    <span>Send with:</span>
+    <div class="whatsapp-mode-switch" role="group" aria-label="WhatsApp sending method">
+      <button type="button" data-whatsapp-mode="web" aria-pressed="false">WhatsApp Web</button>
+      <button type="button" data-whatsapp-mode="desktop" aria-pressed="true">WhatsApp Desktop</button>
+    </div>
+  </div>
+
+  <div class="mobileToggleBar">
+    <div>
+      <b>📊 Item Details Report</b>
+      <div class="hint">Excel view: scroll sideways and vertically</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div style="display:flex;gap:6px">
+        <button id="viewItemBtn" class="ghost" onclick="setViewMode('item')">Item Wise</button>
+        <button id="viewOrderBtn" class="ghost" onclick="setViewMode('order')">Order Wise</button>
+        <button id="viewSupplierBtn" class="ghost" onclick="setViewMode('supplier')">Supplier Wise</button>
+      </div>
+      <button id="toggleTopBtn" class="toggleTopBtn" onclick="toggleTopSections()">⬇️ Show Top</button>
+    </div>
+  </div>
+
+  <div id="topSections" class="topSections">
+  <div class="filters">
+    <div>
+      <label>Search</label>
+      <input id="searchBox" placeholder="PO no, supplier, mobile, GST, item code, item name..." oninput="debouncedLoad()">
+    </div>
+    <div>
+      <label>From Date</label>
+      <input id="fromDate" type="date" onchange="loadReport()">
+    </div>
+    <div>
+      <label>To Date</label>
+      <input id="toDate" type="date" onchange="loadReport()">
+    </div>
+    <div>
+      <label>Status</label>
+      <select id="statusFilter" onchange="loadReport()">
+        <option value="">All Status</option>
+        <option value="OPEN">Open</option>
+        <option value="PARTIAL">Partial</option>
+        <option value="CLOSED">Closed</option>
+        <option value="CANCELLED">Cancelled</option>
+      </select>
+    </div>
+    <div>
+      <label>Item Filter</label>
+      <select id="pendingFilter" onchange="loadReport()">
+        <option value="pending" selected>Pending Only (Default)</option>
+        <option value="all">All Items</option>
+        <option value="received">Fully Received</option>
+        <option value="cancelled">Cancelled Only</option>
+      </select>
+    </div>
+    <div style="display:flex;align-items:end">
+      <button class="primary" style="width:100%" onclick="loadReport()">Load</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="name">Item Lines</div><div class="val" id="stLines">0</div></div>
+    <div class="stat"><div class="name">Order Qty</div><div class="val" id="stQty">0</div></div>
+    <div class="stat"><div class="name">Received Qty</div><div class="val" id="stReceived">0</div></div>
+    <div class="stat"><div class="name">Pending Qty</div><div class="val" id="stPending">0</div></div>
+    <div class="stat"><div class="name">Order Value</div><div class="val" id="stValue">₹0</div></div>
+  </div>
+
+  </div>
+
+  <div class="compactStats" id="compactStats">
+    <div class="miniStat"><span>Lines</span><b id="miniLines">0</b></div>
+    <div class="miniStat"><span>Order</span><b id="miniQty">0</b></div>
+    <div class="miniStat"><span>Received</span><b id="miniReceived">0</b></div>
+    <div class="miniStat"><span>Pending</span><b id="miniPending">0</b></div>
+    <div class="miniStat"><span>Value</span><b id="miniValue">₹0</b></div>
+  </div>
+
+  <div class="mobileActions" aria-label="Mobile report actions">
+    <button class="ghost" type="button" title="Dashboard" onclick="location.href='dashboard.html'">⌂</button>
+    <button class="primary" type="button" title="New purchase order" onclick="location.href='purchase_order.html'">＋</button>
+    <button class="green" type="button" title="Export CSV" onclick="exportCSV()">⇩</button>
+    <button class="orange" type="button" title="Refresh" onclick="loadReport()">↻</button>
+  </div>
+
+  <div id="mobileList" class="mobileList"></div>
+
+  <div class="tablewrap">
+    <div class="tablehead">
+      <div>
+        <div class="tabletitle">Item Details Report</div>
+        <div class="hint">Excel-like full screen report. First PO column is fixed; scroll right for all details.</div>
+      </div>
+      <div class="hint" id="resultInfo">Ready</div>
+    </div>
+
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr>
+            <th>PO No</th>
+            <th>Date</th>
+            <th>Supplier</th>
+            <th>Mobile</th>
+            <th>Item Code</th>
+            <th>Item Name</th>
+            <th>Remark</th>
+            <th class="right">Order Qty</th>
+            <th class="right">Received</th>
+            <th class="right">Pending</th>
+            <th class="right">Price</th>
+            <th class="right">Amount</th>
+            <th>Status</th>
+            <th class="right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="14" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+      <!-- Order-wise table (hidden by default) -->
+      <table id="orderTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>PO No</th>
+            <th>Date</th>
+            <th>Supplier</th>
+            <th>Mobile</th>
+            <th class="right">Order Value</th>
+            <th>Status</th>
+            <th>Supplier Response</th>
+            <th class="right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="orderTbody">
+          <tr><td colspan="8" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+      <table id="supplierTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>Supplier</th>
+            <th>Mobile</th>
+            <th class="right">Pending Lines</th>
+            <th class="right">Pending Qty</th>
+            <th class="right">PO Count</th>
+            <th>GST</th>
+            <th>Address</th>
+            <th>View</th>
+          </tr>
+        </thead>
+        <tbody id="supplierTbody">
+          <tr><td colspan="8" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div id="receiveModal" class="modal">
+  <div class="modalbox">
+    <div class="modalhead">
+      <div>
+        <b id="modalTitle">Material Received</b>
+        <div class="hint" id="modalSub"></div>
+      </div>
+      <button class="ghost" onclick="closeReceiveModal()">✕</button>
+    </div>
+    <div class="modalbody">
+      <div class="notice" id="receiveNotice"></div>
+
+      <div class="receiveGrid">
+        <div>
+          <label>Order Qty</label>
+          <input id="mOrderQty" readonly>
+        </div>
+        <div>
+          <label>Already Received</label>
+          <input id="mReceivedQty" readonly>
+        </div>
+        <div>
+          <label>Pending Qty</label>
+          <input id="mPendingQty" readonly>
+        </div>
+        <div>
+          <label>Receive Now</label>
+          <input id="mReceiveNow" type="number" step="0.01">
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:14px;justify-content:flex-end">
+        <button class="green" onclick="saveReceive()">📦 Save Received</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="orderReceiveModal" class="modal">
+  <div class="modalbox">
+    <div class="modalhead">
+      <div>
+        <b>Order Material Receive</b>
+        <div class="hint">Select a pending item line from this order to receive.</div>
+      </div>
+      <button class="ghost" onclick="closeOrderReceiveModal()">✕</button>
+    </div>
+    <div class="modalbody" id="orderReceiveBody"></div>
+  </div>
+</div>
+
+<script>
+const sb = window.neonClient;
+
+let allRows = [];
+let allOrders = [];
+let allItems = [];
+let viewMode = 'item'; // 'item', 'order', or 'supplier'
+let receiveRow = null;
+let timer = null;
+let topSectionsOpen = false;
+const expandedOrderIds = new Set();
+const expandedSupplierKeys = new Set();
+let supplierGroups = [];
+
+function enableContainerWheelScrolling(){
+  document.querySelectorAll('.tablebox, .mobileList').forEach(container => {
+    if(container.dataset.wheelScrollBound === '1') return;
+    container.dataset.wheelScrollBound = '1';
+    container.addEventListener('wheel', event => {
+      if(Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? container.clientHeight : 1);
+      const canScrollDown = container.scrollTop + container.clientHeight < container.scrollHeight - 2;
+      const canScrollUp = container.scrollTop > 0;
+      if((delta > 0 && canScrollDown) || (delta < 0 && canScrollUp)){
+        event.preventDefault();
+        container.scrollTop += delta;
+      }
+    }, {passive:false});
+  });
+}
+
+function toggleTopSections(force){
+  if(typeof force === "boolean") topSectionsOpen = force;
+  else topSectionsOpen = !topSectionsOpen;
+
+  const top = document.getElementById("topSections");
+  const btn = document.getElementById("toggleTopBtn");
+  if(!top || !btn) return;
+
+  top.classList.toggle("show", topSectionsOpen);
+  btn.textContent = topSectionsOpen ? "⬆️ Hide Top" : "⬇️ Show Top";
+}
+
+function safe(v){
+  return String(v ?? "").replace(/[&<>"']/g,s=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[s]));
+}
+function getReportItemRemark(remark){
+  return String(remark || "").replace(
+    /^AUTO REORDER: MAX .*? - REMAINING AFTER (?:SALE|QUOTATION) .*?\s+\|\s*/i,
+    ""
+  );
+}
+function num(n){
+  return Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+function money(n){
+  return "₹" + Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtDate(v){
+  if(!v) return "-";
+  const d = new Date(v);
+  if(isNaN(d)) return v;
+  return d.toLocaleDateString("en-IN");
+}
+function todayISO(){
+  return new Date().toISOString().slice(0,10);
+}
+function monthStartISO(){
+  const d = new Date();
+  return new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10);
+}
+
+function getMobileFromRemark(remark){
+  const m = String(remark || "").match(/MOBILE\s*:\s*([^|\n\r]+)/i);
+  return m ? m[1].trim() : "";
+}
+
+function poNo(o){
+  return o.po_number || o.purchase_order_number || o.order_number || o.id || "-";
+}
+function debouncedLoad(){
+  clearTimeout(timer);
+  timer = setTimeout(loadReport,250);
+}
+async function loadItemsForOrders(orderIds){
+  // A single large `.in(...)` request creates an oversized URL once purchase
+  // order history grows. Small parallel batches stay fast and reliable.
+  const batchSize = 100;
+  const pageSize = 1000;
+  const batches = [];
+  for(let i=0;i<orderIds.length;i+=batchSize){
+    batches.push(orderIds.slice(i,i+batchSize));
+  }
+
+  const results = [];
+  const workerCount = Math.min(4,batches.length);
+  let nextBatch = 0;
+  async function worker(){
+    while(nextBatch < batches.length){
+      const ids = batches[nextBatch++];
+      for(let from=0;;from+=pageSize){
+        const {data,error} = await sb
+          .from("purchase_order_item_details")
+          .select("*")
+          .in("purchase_order_id",ids)
+          .order("id",{ascending:true})
+          .range(from,from+pageSize-1);
+        if(error) throw error;
+        results.push(...(data||[]));
+        if(!data || data.length<pageSize) break;
+      }
+    }
+  }
+  await Promise.all(Array.from({length:workerCount},worker));
+  results.sort((a,b)=>Number(a.id||0)-Number(b.id||0));
+  return results;
+}
+function getOrderCancelled(o){
+  return !!(o?.is_cancelled || o?.cancelled || String(o?.status || "").toUpperCase() === "CANCELLED");
+}
+function getRowStatus(r){
+  if(String(r.order_status||"").toUpperCase()==="CANCELLED" || r.is_cancelled || String(r.raw_item?.status || "").toUpperCase()==="CANCELLED") return "CANCELLED";
+  if(Number(r.pending_qty)<=0) return "CLOSED";
+  if(Number(r.received_qty)>0) return "PARTIAL";
+  return "OPEN";
+}
+function badge(status){
+  const s = String(status||"OPEN").toUpperCase();
+  const cls = s==="CANCELLED" ? "cancelled" : s==="CLOSED" ? "closed" : s==="PARTIAL" ? "partial" : "open";
+  return `<span class="badge ${cls}">${safe(s)}</span>`;
+}
+
+async function init(){
+  document.querySelectorAll('[data-whatsapp-mode]').forEach(button => {
+    button.addEventListener('click', () => setWhatsAppMode(button.dataset.whatsappMode));
+  });
+  setWhatsAppMode('desktop');
+  enableContainerWheelScrolling();
+  const observer = new MutationObserver(() => enableContainerWheelScrolling());
+  observer.observe(document.body, {childList:true, subtree:true});
+  const params = new URLSearchParams(window.location.search);
+  viewMode = ["item","order","supplier"].includes(params.get("view")) ? params.get("view") : "supplier";
+  document.getElementById("fromDate").value = params.get("from") || "";
+  document.getElementById("toDate").value = params.get("to") || todayISO();
+  if(params.get("pending") === "pending") document.getElementById("pendingFilter").value = "pending";
+  setViewMode(viewMode);
+  await loadReport();
+}
+
+async function loadReport(){
+  const tbody = document.getElementById("tbody");
+  const orderTbody = document.getElementById("orderTbody");
+  if(viewMode === "order"){
+    orderTbody.innerHTML = `<tr><td colspan="8" class="empty">Loading pending purchase orders...</td></tr>`;
+  }else if(viewMode === "supplier"){
+    document.getElementById("supplierTbody").innerHTML = `<tr><td colspan="8" class="empty">Loading suppliers with pending items...</td></tr>`;
+  }else{
+    tbody.innerHTML = `<tr><td colspan="14" class="empty">Loading item wise report...</td></tr>`;
+  }
+
+  if(!sb){
+    const target = viewMode === "order" ? orderTbody : viewMode === "supplier" ? document.getElementById("supplierTbody") : tbody;
+    const colspan = viewMode === "order" ? 8 : viewMode === "supplier" ? 8 : 14;
+    target.innerHTML = `<tr><td colspan="${colspan}" class="empty">Supabase client not found. Check neonClient.bundle.js</td></tr>`;
+    return;
+  }
+
+  try{
+    const from = document.getElementById("fromDate").value;
+    const to = document.getElementById("toDate").value;
+    const search = document.getElementById("searchBox").value.trim().toLowerCase();
+    const statusFilter = document.getElementById("statusFilter").value;
+    const pendingFilter = document.getElementById("pendingFilter").value;
+
+    const orders = [];
+    const pageSize = 1000;
+    for(let offset=0;;offset+=pageSize){
+      let query = sb.from("purchase_order_details").select("*")
+        .order("order_date",{ascending:false})
+        .order("id",{ascending:false});
+      if(from) query = query.gte("order_date",from);
+      if(to) query = query.lte("order_date",to);
+      const {data,error} = await query.range(offset,offset+pageSize-1);
+      if(error) throw error;
+      orders.push(...(data||[]));
+      if(!data || data.length<pageSize) break;
+    }
+
+    const orderIds = (orders||[]).map(o=>o.id).filter(Boolean);
+    if(!orderIds.length){
+      allRows = [];
+      allOrders = [];
+      allItems = [];
+      if(viewMode === "order") renderOrders([],[]);
+      else if(viewMode === "supplier") renderSuppliers([]);
+      else renderRows([]);
+      return;
+    }
+
+    const items = await loadItemsForOrders(orderIds);
+
+    const orderMap = {};
+    (orders||[]).forEach(o=>orderMap[o.id]=o);
+
+    let rows = (items||[]).map(it=>{
+      const o = orderMap[it.purchase_order_id] || {};
+      const qty = Number(it.quantity || it.qty || 0);
+      const received = Number(it.received_qty || 0);
+      const pending = Math.max(qty - received, 0);
+      const price = Number(it.price || it.purchase_price_gst || it.purchase_price || 0);
+      const row = {
+        order_id:o.id,
+        item_id:it.id,
+        po_no:poNo(o),
+        order_date:o.order_date || o.purchase_order_date || o.bill_date || o.created_at,
+        supplier_name:o.supplier_name || "",
+        supplier_mobile:o.supplier_mobile || o.mobile || getMobileFromRemark(o.remark || o.remarks || ""),
+        gst_number:o.supplier_gst || o.gst_number || "",
+        supplier_address:o.supplier_address || o.address || "",
+        item_code:it.item_code || "",
+        item_name:it.item_name || "",
+        remark:getReportItemRemark(it.remark || it.remarks || ""),
+        department:it.department || "",
+        order_qty:qty,
+        received_qty:received,
+        pending_qty:pending,
+        price:price,
+        amount:qty*price,
+        order_status:String(o.status || "").toUpperCase(),
+        is_cancelled:getOrderCancelled(o),
+        raw_order:o,
+        raw_item:it
+      };
+      row.status = getRowStatus(row);
+      return row;
+    });
+
+    if(search){
+      rows = rows.filter(r=>{
+        const hay = [
+          r.po_no,r.supplier_name,r.supplier_mobile,r.gst_number,r.supplier_address,
+          r.item_code,r.item_name,r.remark,r.department,r.status
+        ].join(" ").toLowerCase();
+        return hay.includes(search);
+      });
+    }
+
+    if(statusFilter){
+      rows = rows.filter(r=>r.status===statusFilter);
+    }
+
+    // Default report view: hide fully received items.
+    // Pending is calculated from quantity - received_qty, so no pending_qty column is needed in Supabase.
+    if(pendingFilter === "cancelled"){
+      rows = rows.filter(r=>r.status==="CANCELLED");
+    }else if(statusFilter === "CANCELLED"){
+      // Selecting Cancelled overrides the default pending-only item filter.
+    }else if(pendingFilter === "all"){
+      // Show all item lines, including fully received items.
+    }else if(pendingFilter === "received"){
+      rows = rows.filter(r=>r.pending_qty<=0 && r.status!=="CANCELLED");
+    }else{
+      // Default + Pending Only: show only items still pending.
+      rows = rows.filter(r=>r.pending_qty>0 && r.status!=="CANCELLED");
+    }
+
+    // Keep products from the newest purchase orders at the top of Item Wise view.
+    rows.sort((a,b)=>{
+      const dateDiff = (Date.parse(b.order_date) || 0) - (Date.parse(a.order_date) || 0);
+      if(dateDiff) return dateDiff;
+      const orderDiff = Number(b.order_id || 0) - Number(a.order_id || 0);
+      if(orderDiff) return orderDiff;
+      return Number(a.item_id || 0) - Number(b.item_id || 0);
+    });
+
+    allRows = rows;
+    allOrders = orders || [];
+    allItems = items || [];
+    if(viewMode === 'item'){
+      renderRows(rows);
+      renderStats(rows);
+    }else if(viewMode === 'supplier'){
+      renderSuppliers(rows);
+      renderStats(rows.filter(r => r.pending_qty > 0 && r.status !== "CANCELLED"));
+    }else{
+      const visibleOrderIds = new Set(rows.map(row => String(row.order_id)));
+      const visibleOrders = allOrders.filter(order => visibleOrderIds.has(String(order.id)));
+      renderOrders(visibleOrders, allItems);
+      // render stats for orders: show counts of orders and total value
+      const ordersSummary = visibleOrders.map(o=>{
+        const its = (allItems||[]).filter(i=>Number(i.purchase_order_id)===Number(o.id));
+        const value = (its||[]).reduce((a,it)=>a + (Number(it.quantity||0) * Number(it.price||0)),0);
+        return {order:o,items:its,value};
+      });
+      document.getElementById('resultInfo').textContent = `${ordersSummary.length} order(s) shown`;
+      // simple stats update
+      document.getElementById('stLines').textContent = ordersSummary.length;
+      const totQty = ordersSummary.reduce((a,s)=>a + s.items.reduce((aa,it)=>aa + Number(it.quantity||0),0),0);
+      const totReceived = ordersSummary.reduce((a,s)=>a + s.items.reduce((aa,it)=>aa + Number(it.received_qty||0),0),0);
+      const totPending = ordersSummary.reduce((a,s)=>a + s.items.reduce((aa,it)=>aa + Math.max(Number(it.quantity||0)-Number(it.received_qty||0),0),0),0);
+      const totValue = ordersSummary.reduce((a,s)=>a + s.value,0);
+      document.getElementById('stQty').textContent = num(totQty);
+      document.getElementById('stReceived').textContent = num(totReceived);
+      document.getElementById('stPending').textContent = num(totPending);
+      document.getElementById('stValue').textContent = money(totValue);
+    }
+
+  }catch(err){
+    console.error(err);
+    const colspan = viewMode === "order" ? 8 : viewMode === "supplier" ? 8 : 13;
+    const message = `<tr><td colspan="${colspan}" class="empty">Could not load report: ${safe(err.message || err)}</td></tr>`;
+    if(viewMode === "order") orderTbody.innerHTML = message;
+    else if(viewMode === "supplier") document.getElementById("supplierTbody").innerHTML = message;
+    else tbody.innerHTML = message;
+    renderStats([]);
+  }
+}
+
+function renderRows(rows){
+  renderMobileList('item');
+  const tbody = document.getElementById("tbody");
+  document.getElementById("resultInfo").textContent = `${rows.length} item line(s) shown`;
+
+  if(!rows.length){
+    tbody.innerHTML = `<tr><td colspan="14" class="empty">No item details found</td></tr>`;
+    renderStats([]);
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r=>{
+    const cancelled = r.status==="CANCELLED";
+    return `
+      <tr>
+        <td class="mono"><b>${safe(r.po_no)}</b></td>
+        <td>${fmtDate(r.order_date)}</td>
+        <td><b>${safe(r.supplier_name || "-")}</b><div class="hint">${safe(r.gst_number || "")}</div></td>
+        <td><b>${safe(r.supplier_mobile || "-")}</b></td>
+        <td class="mono">${safe(r.item_code)}</td>
+        <td><b>${safe(r.item_name)}</b><div class="hint">${safe(r.department)}</div></td>
+        <td>${safe(r.remark)}</td>
+        <td class="right">${num(r.order_qty)}</td>
+        <td class="right">${num(r.received_qty)}</td>
+        <td class="right ${r.pending_qty>0?'pendingText':'okText'}">${num(r.pending_qty)}</td>
+        <td class="right">${money(r.price)}</td>
+        <td class="right"><b>${money(r.amount)}</b></td>
+        <td>${badge(r.status)}</td>
+        <td class="right">
+          <div class="row-actions">
+            <button class="smallbtn iconbtn whatsappbtn" type="button" title="Share on WhatsApp" aria-label="Share purchase order on WhatsApp" onclick="sharePOWhatsApp(${r.order_id})" ${cancelled ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 8.2c.6 3 2.3 4.7 5.3 5.3"/></svg></button>
+            <button class="smallbtn iconbtn editbtn" type="button" title="Edit purchase order" aria-label="Edit purchase order" onclick="editPO(${r.order_id})" ${cancelled ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
+            <button class="smallbtn iconbtn receivebtn" type="button" title="Material received" aria-label="Record material received" onclick="openReceiveModal(${r.item_id})" ${cancelled || r.pending_qty<=0 ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="m9 16 2 2 4-4"/></svg></button>
+            <button class="smallbtn iconbtn cancelbtn" type="button" title="Delete only this item" aria-label="Delete only this purchase order item" onclick="deletePOItem(${r.item_id})" ${cancelled ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m7 7 1 13h8l1-13"/><path d="M10 11v5m4-5v5"/></svg></button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderStats(rows){
+  const lines = rows.length;
+  const qty = rows.reduce((a,r)=>a+r.order_qty,0);
+  const received = rows.reduce((a,r)=>a+r.received_qty,0);
+  const pending = rows.reduce((a,r)=>a+r.pending_qty,0);
+  const value = rows.reduce((a,r)=>a+r.amount,0);
+
+  document.getElementById("stLines").textContent = lines;
+  document.getElementById("stQty").textContent = num(qty);
+  document.getElementById("stReceived").textContent = num(received);
+  document.getElementById("stPending").textContent = num(pending);
+  document.getElementById("stValue").textContent = money(value);
+
+  const mini = {
+    miniLines:lines,
+    miniQty:num(qty),
+    miniReceived:num(received),
+    miniPending:num(pending),
+    miniValue:money(value)
+  };
+  Object.entries(mini).forEach(([id,val])=>{
+    const el = document.getElementById(id);
+    if(el) el.textContent = val;
+  });
+}
+
+function renderMobileList(mode){
+  const list = document.getElementById('mobileList');
+  if(!list) return;
+  if(mode === 'item'){
+    const rows = allRows || [];
+    list.innerHTML = rows.length ? rows.map(r => `
+      <article class="mobileCard">
+        <div class="mobileCardHeader">
+          <div><div class="mobileCardTitle">${safe(r.item_name || r.item_code || '-')}</div><div class="mobileCardMeta">${safe(r.po_no)} · ${fmtDate(r.order_date)}</div></div>
+          ${badge(r.status)}
+        </div>
+        <div class="mobileCardMeta"><b>${safe(r.supplier_name || '-')}</b> · ${safe(r.supplier_mobile || '-')}</div>
+        <div class="mobileCardGrid" style="margin-top:8px">
+          <div class="mobileMetric"><span>Ordered</span><b>${num(r.order_qty)}</b></div>
+          <div class="mobileMetric"><span>Received</span><b>${num(r.received_qty)}</b></div>
+          <div class="mobileMetric"><span>Pending</span><b class="${r.pending_qty > 0 ? 'pendingText' : 'okText'}">${num(r.pending_qty)}</b></div>
+        </div>
+        <div class="mobileCardActions">
+          <button class="smallbtn iconbtn whatsappbtn" type="button" title="Share" onclick="sharePOWhatsApp(${r.order_id})" ${r.status === 'CANCELLED' ? 'disabled' : ''}>W</button>
+          <button class="smallbtn iconbtn editbtn" type="button" title="Edit" onclick="editPO(${r.order_id})" ${r.status === 'CANCELLED' ? 'disabled' : ''}>E</button>
+          <button class="smallbtn iconbtn receivebtn" type="button" title="Receive" onclick="openReceiveModal(${r.item_id})" ${r.status === 'CANCELLED' || r.pending_qty <= 0 ? 'disabled' : ''}>R</button>
+        </div>
+      </article>
+    `).join('') : '<div class="mobileCard"><div class="mobileCardTitle">No item details found</div></div>';
+  }else if(mode === 'order'){
+    const visibleIds = new Set((allRows || []).map(r => String(r.order_id)));
+    const orders = (allOrders || []).filter(o => visibleIds.has(String(o.id)));
+    list.innerHTML = orders.length ? orders.map(o => {
+      const its = (allItems || []).filter(i => Number(i.purchase_order_id) === Number(o.id));
+      const pending = its.reduce((sum,i) => sum + Math.max(Number(i.quantity||i.qty||0)-Number(i.received_qty||0),0),0);
+      const value = its.reduce((sum,i) => sum + Number(i.quantity||i.qty||0)*Number(i.price||i.purchase_price_gst||i.purchase_price||0),0);
+      return `<article class="mobileCard"><div class="mobileCardHeader"><div><div class="mobileCardTitle">${safe(poNo(o))}</div><div class="mobileCardMeta">${fmtDate(o.order_date || o.purchase_order_date || o.created_at)}</div></div>${badge(getOrderCancelled(o) ? 'CANCELLED' : String(o.status||''))}</div><div class="mobileCardMeta"><b>${safe(o.supplier_name || '-')}</b> · ${safe(o.supplier_mobile || o.mobile || '')}</div><div class="mobileCardGrid" style="margin-top:8px"><div class="mobileMetric"><span>Items</span><b>${its.length}</b></div><div class="mobileMetric"><span>Pending</span><b class="pendingText">${num(pending)}</b></div><div class="mobileMetric"><span>Value</span><b>${money(value)}</b></div></div><div class="mobileCardActions"><button class="smallbtn green" type="button" onclick="openOrderReceiveModal(${o.id})">RECEIVE</button><button class="smallbtn primary" type="button" onclick="editPO(${o.id})">EDIT</button><button class="smallbtn orange" type="button" onclick="sharePOWhatsApp(${o.id})">SHARE</button></div></article>`;
+    }).join('') : '<div class="mobileCard"><div class="mobileCardTitle">No orders found</div></div>';
+  }else{
+    const groups = (typeof supplierGroups !== 'undefined' ? supplierGroups : []);
+    list.innerHTML = groups.length ? groups.map((group, index) => `<article class="mobileCard"><div class="mobileCardHeader"><div><div class="mobileCardTitle">${safe(group.supplier_name)}</div><div class="mobileCardMeta">${safe(group.supplier_mobile)}</div></div></div><div class="mobileCardGrid"><div class="mobileMetric"><span>Lines</span><b>${group.rows.length}</b></div><div class="mobileMetric"><span>Pending</span><b class="pendingText">${num(group.rows.reduce((sum,r)=>sum+Number(r.pending_qty||0),0))}</b></div><div class="mobileMetric"><span>Orders</span><b>${new Set(group.rows.map(r=>String(r.order_id))).size}</b></div></div><div class="mobileCardActions"><button class="smallbtn green" type="button" onclick="shareSupplierPendingWhatsApp(${index})">WHATSAPP</button></div></article>`).join('') : '<div class="mobileCard"><div class="mobileCardTitle">No suppliers with pending items found</div></div>';
+  }
+}
+
+function setViewMode(mode){
+  if(mode !== 'item' && mode !== 'order' && mode !== 'supplier') return;
+  viewMode = mode;
+  updateViewButtons();
+
+  const itemTable = document.getElementById('tbody')?.closest('table');
+  const orderTable = document.getElementById('orderTable');
+  const supplierTable = document.getElementById('supplierTable');
+  const titleEl = document.querySelector('.tabletitle');
+  const hintEl = document.querySelector('.tablehead .hint');
+
+  if(viewMode === 'item'){
+    if(itemTable) itemTable.style.display = '';
+    if(orderTable) orderTable.style.display = 'none';
+    if(supplierTable) supplierTable.style.display = 'none';
+    if(titleEl) titleEl.textContent = 'Item Details Report';
+    if(hintEl) hintEl.textContent = 'Excel-like full screen report. First PO column is fixed; scroll right for all details.';
+    // render current rows
+    renderRows(allRows || []);
+    renderStats(allRows || []);
+  }else if(viewMode === 'order'){
+    if(itemTable) itemTable.style.display = 'none';
+    if(orderTable) orderTable.style.display = '';
+    if(supplierTable) supplierTable.style.display = 'none';
+    if(titleEl) titleEl.textContent = 'Order Details Report';
+    if(hintEl) hintEl.textContent = 'Order-level view: date, supplier, mobile, status and actions.';
+    const visibleOrderIds = new Set((allRows || []).map(row => String(row.order_id)));
+    renderOrders((allOrders || []).filter(order => visibleOrderIds.has(String(order.id))), allItems || []);
+  }else{
+    if(itemTable) itemTable.style.display = 'none';
+    if(orderTable) orderTable.style.display = 'none';
+    if(supplierTable) supplierTable.style.display = '';
+    if(titleEl) titleEl.textContent = 'Supplier Pending Report';
+    if(hintEl) hintEl.textContent = 'Only suppliers with pending items are shown. Click a supplier to view its pending items.';
+    renderSuppliers(allRows || []);
+  }
+}
+
+function updateViewButtons(){
+  const bi = document.getElementById('viewItemBtn');
+  const bo = document.getElementById('viewOrderBtn');
+  const bs = document.getElementById('viewSupplierBtn');
+  if(!bi || !bo || !bs) return;
+  if(viewMode === 'item'){
+    bi.classList.add('viewActive'); bi.classList.remove('viewGhost');
+    bo.classList.remove('viewActive'); bo.classList.add('viewGhost');
+    bs.classList.remove('viewActive'); bs.classList.add('viewGhost');
+  }else if(viewMode === 'order'){
+    bo.classList.add('viewActive'); bo.classList.remove('viewGhost');
+    bi.classList.remove('viewActive'); bi.classList.add('viewGhost');
+    bs.classList.remove('viewActive'); bs.classList.add('viewGhost');
+  }else{
+    bs.classList.add('viewActive'); bs.classList.remove('viewGhost');
+    bi.classList.remove('viewActive'); bi.classList.add('viewGhost');
+    bo.classList.remove('viewActive'); bo.classList.add('viewGhost');
+  }
+}
+
+function getSupplierKey(row){
+  return `${String(row.supplier_name || '-').trim().toLowerCase()}|${String(row.supplier_mobile || '').trim()}`;
+}
+
+function renderSuppliers(rows){
+  const tbody = document.getElementById('supplierTbody');
+  if(!tbody) return;
+
+  const pendingRows = (rows || []).filter(row => Number(row.pending_qty) > 0 && row.status !== 'CANCELLED');
+  const groups = new Map();
+  pendingRows.forEach(row => {
+    const key = getSupplierKey(row);
+    if(!groups.has(key)){
+      groups.set(key, {
+        key,
+        supplier_name: row.supplier_name || '-',
+        supplier_mobile: row.supplier_mobile || '-',
+        gst_number: row.gst_number || '',
+        supplier_address: row.supplier_address || '',
+        rows: []
+      });
+    }
+    groups.get(key).rows.push(row);
+  });
+
+  supplierGroups = Array.from(groups.values()).sort((a,b) =>
+    a.supplier_name.localeCompare(b.supplier_name, undefined, { sensitivity:'base' })
+  );
+
+  if(!supplierGroups.length){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">No suppliers with pending items found</td></tr>`;
+    document.getElementById('resultInfo').textContent = '0 supplier(s) shown';
+    return;
+  }
+
+  renderMobileList('supplier');
+  tbody.innerHTML = supplierGroups.map((group, index) => {
+    const expanded = expandedSupplierKeys.has(group.key);
+    const pendingQty = group.rows.reduce((sum,row) => sum + Number(row.pending_qty || 0), 0);
+    const poCount = new Set(group.rows.map(row => String(row.order_id))).size;
+    const itemRows = group.rows.map(row => `
+      <tr>
+        <td class="mono"><b>${safe(row.po_no)}</b></td>
+        <td>${fmtDate(row.order_date)}</td>
+        <td class="mono">${safe(row.item_code || '-')}</td>
+        <td><b>${safe(row.item_name || '-')}</b><div class="hint">${safe(row.department || '')}</div></td>
+        <td>${safe(row.remark || '')}</td>
+        <td class="right">${num(row.order_qty)}</td>
+        <td class="right">${num(row.received_qty)}</td>
+        <td class="right pendingText">${num(row.pending_qty)}</td>
+        <td class="right">
+          <div class="row-actions">
+            <button class="smallbtn iconbtn receivebtn" type="button" title="Material received" aria-label="Record material received" onclick="openReceiveModal(${row.item_id})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="m9 16 2 2 4-4"/></svg></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    return `
+      <tr id="supplier-summary-${index}" class="order-summary-row${expanded ? ' expanded' : ''}" onclick="if(!event.target.closest('button')) toggleSupplierItems(${index})" title="Click to ${expanded ? 'hide' : 'view'} pending items">
+        <td><span class="order-chevron">▶</span><b>${safe(group.supplier_name)}</b></td>
+        <td><b>${safe(group.supplier_mobile)}</b></td>
+        <td class="right"><b>${group.rows.length}</b></td>
+        <td class="right pendingText"><b>${num(pendingQty)}</b></td>
+        <td class="right">${poCount}</td>
+        <td>${safe(group.gst_number || '-')}</td>
+        <td>${safe(group.supplier_address || '-')}</td>
+        <td class="center">
+          <div class="row-actions" style="justify-content:center;align-items:center">
+            <span>${expanded ? 'Hide' : 'View'}</span>
+            <button class="smallbtn iconbtn whatsappbtn" type="button" title="Ask supplier about pending items on WhatsApp" aria-label="Ask ${safe(group.supplier_name)} about pending items on WhatsApp" onclick="event.stopPropagation();shareSupplierPendingWhatsApp(${index})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 8.2c.6 3 2.3 4.7 5.3 5.3"/></svg></button>
+          </div>
+        </td>
+      </tr>
+      <tr id="supplier-details-${index}" class="order-detail-row" style="display:${expanded ? 'table-row' : 'none'}">
+        <td colspan="8">
+          <div class="order-detail-panel">
+            <div class="order-detail-heading"><span>Pending items from ${safe(group.supplier_name)}</span><span>${group.rows.length} item line(s)</span></div>
+            <table class="order-detail-table">
+              <thead><tr><th>PO No</th><th>Date</th><th>Item Code</th><th>Item Name</th><th>Remark</th><th class="right">Ordered</th><th class="right">Received</th><th class="right">Pending</th><th class="right">Action</th></tr></thead>
+              <tbody>${itemRows}</tbody>
+            </table>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('resultInfo').textContent = `${supplierGroups.length} supplier(s) shown`;
+}
+
+function toggleSupplierItems(index){
+  const group = supplierGroups[index];
+  if(!group) return;
+  if(expandedSupplierKeys.has(group.key)) expandedSupplierKeys.delete(group.key);
+  else expandedSupplierKeys.add(group.key);
+  renderSuppliers(allRows || []);
+}
+
+function shareSupplierPendingWhatsApp(index){
+  const group = supplierGroups[index];
+  if(!group) return alert('Supplier not found.');
+
+  const mobile = getCleanIndianMobile(group.supplier_mobile);
+  if(mobile.length !== 10){
+    alert('A valid 10-digit WhatsApp number is not available for this supplier.');
+    return;
+  }
+
+  const pendingRows = group.rows.filter(row => Number(row.pending_qty) > 0 && row.status !== 'CANCELLED');
+  if(!pendingRows.length){
+    alert('No pending items found for this supplier.');
+    return;
+  }
+
+  const itemLines = pendingRows.map((row, itemIndex) =>
+    `${itemIndex + 1}. PO ${row.po_no || '-'} | Code: ${row.item_code || '-'} | ${row.item_name || '-'} | BALANCE: ${num(row.pending_qty)}`
+  );
+  const message = [
+    `നമസ്കാരം ${group.supplier_name || ''},`,
+    '',
+    'ഞങ്ങൾ ഓർഡർ ചെയ്ത താഴെപ്പറയുന്ന സാധനങ്ങളിൽ ചിലത് ഇനിയും ലഭിക്കാനുണ്ട്:',
+    '',
+    ...itemLines,
+    '',
+    'ഈ സാധനങ്ങൾ ഇതുവരെ ലഭിക്കാത്തതിന്റെ കാരണം എന്താണെന്ന് അറിയിക്കാമോ? എപ്പോൾ ലഭ്യമാകുമെന്ന് ദയവായി അറിയിക്കുക.',
+    'ഈ വിഷയത്തിൽ എത്രയും പെട്ടെന്ന് മറുപടി നൽകണെ.',
+    '',
+    'നന്ദി.'
+  ].join('\n');
+
+  const url = `https://wa.me/91${mobile}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank', 'noopener');
+}
+
+function renderOrders(orders, items){
+  renderMobileList('order');
+  const tbody = document.getElementById('orderTbody');
+  if(!tbody) return;
+
+  if(!orders || !orders.length){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">No orders found</td></tr>`;
+    return;
+  }
+
+  const rows = (orders || []).map(o=>{
+    const its = (items||[]).filter(i=>Number(i.purchase_order_id)===Number(o.id));
+    const value = (its||[]).reduce((a,it)=>a + (
+      Number(it.quantity || it.qty || 0) *
+      Number(it.price || it.purchase_price_gst || it.purchase_price || 0)
+    ),0);
+    const qty = (its||[]).reduce((a,it)=>a + Number(it.quantity || it.qty || 0),0);
+    const received = (its||[]).reduce((a,it)=>a + Number(it.received_qty||0),0);
+    const pending = (its||[]).reduce((a,it)=>a + Math.max(Number(it.quantity || it.qty || 0)-Number(it.received_qty||0),0),0);
+    const cancelled = getOrderCancelled(o) || String(o.status||'').toUpperCase() === 'CANCELLED';
+    return {order:o,items:its,value,qty,received,pending,cancelled};
+  });
+
+  if(!rows.length){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">No matching orders found</td></tr>`;
+    document.getElementById('resultInfo').textContent = `0 order(s) shown`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r=>{
+    const o = r.order;
+    const cancelled = getOrderCancelled(o) || String(o.status||'').toUpperCase()==='CANCELLED';
+    const expanded = expandedOrderIds.has(Number(o.id));
+    const itemRows = r.items.map((it,index)=>{
+      const qty = Number(it.quantity || it.qty || 0);
+      const received = Number(it.received_qty || 0);
+      const pending = Math.max(qty-received,0);
+      const price = Number(it.price || it.purchase_price_gst || it.purchase_price || 0);
+      const itemCancelled = String(it.status || '').toUpperCase() === 'CANCELLED';
+      const itemStatus = cancelled || itemCancelled
+        ? 'CANCELLED'
+        : pending <= 0
+          ? 'CLOSED'
+          : received > 0
+            ? 'PARTIAL'
+            : 'OPEN';
+      return `
+        <tr>
+          <td class="center">${index+1}</td>
+          <td class="mono">${safe(it.item_code || "-")}</td>
+          <td><b>${safe(it.item_name || "-")}</b><div class="hint">${safe(it.department || "")}</div></td>
+          <td>${safe(it.remark || it.remarks || "")}</td>
+          <td class="right">${num(qty)}</td>
+          <td class="right">${num(received)}</td>
+          <td class="right ${pending>0 ? "pendingText" : "okText"}">${num(pending)}</td>
+          <td>${badge(itemStatus)}</td>
+          <td class="right">${money(price)}</td>
+          <td class="right"><b>${money(qty*price)}</b></td>
+        </tr>`;
+    }).join("");
+    return `
+      <tr id="order-summary-${o.id}" class="order-summary-row${expanded ? " expanded" : ""}" title="Click to ${expanded ? "hide" : "view"} ordered items" onclick="if(!event.target.closest('button,textarea')) toggleOrderItems(${o.id})">
+        <td class="mono"><span class="order-chevron">▶</span><b>${safe(poNo(o))}</b></td>
+        <td>${fmtDate(o.order_date || o.purchase_order_date || o.created_at)}</td>
+        <td><b>${safe(o.supplier_name || '-')}</b></td>
+        <td><b>${safe(o.supplier_mobile || o.mobile || getMobileFromRemark(o.remark || o.remarks || ''))}</b></td>
+        <td class="right"><b>${money(r.value)}</b></td>
+        <td>${badge(r.cancelled ? "CANCELLED" : String(o.status||'').toUpperCase() || (r.pending>0? 'OPEN':'CLOSED'))}</td>
+        <td>
+          <div class="supplier-response-editor">
+            <textarea id="supplier-response-${o.id}" aria-label="Supplier response for PO ${safe(poNo(o))}" placeholder="Type supplier response..." oninput="this.value=this.value.toUpperCase();scheduleSupplierResponseSave(${o.id},this)" onblur="saveSupplierResponseNow(${o.id},this)">${safe(String(o.supplier_response || '').toUpperCase())}</textarea>
+          </div>
+          <div class="supplier-response-status hint" id="supplier-response-status-${o.id}" role="status" aria-live="polite"></div>
+        </td>
+        <td class="right">
+          <div class="row-actions">
+            <button class="smallbtn iconbtn whatsappbtn" type="button" title="Share on WhatsApp" aria-label="Share purchase order on WhatsApp" onclick="sharePOWhatsApp(${o.id})" ${cancelled ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 8.2c.6 3 2.3 4.7 5.3 5.3"/></svg></button>
+            <button class="smallbtn iconbtn editbtn" type="button" title="Edit purchase order" aria-label="Edit purchase order" onclick="editPO(${o.id})" ${cancelled ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
+            <button class="smallbtn iconbtn receivebtn" type="button" title="Material received" aria-label="Record material received" onclick="openOrderReceiveModal(${o.id})" ${cancelled ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="m9 16 2 2 4-4"/></svg></button>
+            <button class="smallbtn iconbtn cancelbtn" type="button" title="Cancel full purchase order" aria-label="Cancel full purchase order" onclick="cancelPO(${o.id})" ${cancelled ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></button>
+          </div>
+        </td>
+      </tr>
+      <tr id="order-details-${o.id}" class="order-detail-row" style="display:${expanded ? "table-row" : "none"}">
+        <td colspan="8">
+          <div class="order-detail-panel">
+            <div class="order-detail-heading"><span>Items ordered in PO ${safe(poNo(o))}</span><span>${r.items.length} item(s)</span></div>
+            <table class="order-detail-table">
+              <thead><tr><th>#</th><th>Item Code</th><th>Item Name</th><th>Remark</th><th class="right">Ordered</th><th class="right">Received</th><th class="right">Pending</th><th>Status</th><th class="right">Price</th><th class="right">Amount</th></tr></thead>
+              <tbody>
+                ${itemRows || `<tr><td colspan="10" class="empty">No item details found for this purchase order.</td></tr>`}
+                <tr class="detail-total"><td colspan="9" class="right">Purchase Order Total</td><td class="right">${money(r.value)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('resultInfo').textContent = `${rows.length} order(s) shown`;
+}
+
+function toggleOrderItems(orderId){
+  const id = Number(orderId);
+  const detailRow = document.getElementById(`order-details-${id}`);
+  const summaryRow = document.getElementById(`order-summary-${id}`);
+  if(!detailRow) return;
+  const opening = detailRow.style.display !== "table-row";
+  detailRow.style.display = opening ? "table-row" : "none";
+  summaryRow?.classList.toggle("expanded",opening);
+  summaryRow?.setAttribute("title",`Click to ${opening ? "hide" : "view"} ordered items`);
+  if(opening) expandedOrderIds.add(id);
+  else expandedOrderIds.delete(id);
+}
+
+const supplierResponseSaveTimers = new Map();
+const supplierResponseVersions = new Map();
+const supplierResponseSavesInFlight = new Set();
+
+function scheduleSupplierResponseSave(orderId,textarea){
+  const id = Number(orderId);
+  const version = (supplierResponseVersions.get(id) || 0) + 1;
+  supplierResponseVersions.set(id,version);
+  clearTimeout(supplierResponseSaveTimers.get(id));
+  const status = document.getElementById(`supplier-response-status-${id}`);
+  if(status){
+    status.textContent = 'Unsaved changes';
+    status.style.color = '#fbbf24';
+  }
+  supplierResponseSaveTimers.set(id,setTimeout(()=>{
+    supplierResponseSaveTimers.delete(id);
+    saveSupplierResponse(id,textarea,version);
+  },700));
+}
+
+function saveSupplierResponseNow(orderId,textarea){
+  const id = Number(orderId);
+  clearTimeout(supplierResponseSaveTimers.get(id));
+  supplierResponseSaveTimers.delete(id);
+  const version = supplierResponseVersions.get(id);
+  if(version) saveSupplierResponse(id,textarea,version);
+}
+
+async function saveSupplierResponse(orderId,textarea,version){
+  if(version !== supplierResponseVersions.get(orderId) || supplierResponseSavesInFlight.has(orderId)) return;
+  const order = allOrders.find(o=>Number(o.id)===Number(orderId));
+  const status = document.getElementById(`supplier-response-status-${orderId}`);
+  if(!order || !textarea || !status) return;
+
+  const response = textarea.value;
+  supplierResponseSavesInFlight.add(orderId);
+  status.textContent = 'Saving...';
+  status.style.color = '#93c5fd';
+  let saveError = null;
+  try{
+    const {error} = await sb.from('purchase_order_details')
+      .update({supplier_response:response.trim() ? response : null})
+      .eq('id',orderId);
+    if(error) throw error;
+    order.supplier_response = response.trim() ? response : null;
+  }catch(error){
+    console.error('Unable to save supplier response',error);
+    saveError = error;
+  }
+  supplierResponseSavesInFlight.delete(orderId);
+
+  const latestVersion = supplierResponseVersions.get(orderId);
+  if(latestVersion !== version){
+    clearTimeout(supplierResponseSaveTimers.get(orderId));
+    supplierResponseSaveTimers.delete(orderId);
+    saveSupplierResponse(orderId,textarea,latestVersion);
+    return;
+  }
+
+  status.textContent = saveError ? `Save failed: ${saveError.message || saveError}` : 'Saved';
+  status.style.color = saveError ? '#fda4af' : '#86efac';
+}
+
+function openOrderReceiveModal(orderId){
+  const order = allOrders.find(o=>Number(o.id)===Number(orderId));
+  const items = allRows.filter(r=>Number(r.order_id)===Number(orderId));
+  if(!order) return alert('Order not found');
+  const pendingItems = items.filter(r=>Number(r.pending_qty) > 0 && !r.is_cancelled);
+  const body = document.getElementById('orderReceiveBody');
+  if(!body) return;
+
+  const supplierMobile = safe(order.supplier_mobile || order.mobile || getMobileFromRemark(order.remark || order.remarks || ''));
+  const statusText = safe(String(order.status || '').toUpperCase() || (pendingItems.length ? 'OPEN' : 'CLOSED'));
+  const orderDate = fmtDate(order.order_date || order.purchase_order_date || order.created_at);
+
+  body.innerHTML = `
+    <div class="notice">Select one pending item line from this order to mark material received.</div>
+    <div class="orderReceiveList">
+      <div class="orderReceiveItem">
+        <div class="meta"><strong>PO No:</strong> ${safe(poNo(order))}</div>
+        <div class="meta"><strong>Date:</strong> ${orderDate}</div>
+        <div class="meta"><strong>Supplier:</strong> ${safe(order.supplier_name || '-')}</div>
+        <div class="meta"><strong>Mobile:</strong> ${supplierMobile || '-'}</div>
+        <div class="meta"><strong>Status:</strong> ${statusText}</div>
+      </div>
+      ${pendingItems.length ? pendingItems.map(r => `
+        <div class="orderReceiveItem">
+          <div class="meta">
+            <strong>${safe(r.item_name || r.item_code || 'Pending item')}</strong>
+            <span>Qty: ${num(r.order_qty)} | Received: ${num(r.received_qty)} | Pending: ${num(r.pending_qty)}</span>
+          </div>
+          <button class="smallbtn green" onclick="closeOrderReceiveModal();openReceiveModal(${r.item_id})">Receive</button>
+        </div>
+      `).join('') : `<div class="orderReceiveItem"><div class="meta">No pending items available for receipt.</div></div>`}
+    </div>
+  `;
+
+  document.getElementById('orderReceiveModal').classList.add('show');
+}
+
+function closeOrderReceiveModal(){
+  document.getElementById('orderReceiveModal').classList.remove('show');
+}
+
+function openReceiveModal(itemId){
+  receiveRow = allRows.find(r=>Number(r.item_id)===Number(itemId));
+  if(!receiveRow) return alert("Item row not found");
+
+  document.getElementById("modalTitle").textContent = "Material Received";
+  document.getElementById("modalSub").textContent = `${receiveRow.po_no} • ${receiveRow.supplier_name}`;
+  document.getElementById("receiveNotice").textContent = receiveRow.item_name;
+
+  document.getElementById("mOrderQty").value = receiveRow.order_qty;
+  document.getElementById("mReceivedQty").value = receiveRow.received_qty;
+  document.getElementById("mPendingQty").value = receiveRow.pending_qty;
+  document.getElementById("mReceiveNow").value = receiveRow.pending_qty;
+
+  document.getElementById("receiveModal").classList.add("show");
+  setTimeout(()=>document.getElementById("mReceiveNow").focus(),100);
+}
+
+function closeReceiveModal(){
+  document.getElementById("receiveModal").classList.remove("show");
+  receiveRow = null;
+}
+
+async function saveReceive(){
+  if(!receiveRow) return;
+
+  const receiveNow = Number(document.getElementById("mReceiveNow").value || 0);
+  if(receiveNow <= 0) return alert("Enter received quantity");
+
+  if(receiveNow > receiveRow.pending_qty){
+    return alert("Received qty cannot be greater than pending qty");
+  }
+
+  try{
+    const newReceived = Number(receiveRow.received_qty || 0) + receiveNow;
+
+    const updateObj = {
+      received_qty:newReceived
+    };
+
+    const {error} = await sb
+      .from("purchase_order_item_details")
+      .update(updateObj)
+      .eq("id",receiveRow.item_id);
+
+    if(error) throw error;
+
+    await updatePOStatus(receiveRow.order_id);
+    closeReceiveModal();
+    await loadReport();
+
+  }catch(err){
+    alert("Material received failed: " + (err.message || err));
+  }
+}
+
+async function updatePOStatus(orderId){
+  const {data:po,error:poErr} = await sb
+    .from("purchase_order_details")
+    .select("id,is_cancelled,status")
+    .eq("id",orderId)
+    .maybeSingle();
+
+  if(poErr) throw poErr;
+
+  if(getOrderCancelled(po)){
+    await sb.from("purchase_order_details")
+      .update({status:"CANCELLED"})
+      .eq("id",orderId);
+    return;
+  }
+
+  const {data:items,error} = await sb
+    .from("purchase_order_item_details")
+    .select("*")
+    .eq("purchase_order_id",orderId);
+
+  if(error) throw error;
+
+  let totalItems = 0;
+  let receivedItems = 0;
+  let partialItems = 0;
+
+  (items||[]).forEach(it=>{
+    const q = Number(it.quantity || it.qty || 0);
+    const r = Number(it.received_qty || 0);
+    totalItems++;
+
+    if(r >= q && q > 0) receivedItems++;
+    else if(r > 0) partialItems++;
+  });
+
+  let status = "PENDING";
+  if(totalItems > 0 && receivedItems === totalItems) status = "COMPLETED";
+  else if(receivedItems > 0 || partialItems > 0) status = "PARTIAL";
+
+  await sb.from("purchase_order_item_details")
+    .update({status:"PENDING"})
+    .eq("purchase_order_id",orderId)
+    .lte("received_qty",0);
+
+  await sb.from("purchase_order_details")
+    .update({status})
+    .eq("id",orderId);
+}
+
+async function cancelFullOrderRecord(orderId){
+    const {error} = await sb.from("purchase_order_details")
+      .update({
+        status:"CANCELLED",
+        is_cancelled:true,
+        cancelled_at:new Date().toISOString()
+      })
+      .eq("id",orderId);
+
+    if(error){
+      const retry = await sb.from("purchase_order_details")
+        .update({status:"CANCELLED"})
+        .eq("id",orderId);
+
+      if(retry.error) throw retry.error;
+    }
+
+    try{
+      await sb.from("purchase_order_item_details")
+        .update({ status:"CANCELLED" })
+        .eq("purchase_order_id", orderId);
+    }catch(itemCancelErr){
+      console.warn("Could not mark child PO items as cancelled:", itemCancelErr);
+    }
+}
+
+async function deletePOItem(itemId){
+  const row = allRows.find(r=>Number(r.item_id)===Number(itemId));
+  if(!row) return alert("Purchase order item not found.");
+
+  const receivedWarning = Number(row.received_qty || 0) > 0
+    ? `\n\nThis line already has ${num(row.received_qty)} received. Its item record will still be deleted.`
+    : "";
+  if(!confirm(`Delete only this item from PO ${row.po_no}?\n\n${row.item_name || row.item_code || "Selected item"}${receivedWarning}\n\nThe other items in this purchase order will remain.`)) return;
+
+  try{
+    const {error} = await sb.from("purchase_order_item_details")
+      .delete()
+      .eq("id",row.item_id)
+      .eq("purchase_order_id",row.order_id);
+    if(error) throw error;
+
+    const {count,error:countError} = await sb.from("purchase_order_item_details")
+      .select("id",{count:"exact",head:true})
+      .eq("purchase_order_id",row.order_id);
+    if(countError) throw countError;
+
+    if(Number(count || 0) === 0){
+      await cancelFullOrderRecord(row.order_id);
+    }else{
+      await updatePOStatus(row.order_id);
+    }
+
+    await loadReport();
+  }catch(err){
+    alert("Item delete failed: " + (err.message || err));
+  }
+}
+
+async function cancelPO(orderId){
+  if(!confirm("Cancel this FULL purchase order? All its item lines will be treated as cancelled.")) return;
+
+  try{
+    await cancelFullOrderRecord(orderId);
+
+    await loadReport();
+
+  }catch(err){
+    alert("Cancel failed: " + (err.message || err));
+  }
+}
+
+
+function getCleanIndianMobile(mobile){
+  let m = String(mobile || '').replace(/\D/g, '');
+  if(m.length > 10 && m.startsWith('91')) m = m.slice(-10);
+  if(m.length > 10) m = m.slice(-10);
+  return m;
+}
+
+function getWhatsAppMode(){
+  try{return localStorage.getItem('report_whatsapp_mode') === 'web' ? 'web' : 'desktop';}
+  catch(_e){return 'desktop';}
+}
+
+function setWhatsAppMode(mode){
+  const selectedMode = mode === 'desktop' ? 'desktop' : 'web';
+  try{localStorage.setItem('report_whatsapp_mode', selectedMode);}catch(_e){}
+  document.querySelectorAll('[data-whatsapp-mode]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.whatsappMode === selectedMode));
+  });
+}
+
+function getWhatsAppUrl(mobile, text){
+  const phone = getCleanIndianMobile(mobile);
+  if(getWhatsAppMode() === 'desktop'){
+    const query = new URLSearchParams({text:text || ''});
+    if(phone) query.set('phone', `91${phone}`);
+    return `whatsapp://send?${query.toString()}`;
+  }
+  const encodedText = encodeURIComponent(text || '');
+  return phone
+    ? `https://web.whatsapp.com/send?phone=91${phone}&text=${encodedText}`
+    : `https://web.whatsapp.com/?text=${encodedText}`;
+}
+
+function openWhatsApp(mobile, text){
+  const url = getWhatsAppUrl(mobile, text);
+  if(getWhatsAppMode() === 'desktop') window.location.href = url;
+  else window.open(url, '_blank');
+}
+
+function buildPOWhatsAppText(order){
+  const poNumber = poNo(order);
+  const mobile = order.supplier_mobile || order.mobile || getMobileFromRemark(order.remark || order.remarks || "");
+  return [
+    '*VAJRA LIGHTS & ELECTRICALS*',
+    'PURCHASE ORDER',
+    `PO No: ${poNumber || ''}`,
+    `Date: ${fmtDate(order.order_date || order.purchase_order_date || order.bill_date || order.created_at)}`,
+    `Supplier: ${order.supplier_name || ''}`,
+    `Mobile: ${mobile || ''}`,
+    '',
+    'Please check the attached purchase order image.',
+    '',
+    'VAJRA LIGHTS AND ELECTRICALS'
+  ].join('\n');
+}
+
+function downloadBlob(blob, fileName){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function fetchPOForShare(orderId){
+  const {data:order,error:orderErr} = await sb
+    .from('purchase_order_details')
+    .select('*')
+    .eq('id', orderId)
+    .maybeSingle();
+
+  if(orderErr) throw orderErr;
+  if(!order) throw new Error('Purchase order not found.');
+
+  const {data:items,error:itemErr} = await sb
+    .from('purchase_order_item_details')
+    .select('*')
+    .eq('purchase_order_id', orderId)
+    .order('id', {ascending:true});
+
+  if(itemErr) throw itemErr;
+
+  // WhatsApp sharing intentionally uses only order and item/quantity details.
+  // Do not query stock or include purchase prices/amounts in the shared image.
+  return {order, items:items || []};
+}
+
+function rawDateForPO(v){
+  return String(v || '').slice(0,10) || '-';
+}
+
+function two(v){
+  return Number(v || 0).toFixed(2);
+}
+
+function makePOExactPrintCardFromData(order, items){
+  const mobile = order.supplier_mobile || order.mobile || getMobileFromRemark(order.remark || order.remarks || '');
+  const poDate = rawDateForPO(order.order_date || order.purchase_order_date || order.bill_date || order.created_at);
+  const rows = (items || []).map((it, idx) => {
+    const qty = Number(it.quantity || it.qty || 0);
+    const code = String(it.item_code || '').trim();
+    return {
+      sl: idx + 1,
+      item_code: code,
+      item_name: it.item_name || '',
+      qty: two(qty),
+      remark: getReportItemRemark(it.remark || it.remarks || '')
+    };
+  });
+
+  const totalQty = rows.reduce((a,r) => a + Number(r.qty || 0), 0);
+  const stage = document.createElement('div');
+  stage.className = 'po-exact-print-stage';
+
+  const rowHtml = rows.map(r => `
+    <div class="po-print-row">
+      <div class="po-cell po-center">${safe(r.sl)}</div>
+      <div class="po-cell">${safe(r.item_code)}</div>
+      <div class="po-cell">${safe(r.item_name)}</div>
+      <div class="po-cell po-right">${safe(r.qty)}</div>
+      <div class="po-cell">${safe(r.remark)}</div>
+    </div>`).join('');
+
+  stage.innerHTML = `
+    <div class="po-exact-print-card" id="poExactPrintCard">
+      <div class="po-print-brand"><h2>VAJRA LIGHTS - PURCHASE ORDER</h2></div>
+
+      <div class="po-print-header">
+        <span><strong>PO No:</strong> ${safe(poNo(order) || '-')}</span>
+        <span><strong>Date:</strong> ${safe(poDate)}</span>
+        <span><strong>Supplier:</strong> ${safe(order.supplier_name || '-')}</span>
+        <span><strong>Mobile:</strong> ${safe(mobile || '-')}</span>
+        <span><strong>GST:</strong> ${safe(order.supplier_gst || order.gst_number || '-')}</span>
+        <span><strong>Address:</strong> ${safe(order.supplier_address || order.address || '-')}</span>
+      </div>
+
+      <div class="po-print-grid po-print-grid-head">
+        <div>#</div>
+        <div>Item Code</div>
+        <div>Item Name</div>
+        <div class="po-right">Qty</div>
+        <div>Remark</div>
+      </div>
+
+      <div class="po-print-body">
+        ${rowHtml || `<div class="po-print-row"><div class="po-cell" style="grid-column:1/-1">No items</div></div>`}
+      </div>
+
+      <div class="po-print-total">
+        <span><strong>Total Qty:</strong> ${two(totalQty)}</span>
+      </div>
+    </div>`;
+
+  document.body.appendChild(stage);
+  return stage;
+}
+
+async function generatePOImageBlob(orderId){
+  // Build a supplier-safe image without stock, price, amount, or total amount.
+  const {order, items} = await fetchPOForShare(orderId);
+  const stage = makePOExactPrintCardFromData(order, items);
+  try{
+    const card = stage.querySelector('#poExactPrintCard');
+    const canvas = await html2canvas(card, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true
+    });
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1));
+    if(!blob) throw new Error('Could not create purchase order print image');
+    return blob;
+  }finally{
+    stage.remove();
+  }
+}
+
+function showWhatsAppShareHelper({ copied, downloaded, mobile, text }){
+  const old = document.getElementById('poWaShareOverlay');
+  if(old) old.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'poWaShareOverlay';
+  overlay.style.cssText = `
+    position:fixed; inset:0; z-index:999999;
+    background:rgba(0,0,0,.72); backdrop-filter:blur(6px);
+    display:flex; align-items:center; justify-content:center; padding:18px;
+  `;
+
+  overlay.innerHTML = `
+    <div style="width:min(540px,96vw); background:linear-gradient(135deg,#092018,#064e3b); color:white; border:1px solid rgba(255,255,255,.18); border-radius:22px; box-shadow:0 28px 80px rgba(0,0,0,.5); overflow:hidden; font-family:Arial,sans-serif;">
+      <div style="padding:18px 20px; background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div style="font-size:20px; font-weight:900;">🚀 Purchase Order WhatsApp Share</div>
+        <button type="button" id="poWaClose" style="background:#ef4444;color:white;border:0;border-radius:999px;padding:8px 12px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:22px; line-height:1.55;">
+        <div style="font-size:17px;font-weight:800;margin-bottom:12px;">WhatsApp ${getWhatsAppMode() === 'desktop' ? 'Desktop' : 'Web'} opened ${mobile ? 'for +91' + mobile : ''}</div>
+        ${copied ? `
+          <div style="background:rgba(34,197,94,.20); border:1px solid rgba(34,197,94,.45); padding:14px; border-radius:16px; margin-bottom:12px;">
+            ✅ Purchase order image copied to clipboard.<br>
+            <b>Go to WhatsApp chat and press CTRL + V</b>, then send.
+          </div>
+        ` : `
+          <div style="background:rgba(245,158,11,.20); border:1px solid rgba(245,158,11,.50); padding:14px; border-radius:16px; margin-bottom:12px;">
+            ⚠ Browser blocked image clipboard copy.
+            ${downloaded ? '<br>✅ Purchase order image downloaded. Attach it in WhatsApp Web.' : ''}
+          </div>
+        `}
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+          <button type="button" id="poWaCopyTextBtn" style="flex:1;min-width:150px;background:#22c55e;color:#052e1a;border:0;border-radius:14px;padding:12px;font-weight:900;cursor:pointer;">Copy Text</button>
+          <button type="button" id="poWaOpenAgainBtn" style="flex:1;min-width:150px;background:#facc15;color:#3b2500;border:0;border-radius:14px;padding:12px;font-weight:900;cursor:pointer;">Open Again</button>
+        </div>
+        <div style="font-size:12px;opacity:.8;margin-top:14px;">Browser security does not allow auto-paste or auto-send in WhatsApp. This is the same fastest allowed image workflow.</div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  document.getElementById('poWaClose').onclick = () => overlay.remove();
+  overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
+
+  document.getElementById('poWaCopyTextBtn').onclick = async () => {
+    try{
+      await navigator.clipboard.writeText(text || '');
+      alert('✅ WhatsApp text copied.');
+    }catch(e){
+      alert('Could not copy text.');
+    }
+  };
+
+  document.getElementById('poWaOpenAgainBtn').onclick = () => {
+    openWhatsApp(mobile, text);
+  };
+}
+
+async function sharePOWhatsApp(orderId){
+  const firstRow = allRows.find(r => Number(r.order_id) === Number(orderId));
+
+  try{
+    let order = firstRow?.raw_order || null;
+
+    if(!order){
+      const {data, error} = await sb
+        .from('purchase_order_details')
+        .select('*')
+        .eq('id', orderId)
+        .maybeSingle();
+      if(error) throw error;
+      order = data;
+    }
+
+    if(!order){
+      alert('Purchase order not found.');
+      return;
+    }
+
+    if(getOrderCancelled(order)){
+      alert('Cancelled purchase order cannot be shared.');
+      return;
+    }
+
+    const text = buildPOWhatsAppText(order);
+    const mobile = getCleanIndianMobile(order.supplier_mobile || order.mobile || getMobileFromRemark(order.remark || order.remarks || ''));
+    const blob = await generatePOImageBlob(orderId);
+    const fileName = `purchase_order_${poNo(order) || orderId}.png`.replace(/[^a-z0-9_\-.]+/gi, '_');
+    const file = new File([blob], fileName, { type:'image/png' });
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if(isMobile && navigator.canShare && navigator.canShare({ files:[file] }) && navigator.share){
+      await navigator.share({ title:'VAJRA Purchase Order', text, files:[file] });
+      return;
+    }
+
+    let copied = false;
+    let downloaded = false;
+
+    try{
+      if(navigator.clipboard && window.ClipboardItem){
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        copied = true;
+      }
+    }catch(clipErr){
+      console.warn('Image clipboard copy failed:', clipErr);
+    }
+
+    if(!copied){
+      downloadBlob(blob, fileName);
+      downloaded = true;
+    }
+
+    openWhatsApp(mobile, text);
+    showWhatsAppShareHelper({ copied, downloaded, mobile, text });
+
+  }catch(err){
+    console.error(err);
+    alert('WhatsApp image share failed: ' + (err.message || err));
+  }
+}
+
+function editPO(orderId){
+  window.location.href = `purchase_order.html?edit=${encodeURIComponent(orderId)}`;
+}
+
+function exportCSV(){
+  if(!allRows.length){
+    alert("No data to export");
+    return;
+  }
+
+  const header = [
+    "PO No","Date","Supplier","Mobile","GST",
+    "Item Code","Item Name","Order Qty","Received Qty",
+    "Pending Qty","Price","Amount","Remark","Status"
+  ];
+
+  const rows = allRows.map(r=>[
+    r.po_no,
+    fmtDate(r.order_date),
+    r.supplier_name,
+    r.supplier_mobile,
+    r.gst_number,
+    r.item_code,
+    r.item_name,
+    r.order_qty,
+    r.received_qty,
+    r.pending_qty,
+    r.price,
+    r.amount,
+    r.remark,
+    r.status
+  ]);
+
+  const csv = [header,...rows]
+    .map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","))
+    .join("\n");
+
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "item_wise_purchase_order_report.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") closeReceiveModal();
+});
+
+pageLoading.run("Loading purchase order report...", init);
+</script>
+</body>
+</html>

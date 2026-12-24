@@ -1,0 +1,4413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<script src="common-ui.js"></script>
+<link rel="manifest" href="site.webmanifest">
+  <title>Purchase Entry</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0b1020;
+      --bg-soft:#11182c;
+      --panel:#131c31;
+      --text:#e8eefc;
+      --text-soft:#b9c5dd;
+      --muted:#8fa1bf;
+      --border:#263552;
+      --border-soft:#1e2b45;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --err:#f43f5e;
+      --shadow:0 12px 30px rgba(0,0,0,.28);
+      --focus:0 0 0 3px rgba(96,165,250,.18);
+      --row-h:42px;
+      --radius:14px;
+      --radius-sm:10px;
+      --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      min-height:100%;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(96,165,250,.08), transparent 24%),
+        linear-gradient(180deg, #09101d 0%, #0b1020 100%);
+      color:var(--text);
+      font:14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body{
+      padding:20px 0 150px;
+    }
+
+    #items{
+      padding-bottom:140px;
+    }
+
+    .wrap{
+      max-width:1600px;
+      margin:0 auto;
+      padding:0 18px 24px;
+    }
+
+    .page-top{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:16px;
+      flex-wrap:wrap;
+    }
+
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+
+    .title h1{
+      margin:0;
+      font-size:24px;
+      font-weight:700;
+      letter-spacing:.2px;
+      color:#f8fbff;
+    }
+
+    .title span{
+      color:var(--text-soft);
+      font-size:13px;
+    }
+
+    .page-badges{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(19,28,49,.92);
+      color:var(--text-soft);
+      font-size:12px;
+      box-shadow:var(--shadow);
+    }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(19,28,49,.98), rgba(14,22,39,.98));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .panel + .panel{
+      margin-top:12px;
+    }
+
+    .panel-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+
+    .panel-title{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+
+    .panel-title h2{
+      margin:0;
+      font-size:16px;
+      font-weight:700;
+      color:#f5f8ff;
+    }
+
+    .panel-title small{
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .row{
+      display:grid;
+      gap:10px;
+      align-items:end;
+      grid-auto-flow:column;
+      grid-auto-columns:minmax(125px, 1fr);
+      overflow-x:auto;
+      padding-bottom:4px;
+      scrollbar-width:thin;
+    }
+
+    .row::-webkit-scrollbar,
+    .table-container::-webkit-scrollbar,
+    .dropdown::-webkit-scrollbar{
+      height:10px;
+      width:10px;
+    }
+
+    .row::-webkit-scrollbar-thumb,
+    .table-container::-webkit-scrollbar-thumb,
+    .dropdown::-webkit-scrollbar-thumb{
+      background:#2e4268;
+      border-radius:999px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      min-width:125px;
+      position:relative;
+    }
+
+    .field label{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:600;
+      margin-bottom:6px;
+      letter-spacing:.02em;
+    }
+
+    .field input,
+    .grid input,
+    .grid select{
+      height:var(--row-h);
+      padding:0 12px;
+      border-radius:var(--radius-sm);
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, #0f1728, #0c1424);
+      color:var(--text);
+      outline:none;
+      transition:border-color .15s, box-shadow .15s, background .15s, transform .04s, opacity .15s;
+    }
+
+    .field input::placeholder,
+    .grid input::placeholder{
+      color:#7083a7;
+    }
+
+    .field input:focus,
+    .grid input:focus,
+    .grid select:focus{
+      border-color:#5ea0ff;
+      box-shadow:var(--focus);
+      background:#101a2d;
+    }
+
+    .readonly{
+      background:linear-gradient(180deg, #0c1320, #0a101b) !important;
+      color:#d8e3f8 !important;
+    }
+
+    .table-container{
+      overflow:auto;
+      width:100%;
+      border:1px solid var(--border-soft);
+      border-radius:12px;
+      background:rgba(9,15,28,.45);
+      padding:10px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:var(--purchase-grid-columns,
+        90px 120px 160px 220px 140px 80px 100px 80px 110px 80px 120px 120px 130px 130px 90px 120px 130px 90px 120px 130px 90px 120px 130px
+      );
+      gap:10px;
+      align-items:center;
+      min-width:var(--purchase-grid-min-width, 2550px);
+      margin-bottom:10px;
+    }
+
+    .grid:last-child{
+      margin-bottom:0;
+    }
+
+    .hdr{
+      position:sticky;
+      top:0;
+      z-index:5;
+      padding-bottom:8px;
+      margin-bottom:12px;
+      background:linear-gradient(180deg, rgba(16,24,42,.98), rgba(16,24,42,.95));
+      border-bottom:1px solid var(--border);
+    }
+
+    .hdr > div{
+      color:#9eb0cf;
+      font-size:12px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+      padding:0 4px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:6px;
+      min-width:0;
+    }
+
+    .hdr-label{
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .col-hide-btn{
+      width:22px;
+      height:22px;
+      border-radius:7px;
+      border:1px solid #3b4f75;
+      background:linear-gradient(180deg, #22324f, #17233d);
+      color:#e9f2ff;
+      cursor:pointer;
+      font-size:12px;
+      font-weight:900;
+      line-height:1;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 auto;
+      box-shadow:0 4px 10px rgba(0,0,0,.18);
+    }
+
+    .col-hide-btn:hover{
+      border-color:#67a2ff;
+      filter:brightness(1.08);
+    }
+
+    .column-tools{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:10px;
+      margin:-2px 0 10px;
+      flex-wrap:wrap;
+    }
+
+    .btn.small{
+      height:34px;
+      padding:0 12px;
+      border-radius:10px;
+      font-size:12px;
+    }
+
+    .col-hidden{
+      display:none !important;
+    }
+
+    .percentage-calculator{
+      position:fixed;
+      z-index:30;
+      width:190px;
+      padding:12px;
+      border:1px solid #4d75ae;
+      border-radius:10px;
+      background:linear-gradient(180deg, #182946, #101b30);
+      box-shadow:0 14px 30px rgba(0,0,0,.35);
+    }
+
+    .percentage-calculator label{
+      display:block;
+      margin-bottom:5px;
+      color:#9eb0cf;
+      font-size:11px;
+      font-weight:700;
+      text-transform:uppercase;
+    }
+
+    .percentage-calculator input{
+      width:100%;
+      height:32px;
+      margin-bottom:9px;
+      padding:0 9px;
+      border:1px solid #38557f;
+      border-radius:6px;
+      background:#0c1526;
+      color:#f5f8ff;
+      outline:none;
+      box-sizing:border-box;
+    }
+
+    .percentage-calculator input:focus{
+      border-color:#67a2ff;
+      box-shadow:0 0 0 3px rgba(94,160,255,.18);
+    }
+
+    .percentage-calculator .calculator-result{
+      margin-top:1px;
+      color:#8ed1a8;
+      font-size:12px;
+      font-weight:700;
+      text-align:right;
+    }
+
+    .grid input,
+    .grid select{
+      font-size:13px;
+    }
+
+    #items .grid{
+      position:relative;
+      padding:10px;
+      border:1px solid rgba(38,53,82,.85);
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(17,24,41,.72), rgba(11,17,31,.72));
+    }
+
+    #items .grid.scan-row-matched{
+      border-left:4px solid var(--ok);
+    }
+
+    #items .grid.scan-row-review{
+      border-left:4px solid var(--warn);
+    }
+
+    .row-remove-btn{
+      position:absolute;
+      top:4px;
+      right:4px;
+      width:22px;
+      height:22px;
+      border-radius:7px;
+      border:1px solid rgba(244,63,94,.45);
+      background:rgba(42,15,24,.9);
+      color:#fda4af;
+      cursor:pointer;
+      font-size:13px;
+      font-weight:800;
+      line-height:1;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      opacity:0;
+      transition:opacity .15s, background .15s, transform .08s;
+      z-index:6;
+    }
+
+    #items .grid:hover .row-remove-btn,
+    #items .grid:focus-within .row-remove-btn,
+    .row-remove-btn:focus{
+      opacity:1;
+    }
+
+    .row-remove-btn:hover{
+      background:#be123c;
+      color:#fff;
+    }
+
+    #items .grid:nth-child(odd){
+      background:linear-gradient(180deg, rgba(17,24,41,.82), rgba(11,17,31,.82));
+    }
+
+    #items .grid:nth-child(even){
+      background:linear-gradient(180deg, rgba(21,30,49,.82), rgba(12,20,36,.82));
+    }
+
+    #items .grid:hover{
+      border-color:#325086;
+      background:linear-gradient(180deg, rgba(22,34,58,.95), rgba(14,24,42,.95));
+    }
+
+    .items-disabled{
+      opacity:.48;
+      pointer-events:none;
+      filter:grayscale(.1);
+    }
+
+    .items-disabled #downloadExcelSampleBtn{
+      pointer-events:auto;
+    }
+
+    .actions{
+      display:flex;
+      justify-content:flex-end;
+      gap:12px;
+      margin-top:16px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      height:44px;
+      padding:0 18px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, #1b2944, #13203a);
+      color:#edf4ff;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.15px;
+      transition:transform .06s, filter .15s, border-color .15s, box-shadow .15s, opacity .15s;
+      box-shadow:0 8px 18px rgba(0,0,0,.18);
+    }
+
+    .btn:hover{
+      filter:brightness(1.06);
+      border-color:#3b5f99;
+    }
+
+    .btn:active{
+      transform:translateY(1px);
+    }
+
+    .btn.primary{
+      background:linear-gradient(180deg, #3b82f6, #2563eb);
+      border-color:#2563eb;
+      color:#fff;
+    }
+
+    .btn.primary:hover{
+      border-color:#4f8fff;
+    }
+
+    .btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      filter:none;
+      transform:none;
+      box-shadow:none;
+    }
+
+    .status{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      background:rgba(10,16,28,.55);
+      border:1px solid var(--border-soft);
+      font:12px var(--mono);
+      color:var(--muted);
+      min-height:40px;
+      display:flex;
+      align-items:center;
+    }
+
+    .ok{color:var(--ok)}
+    .warn{color:var(--warn)}
+    .err{color:var(--err)}
+
+    .grid input.price-rule-invalid{
+      border-color:var(--err) !important;
+      background:rgba(244,63,94,.12) !important;
+      box-shadow:0 0 0 3px rgba(244,63,94,.12);
+    }
+
+    .shake{animation:shake .25s linear 1}
+    @keyframes shake{
+      0%{transform:translateX(0)}
+      25%{transform:translateX(-4px)}
+      50%{transform:translateX(4px)}
+      75%{transform:translateX(-3px)}
+      100%{transform:translateX(0)}
+    }
+
+    .dropdown{
+      position:absolute;
+      z-index:50;
+      background:linear-gradient(180deg, #111a2e, #0c1423);
+      border:1px solid #33486f;
+      border-radius:12px;
+      box-shadow:0 18px 30px rgba(0,0,0,.38);
+      min-width:320px;
+      max-height:500px;
+      overflow-y:auto;
+      overflow-x:hidden;
+      backdrop-filter:blur(10px);
+    }
+
+    .dropdown .opt{
+      padding:10px 12px;
+      border-bottom:1px solid rgba(38,53,82,.65);
+    }
+
+    .dropdown .opt:last-child{
+      border-bottom:none;
+    }
+
+    .dropdown .opt:hover{
+      background:#17233b;
+      cursor:pointer;
+    }
+
+    .dropdown .opt.item-opt{
+      display:grid;
+      grid-template-columns:140px 1fr 140px 100px 120px;
+      gap:10px;
+    }
+
+    .dropdown .opt.supplier-opt{
+      display:grid;
+      grid-template-columns:180px 1fr 1.2fr;
+      gap:10px;
+    }
+
+    .dropdown .muted{
+      color:var(--muted);
+      font:12px var(--mono);
+    }
+
+    .spacer{height:12px}
+
+    .error-tip{
+      position:absolute;
+      left:0;
+      top:100%;
+      margin-top:6px;
+      background:#2a0f18;
+      color:#ffd6df;
+      border:1px solid #ef476f;
+      padding:7px 9px;
+      border-radius:10px;
+      font-size:12px;
+      white-space:nowrap;
+      z-index:60;
+      box-shadow:0 10px 18px rgba(0,0,0,.28);
+    }
+
+    .sticky-bar{
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:0;
+      z-index:100;
+      padding:10px 14px;
+      background:rgba(8,13,24,.86);
+      backdrop-filter:blur(10px);
+      border-top:1px solid rgba(51,72,111,.7);
+      box-shadow:0 -10px 30px rgba(0,0,0,.28);
+    }
+
+    .sticky-inner{
+      max-width:1600px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .sticky-note{
+      color:var(--text-soft);
+      font-size:12px;
+      flex:1 1 360px;
+      min-width:0;
+    }
+
+    .sticky-old-prices{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      min-height:28px;
+    }
+
+    .sticky-hint{
+      color:var(--text-soft);
+      font-size:12px;
+    }
+
+    .old-price-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(19,28,49,.95);
+      color:var(--text);
+      font-size:12px;
+      line-height:1.25;
+      white-space:nowrap;
+    }
+
+    .old-price-chip strong{
+      font-family:var(--mono);
+      font-weight:700;
+    }
+
+    .old-price-chip.item-tag{
+      max-width:260px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      border-color:rgba(96,165,250,.45);
+      background:rgba(30,58,138,.28);
+      color:#dbeafe;
+      font-weight:700;
+    }
+
+    .old-price-chip.buy-tag{
+      border-color:rgba(245,158,11,.45);
+      background:rgba(245,158,11,.12);
+      color:#fde68a;
+    }
+
+    .old-price-chip.sell-tag{
+      border-color:rgba(34,197,94,.45);
+      background:rgba(34,197,94,.12);
+      color:#bbf7d0;
+    }
+
+    .old-price-chip.new-tag{
+      border-color:rgba(148,163,184,.35);
+      background:rgba(30,41,59,.75);
+      color:#cbd5e1;
+    }
+
+    .old-price-sub{
+      opacity:.82;
+      font-size:11px;
+    }
+
+    .sticky-actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .bill-scan-panel{
+      border-color:rgba(96,165,250,.48);
+      background:
+        radial-gradient(circle at top right, rgba(59,130,246,.14), transparent 36%),
+        linear-gradient(180deg, rgba(20,31,56,.98), rgba(13,21,39,.98));
+    }
+
+    .bill-scan-dropzone{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      padding:14px 16px;
+      border:1.5px dashed rgba(96,165,250,.55);
+      border-radius:12px;
+      background:rgba(10,17,32,.62);
+      transition:border-color .15s, background .15s, box-shadow .15s;
+    }
+
+    .bill-scan-dropzone.drag-over{
+      border-color:#38bdf8;
+      background:rgba(14,116,144,.22);
+      box-shadow:0 0 0 3px rgba(56,189,248,.18);
+    }
+
+    .bill-scan-copy{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:240px;
+      flex:1 1 320px;
+    }
+
+    .bill-scan-icon{
+      width:44px;
+      height:44px;
+      border-radius:12px;
+      background:linear-gradient(135deg, rgba(59,130,246,.28), rgba(14,165,233,.24));
+      border:1px solid rgba(96,165,250,.45);
+      display:grid;
+      place-items:center;
+      font-size:21px;
+      flex:0 0 auto;
+    }
+
+    .bill-scan-copy strong{
+      display:block;
+      color:#f4f8ff;
+      font-size:14px;
+      margin-bottom:2px;
+    }
+
+    .bill-scan-copy span{
+      color:var(--text-soft);
+      font-size:12px;
+      line-height:1.4;
+    }
+
+    .bill-scan-actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn.scan-accent{
+      background:linear-gradient(180deg, #0ea5e9, #2563eb);
+      border-color:#38bdf8;
+      color:#fff;
+    }
+
+    .btn.scan-accent:hover{
+      border-color:#7dd3fc;
+      filter:brightness(1.08);
+    }
+
+    .bill-scan-meta{
+      margin-top:10px;
+      display:none;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .bill-scan-meta.visible{
+      display:flex;
+    }
+
+    .bill-scan-preview-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:rgba(9,15,28,.55);
+    }
+
+    .bill-thumbs{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .bill-thumb{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:4px 8px 4px 4px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:#10192d;
+      color:var(--text-soft);
+      font-size:12px;
+      cursor:pointer;
+      transition:border-color .15s, background .15s;
+    }
+
+    .bill-thumb:hover{
+      border-color:#60a5fa;
+      background:#162440;
+    }
+
+    .bill-thumb img{
+      width:44px;
+      height:44px;
+      object-fit:cover;
+      border-radius:7px;
+      border:1px solid rgba(255,255,255,.12);
+    }
+
+    .bill-thumb-pdf{
+      width:44px;
+      height:44px;
+      border-radius:7px;
+      background:rgba(244,63,94,.16);
+      border:1px solid rgba(244,63,94,.4);
+      color:#fda4af;
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      font-size:11px;
+    }
+
+    .bill-scan-pills{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .bill-pill{
+      padding:5px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      border:1px solid var(--border);
+      background:#0e172a;
+      color:var(--text-soft);
+    }
+
+    .bill-pill.ok{
+      border-color:rgba(34,197,94,.45);
+      background:rgba(34,197,94,.12);
+      color:#86efac;
+    }
+
+    .bill-pill.warn{
+      border-color:rgba(245,158,11,.45);
+      background:rgba(245,158,11,.14);
+      color:#fcd34d;
+    }
+
+    .bill-pill.err{
+      border-color:rgba(244,63,94,.45);
+      background:rgba(244,63,94,.14);
+      color:#fda4af;
+    }
+
+    .bill-quick-fill{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border-soft);
+      background:rgba(13,22,40,.75);
+      font-size:12px;
+      color:var(--text-soft);
+    }
+
+    .bill-quick-fill label{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-weight:600;
+      color:var(--muted);
+    }
+
+    .bill-quick-fill input,
+    .bill-quick-fill select{
+      height:32px;
+      padding:0 8px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:#0b1323;
+      color:var(--text);
+      font-size:12px;
+      outline:none;
+    }
+
+    .bill-quick-fill input{
+      width:68px;
+    }
+
+    .bill-quick-fill input:focus,
+    .bill-quick-fill select:focus{
+      border-color:#5ea0ff;
+    }
+
+    .bill-lightbox{
+      position:fixed;
+      inset:0;
+      z-index:200;
+      background:rgba(4,8,18,.88);
+      backdrop-filter:blur(6px);
+      display:none;
+      flex-direction:column;
+      padding:16px;
+    }
+
+    .bill-lightbox.open{
+      display:flex;
+    }
+
+    .bill-lightbox-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+      color:#f1f5f9;
+      flex-wrap:wrap;
+    }
+
+    .bill-lightbox-body{
+      flex:1;
+      overflow:auto;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#060b16;
+      padding:12px;
+    }
+
+    .bill-lightbox-body img{
+      max-width:100%;
+      height:auto;
+      border-radius:8px;
+      transform-origin:top center;
+      transition:transform .15s ease;
+    }
+
+    .bill-lightbox-body iframe{
+      width:100%;
+      height:100%;
+      min-height:75vh;
+      border:0;
+      border-radius:8px;
+      background:#fff;
+    }
+
+    @media (max-width: 900px){
+      .wrap{padding:0 10px 18px}
+      .panel{padding:12px}
+      .title h1{font-size:20px}
+      .btn{width:100%}
+      .actions{justify-content:stretch}
+      .actions .btn{flex:1 1 100%}
+      .bill-scan-actions{width:100%}
+      .bill-scan-actions .btn{flex:1 1 160px}
+      .sticky-inner{
+        flex-direction:column;
+        align-items:stretch;
+      }
+      .sticky-actions .btn{
+        flex:1 1 100%;
+      }
+      body{
+        padding-bottom:140px;
+      }
+    }
+  </style>
+
+
+
+<script src="page-loading.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="page-top">
+      <div class="title">
+        <h1 id="pageTitle">Purchase Entry</h1>
+        <span>Duplicate invoice is checked before item entry</span>
+      </div>
+      <div class="page-badges">
+        <div class="badge" id="purchaseDraftStatus" title="Unsaved purchase entries are backed up in this browser">Auto Backup ON</div>
+        <div class="badge">AI Bill Photo Scan</div>
+        <div class="badge">Purchase + Stock Update</div>
+        <div class="badge">Barcode Enabled</div>
+        <div class="badge">Early Duplicate Warning</div>
+      </div>
+    </div>
+
+    <div class="panel bill-scan-panel" id="billScanPanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2>AI Bill Photo Scanner</h2>
+          <small>Take a photo or upload a supplier bill image / PDF to auto-fill supplier, invoice details, and all purchase items without typing.</small>
+        </div>
+      </div>
+
+      <div class="bill-scan-dropzone" id="billScanDropzone">
+        <div class="bill-scan-copy">
+          <div class="bill-scan-icon" aria-hidden="true">📷</div>
+          <div>
+            <strong>Drop bill photo / PDF here, paste screenshot (Ctrl+V), or use the buttons</strong>
+            <span>Supports single or multi-page bill photos (JPG, PNG, WebP) and PDF invoices. Existing stock items &amp; margins auto-match.</span>
+          </div>
+        </div>
+        <div class="bill-scan-actions">
+          <button class="btn scan-accent" id="takeBillPhotoBtn" type="button">📷 Take Bill Photo</button>
+          <button class="btn" id="uploadBillPhotoBtn" type="button">🖼️ Upload Photo / PDF</button>
+          <input id="billCameraInput" type="file" accept="image/*" capture="environment" hidden />
+          <input id="billUploadInput" type="file" accept="image/*,application/pdf" multiple hidden />
+        </div>
+      </div>
+
+      <div class="status" id="billScanStatus" aria-live="polite">Ready: upload or take a photo of a supplier bill to auto-fill this purchase.</div>
+
+      <div class="bill-scan-meta" id="billScanMeta">
+        <div class="bill-scan-preview-row">
+          <div class="bill-thumbs" id="billThumbs"></div>
+          <div class="bill-scan-pills" id="billScanPills"></div>
+          <button class="btn small" id="clearBillScanBtn" type="button">Clear Preview</button>
+        </div>
+        <div class="bill-quick-fill" id="billQuickFillBar">
+          <span>Quick-fill missing fields on scanned rows:</span>
+          <label>Dept
+            <select id="scanDefaultDept">
+              <option value="">Keep</option>
+              <option value="ELECTRICAL">ELECTRICAL</option>
+              <option value="PLUMBING">PLUMBING</option>
+              <option value="INTERLOCK">INTERLOCK</option>
+            </select>
+          </label>
+          <label>P1% <input id="scanDefaultP1" type="number" step="0.01" placeholder="e.g. 15" /></label>
+          <label>P2% <input id="scanDefaultP2" type="number" step="0.01" placeholder="e.g. 20" /></label>
+          <label>P3% <input id="scanDefaultP3" type="number" step="0.01" placeholder="e.g. 25" /></label>
+          <button class="btn small" id="applyScanDefaultsBtn" type="button">Apply to Missing Rows</button>
+          <button class="btn small" id="stripGstFromPricesBtn" type="button" title="Divide every item's Price by (1 + GST%) if the supplier bill had GST-inclusive rates">Convert Price: Incl. GST → Pre-GST</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="panel" id="invoicePanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2>Invoice Details</h2>
+          <small>Enter supplier GST, invoice number, and date first. Duplicate invoices are blocked before item entry.</small>
+        </div>
+      </div>
+
+      <div class="row" id="invoiceRow">
+        <div class="field"><label>Purchase number</label><input id="purchaseNumber" class="readonly" readonly /></div>
+        <div class="field"><label>Bill date</label><input id="billDate" class="readonly" readonly /></div>
+        <div class="field"><label>GST number</label><input id="gstNumber" autocomplete="off" /></div>
+        <div class="field"><label>Supplier name</label><input id="supplierName" autocomplete="off" /></div>
+        <div class="field"><label>Supplier address</label><input id="supplierAddress" autocomplete="off" /></div>
+        <div class="field"><label>Invoice number</label><input id="invoiceNumber" autocomplete="off" /></div>
+        <div class="field"><label>Invoice date</label><input id="invoiceDate" type="date" /></div>
+        <div class="field"><label>Invoice amount</label><input id="invoiceAmount" type="number" step="0.01" /></div>
+        <div class="field"><label>Special discount</label><input id="specialDiscount" type="number" step="0.01" value="0" /></div>
+        <div class="field"><label>Round off</label><input id="roundOff" type="number" step="0.01" /></div>
+        <div class="field"><label>Payable</label><input id="payable" type="number" step="0.01" /></div>
+      </div>
+      <div class="status" id="invoiceStatus"></div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="panel" id="itemsPanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2>Purchase Items</h2>
+          <small>Item code and item name search use stock items</small>
+        </div>
+      </div>
+
+      <div class="column-tools">
+        <button class="btn small" id="importExcelBtn" type="button">Import Excel</button>
+        <button class="btn small" id="downloadExcelSampleBtn" type="button">Download Sample Excel</button>
+        <input id="importExcelFile" type="file" accept=".xlsx,.xls,.csv" hidden />
+        <button class="btn small" id="unhideColumnsBtn" type="button">Unhide All Columns</button>
+      </div>
+
+      <div class="status" id="importExcelStatus" aria-live="polite"></div>
+
+      <div class="table-container">
+        <div class="grid hdr">
+          <div>HSN</div>
+          <div>Item code</div>
+          <div>Barcode</div>
+          <div>Item name</div>
+          <div>Department</div>
+          <div>Qty</div>
+          <div>Price</div>
+          <div>Disc%</div>
+          <div>Total</div>
+          <div>GST%</div>
+          <div>Total+GST</div>
+          <div>Purchase</div>
+          <div>Purchase+GST</div>
+          <div>Landing</div>
+          <div>P1%</div>
+          <div>P1</div>
+          <div>P1+GST</div>
+          <div>P2%</div>
+          <div>P2</div>
+          <div>P2+GST</div>
+          <div>P3%</div>
+          <div>P3</div>
+          <div>P3+GST</div>
+        </div>
+
+        <div id="items"></div>
+      </div>
+
+      <div class="status" id="priceValidationStatus" aria-live="polite"></div>
+
+      <div class="actions">
+        <button class="btn" id="addRowBtn">+ Add row</button>
+        <button class="btn primary" id="saveBtn" disabled>Save Purchase</button>
+      </div>
+    </div>
+
+    <div class="status" id="saveStatus"></div>
+  </div>
+
+  <div class="bill-lightbox" id="billLightbox" role="dialog" aria-modal="true" aria-label="Scanned bill preview">
+    <div class="bill-lightbox-bar">
+      <strong id="billLightboxTitle">Scanned Bill Preview</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn small" id="billZoomOutBtn" type="button">− Zoom</button>
+        <button class="btn small" id="billZoomResetBtn" type="button">100%</button>
+        <button class="btn small" id="billZoomInBtn" type="button">+ Zoom</button>
+        <button class="btn small primary" id="billLightboxCloseBtn" type="button">Close</button>
+      </div>
+    </div>
+    <div class="bill-lightbox-body" id="billLightboxBody"></div>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="sticky-note" id="stickyNote">
+        <div class="sticky-old-prices" id="stickyOldPrices" aria-live="polite">
+          <span class="sticky-hint">Enter = next field, Shift+Enter = previous, Arrow keys = vertical movement. Duplicate invoice blocks item entry.</span>
+        </div>
+      </div>
+      <div class="sticky-actions">
+        <button class="btn" id="addRowBtnSticky">+ Add row</button>
+        <button class="btn primary" id="saveBtnSticky" disabled>Save Purchase</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+  <script>
+    const sb = window.neonClient;
+    document.addEventListener("DOMContentLoaded", async () => {
+      const ok = await requirePageAccess("purchase");
+      if (!ok) return;
+    });
+
+    const fmt2 = v => (isFinite(v) ? Number(v).toFixed(2) : "");
+    const num = v => (v === "" || v == null ? 0 : Number(v));
+    const todayISO = () => new Date().toISOString().slice(0,10);
+    const byId = id => document.getElementById(id);
+
+    let activeIndex = -1;
+    let dropdown;
+    let dropdownAnchor = null;
+    let isKeyboardNavigating = false;
+    let stockData = [];
+    let hsnData = [];
+    let duplicateInvoiceFound = false;
+    let loadedPurchaseId = null;
+    let originalItemsSnapshot = [];
+    let isEditMode = false;
+    const PURCHASE_DRAFT_KEY = "vajra_purchase_unsaved_draft_v1";
+    const PURCHASE_DRAFT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+    let purchaseDraftReady = false;
+    let purchaseDraftTimer = null;
+    let restoringPurchaseDraft = false;
+
+    const ITEM_COLUMNS = [
+      { key:"hsn", label:"HSN", width:90 },
+      { key:"item_code", label:"Item code", width:120 },
+      { key:"barcode", label:"Barcode", width:160 },
+      { key:"item_name", label:"Item name", width:220 },
+      { key:"department", label:"Department", width:140 },
+      { key:"quantity", label:"Qty", width:80 },
+      { key:"price", label:"Price", width:100 },
+      { key:"discount_percent", label:"Disc%", width:80 },
+      { key:"total", label:"Total", width:110 },
+      { key:"gst_percent", label:"GST%", width:80 },
+      { key:"total_gst", label:"Total+GST", width:120 },
+      { key:"purchase_price", label:"Purchase", width:120 },
+      { key:"purchase_price_gst", label:"Purchase+GST", width:130 },
+      { key:"landing", label:"Landing", width:130 },
+      { key:"price1_percent", label:"P1%", width:90 },
+      { key:"price1", label:"P1", width:120 },
+      { key:"price1_gst", label:"P1+GST", width:130 },
+      { key:"price2_percent", label:"P2%", width:90 },
+      { key:"price2", label:"P2", width:120 },
+      { key:"price2_gst", label:"P2+GST", width:130 },
+      { key:"price3_percent", label:"P3%", width:90 },
+      { key:"price3", label:"P3", width:120 },
+      { key:"price3_gst", label:"P3+GST", width:130 }
+    ];
+    const COLUMN_STORAGE_KEY = "purchase_entry_hidden_columns_v1";
+    let hiddenColumns = new Set(JSON.parse(localStorage.getItem(COLUMN_STORAGE_KEY) || "[]"));
+
+    document.addEventListener("input", function(e){
+      if(e.target.tagName === "INPUT" && e.target.type === "text"){
+        e.target.value = e.target.value.toUpperCase();
+      }
+    });
+
+    function saveHiddenColumns(){
+      localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify([...hiddenColumns]));
+    }
+
+    function setupColumnControls(){
+      const hdrCells = [...document.querySelectorAll(".grid.hdr > div")];
+      hdrCells.forEach((cell, index) => {
+        const col = ITEM_COLUMNS[index];
+        if(!col) return;
+        cell.dataset.col = col.key;
+        cell.innerHTML = `<span class="hdr-label">${col.label}</span><button class="col-hide-btn" type="button" title="Hide ${col.label}" aria-label="Hide ${col.label}">×</button>`;
+        cell.querySelector(".col-hide-btn").addEventListener("click", () => {
+          hiddenColumns.add(col.key);
+          saveHiddenColumns();
+          applyColumnVisibility();
+        });
+      });
+
+      byId("unhideColumnsBtn")?.addEventListener("click", () => {
+        hiddenColumns.clear();
+        saveHiddenColumns();
+        applyColumnVisibility();
+      });
+
+      applyColumnVisibility();
+    }
+
+    function applyColumnVisibility(){
+      const visible = ITEM_COLUMNS.filter(col => !hiddenColumns.has(col.key));
+      const template = visible.map(col => `${col.width}px`).join(" ") || "1fr";
+      const minWidth = visible.reduce((sum, col) => sum + col.width, 0) + Math.max(visible.length - 1, 0) * 10 + 20;
+
+      document.documentElement.style.setProperty("--purchase-grid-columns", template);
+      document.documentElement.style.setProperty("--purchase-grid-min-width", `${Math.max(minWidth, 520)}px`);
+
+      ITEM_COLUMNS.forEach(col => {
+        const hide = hiddenColumns.has(col.key);
+        document.querySelectorAll(`[data-col="${col.key}"]`).forEach(el => {
+          el.classList.toggle("col-hidden", hide);
+        });
+      });
+    }
+
+    function tagRowColumns(row){
+      [...row.querySelectorAll("input, select")].forEach((el, index) => {
+        const col = ITEM_COLUMNS[index];
+        if(col) el.dataset.col = col.key;
+      });
+      applyColumnVisibility();
+    }
+
+    function isVisibleInput(el){
+      return !!(el && el.offsetParent !== null && !el.classList.contains("col-hidden"));
+    }
+
+    function getRowFields(row){
+      const byKey = key => row.querySelector(`[data-col="${key}"]`);
+      return {
+        hsn: byKey("hsn"),
+        code: byKey("item_code"),
+        barcode: byKey("barcode"),
+        name: byKey("item_name"),
+        department: byKey("department"),
+        qty: byKey("quantity"),
+        price: byKey("price"),
+        disc: byKey("discount_percent"),
+        total: byKey("total"),
+        gstp: byKey("gst_percent"),
+        totalG: byKey("total_gst"),
+        purch: byKey("purchase_price"),
+        purchG: byKey("purchase_price_gst"),
+        landing: byKey("landing"),
+        p1p: byKey("price1_percent"),
+        p1: byKey("price1"),
+        p1g: byKey("price1_gst"),
+        p2p: byKey("price2_percent"),
+        p2: byKey("price2"),
+        p2g: byKey("price2_gst"),
+        p3p: byKey("price3_percent"),
+        p3: byKey("price3"),
+        p3g: byKey("price3_gst")
+      };
+    }
+
+    const PERCENTAGE_CALCULATOR_COLUMNS = new Set([
+      "price1", "price1_gst", "price2", "price2_gst", "price3", "price3_gst"
+    ]);
+    let percentageCalculator = null;
+
+    function closePercentageCalculator(){
+      if(!percentageCalculator) return;
+      percentageCalculator.element.remove();
+      percentageCalculator = null;
+    }
+
+    function positionPercentageCalculator(box, origin){
+      const rect = origin.getBoundingClientRect();
+      const gap = 8;
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - box.offsetWidth - 8));
+      const top = rect.top - box.offsetHeight - gap;
+      box.style.left = `${left}px`;
+      box.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function openPercentageCalculator(origin){
+      closePercentageCalculator();
+
+      const box = document.createElement("div");
+      box.className = "percentage-calculator";
+      box.innerHTML = `
+        <label for="calculatorBase">Value</label>
+        <input id="calculatorBase" type="number" step="any" autocomplete="off">
+        <label for="calculatorPercent">Add percent</label>
+        <input id="calculatorPercent" type="number" step="any" autocomplete="off">
+        <div class="calculator-result" aria-live="polite">Result: 0.00</div>
+      `;
+      document.body.appendChild(box);
+
+      const baseInput = box.querySelector("#calculatorBase");
+      const percentInput = box.querySelector("#calculatorPercent");
+      const result = box.querySelector(".calculator-result");
+      const updateResult = () => {
+        const base = num(baseInput.value);
+        const percent = num(percentInput.value);
+        result.textContent = `Result: ${fmt2(base * (1 + percent / 100))}`;
+      };
+
+      percentageCalculator = { element: box, origin, baseInput, percentInput };
+      baseInput.value = origin.value || "";
+      baseInput.addEventListener("input", updateResult);
+      percentInput.addEventListener("input", updateResult);
+      positionPercentageCalculator(box, origin);
+      baseInput.focus();
+      baseInput.select();
+
+      box.addEventListener("keydown", (event) => {
+        if(event.key === "Escape"){
+          event.preventDefault();
+          closePercentageCalculator();
+          origin.focus();
+          return;
+        }
+        if(event.key !== "Enter") return;
+        event.preventDefault();
+        if(event.target === baseInput){
+          percentInput.focus();
+          percentInput.select();
+          return;
+        }
+
+        const value = num(baseInput.value) * (1 + num(percentInput.value) / 100);
+        origin.value = fmt2(value);
+        origin.focus();
+        origin.dispatchEvent(new Event("input", { bubbles:true }));
+        closePercentageCalculator();
+        origin.select();
+      });
+    }
+
+    document.addEventListener("keydown", function(e){
+      if(percentageCalculator) return;
+      if(e.key !== "F2") return;
+      const current = document.activeElement;
+      if(!current || !PERCENTAGE_CALCULATOR_COLUMNS.has(current.dataset.col)) return;
+      e.preventDefault();
+      openPercentageCalculator(current);
+    });
+
+    document.addEventListener("click", function(e){
+      if(percentageCalculator && !percentageCalculator.element.contains(e.target) && e.target !== percentageCalculator.origin){
+        closePercentageCalculator();
+      }
+    });
+
+    window.addEventListener("resize", closePercentageCalculator);
+    window.addEventListener("scroll", closePercentageCalculator, true);
+
+    function syncStickySaveState(){
+      const mainSave = byId("saveBtn");
+      const stickySave = byId("saveBtnSticky");
+      if(mainSave && stickySave){
+        stickySave.disabled = mainSave.disabled;
+      }
+    }
+
+    function setItemsEnabled(enabled){
+      const panel = byId("itemsPanel");
+      const addRowBtn = byId("addRowBtn");
+      const addRowBtnSticky = byId("addRowBtnSticky");
+      const importExcelBtn = byId("importExcelBtn");
+      const saveBtn = byId("saveBtn");
+
+      if(enabled){
+        panel.classList.remove("items-disabled");
+      } else {
+        panel.classList.add("items-disabled");
+      }
+
+      addRowBtn.disabled = !enabled;
+      addRowBtnSticky.disabled = !enabled;
+      if(importExcelBtn) importExcelBtn.disabled = !enabled;
+
+      if(!enabled){
+        saveBtn.disabled = true;
+      }
+
+      syncStickySaveState();
+    }
+
+    function normalizeSearchText(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    async function fetchPagedStockItems(tableName) {
+      let allItems = [];
+      let from = 0;
+      let pageSize = 1000;
+      let fetchMore = true;
+
+      while (fetchMore) {
+        const { data, error } = await sb
+          .from(tableName)
+          .select("*")
+          .order("item_code", { ascending: true, nullsFirst: false })
+          .range(from, from + pageSize - 1);
+
+        if (error) {
+          throw error;
+        }
+
+        if (data && data.length > 0) {
+          allItems = allItems.concat(data);
+          from += pageSize;
+          if (data.length < pageSize) fetchMore = false;
+        } else {
+          fetchMore = false;
+        }
+      }
+
+      return allItems;
+    }
+
+    function normalizeStockItem(item) {
+      const normalized = {
+        ...item,
+        department: String(item.department || "").toUpperCase()
+      };
+
+      if ((normalized.balance === undefined || normalized.balance === null) && normalized.quantity !== undefined) {
+        normalized.balance = normalized.quantity;
+      }
+
+      return normalized;
+    }
+
+    function mergeStockItems(items) {
+      const byCode = new Map();
+
+      items.forEach(rawItem => {
+        const item = normalizeStockItem(rawItem);
+        const key = String(item.item_code || item.barcode || item.item_name || "").trim().toUpperCase();
+        if (!key) return;
+
+        const existing = byCode.get(key) || {};
+        const merged = { ...existing };
+
+        Object.entries(item).forEach(([field, value]) => {
+          if (value !== undefined && value !== null && value !== "") {
+            merged[field] = value;
+          }
+        });
+
+        byCode.set(key, merged);
+      });
+
+      return [...byCode.values()];
+    }
+
+    async function loadStockData() {
+      const sources = [];
+      const errors = [];
+
+      try {
+        sources.push(...await fetchPagedStockItems("stock_items"));
+      } catch (error) {
+        errors.push({ source: "stock_items", error });
+      }
+
+      try {
+        sources.push(...await fetchPagedStockItems("stock_balance_view"));
+      } catch (error) {
+        errors.push({ source: "stock_balance_view", error });
+      }
+
+      if (!sources.length && errors.length) {
+        console.error("Error loading stock:", errors);
+        alert("Error loading stock items. Check console.");
+        return;
+      }
+
+      if (errors.length) {
+        console.warn("Some stock sources could not be loaded:", errors);
+      }
+
+      stockData = mergeStockItems(sources);
+    }
+
+    async function loadHSNData(){
+      const { data, error } = await sb
+        .from("hsn_codes")
+        .select("hsn_code,gst_percent,cgst_percent,sgst_percent,igst_percent");
+      if(error){
+        console.warn("HSN master could not be loaded:", error);
+        hsnData = [];
+        return;
+      }
+      hsnData = Array.isArray(data) ? data : [];
+    }
+
+    function findHSN(code){
+      const wanted = String(code || "").trim().toUpperCase();
+      if(!wanted) return null;
+      return hsnData.find(item => String(item.hsn_code || "").trim().toUpperCase() === wanted) || null;
+    }
+
+    async function applyHSNGST(row){
+      const fields = getRowFields(row);
+      const requestedCode = String(fields.hsn?.value || "").trim().toUpperCase();
+      if(!requestedCode || !fields.gstp) return false;
+
+      let match = findHSN(requestedCode);
+      if(!match){
+        const { data, error } = await sb
+          .from("hsn_codes")
+          .select("hsn_code,gst_percent,cgst_percent,sgst_percent,igst_percent")
+          .ilike("hsn_code", requestedCode)
+          .limit(1)
+          .maybeSingle();
+        if(error){
+          console.warn(`Unable to look up HSN ${requestedCode}:`, error);
+          return false;
+        }
+        match = data || null;
+        if(match && !findHSN(match.hsn_code)) hsnData.push(match);
+      }
+
+      // Ignore a delayed response when the user has already typed another code.
+      if(String(fields.hsn?.value || "").trim().toUpperCase() !== requestedCode) return false;
+      if(!match || !fields.gstp) return false;
+      fields.gstp.value = num(match.gst_percent);
+      calculateRow(row);
+      return true;
+    }
+
+    async function saveMissingHSNCodes(items){
+      const unique = new Map();
+      (items || []).forEach(item => {
+        const hsnCode = String(item.hsn_code || "").trim().toUpperCase();
+        if(hsnCode && !unique.has(hsnCode)) unique.set(hsnCode, item);
+      });
+
+      for(const [hsnCode, item] of unique){
+        if(findHSN(hsnCode)) continue;
+
+        const { data: existing, error: lookupError } = await sb
+          .from("hsn_codes")
+          .select("hsn_code,gst_percent,cgst_percent,sgst_percent,igst_percent")
+          .eq("hsn_code", hsnCode)
+          .maybeSingle();
+        if(lookupError) throw new Error(`Unable to check HSN ${hsnCode}: ${lookupError.message}`);
+        if(existing){
+          hsnData.push(existing);
+          continue;
+        }
+
+        const enteredGST = Number(item.gst_percent);
+        const gst = Number.isFinite(enteredGST) ? Math.max(0, enteredGST) : 0;
+        const payload = {
+          hsn_code: hsnCode,
+          description: String(item.item_name || `Added from purchase (${hsnCode})`).trim(),
+          gst_percent: Number(gst.toFixed(2)),
+          cgst_percent: Number((gst / 2).toFixed(2)),
+          sgst_percent: Number((gst / 2).toFixed(2)),
+          igst_percent: Number(gst.toFixed(2))
+        };
+        const { error: insertError } = await sb.from("hsn_codes").insert([payload]);
+        if(insertError && insertError.code !== "23505"){
+          throw new Error(`Unable to save new HSN ${hsnCode}: ${insertError.message}`);
+        }
+        hsnData.push(payload);
+      }
+    }
+
+    function searchStock(query, field, selectedDepartment = "") {
+      if (!query) return [];
+      const normalizedQuery = normalizeSearchText(query);
+      if (!normalizedQuery) return [];
+
+      const terms = normalizedQuery.split(" ").filter(Boolean);
+      const deptFilter = String(selectedDepartment || "").trim().toUpperCase();
+
+      const scored = stockData.map(item => {
+        if (deptFilter && String(item.department || "").toUpperCase() !== deptFilter) return null;
+
+        const codeRaw = String(item.item_code || "");
+        const nameRaw = String(item.item_name || "");
+        const barcodeRaw = String(item.barcode || "");
+
+        const code = normalizeSearchText(codeRaw);
+        const name = normalizeSearchText(nameRaw);
+        const barcode = normalizeSearchText(barcodeRaw);
+
+        let searchablePrimary = field === "item_code" ? code : name;
+        let searchableSecondary = field === "item_code" ? name : code;
+
+        const matched =
+          terms.every(t => searchablePrimary.includes(t)) ||
+          terms.every(t => searchableSecondary.includes(t)) ||
+          terms.every(t => (code + " " + name + " " + barcode).includes(t));
+
+        if (!matched) return null;
+
+        let score = 0;
+        if (searchablePrimary === normalizedQuery) score += 1000;
+        if (searchableSecondary === normalizedQuery) score += 900;
+        if (barcode === normalizedQuery) score += 850;
+
+        if (searchablePrimary.startsWith(normalizedQuery)) score += 700;
+        if (searchableSecondary.startsWith(normalizedQuery)) score += 650;
+        if (barcode.startsWith(normalizedQuery)) score += 600;
+
+        if (code.startsWith(normalizedQuery)) score += 550;
+        if (name.startsWith(normalizedQuery)) score += 500;
+
+        for (const t of terms) {
+          if (code.includes(t)) score += 40;
+          if (name.includes(t)) score += 40;
+          if (barcode.includes(t)) score += 35;
+        }
+
+        score -= Math.abs(name.length - normalizedQuery.length) * 0.1;
+        return { item, score };
+      }).filter(Boolean);
+
+      scored.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return String(a.item.item_name || "").localeCompare(String(b.item.item_name || ""));
+      });
+
+      return scored.slice(0, 40).map(x => x.item);
+    }
+
+    function showDropdown(anchorInput, items, onPick){
+      hideDropdown();
+
+      dropdownAnchor = anchorInput;
+      const rect = anchorInput.getBoundingClientRect();
+      const isSupplierDropdown = items.length && items[0].gst_number !== undefined;
+
+      dropdown = document.createElement("div");
+      dropdown.className = "dropdown";
+      document.body.appendChild(dropdown);
+
+      items.forEach((it) => {
+        const opt = document.createElement("div");
+        opt.className = "opt " + (isSupplierDropdown ? "supplier-opt" : "item-opt");
+
+        if (isSupplierDropdown) {
+          opt.innerHTML = `
+            <div class="muted">${it.gst_number ?? ""}</div>
+            <div>${it.name ?? ""}</div>
+            <div class="muted">${it.address ?? ""}</div>
+          `;
+        } else {
+          opt.innerHTML = `
+            <div class="muted">${it.item_code ?? ""}</div>
+            <div>${it.item_name ?? ""}</div>
+            <div class="muted">${it.department || ""}</div>
+            <div class="muted">Stock: ${fmt2(it.balance ?? 0)}</div>
+            <div class="muted">${fmt2(it.price1 ?? 0)} / ${fmt2(it.landing ?? 0)}</div>
+          `;
+        }
+
+        opt.onclick = () => {
+          onPick(it);
+          hideDropdown();
+        };
+
+        dropdown.appendChild(opt);
+      });
+
+      const rowHeight = isSupplierDropdown ? 40 : 42;
+      const dropdownHeight = Math.min(6 * rowHeight, items.length * rowHeight);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+
+      let top;
+      if(spaceBelow < dropdownHeight && spaceAbove > dropdownHeight){
+        top = window.scrollY + rect.top - dropdownHeight - 6;
+      } else {
+        top = window.scrollY + rect.bottom + 4;
+      }
+
+      let minWidth = Math.max(rect.width, 820);
+      let left = window.scrollX + rect.left;
+
+      if(left + minWidth > window.innerWidth - 10){
+        left = Math.max(10, window.innerWidth - minWidth - 10);
+      }
+
+      dropdown.style.top = top + "px";
+      dropdown.style.left = left + "px";
+      dropdown.style.minWidth = minWidth + "px";
+      dropdown.style.maxHeight = dropdownHeight + "px";
+
+      activeIndex = 0;
+      highlightOption();
+
+      anchorInput.onkeydown = (e) => {
+        if(!dropdown) return;
+        const opts = dropdown.querySelectorAll(".opt");
+        if(!opts.length) return;
+
+        if(e.key === "ArrowDown"){
+          e.preventDefault();
+          isKeyboardNavigating = true;
+          activeIndex = (activeIndex + 1) % opts.length;
+          highlightOption();
+          setTimeout(() => { isKeyboardNavigating = false; }, 50);
+        }
+        else if(e.key === "ArrowUp"){
+          e.preventDefault();
+          isKeyboardNavigating = true;
+          activeIndex = (activeIndex - 1 + opts.length) % opts.length;
+          highlightOption();
+          setTimeout(() => { isKeyboardNavigating = false; }, 50);
+        }
+        else if(e.key === "Enter"){
+          e.preventDefault();
+          opts[activeIndex]?.click();
+        }
+        else if(e.key === "Escape"){
+          e.preventDefault();
+          hideDropdown();
+        }
+      };
+    }
+
+    function highlightOption(){
+      if(!dropdown) return;
+      const opts = dropdown.querySelectorAll(".opt");
+      opts.forEach((opt, i) => {
+        opt.style.background = (i === activeIndex) ? "#1b2130" : "";
+        if(i === activeIndex) opt.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    function hideDropdown(){
+      if(dropdown){ dropdown.remove(); dropdown=null; dropdownAnchor=null; }
+    }
+
+    document.addEventListener("click", e=>{
+      if(dropdown && !dropdown.contains(e.target) && !e.target.closest('.field')) hideDropdown();
+    });
+
+    window.addEventListener("resize", hideDropdown);
+    window.addEventListener("scroll", (e) => {
+      if(isKeyboardNavigating) return;
+      if(dropdown && dropdownAnchor !== document.activeElement) hideDropdown();
+    }, true);
+
+    function tip(input, msg){
+      const t = document.createElement("div");
+      t.className = "error-tip";
+      t.textContent = msg;
+      input.parentElement.appendChild(t);
+      input.classList.add("shake");
+      setTimeout(()=>{ t.remove(); input.classList.remove("shake"); }, 1600);
+    }
+
+    async function generatePurchaseNumber(){
+      const d = new Date();
+      const stamp = d.toISOString().slice(0,10).replace(/-/g,"");
+      const rand = Math.floor(Math.random()*90000)+10000;
+      return `PN-${stamp}-${rand}`;
+    }
+
+    async function ensureSupplierExists() {
+      const gst = byId("gstNumber").value.trim();
+      const name = byId("supplierName").value.trim();
+      const address = byId("supplierAddress").value.trim();
+
+      if (!gst || !name) return;
+
+      const { data: existingByGst } = await sb
+        .from("suppliers")
+        .select("supplier_id, gst_number, name, address")
+        .eq("gst_number", gst)
+        .limit(1);
+
+      if (existingByGst && existingByGst.length) {
+        const existing = existingByGst[0];
+        const updatePayload = {};
+        if ((existing.name || "") !== name) updatePayload.name = name;
+        if ((existing.address || "") !== address) updatePayload.address = address;
+
+        if (Object.keys(updatePayload).length) {
+          await sb
+            .from("suppliers")
+            .update(updatePayload)
+            .eq("supplier_id", existing.supplier_id);
+        }
+        return;
+      }
+
+      await sb.from("suppliers").insert({
+        gst_number: gst,
+        name: name,
+        address: address
+      });
+    }
+
+    async function checkDuplicateInvoice() {
+      const gst = byId("gstNumber").value.trim();
+      const invoiceNumber = byId("invoiceNumber").value.trim();
+      const invoiceDate = byId("invoiceDate").value;
+      const status = byId("invoiceStatus");
+
+      if (!gst || !invoiceNumber || !invoiceDate) {
+        duplicateInvoiceFound = false;
+        setItemsEnabled(false);
+        status.innerHTML = `<span class="warn">Enter GST number, invoice number, and invoice date first.</span>`;
+        return false;
+      }
+
+      let duplicateQuery = sb
+        .from("purchase_details")
+        .select("id, purchase_number, invoice_number, invoice_date, gst_number")
+        .eq("gst_number", gst)
+        .eq("invoice_number", invoiceNumber)
+        .eq("invoice_date", invoiceDate);
+
+      if(isEditMode && loadedPurchaseId){
+        duplicateQuery = duplicateQuery.neq("id", loadedPurchaseId);
+      }
+
+      const { data, error } = await duplicateQuery.limit(1);
+
+      if (error) {
+        console.error("Duplicate check error:", error);
+        duplicateInvoiceFound = false;
+        setItemsEnabled(false);
+        status.innerHTML = `<span class="err">Unable to verify duplicate invoice.</span>`;
+        return false;
+      }
+
+      if (data && data.length) {
+        duplicateInvoiceFound = true;
+        setItemsEnabled(false);
+        status.innerHTML = `<span class="err">Duplicate invoice found for this GST + invoice number + invoice date. Item entry stopped.</span>`;
+        tip(byId("invoiceNumber"), "Duplicate invoice already exists");
+        return true;
+      }
+
+      duplicateInvoiceFound = false;
+      setItemsEnabled(true);
+
+      const amt = num(byId("invoiceAmount").value);
+      const ro  = num(byId("roundOff").value);
+      const pay = num(byId("payable").value);
+
+      if(amt === ro + pay){
+        status.innerHTML = `<span class="ok">Invoice looks unique. You can add items.</span>`;
+      } else {
+        status.innerHTML = `<span class="ok">Invoice looks unique. You can add items.</span>`;
+      }
+      maybeEnableSave();
+      return false;
+    }
+
+    async function initInvoice(){
+      byId("billDate").value = todayISO();
+      byId("purchaseNumber").value = await generatePurchaseNumber();
+      byId("invoiceDate").value = todayISO();
+      setItemsEnabled(false);
+      byId("invoiceStatus").innerHTML = `<span class="warn">Enter GST number, invoice number, and invoice date first.</span>`;
+
+      byId("gstNumber").addEventListener("input", async (e)=>{
+        const q = e.target.value.trim();
+        if(q.length >= 2){
+          const { data } = await sb
+            .from("suppliers")
+            .select("supplier_id,name,gst_number,state_code,address")
+            .ilike("gst_number", `%${q}%`)
+            .limit(10);
+          if(data && data.length){
+            showDropdown(e.target, data, (pick)=>{
+              byId("gstNumber").value = pick.gst_number || "";
+              byId("supplierName").value = pick.name || "";
+              byId("supplierAddress").value = pick.address || "";
+              checkDuplicateInvoice();
+            });
+          } else {
+            hideDropdown();
+          }
+        } else {
+          hideDropdown();
+        }
+        await checkDuplicateInvoice();
+      });
+
+      byId("supplierName").addEventListener("input", async (e)=>{
+        const q = e.target.value.trim();
+        if(q.length >= 2){
+          const { data } = await sb
+            .from("suppliers")
+            .select("supplier_id,name,gst_number,state_code,address")
+            .ilike("name", `%${q}%`)
+            .limit(10);
+          if(data && data.length){
+            showDropdown(e.target, data, (pick)=>{
+              byId("supplierName").value = pick.name || "";
+              byId("gstNumber").value = pick.gst_number || "";
+              byId("supplierAddress").value = pick.address || "";
+              checkDuplicateInvoice();
+            });
+          } else {
+            hideDropdown();
+          }
+        } else {
+          hideDropdown();
+        }
+      });
+
+      byId("supplierAddress").addEventListener("input", function(){
+        this.value = this.value.toUpperCase();
+      });
+
+      byId("invoiceNumber").addEventListener("input", checkDuplicateInvoice);
+      byId("invoiceDate").addEventListener("change", checkDuplicateInvoice);
+      byId("gstNumber").addEventListener("blur", checkDuplicateInvoice);
+      byId("invoiceNumber").addEventListener("blur", checkDuplicateInvoice);
+      byId("invoiceDate").addEventListener("blur", checkDuplicateInvoice);
+
+      ["invoiceAmount","payable"].forEach(id=>{
+        byId(id).addEventListener("input", validateInvoiceTotals);
+      });
+
+      byId("specialDiscount").addEventListener("input", () => {
+        updateRoundOff();
+        updateInvoiceAmount();
+      });
+
+      byId("roundOff").addEventListener("input", () => {
+        updateInvoiceAmount();
+      });
+    }
+
+    function validateInvoiceTotals(){
+      if (duplicateInvoiceFound) {
+        byId("saveBtn").disabled = true;
+        syncStickySaveState();
+        return;
+      }
+
+      const amt = num(byId("invoiceAmount").value);
+      const spd = num(byId("specialDiscount").value);
+      const ro  = num(byId("roundOff").value);
+      const pay = num(byId("payable").value);
+      const hasHeaderReady = byId("gstNumber").value.trim() && byId("invoiceNumber").value.trim() && byId("invoiceDate").value;
+
+      if (!hasHeaderReady) {
+        byId("saveBtn").disabled = true;
+        syncStickySaveState();
+        return;
+      }
+
+      const itemGrossTotal = getItemsGrossTotal();
+      const expectedFinal = itemGrossTotal - spd + ro;
+      const okTotals = Math.abs(amt - expectedFinal) < 0.01 && Math.abs(pay - amt) < 0.01;
+
+      if(okTotals){
+        maybeEnableSave();
+      }else{
+        byId("saveBtn").disabled = true;
+        syncStickySaveState();
+      }
+    }
+
+    let rowCount = 0;
+
+    function enforceUppercase(el) {
+      el.addEventListener("input", function() {
+        this.value = this.value.toUpperCase();
+      });
+    }
+
+    function fillRowFromStock(row, item){
+      const { hsn, code, barcode, name, department, qty, price, disc, total, gstp, totalG, purch, purchG, landing, p1p, p1, p1g, p2p, p2, p2g, p3p, p3, p3g } = getRowFields(row);
+      const preserveBillPricing = row.dataset.fromBillScan === "1";
+
+      code.value    = item.item_code || "";
+      barcode.value = item.barcode || "";
+      barcode.dataset.userOverride = "0";
+      name.value    = item.item_name || "";
+      department.value = String(item.department || "").toUpperCase();
+
+      if(preserveBillPricing){
+        if(!String(hsn.value || "").trim()) hsn.value = item.hsn_code || "";
+        if(String(gstp.value || "").trim() === "") gstp.value = item.gst_percent || "";
+
+        const tiers = extractStockTierPercents(item);
+        if(tiers.p1p !== "") p1p.value = tiers.p1p;
+        if(tiers.p2p !== "") p2p.value = tiers.p2p;
+        if(tiers.p3p !== "") p3p.value = tiers.p3p;
+
+        row.classList.remove("scan-row-review");
+        row.classList.add("scan-row-matched");
+        calculateRow(row);
+        updateStickyOldPrices(row, item);
+        return;
+      }
+
+      hsn.value     = item.hsn_code || "";
+      gstp.value    = item.gst_percent || "";
+
+      price.value   = item.purchase_price || item.landing || 0;
+      purch.value   = item.purchase_price || item.landing || 0;
+      purchG.value  = item.purchase_price_gst || ((Number(item.purchase_price || item.landing || 0) * (1 + (Number(item.gst_percent || 0)/100))).toFixed(2));
+
+      if(landing.dataset.userOverride !== "1"){
+        landing.value = item.landing || purchG.value || 0;
+      }
+
+      p1.value   = item.price1 || 0;
+      p2.value   = item.price2 || 0;
+      p3.value   = item.price3 || 0;
+
+      const baseLanding = Number(item.landing || item.purchase_price_gst || item.purchase_price || 0);
+
+if (baseLanding > 0) {
+  p1p.value = item.price1 ? (((Number(item.price1) / baseLanding) - 1) * 100).toFixed(2) : "";
+  p2p.value = item.price2 ? (((Number(item.price2) / baseLanding) - 1) * 100).toFixed(2) : "";
+  p3p.value = item.price3 ? (((Number(item.price3) / baseLanding) - 1) * 100).toFixed(2) : "";
+} else {
+  p1p.value = "";
+  p2p.value = "";
+  p3p.value = "";
+}
+
+      calculateRow(row);
+      updateStickyOldPrices(row, item);
+    }
+
+    function newItemRow(prefill={}){
+      if (duplicateInvoiceFound) return null;
+
+      rowCount++;
+      const wrap = document.createElement("div");
+      wrap.className = "grid";
+      wrap.dataset.row = rowCount;
+
+      const mk = (ph, cls="", val="")=>{
+        const i = document.createElement("input");
+        i.placeholder = ph;
+        if(cls) i.classList.add(cls);
+        if(val!==undefined && val!=="") i.value = val;
+        if (i.type === "text" || i.type === "") enforceUppercase(i);
+        return i;
+      };
+
+      const mkDept = () => {
+        const s = document.createElement("select");
+        s.classList.add("dept-inp");
+        s.innerHTML = `
+          <option value="">SELECT</option>
+          <option value="ELECTRICAL">ELECTRICAL</option>
+          <option value="PLUMBING">PLUMBING</option>
+          <option value="INTERLOCK">INTERLOCK</option>
+        `;
+        return s;
+      };
+
+      const ensureDepartmentOption = (select, value) => {
+        const departmentValue = String(value || "").trim().toUpperCase();
+        if(!departmentValue) return;
+        const exists = Array.from(select.options).some(option => option.value === departmentValue);
+        if(!exists) select.add(new Option(departmentValue, departmentValue));
+      };
+
+      const hsn = mk("HSN");
+      const code = mk("Code");
+      const barcode = mk("Barcode");
+      const name = mk("Name");
+      const department = mkDept();
+      const qty = mk("Qty");
+      const price = mk("Price");
+      const disc = mk("Disc%");
+      const total = mk("Total"); total.classList.add("readonly"); total.readOnly = true;
+      const gstp = mk("GST%");
+      const totalG = mk("Total+GST"); totalG.classList.add("readonly"); totalG.readOnly = true;
+      const purch = mk("Purchase");
+      const purchG = mk("Purchase+GST"); purchG.classList.add("readonly"); purchG.readOnly = true;
+      const landing = mk("Landing");
+      const p1p = mk("P1%");
+      const p1 = mk("P1");
+      const p1g = mk("P1+GST");
+      const p2p = mk("P2%");
+      const p2 = mk("P2");
+      const p2g = mk("P2+GST");
+      const p3p = mk("P3%");
+      const p3 = mk("P3");
+      const p3g = mk("P3+GST");
+
+      code.value = prefill.item_code ?? "";
+      barcode.value = prefill.barcode ?? "";
+      barcode.dataset.userOverride = prefill.barcode ? "1" : "0";
+      name.value = prefill.item_name ?? "";
+      hsn.value  = prefill.hsn_code ?? "";
+      ensureDepartmentOption(department, prefill.department);
+      department.value = String(prefill.department || "").trim().toUpperCase();
+      qty.value  = prefill.quantity ?? "";
+      price.value= prefill.price ?? prefill.purchase_price ?? "";
+      disc.value = prefill.discount_percent ?? "";
+      gstp.value = prefill.gst_percent ?? "";
+      purch.value= prefill.purchase_price ?? "";
+      purchG.value= prefill.purchase_price_gst ?? "";
+      landing.value= prefill.landing ?? purchG.value ?? "";
+      if(prefill.landing != null && prefill.landing !== "") landing.dataset.userOverride = "1";
+      p1p.value = prefill.price1_percent ?? "";
+      p1.value = prefill.price1 ?? "";
+      p1g.value = prefill.price1_gst ?? "";
+      p2p.value = prefill.price2_percent ?? "";
+      p2.value = prefill.price2 ?? "";
+      p2g.value = prefill.price2_gst ?? "";
+      p3p.value = prefill.price3_percent ?? "";
+      p3.value = prefill.price3 ?? "";
+      p3g.value = prefill.price3_gst ?? "";
+
+      [hsn,code,barcode,name,department,qty,price,disc,total,gstp,totalG,purch,purchG,landing,p1p,p1,p1g,p2p,p2,p2g,p3p,p3,p3g]
+        .forEach(el=>wrap.appendChild(el));
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "row-remove-btn";
+      removeBtn.tabIndex = -1;
+      removeBtn.title = "Remove row";
+      removeBtn.setAttribute("aria-label", "Remove row");
+      removeBtn.textContent = "×";
+      removeBtn.addEventListener("click", () => {
+        const rows = byId("items").querySelectorAll(".grid");
+        if(rows.length <= 1){
+          wrap.remove();
+          newItemRow({ _skipScroll: true });
+        }else{
+          wrap.remove();
+        }
+        updatePayableFromItems();
+        maybeEnableSave();
+        schedulePurchaseDraftSave();
+        updateStickyOldPrices(null);
+      });
+      wrap.appendChild(removeBtn);
+
+      byId("items").appendChild(wrap);
+      tagRowColumns(wrap);
+
+      if(!prefill._skipScroll){
+        setTimeout(() => {
+          wrap.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+        }, 60);
+      }
+
+      barcode.addEventListener("input", () => {
+        barcode.dataset.userOverride = "1";
+      });
+
+      code.addEventListener("input", (e) => {
+        const q = e.target.value.trim();
+        if(q.length < 1){
+          if(barcode.dataset.userOverride !== "1") barcode.value = "";
+          hideDropdown();
+          return;
+        }
+
+        if(barcode.dataset.userOverride !== "1") barcode.value = q.toUpperCase();
+
+        const matches = searchStock(q, "item_code", department.value);
+        if(!matches.length) return hideDropdown();
+        showDropdown(e.target, matches, (pick) => fillRowFromStock(wrap, pick));
+      });
+
+      name.addEventListener("input", (e) => {
+        const q = e.target.value.trim();
+        if(q.length < 1){ hideDropdown(); return; }
+        const matches = searchStock(q, "item_name", department.value);
+        if(!matches.length) return hideDropdown();
+        showDropdown(e.target, matches, (pick) => fillRowFromStock(wrap, pick));
+      });
+
+      let hsnLookupTimer = null;
+      hsn.addEventListener("input", () => {
+        clearTimeout(hsnLookupTimer);
+        if(findHSN(hsn.value)){
+          applyHSNGST(wrap);
+        }else{
+          hsnLookupTimer = setTimeout(() => applyHSNGST(wrap), 250);
+        }
+      });
+      hsn.addEventListener("change", () => applyHSNGST(wrap));
+      hsn.addEventListener("keydown", (event) => {
+        if(event.key === "Enter") applyHSNGST(wrap);
+      });
+
+      [qty,price,disc,gstp,landing,p1p,p1,p1g,p2p,p2,p2g,p3p,p3,p3g].forEach(el=>{
+        el.addEventListener("input", () => calculateRow(wrap));
+      });
+
+      department.addEventListener("change", () => {
+        const rawCode = normalizeSearchText(code.value);
+        if(rawCode){
+          const item = stockData.find(i => normalizeSearchText(i.item_code || "") === rawCode);
+          if(item && !department.value){
+            department.value = String(item.department || "").toUpperCase();
+          }
+        }
+      });
+
+      landing.addEventListener("input", ()=>{
+        landing.dataset.userOverride = "1";
+      });
+
+      p3g.addEventListener("keydown", (e)=>{
+        if(e.key === "Enter"){
+          const newRow = newItemRow();
+          if (!newRow) return;
+
+          setTimeout(() => {
+            newRow.scrollIntoView({
+              behavior: "smooth",
+              block: "center"
+            });
+
+            const firstInput = newRow.querySelector("input, select");
+            if(firstInput){
+              firstInput.focus();
+              if(firstInput.select) firstInput.select();
+            }
+          }, 60);
+        }
+      });
+
+      calculateRow(wrap);
+      return wrap;
+    }
+
+    function normalizeExcelHeader(value){
+      return String(value ?? "").trim().toLowerCase().replace(/[%]/g, "percent").replace(/[^a-z0-9]+/g, "");
+    }
+
+    function excelCell(row, aliases){
+      for(const alias of aliases){
+        const key = normalizeExcelHeader(alias);
+        if(Object.prototype.hasOwnProperty.call(row, key)) return row[key];
+      }
+      return "";
+    }
+
+    function mapExcelItem(sourceRow){
+      const row = {};
+      Object.entries(sourceRow || {}).forEach(([key, value]) => row[normalizeExcelHeader(key)] = value);
+
+      const value = aliases => excelCell(row, aliases);
+      const landing = value(["landing", "landing price"]);
+      const gst = value(["gst%", "gst percent", "gst"]);
+      const price1 = value(["p1", "price1", "price 1"]);
+      const price2 = value(["p2", "price2", "price 2"]);
+      const price3 = value(["p3", "price3", "price 3"]);
+      const landingNumber = num(landing);
+      const tierPercent = tier => tier !== "" && landingNumber > 0
+        ? fmt2(((num(tier) / landingNumber) - 1) * 100)
+        : "";
+
+      return {
+        hsn_code: value(["hsn code", "hsn", "hsncode"]),
+        item_code: value(["item code", "itemcode", "code"]),
+        barcode: value(["barcode", "bar code"]),
+        item_name: value(["item name", "itemname", "name"]),
+        department: value(["department", "dept"]),
+        quantity: value(["qty", "quantity"]),
+        price: value(["price", "purchase price", "rate"]),
+        discount_percent: value(["discount%", "disc%", "discount", "disc"]),
+        gst_percent: gst,
+        landing,
+        price1_percent: tierPercent(price1),
+        price1,
+        price2_percent: tierPercent(price2),
+        price2,
+        price3_percent: tierPercent(price3),
+        price3
+      };
+    }
+
+    function itemHasImportData(item){
+      return [item.hsn_code, item.item_code, item.barcode, item.item_name, item.department,
+        item.quantity, item.price, item.gst_percent, item.landing, item.price1, item.price2, item.price3]
+        .some(value => String(value ?? "").trim() !== "");
+    }
+
+    async function importPurchaseExcel(file){
+      const status = byId("importExcelStatus");
+      if(!file) return;
+      if(typeof XLSX === "undefined"){
+        status.innerHTML = `<span class="err">Excel reader could not be loaded. Check the internet connection and try again.</span>`;
+        return;
+      }
+      try{
+        status.textContent = "Reading spreadsheet...";
+        const workbook = XLSX.read(await file.arrayBuffer(), { type:"array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const records = XLSX.utils.sheet_to_json(sheet, { defval:"", raw:false });
+        const items = records.map(mapExcelItem).filter(itemHasImportData);
+        if(!items.length) throw new Error("No item rows were found in the first sheet.");
+
+        const existingRows = Array.from(document.querySelectorAll("#items .grid"));
+        existingRows.forEach(row => {
+          const fields = getRowFields(row);
+          const isBlank = ![fields.code, fields.barcode, fields.name, fields.qty, fields.price]
+            .some(field => String(field?.value || "").trim());
+          if(isBlank) row.remove();
+        });
+
+        for(const item of items){
+          const row = newItemRow(item);
+          if(!row) throw new Error("Complete valid invoice details before importing items.");
+          calculateRow(row, true);
+        }
+        updatePayableFromItems();
+        maybeEnableSave();
+        schedulePurchaseDraftSave();
+        status.innerHTML = `<span class="ok">Imported ${items.length} item${items.length === 1 ? "" : "s"}. Review or edit them, then click Save Purchase when ready.</span>`;
+      }catch(error){
+        status.innerHTML = `<span class="err">Import failed: ${error.message}</span>`;
+      }finally{
+        byId("importExcelFile").value = "";
+      }
+    }
+
+    function downloadPurchaseExcelSample(){
+      const status = byId("importExcelStatus");
+      if(typeof XLSX === "undefined"){
+        status.innerHTML = `<span class="err">Excel generator could not be loaded. Check the internet connection and try again.</span>`;
+        return;
+      }
+
+      const sampleRows = [{
+        "HSN Code":"8536",
+        "Item Code":"ITEM001",
+        "Barcode":"8901234567890",
+        "Item Name":"SAMPLE ITEM",
+        "Department":"ELECTRICAL",
+        "Qty":10,
+        "Price":100,
+        "GST%":18,
+        "Landing":118,
+        "P1":140,
+        "P2":150,
+        "P3":160
+      }];
+      const sheet = XLSX.utils.json_to_sheet(sampleRows, {
+        header:["HSN Code", "Item Code", "Barcode", "Item Name", "Department", "Qty", "Price", "GST%", "Landing", "P1", "P2", "P3"]
+      });
+      sheet["!cols"] = [
+        {wch:12}, {wch:14}, {wch:18}, {wch:28}, {wch:16}, {wch:10},
+        {wch:12}, {wch:10}, {wch:12}, {wch:12}, {wch:12}, {wch:12}
+      ];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, "Purchase Items");
+      XLSX.writeFile(workbook, "purchase_import_sample.xlsx");
+      status.innerHTML = `<span class="ok">Sample Excel sheet downloaded.</span>`;
+    }
+
+    function calculateRow(row, silent=false){
+      const { hsn, code, barcode, name, department, qty, price, disc, total, gstp, totalG, purch, purchG, landing, p1p, p1, p1g, p2p, p2, p2g, p3p, p3, p3g } = getRowFields(row);
+
+      if(!qty || !price || !disc || !total || !gstp || !totalG || !purch || !purchG || !landing || !p1p || !p1 || !p1g || !p2p || !p2 || !p2g || !p3p || !p3 || !p3g) return;
+
+      const Q = num(qty.value);
+      const P = num(price.value);
+      const Dp = num(disc.value);
+      const Gp = num(gstp.value);
+
+      const gross = Q * P;
+      const discAmt = gross * (Dp/100);
+      const tot = gross - discAmt;
+      total.value = fmt2(tot);
+
+      const gstAmt = tot * (Gp/100);
+      totalG.value = fmt2(tot + gstAmt);
+
+      const unitDisc = P * (Dp/100);
+      const purchaseUnit = P - unitDisc;
+      purch.value = fmt2(purchaseUnit);
+
+      const unitGst = purchaseUnit * (Gp/100);
+      purchG.value = fmt2(purchaseUnit + unitGst);
+
+      if(landing.dataset.userOverride !== "1"){
+        landing.value = purchG.value;
+      }
+
+      syncTier(p1p, p1, p1g, Gp, landing.value);
+      syncTier(p2p, p2, p2g, Gp, landing.value);
+      syncTier(p3p, p3, p3g, Gp, landing.value);
+
+      if(!silent){
+        maybeEnableSave();
+        updatePayableFromItems();
+      }
+    }
+
+    function syncTier(pctEl, baseEl, gstEl, gstPercent, unitBaseValue){
+      const pct = num(pctEl.value);
+      const base = num(baseEl.value);
+      const gst = num(gstEl.value);
+      const unitBase = num(unitBaseValue);
+
+      const active = document.activeElement;
+      const fromBase = active === baseEl;
+      const fromGst = active === gstEl;
+
+      if(fromBase){
+        const p = unitBase ? ((base / unitBase) - 1) * 100 : 0;
+        pctEl.value = fmt2(p);
+        gstEl.value = fmt2(base * (1 + gstPercent / 100));
+        return;
+      }
+
+      if(fromGst){
+        const b = gst / (1 + gstPercent / 100);
+        baseEl.value = fmt2(b);
+        const p = unitBase ? ((b / unitBase) - 1) * 100 : 0;
+        pctEl.value = fmt2(p);
+        return;
+      }
+
+      // Important fix:
+      // When purchase price, discount, GST, purchase+GST, or landing changes,
+      // sales prices must auto-change from saved P1% / P2% / P3%.
+      // Previous logic kept old P1/P2/P3 and changed only the percentages.
+      const b = unitBase * (1 + pct / 100);
+      baseEl.value = fmt2(b);
+      gstEl.value = fmt2(b * (1 + gstPercent / 100));
+    }
+
+    function collectInvoice(){
+      return {
+        purchase_number: byId("purchaseNumber").value.trim(),
+        bill_date: byId("billDate").value.trim(),
+        gst_number: byId("gstNumber").value.trim(),
+        supplier_name: byId("supplierName").value.trim(),
+        address: byId("supplierAddress").value.trim(),
+        invoice_number: byId("invoiceNumber").value.trim(),
+        invoice_date: byId("invoiceDate").value || todayISO(),
+        invoice_amount: num(byId("invoiceAmount").value),
+        special_discount: num(byId("specialDiscount").value),
+        round_off: num(byId("roundOff").value),
+        payable: num(byId("payable").value),
+      };
+    }
+
+    function collectItems(){
+      const rows = [...byId("items").querySelectorAll(".grid")];
+      return rows.map(r=>{
+        calculateRow(r, true);
+        const f = getRowFields(r);
+        const val = key => f[key] ? f[key].value : "";
+
+        return {
+          hsn_code: val("hsn"),
+          item_code: val("code"),
+          barcode: val("barcode"),
+          item_name: val("name"),
+          department: String(val("department") || "").toUpperCase(),
+          quantity: num(val("qty")),
+          price: num(val("price")),
+          discount_percent: num(val("disc")),
+          total: num(val("total")),
+          gst_percent: num(val("gstp")),
+          total_gst: num(val("totalG")),
+          purchase_price: num(val("purch")),
+          purchase_price_gst: num(val("purchG")),
+          landing: num(val("landing")),
+          price1_percent: num(val("p1p")),
+          price1: num(val("p1")),
+          price1_gst: num(val("p1g")),
+          price2_percent: num(val("p2p")),
+          price2: num(val("p2")),
+          price2_gst: num(val("p2g")),
+          price3_percent: num(val("p3p")),
+          price3: num(val("p3")),
+          price3_gst: num(val("p3g")),
+        };
+      }).filter(it=>it.item_code || it.item_name || it.barcode);
+    }
+
+    function updatePurchaseDraftStatus(text){
+      const status = byId("purchaseDraftStatus");
+      if(status) status.textContent = text || "Auto Backup ON";
+    }
+
+    function purchaseDraftHasData(draft){
+      if(!draft) return false;
+      const invoice = draft.invoice || {};
+      const hasHeader = [invoice.gst_number, invoice.supplier_name, invoice.address, invoice.invoice_number]
+        .some(value => String(value || "").trim());
+      const hasItems = Array.isArray(draft.items) && draft.items.some(item =>
+        [item.item_code, item.item_name, item.barcode].some(value => String(value || "").trim())
+      );
+      return hasHeader || hasItems;
+    }
+
+    function savePurchaseDraftNow(){
+      if(!purchaseDraftReady || restoringPurchaseDraft) return;
+      try{
+        const draft = {
+          saved_at: new Date().toISOString(),
+          invoice: collectInvoice(),
+          items: collectItems()
+        };
+        if(!purchaseDraftHasData(draft)){
+          localStorage.removeItem(PURCHASE_DRAFT_KEY);
+          updatePurchaseDraftStatus("Auto Backup ON");
+          return;
+        }
+        localStorage.setItem(PURCHASE_DRAFT_KEY, JSON.stringify(draft));
+        updatePurchaseDraftStatus("Backup saved");
+      }catch(error){
+        console.warn("Purchase auto backup failed:", error);
+        updatePurchaseDraftStatus("Backup unavailable");
+      }
+    }
+
+    function schedulePurchaseDraftSave(){
+      if(!purchaseDraftReady || restoringPurchaseDraft) return;
+      clearTimeout(purchaseDraftTimer);
+      purchaseDraftTimer = setTimeout(savePurchaseDraftNow, 700);
+    }
+
+    function clearPurchaseDraft(statusText = "Saved - backup cleared"){
+      clearTimeout(purchaseDraftTimer);
+      purchaseDraftTimer = null;
+      try{
+        localStorage.removeItem(PURCHASE_DRAFT_KEY);
+      }catch(error){
+        console.warn("Purchase draft clear failed:", error);
+      }
+      updatePurchaseDraftStatus(statusText);
+    }
+
+    function readPurchaseDraft(){
+      try{
+        const raw = localStorage.getItem(PURCHASE_DRAFT_KEY);
+        if(!raw) return null;
+        const draft = JSON.parse(raw);
+        const savedAt = new Date(draft?.saved_at || "").getTime();
+        if(!Number.isFinite(savedAt) || Date.now() - savedAt > PURCHASE_DRAFT_MAX_AGE_MS){
+          clearPurchaseDraft("Old backup removed");
+          return null;
+        }
+        return purchaseDraftHasData(draft) ? draft : null;
+      }catch(error){
+        console.warn("Purchase draft read failed:", error);
+        clearPurchaseDraft("Invalid backup removed");
+        return null;
+      }
+    }
+
+    async function restorePurchaseDraft(draft){
+      if(!draft) return false;
+      restoringPurchaseDraft = true;
+      try{
+        const invoice = draft.invoice || {};
+        const headerFields = {
+          gstNumber: invoice.gst_number,
+          supplierName: invoice.supplier_name,
+          supplierAddress: invoice.address,
+          invoiceNumber: invoice.invoice_number,
+          invoiceDate: invoice.invoice_date,
+          invoiceAmount: invoice.invoice_amount,
+          specialDiscount: invoice.special_discount,
+          roundOff: invoice.round_off,
+          payable: invoice.payable
+        };
+        Object.entries(headerFields).forEach(([id, value]) => {
+          if(byId(id) && value !== undefined && value !== null) byId(id).value = value;
+        });
+
+        byId("items").innerHTML = "";
+        (draft.items || []).forEach(item => newItemRow(item));
+        if(!(draft.items || []).length) newItemRow();
+        await checkDuplicateInvoice();
+        maybeEnableSave();
+        updatePurchaseDraftStatus("Draft restored");
+        return true;
+      }finally{
+        restoringPurchaseDraft = false;
+      }
+    }
+
+    async function initPurchaseAutoBackup(){
+      const draft = readPurchaseDraft();
+      let restored = false;
+      if(draft){
+        const savedTime = new Date(draft.saved_at).toLocaleString("en-IN");
+        if(confirm(`An unsaved purchase backup from ${savedTime} was found. Restore it?`)){
+          restored = await restorePurchaseDraft(draft);
+        }else if(confirm("Delete this saved purchase backup?")){
+          clearPurchaseDraft("Draft deleted");
+        }else{
+          updatePurchaseDraftStatus("Draft available");
+        }
+      }
+
+      purchaseDraftReady = true;
+      document.addEventListener("input", schedulePurchaseDraftSave);
+      document.addEventListener("change", schedulePurchaseDraftSave);
+      window.addEventListener("beforeunload", savePurchaseDraftNow);
+      if(!draft) updatePurchaseDraftStatus("Auto Backup ON");
+      return restored;
+    }
+
+    function maybeEnableSave(){
+      const inv = collectInvoice();
+      const itemGrossTotal = getItemsGrossTotal();
+      const expectedFinal = itemGrossTotal - inv.special_discount + inv.round_off;
+      const okTotals = Math.abs(inv.invoice_amount - expectedFinal) < 0.01 && Math.abs(inv.payable - inv.invoice_amount) < 0.01;
+      const hasItems = collectItems().length > 0;
+      const headerReady = inv.gst_number && inv.invoice_number && inv.invoice_date;
+      const sellingPricesValid = validateSellingPrices().valid;
+
+      byId("saveBtn").disabled = !(!duplicateInvoiceFound && headerReady && okTotals && hasItems && inv.supplier_name && sellingPricesValid);
+      syncStickySaveState();
+    }
+
+    function validateSellingPrices(options = {}){
+      const invalid = [];
+      const rows = [...byId("items").querySelectorAll(".grid")];
+
+      rows.forEach(row => {
+        const f = getRowFields(row);
+        [f.p1g, f.p2g, f.p3g].forEach(el => {
+          if(!el) return;
+          if(el.dataset.priceRuleMessage) el.title = el.placeholder || "";
+          el.classList.remove("price-rule-invalid");
+          el.removeAttribute("aria-invalid");
+          el.removeAttribute("data-price-rule-message");
+        });
+
+        const hasItem = [f.code, f.name, f.barcode].some(el => String(el?.value || "").trim());
+        if(!hasItem) return;
+
+        const landingValue = num(f.landing?.value);
+        const purchaseGstValue = num(f.purchG?.value);
+        const minimum = Math.max(Number.isFinite(landingValue) ? landingValue : 0, Number.isFinite(purchaseGstValue) ? purchaseGstValue : 0);
+        const itemLabel = String(f.code?.value || f.name?.value || "item").trim();
+        const tiers = [
+          { label:"P1+GST", el:f.p1g },
+          { label:"P2+GST", el:f.p2g },
+          { label:"P3+GST", el:f.p3g }
+        ];
+
+        tiers.forEach(tier => {
+          const value = num(tier.el?.value);
+          if(!tier.el || !Number.isFinite(value) || value <= minimum + 0.004){
+            if(tier.el){
+              const message = `${tier.label} must be above ${fmt2(minimum)}`;
+              tier.el.classList.add("price-rule-invalid");
+              tier.el.setAttribute("aria-invalid", "true");
+              tier.el.dataset.priceRuleMessage = message;
+              tier.el.title = message;
+            }
+            invalid.push({ itemLabel, tier:tier.label, minimum, el:tier.el });
+          }
+        });
+      });
+
+      const status = byId("priceValidationStatus");
+      if(invalid.length){
+        const first = invalid[0];
+        const message = document.createElement("span");
+        message.className = "err";
+        message.textContent = `Save blocked: ${first.itemLabel} ${first.tier} must be above ${fmt2(first.minimum)} (the higher of Landing and Purchase+GST).${invalid.length > 1 ? ` ${invalid.length - 1} more price(s) need correction.` : ""}`;
+        status.replaceChildren(message);
+        if(options.focusFirst && first.el) first.el.focus();
+      }else{
+        status.textContent = "";
+      }
+
+      return { valid: invalid.length === 0, invalid };
+    }
+
+    async function reconcilePurchasedItemsWithPendingPOs(items){
+      const purchasedByCode = new Map();
+      (items || []).forEach(item => {
+        const code = String(item.item_code || "").trim().toUpperCase();
+        const qty = Math.max(0, num(item.quantity));
+        if(code && qty > 0) purchasedByCode.set(code, (purchasedByCode.get(code) || 0) + qty);
+      });
+
+      const touchedOrderIds = new Set();
+      let updatedLines = 0;
+
+      for(const [code, purchasedQty] of purchasedByCode){
+        const { data: lines, error: lineError } = await sb
+          .from("purchase_order_item_details")
+          .select("*")
+          .ilike("item_code", code)
+          .order("id", { ascending:true });
+        if(lineError) throw lineError;
+
+        const orderIds = [...new Set((lines || []).map(line => line.purchase_order_id).filter(Boolean))];
+        if(!orderIds.length) continue;
+
+        const { data: orders, error: orderError } = await sb
+          .from("purchase_order_details")
+          .select("*")
+          .in("id", orderIds);
+        if(orderError) throw orderError;
+
+        const activeOrderIds = new Set((orders || [])
+          .filter(order => !order.is_cancelled && String(order.status || "").toUpperCase() !== "CANCELLED")
+          .map(order => Number(order.id)));
+
+        let available = purchasedQty;
+        for(const line of (lines || [])){
+          if(available <= 0) break;
+          if(!activeOrderIds.has(Number(line.purchase_order_id))) continue;
+          if(String(line.status || "").toUpperCase() === "CANCELLED") continue;
+
+          const ordered = Math.max(0, num(line.quantity ?? line.qty));
+          const alreadyReceived = Math.max(0, num(line.received_qty));
+          const pending = Math.max(0, ordered - alreadyReceived);
+          if(pending <= 0) continue;
+
+          const applied = Math.min(available, pending);
+          const receivedQty = alreadyReceived + applied;
+          const lineStatus = receivedQty >= ordered ? "RECEIVED" : "PARTIAL";
+          const { error: updateError } = await sb
+            .from("purchase_order_item_details")
+            .update({ received_qty:receivedQty, status:lineStatus })
+            .eq("id", line.id);
+          if(updateError) throw updateError;
+
+          available -= applied;
+          updatedLines++;
+          touchedOrderIds.add(line.purchase_order_id);
+        }
+      }
+
+      for(const orderId of touchedOrderIds){
+        const { data: orderLines, error: orderLinesError } = await sb
+          .from("purchase_order_item_details")
+          .select("*")
+          .eq("purchase_order_id", orderId);
+        if(orderLinesError) throw orderLinesError;
+
+        const activeLines = (orderLines || []).filter(line => String(line.status || "").toUpperCase() !== "CANCELLED");
+        const completed = activeLines.length > 0 && activeLines.every(line =>
+          num(line.received_qty) >= num(line.quantity ?? line.qty)
+        );
+        const anyReceived = activeLines.some(line => num(line.received_qty) > 0);
+        const orderStatus = completed ? "COMPLETED" : anyReceived ? "PARTIAL" : "PENDING";
+        const { error: closeError } = await sb
+          .from("purchase_order_details")
+          .update({ status:orderStatus })
+          .eq("id", orderId);
+        if(closeError) throw closeError;
+      }
+
+      return { updatedLines, updatedOrders:touchedOrderIds.size };
+    }
+
+    async function saveAll(){
+      const status = byId("saveStatus");
+
+      if(!validateSellingPrices({ focusFirst:true }).valid){
+        status.innerHTML = `<span class="err">Save stopped. Correct the highlighted sales prices first.</span>`;
+        maybeEnableSave();
+        return;
+      }
+
+      const isDup = await checkDuplicateInvoice();
+      if (isDup) {
+        status.innerHTML = `<span class="err">Duplicate invoice found. Save stopped.</span>`;
+        return;
+      }
+
+      status.textContent = "Saving...";
+      byId("saveBtn").disabled = true;
+      syncStickySaveState();
+
+      const inv = collectInvoice();
+      const items = collectItems();
+
+      await ensureSupplierExists();
+
+      try{
+        await saveMissingHSNCodes(items);
+      }catch(error){
+        status.innerHTML = `<span class="err">Save stopped: ${error.message}</span>`;
+        byId("saveBtn").disabled = false;
+        syncStickySaveState();
+        return;
+      }
+
+      if(isEditMode){
+        await updateExistingPurchase(inv, items, status);
+        return;
+      }
+
+      const { data: pd, error: e1 } = await sb
+        .from("purchase_details")
+        .upsert({
+          purchase_number: inv.purchase_number,
+          bill_date: inv.bill_date,
+          gst_number: inv.gst_number,
+          supplier_name: inv.supplier_name,
+          address: inv.address,
+          invoice_number: inv.invoice_number,
+          invoice_date: inv.invoice_date,
+          invoice_amount: inv.invoice_amount,
+          special_discount: inv.special_discount,
+          round_off: inv.round_off,
+          payable: inv.payable
+        }, { onConflict: "purchase_number" })
+        .select("id, purchase_number")
+        .limit(1);
+
+      if(e1){
+        status.innerHTML = `<span class="err">Failed: ${e1.message}</span>`;
+        byId("saveBtn").disabled=false;
+        syncStickySaveState();
+        return;
+      }
+
+      const purchase_id = pd?.[0]?.id;
+      let savedPurchaseNumber = pd?.[0]?.purchase_number || "";
+      if(!savedPurchaseNumber && purchase_id){
+        const { data: savedHeader } = await sb
+          .from("purchase_details")
+          .select("purchase_number")
+          .eq("id", purchase_id)
+          .maybeSingle();
+        savedPurchaseNumber = savedHeader?.purchase_number || "";
+      }
+      if(!savedPurchaseNumber) savedPurchaseNumber = inv.purchase_number;
+
+      for (const it of items) {
+        const { data: existing } = await sb
+          .from("stock_items")
+          .select("quantity")
+          .eq("item_code", it.item_code)
+          .single();
+
+        const currentQty = existing?.quantity || 0;
+        const newQty = currentQty + it.quantity;
+
+        const stockPayload = {
+          item_code: it.item_code,
+          item_name: it.item_name,
+          barcode: it.barcode,
+          hsn_code: it.hsn_code,
+          department: it.department,
+          quantity: newQty,
+          purchase_price: it.purchase_price,
+          purchase_price_gst: it.purchase_price_gst,
+          gst_percent: it.gst_percent,
+          landing: it.landing,
+          price1_percent: it.price1_percent,
+          price1: it.price1,
+          price1_gst: it.price1_gst,
+          price2_percent: it.price2_percent,
+          price2: it.price2,
+          price2_gst: it.price2_gst,
+          price3_percent: it.price3_percent,
+          price3: it.price3,
+          price3_gst: it.price3_gst,
+        };
+
+        const { error } = await sb
+          .from("stock_items")
+          .upsert(stockPayload, { onConflict: "item_code" });
+
+        if (error) {
+          console.error("Stock update error:", error);
+        }
+      }
+
+      const pidRows = items.map(it=>({
+        purchase_id,
+        hsn_code: it.hsn_code,
+        item_code: it.item_code,
+        barcode: it.barcode,
+        item_name: it.item_name,
+        department: it.department,
+        quantity: it.quantity,
+        price: it.price,
+        discount_percent: it.discount_percent,
+        gst_percent: it.gst_percent,
+        purchase_price: it.purchase_price,
+        purchase_price_gst: it.purchase_price_gst,
+        landing: it.landing,
+        price1_percent: it.price1_percent,
+        price1: it.price1,
+        price1_gst: it.price1_gst,
+        price2_percent: it.price2_percent,
+        price2: it.price2,
+        price2_gst: it.price2_gst,
+        price3_percent: it.price3_percent,
+        price3: it.price3,
+        price3_gst: it.price3_gst,
+      }));
+
+      const { error: e3 } = await sb.from("purchase_item_details").insert(pidRows);
+      if(e3){
+        status.innerHTML = `<span class="err">Item save failed: ${e3.message}</span>`;
+        byId("saveBtn").disabled=false;
+        syncStickySaveState();
+        return;
+      }
+
+      let poReconciliation = null;
+      let poReconciliationError = null;
+      try{
+        poReconciliation = await reconcilePurchasedItemsWithPendingPOs(items);
+      }catch(error){
+        poReconciliationError = error;
+        console.error("Purchase order reconciliation failed:", error);
+      }
+
+      const poMessage = poReconciliationError
+        ? ` <span class="warn">Purchase was saved, but pending PO quantities could not be updated: ${poReconciliationError.message || poReconciliationError}</span>`
+        : poReconciliation?.updatedLines
+          ? ` <span class="ok">${poReconciliation.updatedLines} pending PO item line(s) updated.</span>`
+          : "";
+      status.innerHTML = `<span class="ok">Purchase <strong>${escapeHtml(savedPurchaseNumber)}</strong> saved successfully.</span>${poMessage}`;
+      clearPurchaseDraft("Saved - backup cleared");
+      byId("purchaseNumber").value = await generatePurchaseNumber();
+      byId("invoiceNumber").value = "";
+      byId("invoiceAmount").value = "";
+      byId("specialDiscount").value = "0";
+      byId("roundOff").value = "";
+      byId("payable").value = "";
+      byId("gstNumber").value = "";
+      byId("supplierName").value = "";
+      byId("supplierAddress").value = "";
+      byId("invoiceDate").value = todayISO();
+      byId("invoiceStatus").innerHTML = `<span class="warn">Enter GST number, invoice number, and invoice date first.</span>`;
+      byId("items").innerHTML = "";
+      duplicateInvoiceFound = false;
+      clearBillScanPreview();
+      updateStickyOldPrices(null);
+      setItemsEnabled(false);
+      newItemRow();
+      maybeEnableSave();
+    }
+
+    async function reversePurchaseStock(items){
+      const quantities = {};
+      items.forEach(it => {
+        const code = String(it.item_code || "").trim();
+        if(code) quantities[code] = (quantities[code] || 0) + num(it.quantity);
+      });
+
+      for(const [code, quantity] of Object.entries(quantities)){
+        const { data, error } = await sb.from("stock_items").select("quantity").eq("item_code", code).maybeSingle();
+        if(error) throw new Error(`Unable to read stock for ${code}: ${error.message}`);
+        const { error: updateError } = await sb
+          .from("stock_items")
+          .update({ quantity: Math.max(0, num(data?.quantity) - quantity) })
+          .eq("item_code", code);
+        if(updateError) throw new Error(`Unable to reverse stock for ${code}: ${updateError.message}`);
+      }
+    }
+
+    async function applyPurchaseStock(items){
+      for(const it of items){
+        const code = String(it.item_code || "").trim();
+        if(!code) continue;
+        const { data, error } = await sb.from("stock_items").select("quantity").eq("item_code", code).maybeSingle();
+        if(error) throw new Error(`Unable to read stock for ${code}: ${error.message}`);
+        const payload = {
+          item_code: code, item_name: it.item_name, barcode: it.barcode, hsn_code: it.hsn_code,
+          department: it.department, quantity: num(data?.quantity) + num(it.quantity),
+          purchase_price: it.purchase_price, purchase_price_gst: it.purchase_price_gst,
+          gst_percent: it.gst_percent, landing: it.landing,
+          price1_percent: it.price1_percent, price1: it.price1, price1_gst: it.price1_gst,
+          price2_percent: it.price2_percent, price2: it.price2, price2_gst: it.price2_gst,
+          price3_percent: it.price3_percent, price3: it.price3, price3_gst: it.price3_gst
+        };
+        const { error: upsertError } = await sb.from("stock_items").upsert(payload, { onConflict:"item_code" });
+        if(upsertError) throw new Error(`Unable to update stock for ${code}: ${upsertError.message}`);
+      }
+    }
+
+    function purchaseItemRows(items){
+      return items.map(it => ({
+        purchase_id: loadedPurchaseId,
+        hsn_code: it.hsn_code, item_code: it.item_code, barcode: it.barcode,
+        item_name: it.item_name, department: it.department, quantity: it.quantity,
+        price: it.price, discount_percent: it.discount_percent, gst_percent: it.gst_percent,
+        purchase_price: it.purchase_price, purchase_price_gst: it.purchase_price_gst,
+        landing: it.landing, price1_percent: it.price1_percent, price1: it.price1,
+        price1_gst: it.price1_gst, price2_percent: it.price2_percent, price2: it.price2,
+        price2_gst: it.price2_gst, price3_percent: it.price3_percent, price3: it.price3,
+        price3_gst: it.price3_gst
+      }));
+    }
+
+    async function updateExistingPurchase(inv, items, status){
+      status.textContent = "Updating purchase...";
+      try{
+        const { error: headerError } = await sb.from("purchase_details").update({
+          bill_date: inv.bill_date, gst_number: inv.gst_number, supplier_name: inv.supplier_name,
+          address: inv.address, invoice_number: inv.invoice_number, invoice_date: inv.invoice_date,
+          invoice_amount: inv.invoice_amount, special_discount: inv.special_discount,
+          round_off: inv.round_off, payable: inv.payable
+        }).eq("id", loadedPurchaseId);
+        if(headerError) throw headerError;
+
+        await reversePurchaseStock(originalItemsSnapshot);
+        const { error: deleteError } = await sb.from("purchase_item_details").delete().eq("purchase_id", loadedPurchaseId);
+        if(deleteError) throw deleteError;
+
+        const rows = purchaseItemRows(items);
+        const { error: itemError } = await sb.from("purchase_item_details").insert(rows);
+        if(itemError) throw itemError;
+        await applyPurchaseStock(items);
+
+        originalItemsSnapshot = JSON.parse(JSON.stringify(rows));
+        status.innerHTML = `<span class="ok">Purchase ${inv.purchase_number} updated successfully. Stock was adjusted for the edited bill.</span>`;
+        clearPurchaseDraft("Updated - backup cleared");
+      }catch(error){
+        console.error(error);
+        status.innerHTML = `<span class="err">Update failed: ${error.message}</span>`;
+      }finally{
+        maybeEnableSave();
+      }
+    }
+
+    async function loadPurchaseForEdit(id){
+      const status = byId("saveStatus");
+      status.textContent = "Loading purchase...";
+      const { data: header, error: headerError } = await sb.from("purchase_details").select("*").eq("id", id).single();
+      if(headerError || !header) throw new Error(headerError?.message || "Purchase not found");
+      const { data: items, error: itemError } = await sb
+        .from("purchase_item_details").select("*").eq("purchase_id", id).order("id", { ascending:true });
+      if(itemError) throw itemError;
+
+      loadedPurchaseId = header.id;
+      originalItemsSnapshot = JSON.parse(JSON.stringify(items || []));
+      isEditMode = true;
+      duplicateInvoiceFound = false;
+      byId("pageTitle").textContent = "Edit Purchase";
+      byId("saveBtn").textContent = "Update Purchase";
+      byId("saveBtnSticky").textContent = "Update Purchase";
+      byId("purchaseDraftStatus").textContent = "Edit Mode";
+      byId("purchaseNumber").value = header.purchase_number || "";
+      byId("billDate").value = header.bill_date || todayISO();
+      byId("gstNumber").value = header.gst_number || "";
+      byId("supplierName").value = header.supplier_name || "";
+      byId("supplierAddress").value = header.address || "";
+      byId("invoiceNumber").value = header.invoice_number || "";
+      byId("invoiceDate").value = header.invoice_date || todayISO();
+      byId("invoiceAmount").value = fmt2(header.invoice_amount || 0);
+      byId("specialDiscount").value = fmt2(header.special_discount || 0);
+      byId("roundOff").value = fmt2(header.round_off || 0);
+      byId("payable").value = fmt2(header.payable || 0);
+      byId("items").innerHTML = "";
+      (items || []).forEach(item => newItemRow(item));
+      if(!(items || []).length) newItemRow();
+      setItemsEnabled(true);
+      await checkDuplicateInvoice();
+      status.innerHTML = `<span class="ok">Purchase loaded. Edit the details and click Update Purchase.</span>`;
+      maybeEnableSave();
+    }
+
+    document.addEventListener("keydown", function(e){
+      if(percentageCalculator) return;
+      const current = document.activeElement;
+      if(!current || !current.matches("input, select")) return;
+
+      const headerInputs = Array.from(document.querySelectorAll("#invoiceRow input")).filter(isVisibleInput);
+      const itemInputs = Array.from(document.querySelectorAll("#items input, #items select")).filter(isVisibleInput);
+      const allInputs = headerInputs.concat(itemInputs);
+      const idx = allInputs.indexOf(current);
+
+      function focusAndSelect(el){
+        if(!el) return;
+        el.focus();
+        setTimeout(() => {
+          if(el.select) el.select();
+        }, 0);
+      }
+
+      if(e.key === "Enter" && idx >= 0){
+        e.preventDefault();
+        focusAndSelect(allInputs[idx + (e.shiftKey ? -1 : 1)]);
+        return;
+      }
+
+      if(e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+
+      const row = current.closest("#items .grid");
+      if(!row) return;
+
+      e.preventDefault();
+      const col = current.dataset.col;
+      const rows = Array.from(document.querySelectorAll("#items .grid"));
+      const rowIndex = rows.indexOf(row);
+      const targetRow = e.key === "ArrowDown" ? rows[rowIndex + 1] : rows[rowIndex - 1];
+
+      if(targetRow){
+        focusAndSelect(targetRow.querySelector(`[data-col="${col}"]:not(.col-hidden)`));
+      }
+    });
+
+    function getItemsGrossTotal() {
+      const items = collectItems();
+      return items.reduce((acc, it) => acc + it.total_gst, 0);
+    }
+
+    function updatePayableFromItems() {
+      updateRoundOff();
+      updateInvoiceAmount();
+    }
+
+    function updateInvoiceAmount() {
+      const itemGrossTotal = getItemsGrossTotal();
+      const specialDiscount = parseFloat(byId("specialDiscount").value) || 0;
+      const roundOff = parseFloat(byId("roundOff").value) || 0;
+      const finalAmount = itemGrossTotal - specialDiscount + roundOff;
+
+      byId("invoiceAmount").value = fmt2(finalAmount);
+      byId("payable").value = fmt2(finalAmount);
+      validateInvoiceTotals();
+    }
+
+    function updateRoundOff() {
+      const itemGrossTotal = getItemsGrossTotal();
+      const specialDiscount = parseFloat(byId("specialDiscount").value) || 0;
+      const netBeforeRound = itemGrossTotal - specialDiscount;
+      const rounded = Math.round(netBeforeRound);
+      const roundOff = rounded - netBeforeRound;
+      byId("roundOff").value = fmt2(roundOff);
+    }
+
+    const BILL_SCAN_DEFAULTS_KEY = "vajra_purchase_bill_scan_defaults_v1";
+    let billScanAttachments = [];
+    let billScanInProgress = false;
+    let billLightboxZoom = 1;
+    let lastScannedBillTotal = null;
+
+    function escapeHtml(value){
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+    }
+
+    function getPurchaseBillScanEndpoints(){
+      const params = new URLSearchParams(window.location.search);
+      const supplied = params.get("api_origin");
+      if(supplied){
+        localStorage.setItem("vajra_api_origin", supplied.replace(/\/$/, ""));
+      }
+      const configured = supplied || window.VAJRA_API_ORIGIN || localStorage.getItem("vajra_api_origin");
+      if(configured){
+        return [`${configured.replace(/\/$/, "")}/api/purchase-bill-scan`];
+      }
+      const isLocal = ["localhost", "127.0.0.1", "::1", ""].includes(window.location.hostname);
+      if(isLocal){
+        const localOrigin = window.location.port === "3000" ? window.location.origin : "http://localhost:3000";
+        return [
+          `${localOrigin}/api/purchase-bill-scan`,
+          "https://vajra-billing.onrender.com/api/purchase-bill-scan"
+        ];
+      }
+      if(window.location.hostname.endsWith("github.io")){
+        return [
+          "https://vajra-billing.onrender.com/api/purchase-bill-scan",
+          "https://nserp-vajra-voice-api.onrender.com/api/purchase-bill-scan"
+        ];
+      }
+      return [
+        `${window.location.origin}/api/purchase-bill-scan`,
+        "https://vajra-billing.onrender.com/api/purchase-bill-scan"
+      ];
+    }
+
+    let billPdfJsPromise = null;
+    async function loadBillPdfJs(){
+      if(window.pdfjsLib) return window.pdfjsLib;
+      if(billPdfJsPromise) return billPdfJsPromise;
+      billPdfJsPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        script.onload = () => {
+          if(!window.pdfjsLib){
+            reject(new Error("PDF reader failed to initialize."));
+            return;
+          }
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          resolve(window.pdfjsLib);
+        };
+        script.onerror = () => reject(new Error("Could not load PDF reader."));
+        document.head.appendChild(script);
+      });
+      return billPdfJsPromise;
+    }
+
+    async function renderPdfFileToJpegPages(file, maxPages = 6){
+      const pdfjs = await loadBillPdfJs();
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise;
+      const total = Math.min(pdf.numPages || 0, maxPages);
+      if(!total) throw new Error(`PDF "${file.name || "bill.pdf"}" has no readable pages.`);
+      const pages = [];
+      for(let pageNum = 1; pageNum <= total; pageNum++){
+        const page = await pdf.getPage(pageNum);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const targetMax = 2100;
+        const scale = Math.max(1.5, Math.min(3.0, targetMax / Math.max(baseViewport.width || 1, baseViewport.height || 1)));
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(viewport.width));
+        canvas.height = Math.max(1, Math.round(viewport.height));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        const jpegUrl = canvas.toDataURL("image/jpeg", 0.9);
+        pages.push({
+          name: `${(file.name || "bill.pdf").replace(/\.pdf$/i, "")} (p.${pageNum})`,
+          mimeType: "image/jpeg",
+          data: jpegUrl.split(",")[1] || "",
+          previewUrl: jpegUrl,
+          isPdf: false,
+          revokeOnClear: false
+        });
+      }
+      return pages;
+    }
+
+    function readFileAsDataUrl(file){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(`Unable to read ${file.name || "file"}.`));
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function prepareBillScanFile(file){
+      const name = file.name || "bill-photo.jpg";
+      const type = String(file.type || "").toLowerCase();
+      const isPdf = type === "application/pdf" || /\.pdf$/i.test(name);
+
+      if(isPdf){
+        if(file.size > 25 * 1024 * 1024){
+          throw new Error(`PDF "${name}" is larger than 25 MB. Please compress it or upload bill photos.`);
+        }
+        // Large scanned PDFs convert cleanly into compressed page images in-browser.
+        if(file.size > 5 * 1024 * 1024){
+          try{
+            return await renderPdfFileToJpegPages(file, 6);
+          }catch(pdfErr){
+            console.warn("PDF page render failed, trying raw PDF upload:", pdfErr);
+          }
+        }
+        const dataUrl = await readFileAsDataUrl(file);
+        const base64 = dataUrl.split(",")[1] || "";
+        return [{
+          name,
+          mimeType: "application/pdf",
+          data: base64,
+          previewUrl: URL.createObjectURL(file),
+          isPdf: true,
+          revokeOnClear: true,
+          sourceFile: file
+        }];
+      }
+
+      if(!type.startsWith("image/") && !/\.(jpe?g|png|webp|heic|heif)$/i.test(name)){
+        throw new Error(`Unsupported file "${name}". Upload a bill photo (JPG, PNG, WebP) or PDF.`);
+      }
+
+      const rawDataUrl = await readFileAsDataUrl(file);
+      const imgPrepared = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onerror = () => {
+          const fallbackBase64 = rawDataUrl.split(",")[1] || "";
+          if(fallbackBase64){
+            resolve({
+              name,
+              mimeType: type || "image/jpeg",
+              data: fallbackBase64,
+              previewUrl: rawDataUrl,
+              isPdf: false,
+              revokeOnClear: false
+            });
+            return;
+          }
+          reject(new Error(`Could not decode image "${name}".`));
+        };
+        img.onload = () => {
+          const maxDim = 2200;
+          const ratio = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round((img.width || 1) * ratio));
+          canvas.height = Math.max(1, Math.round((img.height || 1) * ratio));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedUrl = canvas.toDataURL("image/jpeg", 0.9);
+          resolve({
+            name,
+            mimeType: "image/jpeg",
+            data: compressedUrl.split(",")[1] || "",
+            previewUrl: compressedUrl,
+            isPdf: false,
+            revokeOnClear: false
+          });
+        };
+        img.src = rawDataUrl;
+      });
+      return [imgPrepared];
+    }
+
+    function openBillLightbox(index){
+      const item = billScanAttachments[index];
+      if(!item) return;
+      const modal = byId("billLightbox");
+      const body = byId("billLightboxBody");
+      const title = byId("billLightboxTitle");
+      billLightboxZoom = 1;
+      title.textContent = `Bill Preview — ${item.name || `Page ${index + 1}`}`;
+      if(item.isPdf){
+        body.innerHTML = `<iframe src="${item.previewUrl}" title="${escapeHtml(item.name || "Bill PDF")}"></iframe>`;
+      }else{
+        body.innerHTML = `<img id="billLightboxImg" src="${item.previewUrl}" alt="${escapeHtml(item.name || "Scanned bill")}" />`;
+      }
+      modal.classList.add("open");
+    }
+
+    function updateBillLightboxZoom(delta, reset = false){
+      const img = byId("billLightboxImg");
+      if(!img) return;
+      billLightboxZoom = reset ? 1 : Math.max(0.5, Math.min(3.5, billLightboxZoom + delta));
+      img.style.transform = `scale(${billLightboxZoom})`;
+    }
+
+    function closeBillLightbox(){
+      const modal = byId("billLightbox");
+      if(modal) modal.classList.remove("open");
+    }
+
+    function clearBillScanPreview(){
+      billScanAttachments.forEach(item => {
+        if(item.revokeOnClear && item.previewUrl){
+          try{ URL.revokeObjectURL(item.previewUrl); }catch(_){}
+        }
+      });
+      billScanAttachments = [];
+      lastScannedBillTotal = null;
+      const thumbs = byId("billThumbs");
+      const pills = byId("billScanPills");
+      const meta = byId("billScanMeta");
+      const status = byId("billScanStatus");
+      if(thumbs) thumbs.innerHTML = "";
+      if(pills) pills.innerHTML = "";
+      if(meta) meta.classList.remove("visible");
+      if(status){
+        status.textContent = "Ready: upload or take a photo of a supplier bill to auto-fill this purchase.";
+      }
+    }
+
+    function renderBillThumbnails(){
+      const thumbs = byId("billThumbs");
+      const meta = byId("billScanMeta");
+      if(!thumbs || !meta) return;
+      thumbs.innerHTML = "";
+      billScanAttachments.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bill-thumb";
+        btn.title = "Click to view full-size bill";
+        btn.innerHTML = item.isPdf
+          ? `<div class="bill-thumb-pdf">PDF</div><span>${escapeHtml(item.name.slice(0, 22))}</span>`
+          : `<img src="${item.previewUrl}" alt="Bill page ${index + 1}" /><span>Page ${index + 1}</span>`;
+        btn.addEventListener("click", () => openBillLightbox(index));
+        thumbs.appendChild(btn);
+      });
+      meta.classList.toggle("visible", billScanAttachments.length > 0);
+    }
+
+    function extractSpecTokens(text){
+      const specs = new Map();
+      const pattern = /(\d+(?:\.\d+)?)\s*(w|watt|watts|a|amp|amps|m|mod|module|modules|mm|sqmm|v|volt|volts|kv|kva|hp|ft|inch)\b/gi;
+      const unitMap = {
+        w:"w", watt:"w", watts:"w",
+        a:"a", amp:"a", amps:"a",
+        m:"m", mod:"m", module:"m", modules:"m",
+        mm:"mm", sqmm:"mm",
+        v:"v", volt:"v", volts:"v",
+        kv:"kv", kva:"kva", hp:"hp", ft:"ft", inch:"inch"
+      };
+      let m;
+      while((m = pattern.exec(String(text || ""))) !== null){
+        const unit = unitMap[m[2].toLowerCase()] || m[2].toLowerCase();
+        const val = Number(m[1]);
+        if(!specs.has(unit)) specs.set(unit, new Set());
+        specs.get(unit).add(val);
+      }
+      return specs;
+    }
+
+    function hasSpecConflict(specsA, specsB){
+      for(const [unit, valsA] of specsA.entries()){
+        if(!specsB.has(unit)) continue;
+        const valsB = specsB.get(unit);
+        const anyCommon = [...valsA].some(v => valsB.has(v));
+        if(!anyCommon) return true;
+      }
+      return false;
+    }
+
+    function findBestStockMatch(scanned){
+      if(!stockData.length) return { item: null, score: 0, matchedBy: "" };
+
+      const qBarcode = normalizeSearchText(scanned.barcode);
+      const qCode = normalizeSearchText(scanned.item_code);
+      const qName = normalizeSearchText(scanned.item_name);
+      const qHsn = String(scanned.hsn_code || "").replace(/\D/g, "");
+      const qSpecs = extractSpecTokens(`${scanned.item_code || ""} ${scanned.item_name || ""}`);
+
+      if(qBarcode){
+        const exactBc = stockData.find(it => normalizeSearchText(it.barcode) === qBarcode);
+        if(exactBc) return { item: exactBc, score: 100, matchedBy: "barcode" };
+      }
+      if(qCode){
+        const exactCode = stockData.find(it => normalizeSearchText(it.item_code) === qCode);
+        if(exactCode) return { item: exactCode, score: 98, matchedBy: "item_code" };
+      }
+      if(qName){
+        const exactName = stockData.find(it => normalizeSearchText(it.item_name) === qName);
+        if(exactName) return { item: exactName, score: 96, matchedBy: "item_name" };
+      }
+
+      const stopWords = new Set(["nos", "pcs", "pc", "box", "set", "mtr", "meter", "kg", "pkt", "pack", "the", "and", "with", "for", "of"]);
+      const qTokens = [...new Set(`${qCode} ${qName}`.split(" ").filter(t => t.length >= 2 && !stopWords.has(t)))];
+      if(!qTokens.length) return { item: null, score: 0, matchedBy: "" };
+
+      let best = null;
+      let bestScore = 0;
+
+      for(const item of stockData){
+        const sCode = normalizeSearchText(item.item_code);
+        const sName = normalizeSearchText(item.item_name);
+        const sBarcode = normalizeSearchText(item.barcode);
+        const hay = `${sCode} ${sName} ${sBarcode}`;
+        const sTokens = new Set(hay.split(" ").filter(t => t.length >= 2 && !stopWords.has(t)));
+        if(!sTokens.size) continue;
+
+        let score = 0;
+        if(qCode && sCode && (sCode === qCode || sCode.includes(qCode) || qCode.includes(sCode))){
+          score = Math.max(score, 84);
+        }
+        if(qName && sName && (sName.includes(qName) || qName.includes(sName))){
+          const lenRatio = Math.min(qName.length, sName.length) / Math.max(qName.length, sName.length, 1);
+          score = Math.max(score, 70 + lenRatio * 20);
+        }
+
+        let weightedHits = 0;
+        let totalWeight = 0;
+        for(const tok of qTokens){
+          const isModelOrNum = /\d/.test(tok);
+          const weight = isModelOrNum ? 2 : 1;
+          totalWeight += weight;
+          if(sTokens.has(tok)){
+            weightedHits += weight;
+          }else if(tok.length >= 4 && hay.includes(tok)){
+            weightedHits += weight * 0.65;
+          }
+        }
+
+        const recall = totalWeight > 0 ? weightedHits / totalWeight : 0;
+        let reverseHits = 0;
+        for(const tok of sTokens){
+          if(qTokens.includes(tok)) reverseHits++;
+        }
+        const precision = sTokens.size > 0 ? reverseHits / sTokens.size : 0;
+        const tokenScore = (recall * 0.65 + precision * 0.35) * 92;
+        score = Math.max(score, tokenScore);
+
+        if(qHsn && String(item.hsn_code || "").replace(/\D/g, "") === qHsn){
+          score += 6;
+        }
+
+        if(score >= 45 && qSpecs.size > 0){
+          const sSpecs = extractSpecTokens(`${item.item_code || ""} ${item.item_name || ""}`);
+          if(hasSpecConflict(qSpecs, sSpecs)){
+            score -= 48;
+          }
+        }
+
+        if(score > bestScore){
+          bestScore = score;
+          best = item;
+        }
+      }
+
+      if(best && bestScore >= 62){
+        return { item: best, score: Math.min(99, Math.round(bestScore)), matchedBy: "fuzzy" };
+      }
+      return { item: null, score: Math.round(bestScore), matchedBy: "" };
+    }
+
+    function extractStockTierPercents(stockItem){
+      if(!stockItem) return { p1p:"", p2p:"", p3p:"" };
+      const baseLanding = Number(stockItem.landing || stockItem.purchase_price_gst || stockItem.purchase_price || 0);
+      const calcPct = (savedPct, savedPrice) => {
+        const pctNum = Number(savedPct);
+        if(Number.isFinite(pctNum) && pctNum > 0) return fmt2(pctNum);
+        const priceNum = Number(savedPrice);
+        if(baseLanding > 0 && Number.isFinite(priceNum) && priceNum > 0){
+          return fmt2(((priceNum / baseLanding) - 1) * 100);
+        }
+        return "";
+      };
+      return {
+        p1p: calcPct(stockItem.price1_percent, stockItem.price1),
+        p2p: calcPct(stockItem.price2_percent, stockItem.price2),
+        p3p: calcPct(stockItem.price3_percent, stockItem.price3)
+      };
+    }
+
+    async function matchSupplierFromBill(invoice){
+      const rawGst = String(invoice.gst_number || "").trim().toUpperCase();
+      const rawName = String(invoice.supplier_name || "").trim().toUpperCase();
+      const rawAddress = String(invoice.supplier_address || "").trim().toUpperCase();
+
+      if(rawGst){
+        const { data } = await sb
+          .from("suppliers")
+          .select("supplier_id,name,gst_number,address")
+          .ilike("gst_number", rawGst)
+          .limit(1);
+        if(data && data.length){
+          const match = data[0];
+          return {
+            gst_number: (match.gst_number || rawGst).toUpperCase(),
+            supplier_name: (match.name || rawName).toUpperCase(),
+            supplier_address: (match.address || rawAddress).toUpperCase(),
+            matchedExisting: true
+          };
+        }
+      }
+
+      if(rawName && rawName.length >= 3){
+        const searchFragment = rawName.split(/\s+/).slice(0, 3).join(" ");
+        const { data } = await sb
+          .from("suppliers")
+          .select("supplier_id,name,gst_number,address")
+          .ilike("name", `%${searchFragment}%`)
+          .limit(5);
+        if(data && data.length){
+          const normRaw = normalizeSearchText(rawName);
+          const exact = data.find(s => normalizeSearchText(s.name) === normRaw)
+            || (data.length === 1 && !rawGst ? data[0] : null);
+          if(exact){
+            return {
+              gst_number: (rawGst || exact.gst_number || "").toUpperCase(),
+              supplier_name: (exact.name || rawName).toUpperCase(),
+              supplier_address: (exact.address || rawAddress).toUpperCase(),
+              matchedExisting: true
+            };
+          }
+        }
+      }
+
+      return {
+        gst_number: rawGst,
+        supplier_name: rawName,
+        supplier_address: rawAddress,
+        matchedExisting: false
+      };
+    }
+
+    function updateBillScanSummaryPills({ matchedCount, reviewCount, printedTotal, warnings, isDuplicate, supplierMatched }){
+      const pillsEl = byId("billScanPills");
+      if(!pillsEl) return;
+      const pills = [];
+
+      if(isDuplicate){
+        pills.push(`<span class="bill-pill err">Duplicate Invoice Blocked</span>`);
+      }else{
+        pills.push(`<span class="bill-pill ok">✓ ${matchedCount} Stock Matched</span>`);
+        if(reviewCount > 0){
+          pills.push(`<span class="bill-pill warn">⚠ ${reviewCount} New / Check</span>`);
+        }
+        pills.push(`<span class="bill-pill ${supplierMatched ? "ok" : "warn"}">${supplierMatched ? "✓ Known Supplier" : "New Supplier"}</span>`);
+
+        if(Number.isFinite(printedTotal) && printedTotal > 0){
+          const calcTotal = num(byId("invoiceAmount").value);
+          const diff = calcTotal - printedTotal;
+          if(Math.abs(diff) <= 1.0){
+            pills.push(`<span class="bill-pill ok">✓ Bill Total Matches (₹${fmt2(printedTotal)})</span>`);
+          }else{
+            const sign = diff > 0 ? "+" : "";
+            pills.push(`<span class="bill-pill warn">⚠ Bill ₹${fmt2(printedTotal)} vs Calc ₹${fmt2(calcTotal)} (${sign}₹${fmt2(diff)})</span>`);
+          }
+        }
+      }
+
+      if(warnings && warnings.length){
+        pills.push(`<span class="bill-pill warn" title="${escapeHtml(warnings.join(" | "))}">⚠ ${warnings.length} Note${warnings.length > 1 ? "s" : ""}</span>`);
+      }
+
+      pillsEl.innerHTML = pills.join("");
+    }
+
+    function loadBillScanDefaults(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(BILL_SCAN_DEFAULTS_KEY) || "{}");
+        if(saved.dept && byId("scanDefaultDept")) byId("scanDefaultDept").value = saved.dept;
+        if(saved.p1 !== undefined && byId("scanDefaultP1")) byId("scanDefaultP1").value = saved.p1;
+        if(saved.p2 !== undefined && byId("scanDefaultP2")) byId("scanDefaultP2").value = saved.p2;
+        if(saved.p3 !== undefined && byId("scanDefaultP3")) byId("scanDefaultP3").value = saved.p3;
+      }catch(_){}
+    }
+
+    function applyScanDefaultsToMissingRows(){
+      const dept = byId("scanDefaultDept")?.value || "";
+      const p1 = byId("scanDefaultP1")?.value.trim() || "";
+      const p2 = byId("scanDefaultP2")?.value.trim() || "";
+      const p3 = byId("scanDefaultP3")?.value.trim() || "";
+
+      try{
+        localStorage.setItem(BILL_SCAN_DEFAULTS_KEY, JSON.stringify({ dept, p1, p2, p3 }));
+      }catch(_){}
+
+      if(!dept && !p1 && !p2 && !p3){
+        byId("billScanStatus").innerHTML = `<span class="warn">Enter at least a Department or P1% / P2% / P3% first, then click Apply.</span>`;
+        return;
+      }
+
+      let updatedRows = 0;
+      const rows = Array.from(document.querySelectorAll("#items .grid"));
+      rows.forEach(row => {
+        const f = getRowFields(row);
+        const hasItem = [f.code, f.name, f.barcode].some(el => String(el?.value || "").trim());
+        if(!hasItem) return;
+
+        let touched = false;
+        if(dept && !f.department.value){
+          f.department.value = dept;
+          touched = true;
+        }
+        const landingVal = num(f.landing?.value);
+        const purchGVal = num(f.purchG?.value);
+        const minSell = Math.max(landingVal, purchGVal);
+
+        if(p1 && (!f.p1p.value || num(f.p1g.value) <= minSell + 0.004)){
+          f.p1p.value = p1;
+          touched = true;
+        }
+        if(p2 && (!f.p2p.value || num(f.p2g.value) <= minSell + 0.004)){
+          f.p2p.value = p2;
+          touched = true;
+        }
+        if(p3 && (!f.p3p.value || num(f.p3g.value) <= minSell + 0.004)){
+          f.p3p.value = p3;
+          touched = true;
+        }
+
+        if(touched){
+          calculateRow(row, true);
+          updatedRows++;
+        }
+      });
+
+      updatePayableFromItems();
+      validateSellingPrices();
+      maybeEnableSave();
+      schedulePurchaseDraftSave();
+      byId("billScanStatus").innerHTML = updatedRows
+        ? `<span class="ok">Applied defaults to ${updatedRows} row${updatedRows === 1 ? "" : "s"}. Review and click Save Purchase when ready.</span>`
+        : `<span class="ok">All rows already have Department and valid selling prices filled.</span>`;
+    }
+
+    function convertScannedPricesToPreGst(){
+      const rows = Array.from(document.querySelectorAll("#items .grid"));
+      let converted = 0;
+      rows.forEach(row => {
+        const f = getRowFields(row);
+        const gst = num(f.gstp?.value);
+        const price = num(f.price?.value);
+        if(gst > 0 && price > 0){
+          f.price.value = (price / (1 + gst / 100)).toFixed(4);
+          calculateRow(row, true);
+          converted++;
+        }
+      });
+      if(!converted){
+        byId("billScanStatus").innerHTML = `<span class="warn">No rows with both Price and GST% were found to convert.</span>`;
+        return;
+      }
+      updatePayableFromItems();
+      validateSellingPrices();
+      maybeEnableSave();
+      schedulePurchaseDraftSave();
+      byId("billScanStatus").innerHTML = `<span class="ok">✓ Converted ${converted} row${converted === 1 ? "" : "s"} from GST-inclusive rate to pre-GST unit rate (Price ÷ (1 + GST%)).</span>`;
+    }
+
+    function reconcileScannedRowsClientSide(extractedInvoice, preparedRows, warnings){
+      if(!preparedRows.length) return;
+      const isNearVal = (a, b, rel = 0.025, abs = 0.1) => {
+        const diff = Math.abs(a - b);
+        return diff <= abs || diff / Math.max(Math.abs(a), Math.abs(b), 1) <= rel;
+      };
+
+      const printedTotal = num(extractedInvoice.invoice_amount);
+      const specialDisc = num(extractedInvoice.special_discount);
+      const roundOff = num(extractedInvoice.round_off);
+      const otherCharges = num(extractedInvoice.other_charges);
+      const expectedGrand = printedTotal > 0
+        ? Math.max(0, printedTotal + specialDisc - roundOff - otherCharges)
+        : 0;
+
+      // Per-row check: catch if unit price still accidentally holds a multi-qty line total or GST-inclusive total.
+      let clientFixedRows = 0;
+      preparedRows.forEach(entry => {
+        const qty = num(entry.quantity) || 1;
+        let price = num(entry.price);
+        const disc = num(entry.discount_percent);
+        const discFactor = (disc > 0 && disc < 100) ? (1 - disc / 100) : 1;
+        const gst = num(entry.gst_percent);
+        const gstFactor = gst > 0 ? (1 + gst / 100) : 1;
+        const lineTotal = num(entry.rawLineTotal);
+        const taxable = num(entry.rawTaxable);
+
+        if(qty > 1 && price > 0){
+          if(taxable > 0 && isNearVal(price, taxable, 0.025, 0.1)){
+            price = (taxable / qty) / discFactor;
+            entry.price = Number(price.toFixed(4));
+            clientFixedRows++;
+          }else if(lineTotal > 0 && isNearVal(price, lineTotal, 0.025, 0.1)){
+            const baseTotal = gst > 0 && (taxable <= 0 || !isNearVal(lineTotal, taxable, 0.015, 0.1))
+              ? (lineTotal / gstFactor)
+              : lineTotal;
+            price = (baseTotal / qty) / discFactor;
+            entry.price = Number(price.toFixed(4));
+            clientFixedRows++;
+          }
+        }else if(qty === 1 && gst > 0 && price > 0 && lineTotal > 0){
+          // Single-qty row where price equals the GST-inclusive line total
+          const asPreGstGrand = price * discFactor * gstFactor;
+          const asInclGrand = price * discFactor;
+          if(isNearVal(asInclGrand, lineTotal, 0.02, 0.1) && !isNearVal(asPreGstGrand, lineTotal, 0.04, 0.1)){
+            if(taxable <= 0 || isNearVal(taxable, lineTotal / gstFactor, 0.025, 0.1)){
+              entry.price = Number((price / gstFactor).toFixed(4));
+              clientFixedRows++;
+            }
+          }
+        }
+      });
+
+      // Invoice-level anti-double-tax check (runs AFTER stock/HSN GST% lookup too!).
+      if(expectedGrand > 0){
+        const sumPreGst = preparedRows.reduce((s, r) => s + (num(r.quantity) || 1) * num(r.price) * (1 - num(r.discount_percent) / 100), 0);
+        const sumWithGst = preparedRows.reduce((s, r) => s + (num(r.quantity) || 1) * num(r.price) * (1 - num(r.discount_percent) / 100) * (1 + num(r.gst_percent) / 100), 0);
+
+        if(sumWithGst > sumPreGst * 1.01){
+          const errWithGst = Math.abs(sumWithGst - expectedGrand) / expectedGrand;
+          const errPreGstMatchesGrand = Math.abs(sumPreGst - expectedGrand) / expectedGrand;
+          const invTaxable = num(extractedInvoice.taxable_total);
+          const matchesGrandNotTaxable = invTaxable > 0
+            && isNearVal(sumPreGst, expectedGrand, 0.025, 1)
+            && !isNearVal(sumPreGst, invTaxable, 0.04, 1);
+
+          if((errPreGstMatchesGrand < 0.025 && errWithGst > 0.04) || matchesGrandNotTaxable){
+            preparedRows.forEach(entry => {
+              const gst = num(entry.gst_percent);
+              if(gst > 0 && num(entry.price) > 0){
+                entry.price = Number((num(entry.price) / (1 + gst / 100)).toFixed(4));
+                clientFixedRows++;
+              }
+            });
+          }
+        }
+      }
+
+      if(clientFixedRows > 0 && !warnings.some(w => /double GST|pre-GST/i.test(w))){
+        warnings.push("Auto-adjusted GST-inclusive bill amounts to pre-GST unit rates so GST is not applied twice.");
+      }
+    }
+
+    async function callPurchaseBillScanApi(preparedFiles, signal){
+      const endpoints = getPurchaseBillScanEndpoints();
+      let lastError = null;
+      const payload = JSON.stringify({
+        files: preparedFiles.map(file => ({
+          data: file.data,
+          mimeType: file.mimeType,
+          name: file.name
+        }))
+      });
+
+      for(let i = 0; i < endpoints.length; i++){
+        const endpoint = endpoints[i];
+        const hasFallback = i < endpoints.length - 1;
+        try{
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            signal
+          });
+          const rawText = await response.text();
+          let data;
+          const retryableStatus = [404, 500, 502, 503, 504].includes(response.status);
+          try{
+            data = JSON.parse(rawText);
+          }catch(_){
+            if(retryableStatus && hasFallback){
+              lastError = new Error(`Scanner server returned HTTP ${response.status}; trying fallback server.`);
+              continue;
+            }
+            throw new Error(
+              response.status === 404
+                ? "Bill Scanner API (/api/purchase-bill-scan) is not running on the backend yet. Start or deploy the updated server.js."
+                : `Bill Scanner server returned an invalid response (${response.status}).`
+            );
+          }
+          if(!response.ok){
+            if(retryableStatus && hasFallback){
+              lastError = new Error(data.error || `Server error (${response.status})`);
+              continue;
+            }
+            throw new Error(data.error || `Bill scan failed (${response.status})`);
+          }
+          return data;
+        }catch(err){
+          if(err.name === "AbortError") throw err;
+          lastError = err;
+          if(hasFallback) continue;
+          if(err instanceof TypeError){
+            throw new Error(`Cannot reach the Bill Scanner server (${new URL(endpoint).origin}). Start server.js locally or deploy it.`);
+          }
+          throw err;
+        }
+      }
+      throw lastError || new Error("Bill scan failed.");
+    }
+
+    async function handleBillScanFiles(fileList){
+      const files = Array.from(fileList || []).filter(Boolean).slice(0, 6);
+      if(!files.length || billScanInProgress) return;
+
+      const statusEl = byId("billScanStatus");
+      const takeBtn = byId("takeBillPhotoBtn");
+      const uploadBtn = byId("uploadBillPhotoBtn");
+
+      const existingNonEmptyItems = collectItems();
+      const hasExistingFormData = existingNonEmptyItems.length > 0 || Boolean(byId("invoiceNumber").value.trim());
+      if(hasExistingFormData && !confirm("Replace the current invoice & items on this page with the scanned bill?")){
+        byId("billCameraInput").value = "";
+        byId("billUploadInput").value = "";
+        return;
+      }
+
+      billScanInProgress = true;
+      if(takeBtn) takeBtn.disabled = true;
+      if(uploadBtn) uploadBtn.disabled = true;
+
+      let secondsLeft = 120;
+      const updateTimerText = (prefix) => {
+        statusEl.innerHTML = `<span class="warn">${escapeHtml(prefix)} (${secondsLeft}s remaining — please keep this tab open)</span>`;
+      };
+      updateTimerText(`Preparing ${files.length} bill file${files.length > 1 ? "s" : ""}...`);
+
+      const timerId = setInterval(() => {
+        secondsLeft = Math.max(0, secondsLeft - 1);
+        updateTimerText(`Scanning ${files.length} bill page${files.length > 1 ? "s" : ""} with AI & extracting items...`);
+      }, 1000);
+
+      const controller = new AbortController();
+      const abortTimer = setTimeout(() => controller.abort(), 120000);
+
+      try{
+        let prepared = [];
+        for(const file of files){
+          const items = await prepareBillScanFile(file);
+          prepared.push(...items);
+        }
+        prepared = prepared.slice(0, 6);
+
+        clearBillScanPreview();
+        billScanAttachments = prepared;
+        renderBillThumbnails();
+        updateTimerText(`Scanning ${prepared.length} bill page${prepared.length > 1 ? "s" : ""} with AI & extracting items...`);
+
+        let result;
+        try{
+          result = await callPurchaseBillScanApi(prepared, controller.signal);
+        }catch(scanErr){
+          const hasRawPdf = prepared.some(item => item.isPdf && item.sourceFile);
+          if(hasRawPdf && scanErr?.name !== "AbortError"){
+            updateTimerText("Converting PDF pages to high-res images and retrying...");
+            const converted = [];
+            for(const item of prepared){
+              if(item.isPdf && item.sourceFile){
+                converted.push(...await renderPdfFileToJpegPages(item.sourceFile, Math.max(1, 6 - converted.length)));
+              }else{
+                converted.push(item);
+              }
+            }
+            if(converted.length){
+              prepared = converted.slice(0, 6);
+              clearBillScanPreview();
+              billScanAttachments = prepared;
+              renderBillThumbnails();
+              result = await callPurchaseBillScanApi(prepared, controller.signal);
+            }else{
+              throw scanErr;
+            }
+          }else{
+            throw scanErr;
+          }
+        }
+
+        let extractedInvoice = result.invoice || {};
+        let extractedItems = Array.isArray(result.items) ? result.items : [];
+        let warnings = Array.isArray(result.warnings) ? [...result.warnings] : [];
+
+        if(!extractedItems.length && prepared.some(item => item.isPdf && item.sourceFile)){
+          try{
+            updateTimerText("PDF had no directly readable text; rendering pages as images and retrying...");
+            const converted = [];
+            for(const item of prepared){
+              if(item.isPdf && item.sourceFile){
+                converted.push(...await renderPdfFileToJpegPages(item.sourceFile, Math.max(1, 6 - converted.length)));
+              }else{
+                converted.push(item);
+              }
+            }
+            if(converted.length){
+              prepared = converted.slice(0, 6);
+              clearBillScanPreview();
+              billScanAttachments = prepared;
+              renderBillThumbnails();
+              const retryResult = await callPurchaseBillScanApi(prepared, controller.signal);
+              if((retryResult.items || []).length || retryResult.invoice?.invoice_number || retryResult.invoice?.gst_number){
+                result = retryResult;
+                extractedInvoice = result.invoice || {};
+                extractedItems = Array.isArray(result.items) ? result.items : [];
+                warnings = Array.isArray(result.warnings) ? [...result.warnings] : [];
+              }
+            }
+          }catch(pdfFallbackErr){
+            console.warn("PDF image fallback failed:", pdfFallbackErr);
+          }
+        }
+
+        if(!extractedItems.length && !extractedInvoice.invoice_number && !extractedInvoice.gst_number){
+          throw new Error("Could not read invoice details or items from this bill. Try a clearer photo or unencrypted PDF.");
+        }
+
+        const matchedSupplier = await matchSupplierFromBill(extractedInvoice);
+        byId("gstNumber").value = matchedSupplier.gst_number || "";
+        byId("supplierName").value = matchedSupplier.supplier_name || "";
+        byId("supplierAddress").value = matchedSupplier.supplier_address || "";
+        byId("invoiceNumber").value = extractedInvoice.invoice_number || "";
+        if(extractedInvoice.invoice_date){
+          byId("invoiceDate").value = extractedInvoice.invoice_date;
+        }else{
+          warnings.push("Invoice date was not clearly readable; please verify the date.");
+        }
+        byId("specialDiscount").value = fmt2(num(extractedInvoice.special_discount || 0));
+
+        const isDup = await checkDuplicateInvoice();
+        if(isDup){
+          updateBillScanSummaryPills({
+            matchedCount: 0,
+            reviewCount: extractedItems.length,
+            printedTotal: extractedInvoice.invoice_amount,
+            warnings,
+            isDuplicate: true,
+            supplierMatched: matchedSupplier.matchedExisting
+          });
+          statusEl.innerHTML = `<span class="err">Duplicate invoice detected (${escapeHtml(extractedInvoice.invoice_number || "same bill")}). Items were not added so you don't enter this bill twice.</span>`;
+          return;
+        }
+
+        byId("items").innerHTML = "";
+        let matchedCount = 0;
+        let reviewCount = 0;
+
+        const preparedRows = extractedItems.map(scanned => {
+          const match = findBestStockMatch(scanned);
+          const stockItem = match.item;
+          const hsnCode = scanned.hsn_code || stockItem?.hsn_code || "";
+          let gstPercent = num(scanned.gst_percent);
+          if(!gstPercent && stockItem?.gst_percent){
+            gstPercent = num(stockItem.gst_percent);
+          }
+          if(!gstPercent && hsnCode){
+            const hsnRecord = findHSN(hsnCode);
+            if(hsnRecord) gstPercent = num(hsnRecord.gst_percent);
+          }
+
+          const tiers = extractStockTierPercents(stockItem);
+          const itemCode = stockItem?.item_code || scanned.item_code || "";
+          const barcode = stockItem?.barcode || scanned.barcode || itemCode || "";
+          const itemName = stockItem?.item_name || scanned.item_name || "";
+          const department = stockItem?.department || "";
+
+          return {
+            scanned,
+            match,
+            stockItem,
+            hsn_code: hsnCode,
+            item_code: itemCode,
+            barcode,
+            item_name: itemName,
+            department,
+            quantity: scanned.quantity || 1,
+            price: scanned.price || 0,
+            discount_percent: scanned.discount_percent || 0,
+            gst_percent: gstPercent,
+            price1_percent: tiers.p1p,
+            price2_percent: tiers.p2p,
+            price3_percent: tiers.p3p,
+            rawTaxable: scanned.taxable_amount || 0,
+            rawLineTotal: scanned.line_total || 0
+          };
+        });
+
+        reconcileScannedRowsClientSide(extractedInvoice, preparedRows, warnings);
+
+        for(const entry of preparedRows){
+          const { scanned, match, stockItem, item_code: itemCode } = entry;
+          const row = newItemRow({
+            _skipScroll: true,
+            hsn_code: entry.hsn_code,
+            item_code: entry.item_code,
+            barcode: entry.barcode,
+            item_name: entry.item_name,
+            department: entry.department,
+            quantity: entry.quantity,
+            price: entry.price,
+            discount_percent: entry.discount_percent,
+            gst_percent: entry.gst_percent,
+            price1_percent: entry.price1_percent,
+            price2_percent: entry.price2_percent,
+            price3_percent: entry.price3_percent
+          });
+
+          if(row){
+            row.dataset.fromBillScan = "1";
+            calculateRow(row, true);
+            const needsCheck = !stockItem || Number(scanned.confidence || 0) < 0.65 || !itemCode || Boolean(scanned.note);
+            row.classList.add(needsCheck ? "scan-row-review" : "scan-row-matched");
+            const reasons = [];
+            if(stockItem){
+              reasons.push(`Matched stock: ${stockItem.item_code} (${match.score}%)`);
+            }else{
+              reasons.push("New item (not matched in stock) — check Item Code, Dept & P1/P2/P3");
+            }
+            if(scanned.item_name && stockItem && normalizeSearchText(scanned.item_name) !== normalizeSearchText(stockItem.item_name)){
+              reasons.push(`Bill text: ${scanned.item_name}`);
+            }
+            if(scanned.note) reasons.push(`Note: ${scanned.note}`);
+            row.title = reasons.join(" | ");
+
+            if(needsCheck) reviewCount++;
+            else matchedCount++;
+          }
+        }
+
+        if(!extractedItems.length){
+          newItemRow({ _skipScroll: true });
+        }
+
+        updatePayableFromItems();
+
+        const printedTotal = num(extractedInvoice.invoice_amount);
+        const printedRoundOff = num(extractedInvoice.round_off);
+        lastScannedBillTotal = printedTotal > 0 ? printedTotal : null;
+
+        if(printedTotal > 0 && Math.abs(printedRoundOff) > 0 && Math.abs(printedRoundOff) <= 5){
+          const gross = getItemsGrossTotal();
+          const spd = num(byId("specialDiscount").value);
+          const withBillRoundOff = gross - spd + printedRoundOff;
+          if(Math.abs(withBillRoundOff - printedTotal) <= 0.05){
+            byId("roundOff").value = fmt2(printedRoundOff);
+            updateInvoiceAmount();
+          }
+        }
+
+        validateSellingPrices();
+        maybeEnableSave();
+        schedulePurchaseDraftSave();
+
+        updateBillScanSummaryPills({
+          matchedCount,
+          reviewCount,
+          printedTotal,
+          warnings,
+          isDuplicate: false,
+          supplierMatched: matchedSupplier.matchedExisting
+        });
+
+        const missingHeader = [];
+        if(!byId("gstNumber").value.trim()) missingHeader.push("GST number");
+        if(!byId("invoiceNumber").value.trim()) missingHeader.push("Invoice number");
+        if(!byId("invoiceDate").value.trim()) missingHeader.push("Invoice date");
+
+        const extraNotes = [];
+        if(missingHeader.length){
+          extraNotes.push(`Missing header field(s): ${missingHeader.join(", ")} — fill to unlock Save.`);
+        }
+        if(reviewCount > 0){
+          extraNotes.push(`Amber-bordered rows need a quick check (Item Code / Dept / P1-P3).`);
+        }
+        if(warnings.length){
+          extraNotes.push(warnings.join(" "));
+        }
+
+        statusEl.innerHTML = `<span class="ok">✓ Scanned ${extractedItems.length} item${extractedItems.length === 1 ? "" : "s"} from ${prepared.length} page${prepared.length > 1 ? "s" : ""}.</span>${extraNotes.length ? ` <span class="warn">${escapeHtml(extraNotes.join(" "))}</span>` : ` <span class="ok">Review totals and click Save Purchase.</span>`}`;
+      }catch(error){
+        const msg = error?.name === "AbortError"
+          ? "Bill scan timed out after 120 seconds. The AI server may be waking up — please try again."
+          : (error?.message || "Bill scan failed.");
+        statusEl.innerHTML = `<span class="err">Bill scan failed: ${escapeHtml(msg)}</span>`;
+      }finally{
+        clearInterval(timerId);
+        clearTimeout(abortTimer);
+        billScanInProgress = false;
+        if(takeBtn) takeBtn.disabled = false;
+        if(uploadBtn) uploadBtn.disabled = false;
+        byId("billCameraInput").value = "";
+        byId("billUploadInput").value = "";
+      }
+    }
+
+    const STICKY_DEFAULT_HINT = "Enter = next field, Shift+Enter = previous, Arrow keys = vertical movement. Duplicate invoice blocks item entry.";
+
+    function findStockItemForRow(row){
+      if(!row || !stockData.length) return null;
+      const f = getRowFields(row);
+      const codeVal = normalizeSearchText(f.code?.value || "");
+      const barcodeVal = normalizeSearchText(f.barcode?.value || "");
+      const nameVal = normalizeSearchText(f.name?.value || "");
+
+      if(codeVal){
+        const byCode = stockData.find(it => normalizeSearchText(it.item_code || "") === codeVal);
+        if(byCode) return byCode;
+      }
+      if(barcodeVal){
+        const byBarcode = stockData.find(it => normalizeSearchText(it.barcode || "") === barcodeVal);
+        if(byBarcode) return byBarcode;
+      }
+      if(nameVal){
+        const byName = stockData.find(it => normalizeSearchText(it.item_name || "") === nameVal);
+        if(byName) return byName;
+      }
+      return null;
+    }
+
+    function updateStickyOldPrices(row, explicitStockItem = null){
+      const box = byId("stickyOldPrices");
+      if(!box) return;
+
+      if(!row || !row.isConnected){
+        box.innerHTML = `<span class="sticky-hint">${STICKY_DEFAULT_HINT}</span>`;
+        return;
+      }
+
+      const f = getRowFields(row);
+      const rawCode = String(f.code?.value || "").trim();
+      const rawName = String(f.name?.value || "").trim();
+      const rawBarcode = String(f.barcode?.value || "").trim();
+
+      if(!rawCode && !rawName && !rawBarcode){
+        box.innerHTML = `<span class="sticky-hint">${STICKY_DEFAULT_HINT}</span>`;
+        return;
+      }
+
+      const stockItem = explicitStockItem || findStockItemForRow(row);
+      const label = [stockItem?.item_code || rawCode, stockItem?.item_name || rawName].filter(Boolean).join(" · ");
+
+      if(!stockItem){
+        box.innerHTML = `
+          <span class="old-price-chip item-tag" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+          <span class="old-price-chip new-tag">Old Purchase: <strong>—</strong> &nbsp;|&nbsp; Old Sale: <strong>—</strong> <span class="old-price-sub">(New item)</span></span>
+        `;
+        return;
+      }
+
+      const oldPurch = num(stockItem.purchase_price);
+      const oldPurchGst = num(stockItem.purchase_price_gst);
+      const oldLanding = num(stockItem.landing);
+      const mainPurchase = oldPurch > 0 ? oldPurch : (oldLanding > 0 ? oldLanding : oldPurchGst);
+
+      const purchExtras = [];
+      if(oldPurchGst > 0 && Math.abs(oldPurchGst - mainPurchase) > 0.005){
+        purchExtras.push(`+GST ₹${fmt2(oldPurchGst)}`);
+      }
+      if(oldLanding > 0 && Math.abs(oldLanding - mainPurchase) > 0.005 && Math.abs(oldLanding - oldPurchGst) > 0.005){
+        purchExtras.push(`Landing ₹${fmt2(oldLanding)}`);
+      }
+      const purchExtraHtml = purchExtras.length
+        ? ` <span class="old-price-sub">(${purchExtras.join(" · ")})</span>`
+        : "";
+
+      const p1 = num(stockItem.price1);
+      const p1g = num(stockItem.price1_gst);
+      const p2 = num(stockItem.price2);
+      const p2g = num(stockItem.price2_gst);
+      const p3 = num(stockItem.price3);
+      const p3g = num(stockItem.price3_gst);
+
+      const saleParts = [];
+      if(p1 > 0 || p1g > 0){
+        saleParts.push(`P1 <strong>₹${fmt2(p1 || p1g)}</strong>${p1 > 0 && p1g > 0 && Math.abs(p1g - p1) > 0.005 ? `<span class="old-price-sub"> (+GST ₹${fmt2(p1g)})</span>` : ""}`);
+      }
+      if(p2 > 0 || p2g > 0){
+        saleParts.push(`P2 <strong>₹${fmt2(p2 || p2g)}</strong>`);
+      }
+      if(p3 > 0 || p3g > 0){
+        saleParts.push(`P3 <strong>₹${fmt2(p3 || p3g)}</strong>`);
+      }
+      const saleHtml = saleParts.length ? saleParts.join(" · ") : "<strong>—</strong>";
+
+      box.innerHTML = `
+        <span class="old-price-chip item-tag" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+        <span class="old-price-chip buy-tag">Old Purchase: <strong>${mainPurchase > 0 ? `₹${fmt2(mainPurchase)}` : "—"}</strong>${purchExtraHtml}</span>
+        <span class="old-price-chip sell-tag">Old Sale: ${saleHtml}</span>
+      `;
+    }
+
+    function setupStickyOldPriceTracker(){
+      const itemsEl = byId("items");
+      if(itemsEl){
+        itemsEl.addEventListener("focusin", e => {
+          const row = e.target.closest("#items .grid");
+          updateStickyOldPrices(row);
+        });
+        itemsEl.addEventListener("click", e => {
+          const row = e.target.closest("#items .grid");
+          if(row) updateStickyOldPrices(row);
+        });
+        itemsEl.addEventListener("input", e => {
+          const col = e.target?.dataset?.col;
+          if(col === "item_code" || col === "barcode" || col === "item_name"){
+            updateStickyOldPrices(e.target.closest("#items .grid"));
+          }
+        });
+      }
+      byId("invoiceRow")?.addEventListener("focusin", () => updateStickyOldPrices(null));
+    }
+
+    function setupBillPhotoScanner(){
+      loadBillScanDefaults();
+      setupStickyOldPriceTracker();
+
+      byId("takeBillPhotoBtn")?.addEventListener("click", () => byId("billCameraInput")?.click());
+      byId("uploadBillPhotoBtn")?.addEventListener("click", () => byId("billUploadInput")?.click());
+      byId("billCameraInput")?.addEventListener("change", e => handleBillScanFiles(e.target.files));
+      byId("billUploadInput")?.addEventListener("change", e => handleBillScanFiles(e.target.files));
+      byId("clearBillScanBtn")?.addEventListener("click", clearBillScanPreview);
+      byId("applyScanDefaultsBtn")?.addEventListener("click", applyScanDefaultsToMissingRows);
+      byId("stripGstFromPricesBtn")?.addEventListener("click", convertScannedPricesToPreGst);
+
+      byId("billZoomInBtn")?.addEventListener("click", () => updateBillLightboxZoom(0.25));
+      byId("billZoomOutBtn")?.addEventListener("click", () => updateBillLightboxZoom(-0.25));
+      byId("billZoomResetBtn")?.addEventListener("click", () => updateBillLightboxZoom(0, true));
+      byId("billLightboxCloseBtn")?.addEventListener("click", closeBillLightbox);
+      byId("billLightbox")?.addEventListener("click", e => {
+        if(e.target === byId("billLightbox")) closeBillLightbox();
+      });
+      document.addEventListener("keydown", e => {
+        if(e.key === "Escape" && byId("billLightbox")?.classList.contains("open")){
+          closeBillLightbox();
+        }
+      });
+
+      const dropzone = byId("billScanDropzone");
+      if(dropzone){
+        ["dragenter", "dragover"].forEach(evt => {
+          dropzone.addEventListener(evt, e => {
+            e.preventDefault();
+            dropzone.classList.add("drag-over");
+          });
+        });
+        ["dragleave", "drop"].forEach(evt => {
+          dropzone.addEventListener(evt, e => {
+            e.preventDefault();
+            dropzone.classList.remove("drag-over");
+          });
+        });
+        dropzone.addEventListener("drop", e => {
+          const dropped = e.dataTransfer?.files;
+          if(dropped && dropped.length) handleBillScanFiles(dropped);
+        });
+      }
+
+      document.addEventListener("paste", e => {
+        const activeTag = document.activeElement?.tagName;
+        if(activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+        const items = Array.from(e.clipboardData?.items || []);
+        const imageFiles = items
+          .filter(it => it.kind === "file" && (it.type.startsWith("image/") || it.type === "application/pdf"))
+          .map(it => it.getAsFile())
+          .filter(Boolean);
+        if(imageFiles.length){
+          e.preventDefault();
+          handleBillScanFiles(imageFiles);
+        }
+      });
+    }
+
+    (async function(){
+      const editId = Number(new URLSearchParams(location.search).get("edit") || 0);
+      if(!editId){
+        alert("REORDER QUANTITY REMINDER\n\nDo you know the reorder quantities for the items you are going to enter?");
+      }
+      await pageLoading.run("Loading purchase data...", async () => {
+      setupColumnControls();
+      setupBillPhotoScanner();
+      await initInvoice();
+      await Promise.all([loadStockData(), loadHSNData()]);
+      if(editId){
+        purchaseDraftReady = false;
+        try{
+          await loadPurchaseForEdit(editId);
+        }catch(error){
+          byId("saveStatus").innerHTML = `<span class="err">Unable to load purchase: ${error.message}</span>`;
+          newItemRow();
+        }
+      }else{
+        const restoredDraft = await initPurchaseAutoBackup();
+        if(!restoredDraft) newItemRow();
+      }
+      byId("addRowBtn").addEventListener("click", ()=> newItemRow());
+      byId("addRowBtnSticky").addEventListener("click", ()=> newItemRow());
+      byId("importExcelBtn").addEventListener("click", ()=> byId("importExcelFile").click());
+      byId("downloadExcelSampleBtn").addEventListener("click", downloadPurchaseExcelSample);
+      byId("importExcelFile").addEventListener("change", event => importPurchaseExcel(event.target.files?.[0]));
+      byId("saveBtn").addEventListener("click", saveAll);
+      byId("saveBtnSticky").addEventListener("click", ()=>{
+        if(!byId("saveBtnSticky").disabled) saveAll();
+      });
+      syncStickySaveState();
+      });
+    })();
+  </script>
+</body>
+</html>

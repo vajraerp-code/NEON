@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070c18" />
+  <title>VAJRA AI — Smart Shop Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP APP BAR -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img src="logo.png" alt="VAJRA" class="brand-logo" onerror="this.style.display='none'" />
+        <div class="brand-text">
+          <div class="brand-title">
+            <span class="v-red">VAJRA</span> <span class="ai-badge">AI</span>
+          </div>
+          <button id="syncPill" class="sync-pill" type="button" title="Refresh live data">
+            <span class="dot syncing" id="syncDot"></span>
+            <span id="syncText">Connecting Neon…</span>
+          </button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnTagScanner" class="icon-btn tag-btn" type="button" title="Price Tag Code Scanner" aria-label="Open price tag code scanner">🏷️</button>
+        <button id="btnAutoSpeak" class="icon-btn" type="button" title="Auto Voice Reply" aria-label="Toggle auto voice reply">
+          <span id="autoSpeakIcon">🔇</span>
+        </button>
+        <button id="btnNewChat" class="icon-btn" type="button" title="New Chat" aria-label="New chat">✨</button>
+        <button id="btnSettings" class="icon-btn" type="button" title="Settings" aria-label="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT VIEWS -->
+    <main class="main-area">
+      <!-- TAB 1: AI VOICE & CHAT -->
+      <section id="viewChat" class="view active" aria-label="AI Chat">
+        <div id="chatMessages" class="chat-messages">
+          <!-- Welcome hero injected by JS -->
+        </div>
+
+        <!-- Live AI Thinking Indicator -->
+        <div id="aiStatusBar" class="ai-status-bar hidden">
+          <div class="spinner-dots"><span></span><span></span><span></span></div>
+          <span id="aiStatusText">പരിശോധിക്കുന്നു…</span>
+        </div>
+
+        <!-- Recording Overlay Bar -->
+        <div id="recordingBar" class="recording-bar hidden">
+          <button id="btnRecCancel" class="rec-cancel" type="button" aria-label="Cancel recording">✕</button>
+          <div class="rec-center">
+            <div class="wave-bars" id="waveBars">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="rec-info">
+              <span class="rec-label" id="recLabel">കേൾക്കുന്നു… സംസാരിക്കൂ</span>
+              <span class="rec-timer" id="recTimer">0:00</span>
+            </div>
+          </div>
+          <button id="btnRecSend" class="rec-send" type="button">
+            <span>അയയ്ക്കൂ</span> ➤
+          </button>
+        </div>
+
+        <!-- Bottom Composer + Prominent Voice & Camera Buttons -->
+        <div id="composerDock" class="composer-dock">
+          <form id="chatForm" class="composer-form" autocomplete="off">
+            <button id="btnCamera" class="cam-dock-btn" type="button" title="Camera Scan Code / Product" aria-label="Open camera scanner">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+              </svg>
+            </button>
+            <input
+              id="chatInput"
+              class="chat-input"
+              type="text"
+              placeholder="മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ചോദിക്കൂ…"
+              enterkeyhint="send"
+              autocomplete="off"
+            />
+            <button id="btnSendText" class="send-btn hidden" type="submit" aria-label="Send message">➤</button>
+            <button id="btnMic" class="mic-btn" type="button" aria-label="Speak in Malayalam or English">
+              <span class="mic-ring"></span>
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-3.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: ALL PRODUCTS CATALOG (20,000+ READY) -->
+      <section id="viewProducts" class="view" aria-label="All Products">
+        <div class="catalog-header">
+          <div class="search-box">
+            <span class="search-ico">🔍</span>
+            <input id="prodSearchInput" type="search" placeholder="Search item name, code, barcode…" autocomplete="off" />
+            <button id="btnProdClear" class="clear-x hidden" type="button">✕</button>
+          </div>
+          <div class="filter-row" id="deptFilters">
+            <button class="pill active" data-dept="ALL">All</button>
+            <button class="pill" data-dept="ELECTRICAL">Electrical</button>
+            <button class="pill" data-dept="PLUMBING">Plumbing</button>
+            <button class="pill" data-dept="INTERLOCK">Interlock</button>
+          </div>
+          <div class="filter-row sub-filters" id="stockFilters">
+            <button class="pill small active" data-stock="all">All Stock</button>
+            <button class="pill small" data-stock="in">In Stock</button>
+            <button class="pill small" data-stock="out">Out of Stock</button>
+            <button class="pill small" data-stock="low">Low Stock</button>
+            <span id="prodCountLabel" class="count-label">0 items</span>
+          </div>
+        </div>
+        <div id="productList" class="product-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRODUCT DETAIL & DISCOUNT CALCULATOR BOTTOM SHEET -->
+  <div id="productSheetBackdrop" class="sheet-backdrop hidden">
+    <div class="sheet-panel" id="productSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <h2 id="sheetProdName">Product Name</h2>
+          <div id="sheetProdMeta" class="sheet-meta">CODE • DEPT • GST</div>
+        </div>
+        <button id="btnCloseProductSheet" class="close-sheet-btn" type="button">✕</button>
+      </div>
+      <div id="sheetProdBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS BOTTOM SHEET -->
+  <div id="settingsBackdrop" class="sheet-backdrop hidden">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <h2>⚙️ Settings (ക്രമീകരണങ്ങൾ)</h2>
+          <div class="sheet-meta">Read-Only Live Neon Connection</div>
+        </div>
+        <button id="btnCloseSettings" class="close-sheet-btn" type="button">✕</button>
+      </div>
+      <div class="sheet-body settings-body">
+        <div class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">🔊 Auto Voice Reply (മറുപടി വായിച്ചു കേൾപ്പിക്കുക)</div>
+              <div class="setting-sub">AI മറുപടി തരുമ്പോൾ തനിയെ വായിച്ചു കേൾപ്പിക്കും</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setAutoSpeak" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">🎙️ Voice Input Engine</div>
+          <div class="setting-sub">Smart AI Audio understands Malayalam + English item names best</div>
+          <select id="setVoiceMode" class="setting-select">
+            <option value="ai-audio">Smart AI Audio — Gemini Direct (Recommended)</option>
+            <option value="live-stt">Fast Live Speech — Google Voice Typing</option>
+          </select>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">🌐 Reply Language</div>
+          <select id="setLanguage" class="setting-select">
+            <option value="ml-en">Malayalam + English (Recommended)</option>
+            <option value="ml">Malayalam Only (മലയാളം)</option>
+            <option value="en">English Only</option>
+          </select>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">🔄 Live Database Sync</div>
+          <div id="setSyncInfo" class="setting-sub">Checking catalog…</div>
+          <button id="btnForceSync" class="action-btn primary" type="button">Sync Live Stock Now</button>
+        </div>
+
+        <div class="setting-card readonly-banner">
+          <span>🛡️</span>
+          <div>
+            <strong>100% Read-Only Safe Mode</strong>
+            <p>ഈ ആപ്പിൽ നിന്ന് Neon-ലെ ഒരു ഡാറ്റയും മാറ്റാനോ ഡിലീറ്റ് ചെയ്യാനോ കഴിയില്ല.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CAMERA & CODE SCANNER OVERLAY -->
+  <div id="cameraOverlay" class="cam-overlay hidden" role="dialog" aria-label="Camera Scanner">
+    <div class="cam-topbar">
+      <button id="btnCamClose" class="cam-icon-btn" type="button" aria-label="Close camera">✕</button>
+      <div class="cam-title">📷 കോഡ് / പ്രോഡക്റ്റ് സ്കാനർ</div>
+      <button id="btnCamTorch" class="cam-icon-btn hidden" type="button" aria-label="Toggle flash">🔦</button>
+    </div>
+
+    <div class="cam-viewport">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <div class="cam-reticle">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <div class="scan-line"></div>
+      </div>
+      <div id="camStatusText" class="cam-status-pill">ക്യാമറ തുറക്കുന്നു…</div>
+    </div>
+
+    <div class="cam-controls">
+      <div id="camModePills" class="cam-mode-pills">
+        <button class="cam-pill active" type="button" data-prompt="ഈ ഫോട്ടോയിലുള്ള ഐറ്റം അല്ലെങ്കിൽ കോഡ്/ബാർകോഡ് നോക്കി അതിന്റെ വില പറയൂ.">💰 വില എത്ര?</button>
+        <button class="cam-pill" type="button" data-prompt="ഈ ഫോട്ടോയിലുള്ള ഐറ്റം അല്ലെങ്കിൽ കോഡ് നോക്കി അതിന്റെ ബാലൻസ് സ്റ്റോക്ക് എത്രയാണെന്ന് പറയൂ.">📦 സ്റ്റോക്ക്</button>
+        <button class="cam-pill" type="button" data-prompt="ഈ ഫോട്ടോയിലുള്ള കോഡും ഐറ്റം പേരും വിലയും പറയൂ.">🏷️ കോഡും വിലയും</button>
+        <button class="cam-pill" type="button" data-prompt="ഈ ഫോട്ടോയിലുള്ള ഐറ്റത്തിന്റെ ലാൻഡിംഗ് വിലയും GST-യും പറയൂ.">📊 ലാൻഡിംഗ്</button>
+      </div>
+      <div class="cam-shutter-row">
+        <button id="btnCamFallback" class="cam-sub-btn" type="button">🖼️ Photo</button>
+        <button id="btnCamSnap" class="cam-shutter-btn" type="button" aria-label="Scan now">
+          <span>📸 സ്കാൻ</span>
+        </button>
+        <div style="width:72px;"></div>
+      </div>
+      <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+    </div>
+  </div>
+
+  <!-- SILENT MAYFLOWERI PRICE-TAG CODE SCANNER OVERLAY -->
+  <div id="tagOverlay" class="cam-overlay hidden" role="dialog" aria-label="Price Tag Code Scanner">
+    <div class="tag-header">
+      <div class="cam-topbar" style="border-bottom:0;padding-bottom:6px;">
+        <button id="btnTagClose" class="cam-icon-btn" type="button" aria-label="Close tag scanner">✕</button>
+        <div class="cam-title">🏷️ Price Tag Scanner</div>
+        <button id="btnTagTorch" class="cam-icon-btn hidden" type="button" aria-label="Toggle flash">🔦</button>
+      </div>
+      <div id="tagCatBar" class="tag-cat-bar">
+        <button class="tag-cat-btn active" type="button" data-cat="light">Light</button>
+        <button class="tag-cat-btn" type="button" data-cat="others">Others</button>
+        <button class="tag-cat-btn" type="button" data-cat="plants">Plants &amp; Clock</button>
+        <button class="tag-cat-btn" type="button" data-cat="gate">Gate</button>
+      </div>
+    </div>
+
+    <div class="cam-viewport">
+      <video id="tagVideo" autoplay playsinline muted></video>
+      <div class="cam-reticle tag-reticle">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <div class="scan-line"></div>
+      </div>
+      <div id="tagScanStatus" class="cam-status-pill">കോഡ് ഫ്രെയിമിൽ കാണിച്ച് 'Scan' അമർത്തൂ</div>
+    </div>
+
+    <div class="tag-bottom-panel">
+      <div class="tag-price-bar">
+        <div id="tagPriceValue" class="tag-price-value empty">—</div>
+      </div>
+      <div class="cam-shutter-row">
+        <button id="btnTagPhoto" class="cam-sub-btn" type="button">🖼️ Photo</button>
+        <button id="btnTagSnap" class="cam-shutter-btn tag-snap-btn" type="button">
+          <span>🏷️ Scan Code</span>
+        </button>
+        <div style="width:72px;"></div>
+      </div>
+      <input id="tagFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

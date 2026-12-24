@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<link rel="manifest" href="site.webmanifest">
+<title>VAJRA LIGHTS - Sales Return</title>
+<script src="neonClient.bundle.js"></script>
+<script src="page_permissions.js"></script>
+<script src="common-ui.js"></script>
+<style>
+    :root {
+        --primary: #2563eb;
+        --accent: #059669;
+        --danger: #dc2626;
+        --bg-overlay: rgba(255, 255, 255, 0.98);
+        --border: #cbd5e1;
+        --text: #1e293b;
+        --row-hover: #f1f5f9;
+    }
+
+    @property --stock-load-progress { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+    .stock-load-indicator { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .stock-load-indicator[hidden] { display: none !important; }
+    .stock-load-ring { position: relative; width: 176px; height: 176px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: conic-gradient(from -90deg, #2563eb 0%, #10b981 var(--stock-load-progress, 0%), #dbeafe var(--stock-load-progress, 0%) 100%); box-shadow: 0 12px 34px rgba(15,23,42,.28), 0 0 0 8px rgba(255,255,255,.52); font-family: 'Segoe UI', sans-serif; color: #0f172a; transition: --stock-load-progress .35s ease-out; }
+    .stock-load-ring::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: linear-gradient(155deg,#fff 0%,#f0fdfa 100%); box-shadow: inset 0 2px 8px rgba(255,255,255,.95), inset 0 -8px 18px rgba(37,99,235,.08); }
+    .stock-load-percent, .stock-load-count { position: relative; z-index: 1; }
+    .stock-load-percent { font-size: 30px; font-weight: 900; line-height: 1.1; }
+    .stock-load-count { max-width: 132px; margin-top: 7px; color: #475569; font-size: 13px; font-weight: 700; text-align: center; }
+    .stock-load-indicator.stock-load-indeterminate .stock-load-ring { background: conic-gradient(#dbeafe 0 100%); }
+    .stock-load-indicator.stock-load-indeterminate .stock-load-ring::after { content: ""; position: absolute; inset: 0; border: 4px solid transparent; border-top-color: #2563eb; border-right-color: #10b981; border-radius: 50%; animation: stock-load-spin 1.4s cubic-bezier(.55,.1,.35,.9) infinite; }
+    .stock-load-indicator.stock-load-error .stock-load-ring { background: conic-gradient(#dc2626 0 100%); color: #b91c1c; }
+    .stock-load-indicator.stock-load-error .stock-load-ring::before { background: linear-gradient(145deg,#fff7f7,#fee2e2); }
+    @keyframes stock-load-spin { to { transform: rotate(360deg); } }
+    @media (max-width: 600px) { .stock-load-ring { width: 150px; height: 150px; } .stock-load-ring::before { inset: 9px; } .stock-load-percent { font-size: 26px; } .stock-load-count { font-size: 12px; } }
+    @media (prefers-reduced-motion: reduce) { .stock-load-ring, .stock-load-indicator.stock-load-indeterminate .stock-load-ring::after { animation: none; transition: none; } }
+
+    body {
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 10px;
+        background-image: url('background.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        color: var(--text);
+        height: 100vh;
+        overflow: hidden;
+        font-size: 14px;
+    }
+
+    .container {
+        max-width: 100%;
+        height: 96vh;
+        background: transparent;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header-section {
+        padding: 12px 15px;
+        border-bottom: 2px solid var(--border);
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+        background: #030303;
+        flex-wrap: wrap;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        margin-bottom: 3px;
+        text-transform: uppercase;
+    }
+
+    .form-control {
+        padding: 6px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: all 0.15s;
+        height: 32px;
+        box-sizing: border-box;
+        background: white;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .form-control:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background: #e5e7eb;
+    }
+
+    .w-xs { width: 70px; }
+    .w-sm { width: 110px; }
+    .w-md { width: 160px; }
+    .w-lg { width: 220px; }
+    .w-xl { width: 280px; }
+
+    .grand-total-box {
+        margin-left: auto;
+        background: var(--text);
+        color: white;
+        padding: 5px 20px;
+        border-radius: 6px;
+        text-align: right;
+        min-width: 170px;
+    }
+
+    .grand-total-box span {
+        font-size: 10px;
+        opacity: 0.8;
+        display: block;
+    }
+
+    .grand-total-box div {
+        font-size: 24px;
+        font-weight: bold;
+        line-height: 1.2;
+    }
+
+    .items-container {
+        flex: 1;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+        position: relative;
+        background: rgba(0,0,0,0.72);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    thead {
+        background: #f0e6e2;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    th {
+        padding: 8px;
+        text-align: left;
+        font-size: 11px;
+        color: #694747;
+        font-weight: 700;
+        border-bottom: 1px solid #cbd5e1;
+    }
+
+    td {
+        border-bottom: 1px solid #1e293b;
+        padding: 0;
+    }
+
+    #items_body > tr > td {
+        transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    #items_body > tr.active-return-row > td:not(.hidden-cell) {
+        background: rgba(37, 99, 235, 0.32);
+        box-shadow: inset 0 1px 0 #60a5fa, inset 0 -1px 0 #60a5fa;
+    }
+
+    #items_body > tr.active-return-row > td:first-child {
+        box-shadow: inset 4px 0 0 #38bdf8, inset 0 1px 0 #60a5fa, inset 0 -1px 0 #60a5fa;
+    }
+
+    td input, td select {
+        color: white;
+        width: 100%;
+        border: none;
+        padding: 8px 5px;
+        font-size: 13px;
+        background: transparent;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+
+    td input:focus, td select:focus {
+        color: white;
+        background: transparent;
+        box-shadow: inset 0 0 0 2px var(--primary);
+        outline: none;
+    }
+
+    .readonly-cell {
+        color: #e2e8f0;
+        padding: 8px 5px;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .readonly-strong {
+        color: #ffffff;
+        font-weight: bold;
+    }
+
+    .col-idx   { width: 40px; text-align: center; }
+    .col-code  { width: 140px; }
+    .col-name  { width: auto; }
+    .col-sold  { width: 90px; }
+    .col-price { width: 120px; }
+    .col-ret   { width: 100px; }
+    .col-tot   { width: 120px; }
+    .col-act   { width: 70px; }
+
+    .footer-section {
+        padding: 10px 20px;
+        border-top: 1px solid var(--border);
+        background: #000000;
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 10px 25px;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-save {
+        background: var(--accent);
+        color: white;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .btn-save:hover { background: #047857; }
+    .btn-save:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-secondary {
+        background: #2563eb;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #1d4ed8;
+    }
+
+    .btn-delete {
+        background: transparent;
+        color: #fca5a5;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        width: 100%;
+        height: 34px;
+    }
+
+    .btn-delete:hover {
+        background: rgba(220, 38, 38, 0.12);
+        color: #fecaca;
+    }
+
+    .bill-select-box {
+        min-width: 280px;
+    }
+
+    .mini-note {
+        padding: 10px;
+        opacity: 0.7;
+        font-size: 12px;
+        color: #cbd5e1;
+        background: rgba(0,0,0,0.7);
+    }
+
+    .manual-only {
+        display: none;
+    }
+
+    body.manual-mode .manual-only {
+        display: inline-flex;
+    }
+
+    body.manual-mode .with-bill-only {
+        opacity: 0.55;
+        pointer-events: none;
+    }
+
+    body.manual-mode #cust_name,
+    body.manual-mode #cust_mobile,
+    body.manual-mode #cust_gst,
+    body.manual-mode #bill_date {
+        background: white;
+        color: #111827;
+    }
+
+    .hidden-cell {
+        display: none;
+    }
+
+.autocomplete-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.autocomplete-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 1000px;
+    background: white;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 2000;
+    display: none;
+}
+
+.autocomplete-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-weight: bold;
+    min-width: 900px;
+    color: #111827;
+}
+
+.autocomplete-table th {
+    background: #e2e8f0;
+    padding: 6px;
+    border: 1px solid #94a3b8;
+    text-align: left;
+    color: #111827;
+}
+
+.autocomplete-table td {
+    padding: 6px;
+    border: 1px solid #cbd5e1;
+    color: #111827;
+    background: white;
+}
+
+.autocomplete-row:hover,
+.autocomplete-row.selected {
+    background: #dbeafe !important;
+    cursor: pointer;
+}
+
+.autocomplete-item {
+    padding: 8px 10px;
+    color: #111827;
+}
+
+@media (max-width: 1024px) {
+    .autocomplete-list {
+        width: min(1000px, calc(100vw - 40px));
+    }
+}
+
+@media (max-width: 600px) {
+    .autocomplete-list {
+        width: calc(100vw - 24px);
+        left: 0;
+        max-height: 240px;
+    }
+
+    .autocomplete-table {
+        min-width: 760px;
+        font-size: 12px;
+    }
+}
+
+
+
+    .settlement-card {
+        min-width: 230px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        color: #e5e7eb;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .settlement-card strong {
+        color: #ffffff;
+    }
+
+    .settlement-card.cash {
+        border-color: rgba(34, 197, 94, 0.75);
+        box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.15);
+    }
+
+    .settlement-card.credit {
+        border-color: rgba(251, 191, 36, 0.85);
+        box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.14);
+    }
+
+    .credit-warning {
+        color: #fde68a;
+        font-weight: 700;
+    }
+
+    .cash-warning {
+        color: #bbf7d0;
+        font-weight: 700;
+    }
+
+
+    @media print {
+        .footer-section, button, .col-act, .manual-only {
+            display: none !important;
+        }
+
+        .container {
+            box-shadow: none;
+            border: none;
+            height: auto;
+        }
+
+        body {
+            background: white;
+            overflow: auto;
+            padding: 0;
+        }
+
+        input, select {
+            border: none !important;
+            box-shadow: none !important;
+            color: black !important;
+        }
+
+        .readonly-cell {
+            color: black !important;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <div class="form-group">
+            <label>Type</label>
+            <input type="text" class="form-control w-sm" value="SALES RETURN" readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Return Mode</label>
+            <select id="return_mode" class="form-control w-md">
+                <option value="WITH_BILL">WITH BILL</option>
+                <option value="WITHOUT_BILL">WITHOUT BILL / BILL NOT KNOWN</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Settlement</label>
+            <select id="settlement_mode" class="form-control w-md" onchange="updateSettlementUI()">
+                <option value="CASH">CASH REFUND</option>
+                <option value="CREDIT">CREDIT ADJUSTMENT</option>
+            </select>
+        </div>
+
+        <div id="settlement_info" class="settlement-card cash">
+            <strong>Cash Refund</strong><br>
+            Amount will be treated as cash returned to customer.
+        </div>
+
+        <div class="form-group with-bill-only">
+            <label>Series</label>
+            <select id="series" class="form-control w-xs"></select>
+        </div>
+
+        <div class="form-group with-bill-only">
+            <label>Bill No</label>
+            <input type="number" id="bill_no" class="form-control w-sm" placeholder="Bill No">
+        </div>
+
+        <button id="btn_load_billno"
+                class="with-bill-only"
+                style="height:32px;background:#2563eb;color:white;border:none;border-radius:4px;padding:0 12px;"
+                onclick="loadBillByBillNo()">
+            LOAD BILL
+        </button>
+
+        <div class="form-group with-bill-only">
+            <label>Mobile</label>
+            <input type="text" id="search_mobile" class="form-control w-md" placeholder="Search customer mobile">
+        </div>
+
+        <div class="form-group with-bill-only">
+            <label>Customer Bills</label>
+            <select id="customer_bills" class="form-control bill-select-box">
+                <option value="">Select Bill</option>
+            </select>
+        </div>
+
+        <button id="btn_load_dropdown"
+                class="with-bill-only"
+                style="height:32px;background:#2563eb;color:white;border:none;border-radius:4px;padding:0 12px;"
+                onclick="loadBillFromDropdown()">
+            LOAD SELECTED
+        </button>
+
+        <button id="btn_add_manual_row" class="btn btn-secondary manual-only" onclick="addManualRow()">
+            ADD ITEM
+        </button>
+
+        <div class="grand-total-box">
+            <span>TOTAL RETURN</span>
+            <div id="return_total">₹0.00</div>
+        </div>
+    </div>
+
+    <div class="header-section" style="background:#111827; border-bottom:1px solid #334155;">
+        <div class="form-group">
+            <label>Customer Name</label>
+            <input id="cust_name" class="form-control w-lg" readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Customer Mobile</label>
+            <input id="cust_mobile" class="form-control w-md" readonly>
+        </div>
+
+        <div class="form-group">
+            <label>GST Number</label>
+            <input id="cust_gst" class="form-control w-lg" readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Bill Date</label>
+            <input id="bill_date" class="form-control w-md" readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Original Sales ID</label>
+            <input id="sale_ref" class="form-control w-md" readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Original Payment</label>
+            <input id="original_payment_type" class="form-control w-sm" readonly>
+        </div>
+    </div>
+
+    <div class="items-container">
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-idx">#</th>
+                    <th class="col-code">Item Code</th>
+                    <th class="col-name">Item Name</th>
+                    <th class="col-sold" id="th_ref_qty">Sold Qty</th>
+                    <th class="col-price">Return Price+GST</th>
+                    <th class="col-ret">Return Qty</th>
+                    <th class="col-tot">Return Amount</th>
+                    <th class="col-act manual-only">Remove</th>
+                </tr>
+            </thead>
+            <tbody id="items_body"></tbody>
+        </table>
+
+        <div class="mini-note">
+            Tip: Use <b>Enter</b> or <b>Arrow keys</b> to move between return quantity fields. In <b>WITHOUT BILL</b> mode you can add items manually and edit the return price.
+        </div>
+    </div>
+
+    <div class="footer-section">
+        <button class="btn" style="color:#64748b; background:transparent;" onclick="location.reload()">Reset</button>
+        <button id="btn_save_return" class="btn btn-save" onclick="saveReturn()">SAVE RETURN</button>
+    </div>
+</div>
+
+<script>
+const sb = window.neonClient;
+document.addEventListener("DOMContentLoaded", async () => {
+    const ok = await requirePageAccess("sales");
+    if (!ok) return;
+});
+
+let currentSaleId = null;
+let stockMaster = [];
+let stockLoaded = false;
+let stockLoadIndicator;
+
+function updateStockLoadIndicator(loaded, total, { complete = false, error = false } = {}) {
+    if (!stockLoadIndicator) {
+        stockLoadIndicator = document.createElement("div");
+        stockLoadIndicator.className = "stock-load-indicator";
+        stockLoadIndicator.hidden = true;
+        stockLoadIndicator.setAttribute("role", "status");
+        stockLoadIndicator.setAttribute("aria-live", "polite");
+        stockLoadIndicator.innerHTML = '<div class="stock-load-ring"><span class="stock-load-percent">...</span><small class="stock-load-count">Starting...</small></div>';
+        document.body.appendChild(stockLoadIndicator);
+    }
+
+    const knownTotal = Number.isFinite(total);
+    const percentage = complete ? 100 : knownTotal ? (total === 0 ? 100 : Math.min(99, Math.floor(loaded / total * 100))) : null;
+    const ring = stockLoadIndicator.querySelector(".stock-load-ring");
+    stockLoadIndicator.hidden = false;
+    stockLoadIndicator.classList.toggle("stock-load-indeterminate", percentage === null && !error);
+    stockLoadIndicator.classList.toggle("stock-load-error", error);
+    ring.style.setProperty("--stock-load-progress", `${percentage ?? 25}%`);
+    stockLoadIndicator.querySelector(".stock-load-percent").textContent = error ? "!" : percentage === null ? "..." : `${percentage}%`;
+    stockLoadIndicator.querySelector(".stock-load-count").textContent = total === null
+        ? `${loaded.toLocaleString()} stock items loaded`
+        : `${loaded.toLocaleString()} / ${total.toLocaleString()} stock items`;
+    stockLoadIndicator.setAttribute("aria-label", stockLoadIndicator.querySelector(".stock-load-count").textContent);
+
+    if (complete || error) {
+        window.setTimeout(() => { stockLoadIndicator.hidden = true; }, complete ? 800 : 2500);
+    }
+}
+
+const modeEl = () => document.getElementById("return_mode");
+const isManualMode = () => modeEl().value === "WITHOUT_BILL";
+
+function setActiveReturnRow(row) {
+    document.querySelectorAll("#items_body > tr.active-return-row").forEach(activeRow => {
+        if (activeRow !== row) activeRow.classList.remove("active-return-row");
+    });
+
+    if (row) {
+        row.classList.add("active-return-row");
+        row.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+}
+
+const returnItemsBody = document.getElementById("items_body");
+returnItemsBody.addEventListener("focusin", (e) => {
+    setActiveReturnRow(e.target.closest("#items_body > tr"));
+});
+returnItemsBody.addEventListener("mousedown", (e) => {
+    setActiveReturnRow(e.target.closest("#items_body > tr"));
+});
+
+const settlementEl = () => document.getElementById("settlement_mode");
+const getSettlementMode = () => (settlementEl()?.value || "CASH").toUpperCase();
+
+function updateSettlementUI() {
+    const mode = getSettlementMode();
+    const info = document.getElementById("settlement_info");
+    if (!info) return;
+
+    info.classList.toggle("cash", mode === "CASH");
+    info.classList.toggle("credit", mode === "CREDIT");
+
+    if (mode === "CREDIT") {
+        info.innerHTML = `<strong>Credit Adjustment</strong><br><span class="credit-warning">No cash payout.</span> Customer outstanding will be reduced.`;
+    } else {
+        info.innerHTML = `<strong>Cash Refund</strong><br><span class="cash-warning">Cash payout.</span> Use only when you actually give cash back.`;
+    }
+}
+
+function setSettlementFromOriginalPayment(paymentType) {
+    const pay = String(paymentType || "").trim().toUpperCase();
+    const el = settlementEl();
+    if (!el) return;
+
+    if (pay === "CREDIT") {
+        el.value = "CREDIT";
+    } else if (pay === "CASH") {
+        el.value = "CASH";
+    }
+    updateSettlementUI();
+}
+
+async function insertSalesReturnHead(payload) {
+    // New columns are used when available. If the database is not yet altered,
+    // this fallback keeps the old sales return page working without save failure.
+    const { data, error } = await sb
+        .from("sales_return_details")
+        .insert([payload])
+        .select()
+        .single();
+
+    if (!error) return { data, error: null };
+
+    const msg = String(error.message || "");
+    const isMissingColumn =
+        msg.includes("column") &&
+        (msg.includes("return_payment_type") ||
+         msg.includes("settlement_mode") ||
+         msg.includes("cash_refund_amount") ||
+         msg.includes("credit_adjustment_amount") ||
+         msg.includes("is_accepted"));
+
+    if (!isMissingColumn) return { data: null, error };
+
+    const safePayload = { ...payload };
+    delete safePayload.return_payment_type;
+    delete safePayload.settlement_mode;
+    delete safePayload.cash_refund_amount;
+    delete safePayload.credit_adjustment_amount;
+    delete safePayload.is_accepted;
+
+    return await sb
+        .from("sales_return_details")
+        .insert([safePayload])
+        .select()
+        .single();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    updateStockLoadIndicator(0, null);
+    await loadSeries();
+    await loadStockMaster();
+
+    document.getElementById("search_mobile").addEventListener("input", handleMobileSearch);
+    document.getElementById("bill_no").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loadBillByBillNo();
+    });
+    document.getElementById("customer_bills").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loadBillFromDropdown();
+    });
+    document.getElementById("return_mode").addEventListener("change", handleModeChange);
+    document.getElementById("settlement_mode").addEventListener("change", updateSettlementUI);
+
+    handleModeChange();
+});
+
+async function loadSeries() {
+    const { data, error } = await sb
+        .from("bill_series")
+        .select("series_code")
+        .order("series_code");
+
+    if (error) {
+        console.error(error);
+        alert("Error loading bill series");
+        return;
+    }
+
+    const sel = document.getElementById("series");
+    sel.innerHTML = "";
+
+    (data || []).forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.series_code;
+        opt.textContent = s.series_code;
+        sel.appendChild(opt);
+    });
+}
+
+
+async function loadStockMaster() {
+    stockLoaded = false;
+    stockMaster = [];
+
+    let allItems = [];
+    let from = 0;
+    const pageSize = 1000;
+    let fetchMore = true;
+    let totalCount = null;
+
+    updateStockLoadIndicator(0, totalCount);
+    const countResult = await sb
+        .from("stock_balance_view")
+        .select("item_code", { count: "exact", head: true });
+    if (countResult.error) {
+        console.warn("Unable to count stock items for loading progress", countResult.error);
+    } else if (Number.isFinite(countResult.count)) {
+        totalCount = countResult.count;
+    }
+    updateStockLoadIndicator(0, totalCount);
+
+    while (fetchMore) {
+        const { data, error } = await sb
+            .from("stock_balance_view")
+            .select("item_code,item_name,barcode,price1,price2,price3,landing,balance,gst_percent,hsn_code,department")
+            .order("item_code", { ascending: true })
+            .range(from, from + pageSize - 1);
+
+        if (error) {
+            console.error(error);
+            updateStockLoadIndicator(allItems.length, totalCount, { error: true });
+            alert("Error loading stock items");
+            return;
+        }
+
+        if (data && data.length > 0) {
+            allItems = allItems.concat(data);
+            from += data.length;
+            updateStockLoadIndicator(allItems.length, totalCount);
+            if (data.length < pageSize) fetchMore = false;
+        } else {
+            fetchMore = false;
+        }
+    }
+
+    const uniqueMap = new Map();
+    for (const item of allItems) {
+        const code = String(item.item_code || "").trim().toUpperCase();
+        if (!code) continue;
+        uniqueMap.set(code, item);
+    }
+
+    stockMaster = Array.from(uniqueMap.values());
+    stockLoaded = true;
+    updateStockLoadIndicator(allItems.length, totalCount, { complete: true });
+
+    console.log("Sales Return stock loaded:", stockMaster.length);
+}
+
+function normalizeSearchText(value) {
+    return String(value || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function searchReturnStock(query, field) {
+    if (!query) return [];
+
+    const normalizedQuery = normalizeSearchText(query);
+    if (!normalizedQuery) return [];
+
+    const terms = normalizedQuery.split(" ").filter(Boolean);
+
+    const scored = stockMaster.map(item => {
+        const codeRaw = String(item.item_code || "");
+        const nameRaw = String(item.item_name || "");
+        const barcodeRaw = String(item.barcode || "");
+
+        const code = normalizeSearchText(codeRaw);
+        const name = normalizeSearchText(nameRaw);
+        const barcode = normalizeSearchText(barcodeRaw);
+
+        const primary = field === "item_code" ? code : name;
+        const secondary = field === "item_code" ? name : code;
+
+        const matched =
+            terms.every(t => primary.includes(t)) ||
+            terms.every(t => secondary.includes(t)) ||
+            terms.every(t => (code + " " + name + " " + barcode).includes(t));
+
+        if (!matched) return null;
+
+        let score = 0;
+
+        if (primary === normalizedQuery) score += 1000;
+        if (secondary === normalizedQuery) score += 900;
+        if (barcode === normalizedQuery) score += 850;
+
+        if (primary.startsWith(normalizedQuery)) score += 700;
+        if (secondary.startsWith(normalizedQuery)) score += 650;
+        if (barcode.startsWith(normalizedQuery)) score += 600;
+
+        if (code.startsWith(normalizedQuery)) score += 600;
+        if (name.startsWith(normalizedQuery)) score += 550;
+
+        for (const t of terms) {
+            if (code.includes(t)) score += 40;
+            if (name.includes(t)) score += 40;
+            if (barcode.includes(t)) score += 35;
+        }
+
+        score -= Math.abs(name.length - normalizedQuery.length) * 0.1;
+
+        return { item, score };
+    }).filter(Boolean);
+
+    scored.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return String(a.item.item_name || "").localeCompare(String(b.item.item_name || ""));
+    });
+
+    return scored.slice(0, 40).map(x => x.item);
+}
+
+function adjustReturnDropdownPosition(input, list) {
+    const rect = input.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const dropdownHeight = 220;
+
+    if (spaceBelow < dropdownHeight) {
+        list.style.top = "auto";
+        list.style.bottom = "100%";
+    } else {
+        list.style.top = "100%";
+        list.style.bottom = "auto";
+    }
+}
+
+function handleReturnListNav(e, list, callback) {
+    if (getComputedStyle(list).display === "none") return false;
+
+    const items = list.querySelectorAll(".autocomplete-row");
+    if (!items.length) return false;
+
+    let active = list.querySelector(".selected");
+    let idx = active ? parseInt(active.dataset.idx, 10) : -1;
+
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        idx = Math.min(idx + 1, items.length - 1);
+    } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        idx = Math.max(idx - 1, 0);
+    } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (active) callback(active);
+        return true;
+    } else if (e.key === "Escape") {
+        list.style.display = "none";
+        list.removeAttribute("data-open");
+        return true;
+    } else {
+        return false;
+    }
+
+    items.forEach(x => x.classList.remove("selected"));
+    if (items[idx]) {
+        items[idx].classList.add("selected");
+        items[idx].scrollIntoView({ block: "nearest" });
+    }
+
+    return true;
+}
+
+function closeAllReturnDropdowns() {
+    document.querySelectorAll(".autocomplete-list").forEach(list => {
+        list.style.display = "none";
+        list.removeAttribute("data-open");
+        list.innerHTML = "";
+    });
+}
+
+
+function handleModeChange() {
+    const manual = isManualMode();
+    document.body.classList.toggle("manual-mode", manual);
+    document.getElementById("th_ref_qty").textContent = manual ? "Ref Qty" : "Sold Qty";
+
+    clearHeaderFields();
+    document.getElementById("items_body").innerHTML = "";
+    calcTotal();
+    currentSaleId = null;
+
+    document.getElementById("bill_no").value = "";
+    document.getElementById("search_mobile").value = "";
+    document.getElementById("customer_bills").innerHTML = '<option value="">Select Bill</option>';
+
+    ["cust_name", "cust_mobile", "cust_gst", "bill_date"].forEach(id => {
+        document.getElementById(id).readOnly = !manual;
+    });
+    document.getElementById("sale_ref").readOnly = true;
+    document.getElementById("original_payment_type").value = manual ? "MANUAL" : "";
+    if (manual) updateSettlementUI();
+
+    if (manual) {
+        document.getElementById("bill_date").value = new Date().toISOString().split("T")[0];
+        addManualRow();
+    }
+}
+
+function clearHeaderFields() {
+    document.getElementById("cust_name").value = "";
+    document.getElementById("cust_mobile").value = "";
+    document.getElementById("cust_gst").value = "";
+    document.getElementById("bill_date").value = "";
+    document.getElementById("sale_ref").value = "";
+    document.getElementById("original_payment_type").value = "";
+}
+
+async function handleMobileSearch() {
+    if (isManualMode()) return;
+
+    const mobile = document.getElementById("search_mobile").value.trim();
+    const dropdown = document.getElementById("customer_bills");
+
+    dropdown.innerHTML = '<option value="">Select Bill</option>';
+
+    if (mobile.length < 3) return;
+
+    const { data, error } = await sb
+        .from("sales_details")
+        .select("id,sales_number,bill_date,invoice_amount,series_code,customer_name")
+        .eq("customer_mobile", mobile)
+        .order("sales_number", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    (data || []).forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = `${b.series_code}-${b.sales_number} | ${b.bill_date} | ${b.customer_name} | ₹${b.invoice_amount}`;
+        dropdown.appendChild(opt);
+    });
+}
+
+async function loadBillByBillNo() {
+    if (isManualMode()) return;
+
+    const series = document.getElementById("series").value;
+    const billNo = document.getElementById("bill_no").value;
+
+    if (!series || !billNo) {
+        alert("Select series and enter bill number");
+        return;
+    }
+
+    const { data, error } = await sb
+        .from("sales_details")
+        .select("*")
+        .eq("series_code", series)
+        .eq("sales_number", billNo)
+        .maybeSingle();
+
+    if (error || !data) {
+        alert("Bill not found");
+        return;
+    }
+
+    await loadBill(data.id);
+}
+
+async function loadBillFromDropdown() {
+    if (isManualMode()) return;
+
+    const saleId = document.getElementById("customer_bills").value;
+    if (!saleId) {
+        alert("Select a bill first");
+        return;
+    }
+    await loadBill(saleId);
+}
+
+async function loadBill(saleId) {
+    currentSaleId = saleId;
+
+    const { data: sale, error: saleError } = await sb
+        .from("sales_details")
+        .select("*")
+        .eq("id", saleId)
+        .maybeSingle();
+
+    if (saleError || !sale) {
+        alert("Sales bill not found");
+        return;
+    }
+
+    document.getElementById("cust_name").value = sale.customer_name || "";
+    document.getElementById("cust_mobile").value = sale.customer_mobile || "";
+    document.getElementById("cust_gst").value = sale.gst_number || "";
+    document.getElementById("bill_date").value = sale.bill_date ? String(sale.bill_date).split("T")[0] : "";
+    document.getElementById("sale_ref").value = sale.id || "";
+    document.getElementById("original_payment_type").value = String(sale.payment_type || "").toUpperCase();
+    setSettlementFromOriginalPayment(sale.payment_type);
+
+    const { data: items, error: itemError } = await sb
+        .from("sales_item_details")
+        .select("*")
+        .eq("sales_id", saleId);
+
+    if (itemError) {
+        console.error(itemError);
+        alert("Error loading bill items");
+        return;
+    }
+
+    const tbody = document.getElementById("items_body");
+    tbody.innerHTML = "";
+
+    (items || []).forEach((item, idx) => {
+        const qty = parseFloat(item.quantity || 0);
+        const price = parseFloat(item.sales_price || 0);
+        const priceGst = parseFloat(item.sales_price_gst || 0);
+        const gstPercent = parseFloat(item.gst_percent || 0);
+        const hsnCode = item.hsn_code || "";
+
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-item-code", item.item_code || "");
+        tr.innerHTML = `
+            <td class="col-idx"><div class="readonly-cell row-no">${idx + 1}</div></td>
+            <td class="col-code"><div class="readonly-cell code-view">${item.item_code || ""}</div></td>
+            <td class="col-name"><div class="readonly-cell readonly-strong name-view">${item.item_name || ""}</div></td>
+            <td class="col-sold"><div class="readonly-cell sold-qty">${qty.toFixed(2)}</div></td>
+            <td class="col-price"><input type="number" class="ret-price" value="${priceGst.toFixed(2)}" step="0.01" readonly></td>
+            <td class="col-ret">
+                <input type="number" class="ret-qty" min="0" max="${qty}" step="0.01" value="0" data-navcol="0">
+            </td>
+            <td class="col-tot"><input type="text" class="ret-amount" readonly tabindex="-1" value="0.00" style="font-weight:bold;"></td>
+            <td class="col-act manual-only"><button type="button" class="btn-delete" onclick="removeRow(this)">X</button></td>
+            <td class="hidden-cell"><div class="price">${price.toFixed(2)}</div></td>
+            <td class="hidden-cell"><div class="gst-percent">${gstPercent.toFixed(2)}</div></td>
+            <td class="hidden-cell"><div class="hsn-code">${hsnCode}</div></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    bindReturnEvents();
+    calcTotal();
+
+    const firstQty = document.querySelector(".ret-qty");
+    if (firstQty) {
+        firstQty.focus();
+        firstQty.select();
+    }
+}
+
+
+function addManualRow(itemData = {}) {
+    const tbody = document.getElementById("items_body");
+    const tr = document.createElement("tr");
+    const idx = tbody.querySelectorAll("tr").length + 1;
+    const rowId = "sr_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+
+    const gstPercent = parseFloat(itemData.gst_percent || 0) || 0;
+
+    // USE PRICE 3 FOR WITHOUT BILL MODE
+    let basePrice = parseFloat(itemData.price3 || 0) || 0;
+    let priceGst = parseFloat(itemData.price3_gst || 0) || 0;
+
+    if (!priceGst && basePrice) {
+        priceGst = basePrice * (1 + (gstPercent / 100));
+    }
+
+    tr.setAttribute("data-item-code", itemData.item_code || "");
+    tr.setAttribute("data-rowid", rowId);
+
+    tr.innerHTML = `
+        <td class="col-idx"><div class="readonly-cell row-no">${idx}</div></td>
+        <td class="col-code">
+            <div class="autocomplete-wrapper">
+                <input type="text" class="manual-code" value="${itemData.item_code || ""}" placeholder="Item code" autocomplete="off">
+                <div class="autocomplete-list code-list"></div>
+            </div>
+        </td>
+        <td class="col-name">
+            <div class="autocomplete-wrapper">
+                <input type="text" class="manual-name" value="${itemData.item_name || ""}" placeholder="Item name" autocomplete="off">
+                <div class="autocomplete-list name-list"></div>
+            </div>
+        </td>
+        <td class="col-sold"><input type="number" class="sold-qty manual-ref-qty" value="0" step="0.01" min="0" placeholder="0.00"></td>
+        <td class="col-price"><input type="number" class="ret-price" value="${priceGst ? priceGst.toFixed(2) : "0.00"}" step="0.01" min="0"></td>
+        <td class="col-ret"><input type="number" class="ret-qty" min="0" step="0.01" value="0" data-navcol="0"></td>
+        <td class="col-tot"><input type="text" class="ret-amount" readonly tabindex="-1" value="0.00" style="font-weight:bold;"></td>
+        <td class="col-act manual-only"><button type="button" class="btn-delete" onclick="removeRow(this)">X</button></td>
+        <td class="hidden-cell"><div class="price">${basePrice.toFixed(2)}</div></td>
+        <td class="hidden-cell"><div class="gst-percent">${gstPercent.toFixed(2)}</div></td>
+        <td class="hidden-cell"><div class="hsn-code">${itemData.hsn_code || ""}</div></td>
+    `;
+
+    tbody.appendChild(tr);
+    bindManualRowEvents(tr);
+    bindReturnEvents();
+    calcTotal();
+
+    const firstInput = tr.querySelector(".manual-code");
+    if (firstInput) {
+        firstInput.focus();
+        firstInput.select();
+    }
+}
+
+
+
+function bindManualRowEvents(tr) {
+    const codeInput = tr.querySelector(".manual-code");
+    const nameInput = tr.querySelector(".manual-name");
+    const soldQtyInput = tr.querySelector(".sold-qty");
+    const priceInput = tr.querySelector(".ret-price");
+    const qtyInput = tr.querySelector(".ret-qty");
+    const codeList = tr.querySelector(".code-list");
+    const nameList = tr.querySelector(".name-list");
+
+    const applyItem = (item) => {
+        if (!item) return;
+
+        const code = item.item_code || "";
+        const name = item.item_name || "";
+        const gstPercent = parseFloat(item.gst_percent || 0) || 0;
+
+        // USE PRICE 3 FOR WITHOUT BILL MODE
+        const basePrice = parseFloat(item.price3 || 0) || 0;
+        let priceGst = parseFloat(item.price3_gst || 0) || 0;
+
+        if (!priceGst && basePrice) {
+            priceGst = basePrice * (1 + (gstPercent / 100));
+        }
+
+        tr.setAttribute("data-item-code", code);
+        codeInput.value = code;
+        nameInput.value = name;
+        priceInput.value = (priceGst || 0).toFixed(2);
+
+        tr.querySelector(".price").innerText = basePrice.toFixed(2);
+        tr.querySelector(".gst-percent").innerText = gstPercent.toFixed(2);
+        tr.querySelector(".hsn-code").innerText = item.hsn_code || "";
+
+        closeAllReturnDropdowns();
+        calcRow(qtyInput);
+
+        qtyInput.focus();
+        qtyInput.select();
+    };
+
+    const renderMatches = (input, list, field) => {
+        if (!stockLoaded) {
+            list.innerHTML = `<div class="autocomplete-item">Loading stock items...</div>`;
+            list.style.display = "block";
+            list.setAttribute("data-open", "true");
+            return;
+        }
+
+        const val = input.value || "";
+        if (val.trim().length < 1) {
+            list.style.display = "none";
+            list.removeAttribute("data-open");
+            list.innerHTML = "";
+            return;
+        }
+
+        const matches = searchReturnStock(val, field);
+
+        if (!matches.length) {
+            list.style.display = "none";
+            list.removeAttribute("data-open");
+            list.innerHTML = "";
+            return;
+        }
+
+        adjustReturnDropdownPosition(input, list);
+
+        let html = `
+            <table class="autocomplete-table">
+                <tr>
+                    <th>Item</th>
+                    <th>Code</th>
+                    <th>Stock</th>
+                    <th>P1</th>
+                    <th>P2</th>
+                    <th>P3</th>
+                    <th>Landing</th>
+                </tr>
+        `;
+
+        matches.forEach((item, idx) => {
+            html += `
+                <tr class="autocomplete-row" data-idx="${idx}">
+                    <td>${item.item_name || ""}</td>
+                    <td>${item.item_code || ""}</td>
+                    <td>${item.balance || 0}</td>
+                    <td>₹${item.price1 || 0}</td>
+                    <td>₹${item.price2 || 0}</td>
+                    <td>₹${item.price3 || 0}</td>
+                    <td>₹${item.landing || 0}</td>
+                </tr>
+            `;
+        });
+
+        html += `</table>`;
+
+        list.innerHTML = html;
+        list.style.display = "block";
+        list.setAttribute("data-open", "true");
+
+        list.querySelectorAll(".autocomplete-row").forEach((row, idx) => {
+            row.addEventListener("click", () => applyItem(matches[idx]));
+        });
+
+        const first = list.querySelector(".autocomplete-row");
+        if (first) first.classList.add("selected");
+    };
+
+    [codeInput, nameInput].forEach(inp => {
+        inp.addEventListener("input", () => {
+            inp.value = inp.value.toUpperCase();
+        });
+    });
+
+    codeInput.addEventListener("input", () => renderMatches(codeInput, codeList, "item_code"));
+    nameInput.addEventListener("input", () => renderMatches(nameInput, nameList, "item_name"));
+
+    codeInput.addEventListener("keydown", (e) => {
+        const used = handleReturnListNav(e, codeList, (row) => row.click());
+        if (used) return;
+
+        if (e.key === "Enter") {
+            e.preventDefault();
+
+            const code = String(codeInput.value || "").trim().toUpperCase();
+            const exact = stockMaster.find(i => String(i.item_code || "").trim().toUpperCase() === code);
+
+            if (exact) {
+                applyItem(exact);
+            } else {
+                nameInput.focus();
+                nameInput.select();
+            }
+        }
+    });
+
+    nameInput.addEventListener("keydown", (e) => {
+        const used = handleReturnListNav(e, nameList, (row) => row.click());
+        if (used) return;
+
+        if (e.key === "Enter") {
+            e.preventDefault();
+
+            const name = String(nameInput.value || "").trim().toUpperCase();
+            const exact = stockMaster.find(i => String(i.item_name || "").trim().toUpperCase() === name);
+
+            if (exact) {
+                applyItem(exact);
+            } else {
+                soldQtyInput.focus();
+                soldQtyInput.select();
+            }
+        }
+    });
+
+    codeInput.addEventListener("change", () => {
+        const code = String(codeInput.value || "").trim().toUpperCase();
+        const exact = stockMaster.find(i => String(i.item_code || "").trim().toUpperCase() === code);
+        if (exact) applyItem(exact);
+    });
+
+    nameInput.addEventListener("change", () => {
+        const name = String(nameInput.value || "").trim().toUpperCase();
+        const exact = stockMaster.find(i => String(i.item_name || "").trim().toUpperCase() === name);
+        if (exact) applyItem(exact);
+    });
+
+    soldQtyInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            priceInput.focus();
+            priceInput.select();
+        }
+    });
+
+    priceInput.addEventListener("input", () => calcRow(priceInput));
+    priceInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            qtyInput.focus();
+            qtyInput.select();
+        }
+    });
+
+    qtyInput.addEventListener("input", () => calcRow(qtyInput));
+    qtyInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            addManualRow();
+        }
+    });
+
+    calcRow(qtyInput);
+}
+
+
+function bindReturnEvents() {
+    document.querySelectorAll(".ret-qty").forEach((inp) => {
+        if (inp.dataset.bound === "1") return;
+        inp.dataset.bound = "1";
+
+        inp.addEventListener("input", () => calcRow(inp));
+        inp.addEventListener("keydown", (e) => {
+            if (e.key === "-" || e.key === "+" || e.key === "e") {
+                e.preventDefault();
+            }
+            handleQtyNavigation(e);
+        });
+        inp.addEventListener("focus", () => {
+            if (typeof inp.select === "function") inp.select();
+        });
+    });
+
+    document.querySelectorAll(".ret-price").forEach((inp) => {
+        if (inp.dataset.bound === "1") return;
+        inp.dataset.bound = "1";
+
+        inp.addEventListener("input", () => calcRow(inp));
+        inp.addEventListener("keydown", (e) => {
+            if (e.key === "-" || e.key === "+" || e.key === "e") {
+                e.preventDefault();
+            }
+        });
+    });
+}
+
+function handleQtyNavigation(e) {
+    const inputs = Array.from(document.querySelectorAll(".ret-qty"));
+    const current = e.target;
+    const idx = inputs.indexOf(current);
+
+    if (idx === -1) return;
+
+    if (e.key === "Enter" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const next = inputs[idx + 1];
+        if (next) {
+            next.focus();
+            next.select();
+        } else if (isManualMode()) {
+            addManualRow();
+        }
+    } else if (e.key === "ArrowUp" || (e.key === "Enter" && e.shiftKey)) {
+        e.preventDefault();
+        const prev = inputs[idx - 1];
+        if (prev) {
+            prev.focus();
+            prev.select();
+        }
+    }
+}
+
+function calcRow(sourceInput) {
+    const tr = sourceInput.closest("tr");
+    if (!tr) return;
+
+    const soldQtyEl = tr.querySelector(".sold-qty");
+    const priceInput = tr.querySelector(".ret-price");
+    const qtyInput = tr.querySelector(".ret-qty");
+
+    const soldQty = parseFloat(soldQtyEl?.value ?? soldQtyEl?.innerText ?? 0) || 0;
+    let priceGst = parseFloat(priceInput?.value || priceInput?.innerText || 0) || 0;
+    let qty = parseFloat(qtyInput?.value || 0) || 0;
+
+    if (!isManualMode() && qty > soldQty) {
+        alert("Return qty cannot exceed sold qty");
+        qty = 0;
+        qtyInput.value = 0;
+    }
+
+    if (qty < 0) {
+        qty = 0;
+        qtyInput.value = 0;
+    }
+
+    if (priceGst < 0) {
+        priceGst = 0;
+        priceInput.value = 0;
+    }
+
+    const gstPercent = parseFloat(tr.querySelector(".gst-percent")?.innerText || 0) || 0;
+    const basePrice = gstPercent > 0 ? (priceGst / (1 + gstPercent / 100)) : priceGst;
+    tr.querySelector(".price").innerText = basePrice.toFixed(2);
+
+    const amt = qty * priceGst;
+    tr.querySelector(".ret-amount").value = amt.toFixed(2);
+
+    calcTotal();
+}
+
+function calcTotal() {
+    let total = 0;
+    document.querySelectorAll(".ret-amount").forEach(inp => {
+        total += parseFloat(inp.value) || 0;
+    });
+    document.getElementById("return_total").innerText = "₹" + total.toFixed(2);
+    refreshRowNumbers();
+}
+
+function refreshRowNumbers() {
+    document.querySelectorAll("#items_body tr").forEach((tr, idx) => {
+        const no = tr.querySelector(".row-no");
+        if (no) no.textContent = idx + 1;
+    });
+}
+
+function removeRow(btn) {
+    const tr = btn.closest("tr");
+    if (tr) tr.remove();
+    calcTotal();
+
+    if (isManualMode() && !document.querySelector("#items_body tr")) {
+        addManualRow();
+    }
+}
+
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".autocomplete-wrapper")) {
+        closeAllReturnDropdowns();
+    }
+});
+
+document.addEventListener("input", function(e) {
+    if (e.target.tagName === "INPUT" && e.target.type === "text") {
+        e.target.value = e.target.value.toUpperCase();
+    }
+});
+
+async function saveReturn() {
+    const btn = document.getElementById("btn_save_return");
+    if (btn.disabled) return;
+
+    const manual = isManualMode();
+
+    if (!manual && !currentSaleId) {
+        alert("Load a bill first");
+        return;
+    }
+
+    const totalReturn = parseFloat(document.getElementById("return_total").innerText.replace("₹", "")) || 0;
+    const settlementMode = getSettlementMode();
+
+    if (totalReturn <= 0) {
+        alert("No return quantity entered");
+        return;
+    }
+
+    const rows = Array.from(document.querySelectorAll("#items_body tr"));
+    const validRows = [];
+
+    for (const row of rows) {
+        const retQty = parseFloat(row.querySelector(".ret-qty")?.value || 0) || 0;
+        if (retQty <= 0) continue;
+
+        const itemCode = manual
+            ? (row.querySelector(".manual-code")?.value || row.getAttribute("data-item-code") || "").trim().toUpperCase()
+            : (row.getAttribute("data-item-code") || "").trim().toUpperCase();
+
+        const itemName = manual
+            ? (row.querySelector(".manual-name")?.value || "").trim().toUpperCase()
+            : (row.querySelector(".name-view")?.innerText || "").trim();
+
+        const priceGst = parseFloat(row.querySelector(".ret-price")?.value || 0) || 0;
+
+        if (!itemCode || !itemName) {
+            alert("Item code and item name are required for manual return rows");
+            return;
+        }
+
+        if (priceGst <= 0) {
+            alert(`Return price must be greater than zero for item ${itemCode}`);
+            return;
+        }
+
+        validRows.push(row);
+    }
+
+    if (!validRows.length) {
+        alert("Please enter at least one valid return row");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "SAVING...";
+
+    try {
+        const returnDateValue = new Date().toISOString().split("T")[0];
+
+        const returnPayload = {
+            original_sales_id: manual ? null : currentSaleId,
+            return_date: returnDateValue,
+            customer_name: (document.getElementById("cust_name").value || "").trim() || null,
+            customer_mobile: (document.getElementById("cust_mobile").value || "").trim() || null,
+            gst_number: (document.getElementById("cust_gst").value || "").trim() || null,
+            total_return_amount: totalReturn,
+
+            // Add these columns in Supabase for proper cash/credit return reports:
+            // return_payment_type text, settlement_mode text,
+            // cash_refund_amount numeric, credit_adjustment_amount numeric
+            return_payment_type: settlementMode,
+            settlement_mode: settlementMode,
+            cash_refund_amount: settlementMode === "CASH" ? totalReturn : 0,
+            credit_adjustment_amount: settlementMode === "CREDIT" ? totalReturn : 0,
+            is_accepted: false
+        };
+
+        const { data: retHead, error } = await insertSalesReturnHead(returnPayload);
+
+        if (error) throw error;
+
+        const returnId = retHead.id;
+
+        for (const row of validRows) {
+            const itemCode = manual
+                ? (row.querySelector(".manual-code")?.value || row.getAttribute("data-item-code") || "").trim().toUpperCase()
+                : (row.getAttribute("data-item-code") || "").trim().toUpperCase();
+
+            const itemName = manual
+                ? (row.querySelector(".manual-name")?.value || "").trim().toUpperCase()
+                : (row.querySelector(".name-view")?.innerText || "").trim();
+
+            const soldQtyEl = row.querySelector(".sold-qty");
+            const soldQty = parseFloat(soldQtyEl?.value ?? soldQtyEl?.innerText ?? 0) || 0;
+            const retQty = parseFloat(row.querySelector(".ret-qty")?.value || 0) || 0;
+            const price = parseFloat(row.querySelector(".price")?.innerText || 0) || 0;
+            const priceGst = parseFloat(row.querySelector(".ret-price")?.value || 0) || 0;
+            const gstPercent = parseFloat(row.querySelector(".gst-percent")?.innerText || 0) || 0;
+            const hsnCode = row.querySelector(".hsn-code")?.innerText || "";
+
+            const { error: itemErr } = await sb
+                .from("sales_return_item_details")
+                .insert([{
+                    return_id: returnId,
+                    item_code: itemCode,
+                    item_name: itemName,
+                    sold_qty: soldQty,
+                    return_qty: retQty,
+                    price: price,
+                    price_gst: priceGst,
+                    hsn_code: hsnCode,
+                    gst_percent: gstPercent
+                }]);
+
+            if (itemErr) throw itemErr;
+
+            const { error: stockErr } = await sb.rpc("increase_stock", {
+                p_item_code: itemCode,
+                p_qty: retQty,
+                p_reference_id: returnId
+            });
+
+            if (stockErr) throw stockErr;
+        }
+
+        alert(settlementMode === "CREDIT"
+            ? "Credit Return Saved Successfully! No cash payout. Customer outstanding can be adjusted."
+            : "Cash Return Saved Successfully!");
+        location.reload();
+
+    } catch (e) {
+        console.error(e);
+        alert("Error: " + (e.message || e));
+        btn.disabled = false;
+        btn.innerText = "SAVE RETURN";
+    }
+}
+</script>
+</body>
+</html>

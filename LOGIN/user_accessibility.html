@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<link rel="manifest" href="site.webmanifest">
+  <title>User Accessibility</title>
+    <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+  <script src="common-ui.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --accent: #059669;
+      --danger: #dc2626;
+      --bg: rgba(255,255,255,0.96);
+      --border: #cbd5e1;
+      --text: #1e293b;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: url("background.jpg") no-repeat center center fixed;
+      background-size: cover;
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: auto;
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--accent); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-secondary { background: #475569; color: white; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 220px 220px;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .controls select, .controls input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .user-info {
+      margin-bottom: 20px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .permission-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .perm-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .perm-title {
+      font-weight: 600;
+    }
+
+    .status {
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .ok { color: #15803d; }
+    .err { color: #b91c1c; }
+
+    @media (max-width: 768px) {
+      .controls, .permission-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <h1>User Accessibility</h1>
+      <div class="actions">
+        <button class="btn-secondary" onclick="window.location.href='dashboard.html'">Back</button>
+        <button class="btn-danger" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="controls">
+      <select id="userSelect">
+        <option value="">Select User</option>
+      </select>
+      <button class="btn-primary" id="loadPermissionsBtn">Load Permissions</button>
+      <button class="btn-success" id="savePermissionsBtn">Save Permissions</button>
+    </div>
+
+    <div id="userInfo" class="user-info">Select a user to view access permissions.</div>
+
+    <div id="permissionGrid" class="permission-grid"></div>
+
+    <div class="user-info" style="margin-top:20px">
+      <h3 style="margin-top:0">One-time bill edit permission</h3>
+      <p>Allow the selected user to edit one matching sales bill once. The permission is consumed only after a successful save.</p>
+      <div class="controls">
+        <select id="grantType">
+          <option value="single">Single bill</option>
+          <option value="bill_range">Bill number range</option>
+          <option value="date_range">Bill date / date range</option>
+          <option value="month">Selected month</option>
+        </select>
+        <input id="grantSeries" placeholder="Series (optional)">
+        <input id="grantFromBill" type="number" min="1" placeholder="Bill from">
+        <input id="grantToBill" type="number" min="1" placeholder="Bill up to">
+        <input id="grantFromDate" type="date">
+        <input id="grantToDate" type="date">
+        <input id="grantMonth" type="month">
+        <button class="btn-success" id="grantBillEditBtn">Grant one-time edit</button>
+      </div>
+      <div id="billGrantList"></div>
+    </div>
+  </div>
+
+  <script>
+    const accessClient = window.neonClient;
+
+    const PAGE_LIST = [
+      { key: "sales", label: "Sales" },
+      { key: "sales_edit", label: "Sales / Bills Edit" },
+      { key: "customer_manager", label: "Customer Manager" },
+      { key: "gstreport", label: "GST Report" },
+      { key: "history", label: "Sales History" },
+      { key: "purchase", label: "Purchase" },
+      { key: "paymentreceipt", label: "Payment / Receipt" },
+      { key: "crm", label: "CRM" },
+      { key: "users", label: "Users" },
+    ];
+
+    let selectedUser = null;
+
+    function setStatus(message, type = "") {
+      const el = document.getElementById("status");
+      el.textContent = message || "";
+      el.className = "status " + type;
+    }
+
+    async function checkAdminAccess() {
+      const profile = await getLoggedInProfile();
+      if (!profile) return false;
+
+      const role = (profile.role || "").toUpperCase();
+      if (role !== "OWNER" && role !== "ADMIN") {
+        alert("Only OWNER or ADMIN can open this page.");
+        window.location.href = "dashboard.html";
+        return false;
+      }
+
+      return true;
+    }
+
+    async function loadUsersForSelect() {
+      const { data, error } = await accessClient
+        .from("user_profiles")
+        .select("id, full_name, email, role, approved")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        setStatus("Failed to load users: " + error.message, "err");
+        return;
+      }
+
+      const userSelect = document.getElementById("userSelect");
+      userSelect.innerHTML = `<option value="">Select User</option>`;
+
+      (data || []).forEach(user => {
+        const opt = document.createElement("option");
+        opt.value = user.id;
+        opt.textContent = `${user.full_name || "No Name"} - ${user.email} - ${user.role}`;
+        opt.dataset.name = user.full_name || "";
+        opt.dataset.email = user.email || "";
+        opt.dataset.role = user.role || "";
+        opt.dataset.approved = user.approved ? "true" : "false";
+        userSelect.appendChild(opt);
+      });
+    }
+
+    function renderPermissionGrid(existingPermissions = {}) {
+      const grid = document.getElementById("permissionGrid");
+      grid.innerHTML = "";
+
+      PAGE_LIST.forEach(page => {
+        const checked = !!existingPermissions[page.key];
+
+        const card = document.createElement("div");
+        card.className = "perm-card";
+        card.innerHTML = `
+          <div class="perm-title">${page.label}</div>
+          <input type="checkbox" class="perm-check" data-key="${page.key}" ${checked ? "checked" : ""}>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadPermissionsForSelectedUser() {
+      const userSelect = document.getElementById("userSelect");
+      const userId = userSelect.value;
+
+      if (!userId) {
+        alert("Please select a user.");
+        return;
+      }
+
+      const selectedOption = userSelect.options[userSelect.selectedIndex];
+      selectedUser = {
+        id: userId,
+        full_name: selectedOption.dataset.name,
+        email: selectedOption.dataset.email,
+        role: selectedOption.dataset.role,
+        approved: selectedOption.dataset.approved === "true"
+      };
+
+      document.getElementById("userInfo").innerHTML = `
+        <strong>Name:</strong> ${selectedUser.full_name || ""}<br>
+        <strong>Email:</strong> ${selectedUser.email || ""}<br>
+        <strong>Role:</strong> ${selectedUser.role || ""}<br>
+        <strong>Approved:</strong> ${selectedUser.approved ? "YES" : "NO"}
+      `;
+
+      const { data, error } = await accessClient
+        .from("user_page_access")
+        .select("page_key, allowed")
+        .eq("user_id", userId);
+
+      if (error) {
+        setStatus("Failed to load permissions: " + error.message, "err");
+        return;
+      }
+
+      const permissionMap = {};
+      (data || []).forEach(row => {
+        permissionMap[row.page_key] = !!row.allowed;
+      });
+
+      renderPermissionGrid(permissionMap);
+      await loadBillGrants();
+      setStatus("Permissions loaded.", "ok");
+    }
+
+    async function savePermissionsForSelectedUser() {
+      if (!selectedUser) {
+        alert("Please load a user first.");
+        return;
+      }
+
+      const checks = [...document.querySelectorAll(".perm-check")];
+      const rows = checks.map(ch => ({
+        user_id: selectedUser.id,
+        page_key: ch.dataset.key,
+        allowed: ch.checked
+      }));
+
+      const { error } = await accessClient
+        .from("user_page_access")
+        .upsert(rows, { onConflict: "user_id,page_key" });
+
+      if (error) {
+        setStatus("Failed to save permissions: " + error.message, "err");
+        return;
+      }
+
+      setStatus("Permissions saved successfully.", "ok");
+    }
+
+    function updateGrantFields() {
+      const type = document.getElementById("grantType").value;
+      document.getElementById("grantFromBill").style.display = ["single", "bill_range"].includes(type) ? "" : "none";
+      document.getElementById("grantToBill").style.display = type === "bill_range" ? "" : "none";
+      document.getElementById("grantSeries").style.display = ["single", "bill_range"].includes(type) ? "" : "none";
+      document.getElementById("grantFromDate").style.display = type === "date_range" ? "" : "none";
+      document.getElementById("grantToDate").style.display = type === "date_range" ? "" : "none";
+      document.getElementById("grantMonth").style.display = type === "month" ? "" : "none";
+    }
+
+    async function loadBillGrants() {
+      if (!selectedUser) return;
+      const { data, error } = await accessClient.from("bill_edit_grants")
+        .select("id,grant_type,series_code,bill_from,bill_to,date_from,date_to,month_value,used_at,created_at")
+        .eq("user_id", selectedUser.id).is("used_at", null)
+        .order("created_at", { ascending:false }).limit(20);
+      const list = document.getElementById("billGrantList");
+      if (error) { list.textContent = "Could not load grants: " + error.message; return; }
+      list.innerHTML = (data || []).map(g => {
+        const scope = g.grant_type === "month" ? g.month_value :
+          g.grant_type === "date_range" ? `${g.date_from} to ${g.date_to}` :
+          `${g.series_code ? g.series_code + "-" : ""}${g.bill_from}${g.bill_to && g.bill_to !== g.bill_from ? " to " + g.bill_to : ""}`;
+        return `<div style="padding:8px 0;border-top:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <span>${scope} — <strong>AVAILABLE</strong></span>
+          <button type="button" class="btn-danger" onclick="cancelBillGrant(${g.id})">Cancel permission</button>
+        </div>`;
+      }).join("") || "No temporary bill permissions.";
+    }
+
+    async function cancelBillGrant(grantId) {
+      if (!selectedUser) return;
+      if (!confirm("Cancel this one-time bill edit permission?")) return;
+
+      const { error } = await accessClient.from("bill_edit_grants")
+        .delete()
+        .eq("id", grantId)
+        .eq("user_id", selectedUser.id)
+        .is("used_at", null);
+
+      if (error) {
+        setStatus("Failed to cancel permission: " + error.message, "err");
+        return;
+      }
+
+      setStatus("One-time bill edit permission cancelled.", "ok");
+      await loadBillGrants();
+    }
+
+    async function grantOneTimeBillEdit() {
+      if (!selectedUser) return alert("Please load a user first.");
+      const type = document.getElementById("grantType").value;
+      const fromBill = Number(document.getElementById("grantFromBill").value) || null;
+      const toBill = type === "single" ? fromBill : (Number(document.getElementById("grantToBill").value) || null);
+      const month = document.getElementById("grantMonth").value || null;
+      const fromDate = document.getElementById("grantFromDate").value || null;
+      const toDate = document.getElementById("grantToDate").value || fromDate;
+      if (["single","bill_range"].includes(type) && (!fromBill || !toBill)) return alert("Enter the bill number(s).");
+      if (type === "date_range" && !fromDate) return alert("Select a bill date.");
+      if (type === "month" && !month) return alert("Select a month.");
+      const { error } = await accessClient.from("bill_edit_grants").insert({
+        user_id:selectedUser.id, granted_by:(await accessClient.auth.getUser()).data.user.id,
+        grant_type:type, series_code:document.getElementById("grantSeries").value.trim() || null,
+        bill_from:fromBill, bill_to:toBill, date_from:fromDate, date_to:toDate, month_value:month
+      });
+      if (error) return setStatus("Failed to grant bill edit: " + error.message, "err");
+      setStatus("One-time bill edit permission granted.", "ok");
+      await loadBillGrants();
+    }
+
+    document.getElementById("loadPermissionsBtn").addEventListener("click", loadPermissionsForSelectedUser);
+    document.getElementById("savePermissionsBtn").addEventListener("click", savePermissionsForSelectedUser);
+    document.getElementById("grantType").addEventListener("change", updateGrantFields);
+    document.getElementById("grantBillEditBtn").addEventListener("click", grantOneTimeBillEdit);
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await logoutPermissionUser();
+    });
+
+    (async function init() {
+      const ok = await checkAdminAccess();
+      if (!ok) return;
+
+      await loadUsersForSelect();
+      renderPermissionGrid({});
+      updateGrantFields();
+    })();
+  </script>
+</body>
+</html>

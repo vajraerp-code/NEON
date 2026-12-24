@@ -1,0 +1,557 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+  }
+
+  html, body {
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* Global smooth Dark Mode palette mapping across all cards, surfaces, inputs & text */
+html.dark body {
+  background-color: #020617;
+  color: #f1f5f9;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70 {
+  background-color: #0b1220 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 {
+  background-color: #0f172a !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-rose-100 {
+  background-color: rgba(159, 18, 57, 0.4) !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-300,
+html.dark .border-slate-100,
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-950 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+html.dark select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-blue-50:hover {
+  background-color: rgba(51, 65, 85, 0.65) !important;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.35) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.dark .text-amber-900 {
+  color: #fde68a !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/50 {
+  background-color: rgba(136, 19, 55, 0.3) !important;
+}
+
+html.dark .text-rose-900 {
+  color: #fecdd3 !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/50 {
+  background-color: rgba(6, 78, 59, 0.35) !important;
+}
+
+html.dark .text-emerald-900 {
+  color: #a7f3d0 !important;
+}
+
+html.dark .bg-blue-50 {
+  background-color: rgba(30, 58, 138, 0.35) !important;
+}
+
+html.dark .text-blue-700,
+html.dark .text-blue-800 {
+  color: #7dd3fc !important;
+}
+
+html.dark .bg-violet-50\/70,
+html.dark .bg-violet-100 {
+  background-color: rgba(76, 29, 149, 0.35) !important;
+}
+
+html.dark .text-violet-950,
+html.dark .text-violet-900,
+html.dark .text-violet-700 {
+  color: #ddd6fe !important;
+}
+
+html.dark .bg-sky-50\/50 {
+  background-color: rgba(12, 74, 110, 0.35) !important;
+}
+
+html.dark .text-sky-900 {
+  color: #bae6fd !important;
+}
+
+/* Keep printable invoice 100% crisp pure-white paper with pitch-black headings in BOTH Day & Dark Mode */
+html.dark #vajra-print-area,
+#vajra-print-area {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+html.dark #vajra-print-area .bg-white {
+  background-color: #ffffff !important;
+}
+html.dark #vajra-print-area .bg-slate-50,
+html.dark #vajra-print-area .bg-slate-50\/70 {
+  background-color: #f8fafc !important;
+}
+html.dark #vajra-print-area .bg-slate-100,
+html.dark #vajra-print-area .bg-slate-100\/80 {
+  background-color: #f1f5f9 !important;
+}
+html.dark #vajra-print-area .bg-slate-900 {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+html.dark #vajra-print-area .text-white {
+  color: #ffffff !important;
+}
+html.dark #vajra-print-area .text-slate-950 {
+  color: #020617 !important;
+}
+html.dark #vajra-print-area .text-slate-900 {
+  color: #0f172a !important;
+}
+html.dark #vajra-print-area .text-slate-800 {
+  color: #1e293b !important;
+}
+html.dark #vajra-print-area .text-slate-700 {
+  color: #334155 !important;
+}
+html.dark #vajra-print-area .text-slate-600 {
+  color: #475569 !important;
+}
+html.dark #vajra-print-area .text-slate-500 {
+  color: #64748b !important;
+}
+html.dark #vajra-print-area .text-slate-400 {
+  color: #94a3b8 !important;
+}
+html.dark #vajra-print-area .text-blue-700 {
+  color: #1d4ed8 !important;
+}
+html.dark #vajra-print-area .text-emerald-700 {
+  color: #047857 !important;
+}
+html.dark #vajra-print-area .text-rose-600 {
+  color: #e11d48 !important;
+}
+html.dark #vajra-print-area .border-slate-900 {
+  border-color: #0f172a !important;
+}
+html.dark #vajra-print-area .border-slate-300 {
+  border-color: #cbd5e1 !important;
+}
+html.dark #vajra-print-area .border-slate-200 {
+  border-color: #e2e8f0 !important;
+}
+html.dark #vajra-print-area .border-slate-100 {
+  border-color: #f1f5f9 !important;
+}
+
+.safe-top {
+  padding-top: max(12px, var(--sat));
+}
+
+.safe-bottom {
+  padding-bottom: max(12px, var(--sab));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vajraRedGlow {
+  0%, 19%, 23%, 55%, 59%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 10px #ff1f35, 0 0 24px #ff1f35, 0 0 42px rgba(255, 31, 53, 0.7);
+  }
+  21%, 57% {
+    opacity: 0.72;
+    text-shadow: 0 0 6px #ff1f35, 0 0 14px rgba(255, 31, 53, 0.5);
+  }
+}
+
+@keyframes vajraAurora {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes vajraFloat {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-18px);
+    opacity: 0.85;
+  }
+}
+
+.vajra-led-v {
+  color: #ff2540;
+  animation: vajraRedGlow 4.2s infinite ease-in-out;
+}
+
+.vajra-aurora {
+  animation: vajraAurora 22s linear infinite;
+}
+
+.vajra-spark {
+  animation: vajraFloat 4.5s ease-in-out infinite;
+}
+
+.animate-in {
+  animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes vajraLogoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes vajraTextRise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vajraHaloBreath {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes vajraBeamSlide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.vajra-logo-pop {
+  animation: vajraLogoPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vajra-text-rise {
+  animation: vajraTextRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.vajra-halo {
+  animation: vajraHaloBreath 3.2s ease-in-out infinite;
+}
+
+.vajra-halo-delayed {
+  animation: vajraHaloBreath 3.2s ease-in-out 1.2s infinite;
+}
+
+.vajra-beam-slide {
+  animation: vajraBeamSlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes vajraLogoFlyIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(130px, -150px, 0) scale(0.32) rotate(24deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(-8px, 10px, 0) scale(1.09) rotate(-4deg);
+  }
+  84% {
+    transform: translate3d(3px, -3px, 0) scale(0.97) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes vajraCometStreak {
+  0% {
+    opacity: 0;
+    transform: translate3d(160px, -160px, 0) rotate(-42deg) scaleX(0.3);
+  }
+  45% {
+    opacity: 0.95;
+    transform: translate3d(20px, -20px, 0) rotate(-42deg) scaleX(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-110px, 95px, 0) rotate(-42deg) scaleX(0.2);
+  }
+}
+
+@keyframes vajraShockwave {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes vajraGlassSheen {
+  0% {
+    transform: translateX(-160%) skewX(-16deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-16deg);
+  }
+}
+
+@keyframes vajraLetterFly {
+  0% {
+    opacity: 0;
+    transform: translate3d(-26px, 28px, 0) scale(0.55) rotate(-10deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(2px, -4px, 0) scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes vajraErpSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(36px, 0, 0) scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vajraLineExpand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes vajraWaterfallDrop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10vh, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 120vh, 0);
+  }
+}
+
+.vajra-waterfall-drop {
+  animation: vajraWaterfallDrop 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.vajra-logo-flyin {
+  animation: vajraLogoFlyIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vajra-comet-streak {
+  animation: vajraCometStreak 0.42s ease-out both;
+}
+
+.vajra-shockwave {
+  animation: vajraShockwave 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.vajra-shockwave-2 {
+  animation: vajraShockwave 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.33s both;
+}
+
+.vajra-glass-sheen {
+  animation: vajraGlassSheen 0.52s ease-in-out 0.35s both;
+}
+
+.vajra-letter-fly {
+  animation: vajraLetterFly 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vajra-erp-slide {
+  animation: vajraErpSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vajra-line-expand {
+  animation: vajraLineExpand 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+}
+
+/* Zero-drop multi-touch POS keyboard: completely disable pan/scroll/zoom/selection on dock & keys */
+[data-pos-dock="true"],
+[data-pos-dock="true"] * {
+  touch-action: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* Instant 0ms tactile key highlight without React re-render */
+[data-kb-key][data-kb-pressed="true"] {
+  background-color: #bfdbfe !important;
+  transform: scale(0.95);
+}
+html.dark [data-kb-key][data-kb-pressed="true"] {
+  background-color: #1d4ed8 !important;
+  color: #ffffff !important;
+  transform: scale(0.95);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #vajra-print-area,
+  #vajra-print-area * {
+    visibility: visible;
+  }
+  #vajra-print-area {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #fff !important;
+    color: #000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safe Bulk Sales Edit - VAJRA</title>
+  <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+  <style>
+    :root{
+      --bg:#eef2f7;
+      --card:#ffffff;
+      --line:#dbe3ef;
+      --text:#18212f;
+      --muted:#66758a;
+      --head:#111827;
+      --head2:#25324a;
+      --blue:#2563eb;
+      --green:#059669;
+      --red:#dc2626;
+      --amber:#d97706;
+      --soft-red:#fff1f2;
+      --soft-green:#ecfdf5;
+      --soft-yellow:#fff7ed;
+      --soft-blue:#eff6ff;
+      --shadow:0 10px 30px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+    .wrap{max-width:1550px;margin:0 auto;padding:18px}
+    .hero{
+      background:linear-gradient(135deg,var(--head),var(--head2));
+      color:#fff;border-radius:24px;padding:18px 22px;box-shadow:var(--shadow);margin-bottom:16px
+    }
+    .hero h1{margin:0;font-size:28px;letter-spacing:.5px}
+    .hero p{margin:6px 0 0;font-size:14px;opacity:.9}
+    .toolbar{
+      position:sticky;top:0;z-index:50;background:rgba(238,242,247,.94);backdrop-filter:blur(8px);
+      padding:8px 0 14px;margin-bottom:8px
+    }
+    .toolbar-card{
+      background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)
+    }
+    .grid{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px;align-items:end}
+    .field label{display:block;font-size:12px;font-weight:700;margin:0 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+    .field input,.field select,.field button{
+      width:100%;height:46px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font-size:14px;background:#fff;color:var(--text)
+    }
+    .field button{font-weight:800;cursor:pointer;border:none}
+    .field button:disabled{opacity:.55;cursor:not-allowed}
+    .btn-blue{background:var(--blue)!important;color:#fff!important}
+    .btn-dark{background:var(--head)!important;color:#fff!important}
+    .btn-green{background:var(--green)!important;color:#fff!important}
+    .btn-red{background:var(--red)!important;color:#fff!important}
+    .btn-amber{background:var(--amber)!important;color:#fff!important}
+    .btn-purple{background:#7c3aed!important;color:#fff!important}
+    .landing-pct-modal{max-width:440px}
+    .landing-pct-input{
+      width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);
+      padding:0 14px;font-size:20px;font-weight:800;color:var(--text);background:#fff;margin-top:8px
+    }
+    .landing-pct-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+    .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+    .stat{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:155px}
+    .stat-good{background:#bbf7d0;border-color:#22c55e;color:#14532d}
+    .stat-good .k{color:#047857}
+    .stat-bad{background:#fecaca;border-color:#ef4444;color:#991b1b}
+    .stat-bad .k{color:#b91c1c}
+    .stat .k{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase}
+    .stat .v{font-size:20px;font-weight:800;margin-top:4px}
+    .summary-strip{margin:14px 0 10px;color:var(--muted);font-size:13px;font-weight:700}
+    .bill-card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:visible;box-shadow:var(--shadow);margin-bottom:18px}
+    .bill-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;background:linear-gradient(135deg,#0f172a,#334155);color:#fff;border-radius:22px 22px 0 0}
+    .bill-title{font-size:20px;font-weight:900}
+    .bill-sub{font-size:13px;opacity:.92;margin-top:6px;line-height:1.5}
+    .bill-total{text-align:right}
+    .bill-total .amt{font-size:24px;font-weight:900}
+    .bill-total .note{font-size:12px;opacity:.9;margin-top:4px}
+    .bill-body{padding:14px}
+    .bill-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    .mini-btn{height:38px;border:none;border-radius:11px;padding:0 14px;font-weight:900;cursor:pointer;font-size:12px}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;max-height:70vh;background:#fff}
+    table{width:100%;border-collapse:separate;border-spacing:0;min-width:1180px}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle;background:#fff}
+    th{position:sticky;top:0;background:#f8fafc;color:#334155;font-size:12px;text-transform:uppercase;letter-spacing:.4px;z-index:2}
+    tr:last-child td{border-bottom:none}
+    .cell-input{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:13px;background:#fff}
+    .cell-input.changed{border-color:var(--amber);background:#fffbeb;font-weight:800}
+    .cell-input:focus{outline:2px solid rgba(37,99,235,.2);border-color:var(--blue)}
+    .num{text-align:right}
+    .center{text-align:center}
+    .row-negative td{background:var(--soft-yellow)}
+    .row-zero td{background:#f8fafc;color:#94a3b8}
+    .row-changed td{box-shadow:inset 4px 0 0 var(--amber)}
+    .row-new td{box-shadow:inset 4px 0 0 var(--green)}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+    .tag-neg{background:#fff1f2;color:#b91c1c}
+    .tag-ok{background:#ecfdf5;color:#047857}
+    .tag-zero{background:#eef2ff;color:#4338ca}
+    .tag-change{background:#fffbeb;color:#92400e}
+    .tag-new{background:#ecfdf5;color:#047857}
+    .bill-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:#f8fafc;border-top:1px solid var(--line);border-radius:0 0 22px 22px}
+    .bill-footer .mini{font-size:12px;color:var(--muted);font-weight:700}
+    .msg{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--muted);box-shadow:var(--shadow);margin-bottom:12px;line-height:1.5}
+    .warn{background:var(--soft-yellow);border-color:#fed7aa;color:#9a3412}
+    .success{background:var(--soft-green);border-color:#a7f3d0;color:#065f46}
+    .error{background:var(--soft-red);border-color:#fecdd3;color:#991b1b}
+    .info{background:var(--soft-blue);border-color:#bfdbfe;color:#1e40af}
+    .hidden{display:none!important}
+
+    .item-search-wrap{position:relative;min-width:360px;max-width:620px;flex:1}
+    .item-search{width:100%;height:40px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:13px}
+    .suggest-box{
+      position:absolute;left:0;right:0;top:44px;background:#fff;border:1px solid var(--line);
+      border-radius:14px;box-shadow:0 18px 45px rgba(15,23,42,.18);z-index:200;max-height:320px;overflow:auto
+    }
+    .suggest-item{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+    .suggest-item:hover,.suggest-item.active{background:#eff6ff}
+    .suggest-item b{font-size:13px}
+    .suggest-item div{font-size:12px;color:var(--muted);margin-top:3px}
+    .remove-btn{height:34px;border:none;border-radius:10px;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;background:#fee2e2;color:#991b1b}
+
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;
+      display:flex;align-items:center;justify-content:center;padding:18px
+    }
+    .modal{
+      background:#fff;border-radius:22px;box-shadow:0 25px 70px rgba(0,0,0,.25);
+      max-width:780px;width:100%;max-height:88vh;overflow:auto;border:1px solid var(--line)
+    }
+    .modal-head{padding:18px 20px;background:#111827;color:#fff;border-radius:22px 22px 0 0}
+    .modal-head h2{margin:0;font-size:22px}
+    .modal-body{padding:18px 20px}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line);background:#f8fafc;border-radius:0 0 22px 22px}
+    .modal-actions button{height:44px;border:none;border-radius:12px;padding:0 18px;font-weight:900;cursor:pointer}
+    .review-list{margin:12px 0 0;padding:0;list-style:none}
+    .review-list li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+    .review-list li:last-child{border-bottom:none}
+    .danger-text{color:#b91c1c;font-weight:900}
+    .safe-text{color:#047857;font-weight:900}
+    .small-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+    @media (max-width:1400px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item-search-wrap{min-width:100%}}
+    @media (max-width:700px){
+      .wrap{padding:10px}
+      .grid{grid-template-columns:1fr}
+      .hero h1{font-size:22px}
+      .bill-title{font-size:18px}
+      .bill-total{text-align:left}
+      .bill-total .amt{font-size:20px}
+      .modal-actions button{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>VAJRA SAFE BULK SALES EDIT</h1>
+      <p>Clean safe correction page: only important row columns shown. Price type values are kept internally and applied from the top selector.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-card">
+        <div class="grid">
+          <div class="field">
+            <label>From Date</label>
+            <input type="date" id="fromDate" />
+          </div>
+          <div class="field">
+            <label>To Date</label>
+            <input type="date" id="toDate" />
+          </div>
+          <div class="field">
+            <label>Salesman</label>
+            <select id="salesmanSelect" disabled>
+              <option value="VAJRA" selected>VAJRA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Apply Rate</label>
+            <select id="priceTypeSelect">
+              <option value="purchase_gst" selected>PURCHASE + GST</option>
+            </select>
+          </div>
+          <div class="field"><label>&nbsp;</label><button class="btn-blue" id="loadBtn">LOAD BILLS</button></div>
+          <div class="field"><label>&nbsp;</label><button class="btn-dark" id="applyPriceBtn">APPLY PRICE</button></div>
+          <div class="field"><label>&nbsp;</label><button class="btn-purple" id="landingPercentBtn" type="button" title="Set all loaded items to Landing + %">LANDING +%</button></div>
+          <div class="field"><label>&nbsp;</label><button class="btn-amber" id="adjustBtn" type="button" onclick="adjustQuantities()">STOCK ADJUST</button></div>
+          <div class="field"><label>&nbsp;</label><button class="btn-red" id="clearAllZeroBtn">REMOVE ZERO ROWS</button></div>
+          <div class="field"><label>&nbsp;</label><button class="btn-green" id="saveBtn">REVIEW & SAVE</button></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Loaded Bills</div><div class="v" id="statBills">0</div></div>
+          <div class="stat"><div class="k">Loaded Items</div><div class="v" id="statItems">0</div></div>
+          <div class="stat"><div class="k">New Total</div><div class="v" id="statTotal">₹ 0.00</div></div>
+          <div class="stat"><div class="k">Changed Rows</div><div class="v" id="statChanged">0</div></div>
+          <div class="stat" id="zeroQtyStat"><div class="k">Zero Qty Rows</div><div class="v" id="statZero">0</div></div>
+          <div class="stat" id="emptyBillsStat"><div class="k">Empty Bills</div><div class="v" id="statEmpty">0</div></div>
+          <div class="stat"><div class="k">New Rows</div><div class="v" id="statNew">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="messageBox" class="msg hidden"></div>
+    <div class="summary-strip" id="summaryStrip">No bills loaded.</div>
+    <div id="billsRoot"></div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Review Bulk Sales Edit</h2>
+      </div>
+      <div class="modal-body" id="confirmBody"></div>
+      <div class="modal-actions">
+        <button class="btn-dark" id="cancelSaveBtn">CANCEL</button>
+        <button class="btn-green" id="confirmSaveBtn">SAVE NOW</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="landingPercentModal">
+    <div class="modal landing-pct-modal">
+      <div class="modal-head">
+        <h2>Add % Above Landing (All Items)</h2>
+      </div>
+      <div class="modal-body">
+        <div class="small-note" style="margin-top:0;font-size:13px;color:var(--text);">
+          Enter the percentage to add above each item's <b>Landing</b> cost for all loaded bills. Enter <b>0</b> or leave blank to keep prices unchanged.
+        </div>
+        <input type="number" step="0.01" id="landingPercentInput" class="landing-pct-input" placeholder="e.g. 5 or 2" autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-dark" id="cancelLandingPctBtn" type="button">CANCEL</button>
+        <button class="btn-green" id="confirmLandingPctBtn" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const sb = window.neonClient; // supabase client from neonClient.bundle.js
+
+  let loadedBills = [];
+  let allItems = [];
+  let dirty = false;
+  let pendingPayload = null;
+  let activeSuggest = { billIndex: null, selectedIndex: 0, matches: [] };
+
+  const els = {
+    fromDate: document.getElementById('fromDate'),
+    toDate: document.getElementById('toDate'),
+    salesmanSelect: document.getElementById('salesmanSelect'),
+    priceTypeSelect: document.getElementById('priceTypeSelect'),
+    loadBtn: document.getElementById('loadBtn'),
+    applyPriceBtn: document.getElementById('applyPriceBtn'),
+    landingPercentBtn: document.getElementById('landingPercentBtn'),
+    adjustBtn: document.getElementById('adjustBtn'),
+    clearAllZeroBtn: document.getElementById('clearAllZeroBtn'),
+    saveBtn: document.getElementById('saveBtn'),
+    billsRoot: document.getElementById('billsRoot'),
+    messageBox: document.getElementById('messageBox'),
+    summaryStrip: document.getElementById('summaryStrip'),
+    statBills: document.getElementById('statBills'),
+    statItems: document.getElementById('statItems'),
+    statTotal: document.getElementById('statTotal'),
+    statChanged: document.getElementById('statChanged'),
+    statZero: document.getElementById('statZero'),
+    statEmpty: document.getElementById('statEmpty'),
+    zeroQtyStat: document.getElementById('zeroQtyStat'),
+    emptyBillsStat: document.getElementById('emptyBillsStat'),
+    statNew: document.getElementById('statNew'),
+    confirmModal: document.getElementById('confirmModal'),
+    confirmBody: document.getElementById('confirmBody'),
+    cancelSaveBtn: document.getElementById('cancelSaveBtn'),
+    confirmSaveBtn: document.getElementById('confirmSaveBtn'),
+    landingPercentModal: document.getElementById('landingPercentModal'),
+    landingPercentInput: document.getElementById('landingPercentInput'),
+    cancelLandingPctBtn: document.getElementById('cancelLandingPctBtn'),
+    confirmLandingPctBtn: document.getElementById('confirmLandingPctBtn')
+  };
+
+  function n(v){
+    if(v === '' || v === null || v === undefined) return 0;
+    const x = Number(v);
+    return Number.isFinite(x) ? x : 0;
+  }
+  function round2(v){ return Math.round((n(v) + Number.EPSILON) * 100) / 100; }
+  function roundInvoiceTotal(v){ return Math.round(n(v)); }
+  function fmt(v){ return n(v).toFixed(2); }
+  function money(v){ return '₹ ' + n(v).toFixed(2); }
+  function esc(v){ return String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  function calcPriceGst(price, gstPercent){
+    return n(price) * (1 + (n(gstPercent) / 100));
+  }
+  function calcBaseFromGst(priceGst, gstPercent){
+    const divisor = 1 + (n(gstPercent) / 100);
+    return divisor ? n(priceGst) / divisor : n(priceGst);
+  }
+  function purchaseGstRate(item){
+    return n(item.purchase_price_gst || item.landing || 0);
+  }
+  function setItemPriceGst(item, priceGst){
+    item.price_gst = n(priceGst);
+    item.price = calcBaseFromGst(item.price_gst, item.gst_percent);
+  }
+  function setItemBasePrice(item, price){
+    item.price = n(price);
+    item.price_gst = calcPriceGst(item.price, item.gst_percent);
+  }
+  function isChanged(item){
+    return !!item.is_new ||
+      Math.abs(n(item.quantity) - n(item.old_quantity)) > 0.0001 ||
+      Math.abs(n(item.price) - n(item.old_price)) > 0.0001 ||
+      Math.abs(n(item.price_gst) - n(item.old_price_gst)) > 0.0001;
+  }
+
+  function showMessage(text, type=''){
+    els.messageBox.className = 'msg';
+    if(type) els.messageBox.classList.add(type);
+    els.messageBox.textContent = text;
+    els.messageBox.classList.remove('hidden');
+  }
+
+  function clearMessage(){
+    els.messageBox.className = 'msg hidden';
+    els.messageBox.textContent = '';
+  }
+
+  function setBusy(button, busyText, busy){
+    if(!button) return;
+    if(busy){
+      button.dataset.oldText = button.textContent;
+      button.textContent = busyText;
+      button.disabled = true;
+    }else{
+      button.textContent = button.dataset.oldText || button.textContent;
+      button.disabled = false;
+    }
+  }
+
+  function setTodayDefaults(){
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth()+1).padStart(2,'0');
+    const dd = String(now.getDate()).padStart(2,'0');
+    const today = `${yyyy}-${mm}-${dd}`;
+    els.fromDate.value = today;
+    els.toDate.value = today;
+  }
+
+  async function loadAllItems(){
+    const stockSelect = 'item_code,item_name,barcode,hsn_code,gst_percent,department,balance,purchase_price_gst,landing';
+    const pageSize = 1000;
+    const loaded = [];
+    let from = 0;
+    let fetchMore = true;
+
+    while(fetchMore){
+      let data = null;
+      let error = null;
+
+      for(let attempt = 1; attempt <= 3; attempt++){
+        const res = await sb
+          .from('stock_balance_view')
+          .select(stockSelect)
+          .order('item_code', { ascending:true })
+          .range(from, from + pageSize - 1);
+
+        data = res.data;
+        error = res.error;
+
+        if(!error) break;
+        console.warn(`Bulk edit item load retry ${attempt} failed for chunk starting ${from}`, error);
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+
+      if(error){
+        showMessage('Could not load full item list for Add Item near row ' + (from + 1) + ': ' + error.message, 'warn');
+        allItems = [];
+        return;
+      }
+
+      if(data && data.length){
+        loaded.push(...data);
+        from += pageSize;
+        fetchMore = data.length === pageSize;
+      }else{
+        fetchMore = false;
+      }
+    }
+
+    const uniqueMap = new Map();
+    for(const item of loaded){
+      const code = String(item.item_code || '').trim().toUpperCase();
+      if(!code) continue;
+      uniqueMap.set(code, item);
+    }
+
+    allItems = Array.from(uniqueMap.values())
+      .map(x => ({
+        item_code: x.item_code || '',
+        item_name: x.item_name || '',
+        barcode: x.barcode || '',
+        hsn_code: x.hsn_code || '',
+        gst_percent: n(x.gst_percent),
+        department: x.department || '',
+        balance_qty: n(x.balance),
+        purchase_price_gst: n(x.purchase_price_gst),
+        landing: n(x.landing)
+      }))
+      .filter(x => n(x.balance_qty) > 0);
+  }
+
+  function salesItemKey(salesId, itemCode, itemName){
+    return [
+      String(salesId || '').trim(),
+      String(itemCode || '').trim().toUpperCase(),
+      String(itemName || '').trim().toUpperCase()
+    ].join('|');
+  }
+
+  async function hydrateSalesItemFields(bills){
+    const salesIds = [...new Set((bills || []).map(b => n(b.sales_id)).filter(Boolean))];
+    if(!salesIds.length) return;
+
+    const rows = [];
+    for(let i = 0; i < salesIds.length; i += 100){
+      const ids = salesIds.slice(i, i + 100);
+      const { data, error } = await sb
+        .from('sales_item_details')
+        .select('id,sales_id,item_code,item_name,price,sales_price,sales_price_gst,discount_percent,gst_percent,hsn_code')
+        .in('sales_id', ids);
+
+      if(error){
+        console.warn('Could not hydrate sales item fields:', error);
+        return;
+      }
+
+      rows.push(...(data || []));
+    }
+
+    const byId = new Map();
+    const byKey = new Map();
+    rows.forEach(row => {
+      if(row.id !== null && row.id !== undefined) byId.set(String(row.id), row);
+      byKey.set(salesItemKey(row.sales_id, row.item_code, row.item_name), row);
+    });
+
+    bills.forEach(bill => {
+      bill.items.forEach(item => {
+        const row = byId.get(String(item.item_id || '')) ||
+          byKey.get(salesItemKey(bill.sales_id, item.item_code, item.item_name));
+        if(!row) return;
+
+        const price = round2(row.sales_price ?? row.price ?? item.price);
+        const priceGst = round2(row.sales_price_gst ?? item.price_gst);
+
+        item.price = price;
+        item.old_price = price;
+        item.price_gst = priceGst;
+        item.old_price_gst = priceGst;
+        item.discount_percent = round2(row.discount_percent);
+        item.gst_percent = round2(row.gst_percent ?? item.gst_percent);
+        item.hsn_code = row.hsn_code || item.hsn_code || '';
+      });
+    });
+  }
+
+  async function loadBills(){
+    clearMessage();
+
+    if(dirty && loadedBills.length){
+      const ok = confirm('You have unsaved changes. Loading again will remove current changes. Continue?');
+      if(!ok) return false;
+    }
+
+    const fromDate = els.fromDate.value;
+    const toDate = els.toDate.value;
+    const salesman = 'VAJRA';
+
+    if(!fromDate || !toDate){
+      showMessage('Please select From Date and To Date.', 'warn');
+      return false;
+    }
+    if(fromDate > toDate){
+      showMessage('From Date cannot be greater than To Date.', 'warn');
+      return false;
+    }
+
+    setBusy(els.loadBtn, 'LOADING...', true);
+
+    const { data, error } = await sb.rpc('get_bulk_sales_bills', {
+      p_from_date: fromDate,
+      p_to_date: toDate,
+      p_salesman: salesman
+    });
+
+    setBusy(els.loadBtn, 'LOADING...', false);
+
+    if(error){
+      showMessage('Load failed: ' + error.message + '. Please confirm RPC get_bulk_sales_bills exists and has permission.', 'error');
+      return false;
+    }
+
+    const grouped = {};
+    (data || []).forEach(row => {
+      const sid = row.sales_id;
+      if(!sid) return;
+
+      if(!grouped[sid]){
+        grouped[sid] = {
+          sales_id: sid,
+          sales_number: row.sales_number,
+          series_code: row.series_code || '',
+          bill_date: row.bill_date || '',
+          customer_name: row.customer_name || '',
+          customer_mobile: row.customer_mobile || '',
+          address: row.address || '',
+          salesman: row.salesman || '',
+          original_total: 0,
+          items: []
+        };
+      }
+
+      const oldPrice = n(row.sales_price ?? row.price);
+      const oldPriceGst = n(row.sales_price_gst || row.price_gst || calcPriceGst(oldPrice, row.gst_percent));
+      const oldQty = n(row.quantity);
+      grouped[sid].original_total += oldQty * oldPriceGst;
+
+      grouped[sid].items.push({
+        item_id: row.item_id,
+        item_code: row.item_code || '',
+        item_name: row.item_name || '',
+        quantity: oldQty,
+        old_quantity: oldQty,
+        price: oldPrice,
+        old_price: oldPrice,
+        price_gst: oldPriceGst,
+        old_price_gst: oldPriceGst,
+        discount_percent: n(row.discount_percent),
+        gst_percent: n(row.gst_percent),
+        hsn_code: row.hsn_code || '',
+        balance_qty: n(row.balance_qty),
+        purchase_price_gst: n(row.purchase_price_gst),
+        landing: n(row.landing),
+        is_new: false
+      });
+    });
+
+    loadedBills = Object.values(grouped).sort((a,b)=> {
+      if(a.bill_date === b.bill_date) return n(a.sales_number) - n(b.sales_number);
+      return String(a.bill_date).localeCompare(String(b.bill_date));
+    });
+
+    await hydrateSalesItemFields(loadedBills);
+    loadedBills.forEach(bill => {
+      bill.original_exact_total = bill.items.reduce((sum, item) => {
+        return sum + (n(item.old_quantity) * n(item.old_price_gst));
+      }, 0);
+      bill.original_total = roundInvoiceTotal(bill.original_exact_total);
+    });
+
+    dirty = false;
+    renderAll();
+
+    if(!loadedBills.length){
+      showMessage('No bills found for selected date range and salesman.', 'warn');
+    } else {
+      showMessage(`${loadedBills.length} bill(s) loaded successfully. Cleaner row view is enabled.`, 'success');
+    }
+
+    return true;
+  }
+
+  function applyPriceType(){
+    clearMessage();
+    if(!loadedBills.length){
+      showMessage('Load bills first.', 'warn');
+      return false;
+    }
+
+    const ok = confirm('Apply Purchase + GST rate to all loaded item rows? This updates Price + GST and derives the base Price, but will not save until Review & Save.');
+    if(!ok) return false;
+
+    loadedBills.forEach(bill => {
+      bill.items.forEach(item => {
+        const nextPriceGst = getPriceForItem(item);
+        if(nextPriceGst > 0) setItemPriceGst(item, nextPriceGst);
+      });
+    });
+
+    dirty = true;
+    renderAll();
+    showMessage('Purchase + GST rate applied. Base Price and Price + GST are both shown like the sales page.', 'info');
+    return true;
+  }
+
+  function recalcBillTotal(bill){
+    return roundInvoiceTotal(recalcBillExactTotal(bill));
+  }
+
+  function recalcBillExactTotal(bill){
+    return bill.items.reduce((sum, item) => sum + (n(item.quantity) * n(item.price_gst)), 0);
+  }
+
+  function hasLiveItems(bill){
+    return !!bill && bill.items.some(item => n(item.quantity) > 0);
+  }
+
+  function emptyBillNumbers(){
+    return loadedBills
+      .filter(bill => !hasLiveItems(bill))
+      .map(bill => `${bill.series_code || ''}-${bill.sales_number || ''}`);
+  }
+
+  function getAllStats(){
+    let itemCount = 0, total = 0, zeroCount = 0, changedCount = 0, originalTotal = 0, newCount = 0, emptyCount = 0;
+    loadedBills.forEach(bill => {
+      itemCount += bill.items.length;
+      total += recalcBillTotal(bill);
+      originalTotal += n(bill.original_total);
+      zeroCount += bill.items.filter(x => n(x.quantity) <= 0).length;
+      changedCount += bill.items.filter(isChanged).length;
+      newCount += bill.items.filter(x => !!x.is_new).length;
+      if(!hasLiveItems(bill)) emptyCount++;
+    });
+    return { billCount: loadedBills.length, itemCount, total, zeroCount, changedCount, originalTotal, newCount, emptyCount };
+  }
+
+  function statusTag(balance){
+    if(n(balance) < 0) return '<span class="tag tag-neg">NEGATIVE STOCK</span>';
+    if(n(balance) === 0) return '<span class="tag tag-zero">ZERO BALANCE</span>';
+    return '<span class="tag tag-ok">POSITIVE BALANCE</span>';
+  }
+
+  function renderAll(){
+    const stats = getAllStats();
+    els.statBills.textContent = String(stats.billCount);
+    els.statItems.textContent = String(stats.itemCount);
+    els.statTotal.textContent = money(stats.total);
+    els.statChanged.textContent = String(stats.changedCount);
+    els.statZero.textContent = String(stats.zeroCount);
+    els.statEmpty.textContent = String(stats.emptyCount);
+    const hasLoadedBills = loadedBills.length > 0;
+    els.zeroQtyStat.classList.toggle('stat-good', hasLoadedBills && stats.zeroCount === 0);
+    els.zeroQtyStat.classList.toggle('stat-bad', hasLoadedBills && stats.zeroCount > 0);
+    els.emptyBillsStat.classList.toggle('stat-good', hasLoadedBills && stats.emptyCount === 0);
+    els.emptyBillsStat.classList.toggle('stat-bad', hasLoadedBills && stats.emptyCount > 0);
+    els.statNew.textContent = String(stats.newCount);
+
+    if(!loadedBills.length){
+      els.summaryStrip.textContent = 'No bills loaded.';
+      els.billsRoot.innerHTML = '<div class="msg">Load bills to start bulk editing.</div>';
+      return;
+    }
+
+    const diff = stats.total - stats.originalTotal;
+    const emptyBills = emptyBillNumbers();
+    els.summaryStrip.textContent = `${stats.billCount} bill(s), ${stats.itemCount} row(s), new rows: ${stats.newCount}, changed rows: ${stats.changedCount}, zero qty rows: ${stats.zeroCount}, empty bills: ${stats.emptyCount}, total difference: ${money(diff)}.`;
+    if(emptyBills.length){
+      els.summaryStrip.textContent += ` Empty bills: ${emptyBills.join(', ')}.`;
+    }
+
+    els.billsRoot.innerHTML = loadedBills.map((bill, billIndex) => {
+      const total = recalcBillTotal(bill);
+      const exactTotal = recalcBillExactTotal(bill);
+      const roundOff = total - exactTotal;
+      const liveRows = bill.items.filter(x => n(x.quantity) > 0).length;
+      const zeroRows = bill.items.filter(x => n(x.quantity) <= 0).length;
+      const changedRows = bill.items.filter(isChanged).length;
+      const billDiff = total - n(bill.original_total);
+      const isEmptyBill = liveRows === 0;
+
+      return `
+        <div class="bill-card">
+          <div class="bill-head">
+            <div>
+              <div class="bill-title">${esc(bill.series_code)}-${esc(bill.sales_number)}</div>
+              <div class="bill-sub">
+                Date: ${esc(bill.bill_date)}<br>
+                Customer: ${esc(bill.customer_name)} ${bill.customer_mobile ? '| ' + esc(bill.customer_mobile) : ''}<br>
+                Salesman: ${esc(bill.salesman)} ${bill.address ? '| ' + esc(bill.address) : ''}
+              </div>
+            </div>
+            <div class="bill-total">
+              <div class="amt">${money(total)}</div>
+              <div class="note">Old: ${money(bill.original_total)} | Diff: ${money(billDiff)}</div>
+              <div class="note">Item subtotal: ${money(exactTotal)} | Round off: ${money(roundOff)}</div>
+              <div class="note">Live: ${liveRows} | Zero: ${zeroRows} | Changed: ${changedRows}</div>
+              ${isEmptyBill ? '<div class="note danger-text">NO ITEMS - add replacement item before saving</div>' : ''}
+            </div>
+          </div>
+
+          <div class="bill-body">
+            ${isEmptyBill ? `
+              <div class="msg error">
+                This bill has no valid item rows after zero-quantity cleanup. It will be skipped during save unless you add at least one replacement item.
+              </div>
+            ` : ''}
+            <div class="bill-tools">
+              <div class="item-search-wrap">
+                <input class="item-search" placeholder="Search item code / barcode / item name to add replacement item..."
+                       data-add-search="${billIndex}" autocomplete="off" />
+                <div class="suggest-box hidden" id="suggest-${billIndex}"></div>
+              </div>
+              <button class="mini-btn btn-dark" onclick="clearZeroRows(${billIndex})">REMOVE ZERO QTY ROWS</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Status</th>
+                    <th>Change</th>
+                    <th>Item Code</th>
+                    <th>Item Name</th>
+                    <th>Old Qty</th>
+                    <th>New Qty</th>
+                    <th>Balance</th>
+                    <th>GST %</th>
+                    <th>Old Price</th>
+                    <th>New Price</th>
+                    <th>Old Price + GST</th>
+                    <th>New Price + GST</th>
+                    <th>Amount</th>
+                    <th>Remove</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${bill.items.map((item, itemIndex) => {
+                    const changed = isChanged(item);
+                    const rowClass = [
+                      n(item.quantity) <= 0 ? 'row-zero' : '',
+                      n(item.balance_qty) < 0 ? 'row-negative' : '',
+                      changed ? 'row-changed' : '',
+                      item.is_new ? 'row-new' : ''
+                    ].join(' ');
+                    const amt = n(item.quantity) * n(item.price_gst);
+
+                    return `
+                      <tr class="${rowClass}">
+                        <td class="center">${itemIndex + 1}</td>
+                        <td>${statusTag(item.balance_qty)}</td>
+                        <td>${item.is_new ? '<span class="tag tag-new">NEW</span>' : (changed ? '<span class="tag tag-change">CHANGED</span>' : '')}</td>
+                        <td>${esc(item.item_code)}</td>
+                        <td>${esc(item.item_name)}</td>
+                        <td class="num">${fmt(item.old_quantity)}</td>
+                        <td>
+                          <input class="cell-input num ${Math.abs(n(item.quantity)-n(item.old_quantity)) > 0.0001 ? 'changed' : ''}"
+                                 type="number" min="0" step="0.01" value="${fmt(item.quantity)}"
+                                 data-bill="${billIndex}" data-item="${itemIndex}" data-field="quantity">
+                        </td>
+                        <td class="num">${fmt(item.balance_qty)}</td>
+                        <td class="num">${fmt(item.gst_percent)}</td>
+                        <td class="num">${fmt(item.old_price)}</td>
+                        <td>
+                          <input class="cell-input num ${Math.abs(n(item.price)-n(item.old_price)) > 0.0001 ? 'changed' : ''}"
+                                 type="number" min="0" step="0.01" value="${fmt(item.price)}"
+                                 data-bill="${billIndex}" data-item="${itemIndex}" data-field="price">
+                        </td>
+                        <td class="num">${fmt(item.old_price_gst)}</td>
+                        <td>
+                          <input class="cell-input num ${Math.abs(n(item.price_gst)-n(item.old_price_gst)) > 0.0001 ? 'changed' : ''}"
+                                 type="number" min="0" step="0.01" value="${fmt(item.price_gst)}"
+                                 data-bill="${billIndex}" data-item="${itemIndex}" data-field="price_gst">
+                        </td>
+                        <td class="num">${fmt(amt)}</td>
+                        <td class="center"><button class="remove-btn" onclick="removeRow(${billIndex},${itemIndex})">REMOVE</button></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bill-footer">
+            <div class="mini">Bill total: <b>${money(total)}</b></div>
+            <div class="mini">Price is before GST. Price + GST is the sales rate used for totals.</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function getPriceForItem(item){
+    return purchaseGstRate(item);
+  }
+
+  function normalizeSearchText(value){
+    return String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function searchItems(q){
+    const normalizedQuery = normalizeSearchText(q);
+    if(!normalizedQuery) return [];
+
+    const terms = normalizedQuery.split(' ').filter(Boolean);
+
+    const scored = allItems
+      .filter(it => n(it.balance_qty) > 0)
+      .map(it => {
+        const codeRaw = String(it.item_code || '');
+        const nameRaw = String(it.item_name || '');
+        const barcodeRaw = String(it.barcode || '');
+        const deptRaw = String(it.department || '');
+
+        const code = normalizeSearchText(codeRaw);
+        const name = normalizeSearchText(nameRaw);
+        const barcode = normalizeSearchText(barcodeRaw);
+        const dept = normalizeSearchText(deptRaw);
+        const combined = `${code} ${name} ${barcode} ${dept}`;
+
+        const matched =
+          terms.every(t => code.includes(t)) ||
+          terms.every(t => name.includes(t)) ||
+          terms.every(t => barcode.includes(t)) ||
+          terms.every(t => combined.includes(t));
+
+        if(!matched) return null;
+
+        let score = 0;
+
+        if(code === normalizedQuery) score += 1000;
+        if(name === normalizedQuery) score += 900;
+        if(barcode === normalizedQuery) score += 850;
+
+        if(code.startsWith(normalizedQuery)) score += 700;
+        if(name.startsWith(normalizedQuery)) score += 650;
+        if(barcode.startsWith(normalizedQuery)) score += 600;
+
+        for(const t of terms){
+          if(code.includes(t)) score += 40;
+          if(name.includes(t)) score += 40;
+          if(barcode.includes(t)) score += 35;
+          if(dept.includes(t)) score += 10;
+        }
+
+        score -= Math.abs(name.length - normalizedQuery.length) * 0.1;
+
+        return { item: it, score };
+      })
+      .filter(Boolean);
+
+    scored.sort((a, b) => {
+      if(b.score !== a.score) return b.score - a.score;
+      return String(a.item.item_name || '').localeCompare(String(b.item.item_name || ''));
+    });
+
+    return scored.slice(0, 40).map(x => x.item);
+  }
+
+  function renderSuggestBox(billIndex, matches, selectedIndex=0){
+    const box = document.getElementById(`suggest-${billIndex}`);
+    if(!box) return;
+
+    activeSuggest = { billIndex, selectedIndex, matches };
+
+    if(!matches.length){
+      box.innerHTML = '<div class="suggest-item"><b>No matching stocked item found</b><div>Only items with balance stock above 0 are shown.</div></div>';
+      box.classList.remove('hidden');
+      return;
+    }
+
+    box.innerHTML = matches.map((it, idx) => `
+      <div class="suggest-item ${idx === selectedIndex ? 'active' : ''}" data-suggest-bill="${billIndex}" data-suggest-index="${idx}">
+        <b>${esc(it.item_code)} - ${esc(it.item_name)}</b>
+        <div>Bal: ${fmt(it.balance_qty)} | GST: ${fmt(it.gst_percent)}% | Purchase + GST: ${fmt(getPriceForItem(it))} | ${esc(it.department || '')}</div>
+      </div>
+    `).join('');
+    box.classList.remove('hidden');
+  }
+
+  function hideSuggestBoxes(){
+    document.querySelectorAll('.suggest-box').forEach(x => x.classList.add('hidden'));
+  }
+
+  function addItemToBill(billIndex, item){
+    const bill = loadedBills[billIndex];
+    if(!bill || !item) return;
+
+    const existing = bill.items.find(x => !x.is_new && String(x.item_code || '').trim() === String(item.item_code || '').trim() && n(x.quantity) <= 0);
+    if(existing){
+      existing.quantity = 1;
+      existing.gst_percent = n(item.gst_percent);
+      existing.hsn_code = item.hsn_code || '';
+      existing.balance_qty = n(item.balance_qty);
+      existing.purchase_price_gst = n(item.purchase_price_gst);
+      existing.landing = n(item.landing);
+      setItemPriceGst(existing, getPriceForItem(item));
+    } else {
+      const priceGst = getPriceForItem(item);
+      bill.items.push({
+        item_id: null,
+        item_code: item.item_code || '',
+        item_name: item.item_name || '',
+        quantity: 1,
+        old_quantity: 0,
+        price: calcBaseFromGst(priceGst, item.gst_percent),
+        old_price: 0,
+        price_gst: priceGst,
+        old_price_gst: 0,
+        discount_percent: 0,
+        gst_percent: n(item.gst_percent),
+        hsn_code: item.hsn_code || '',
+        balance_qty: n(item.balance_qty),
+        purchase_price_gst: n(item.purchase_price_gst),
+        landing: n(item.landing),
+        is_new: true
+      });
+    }
+
+    dirty = true;
+    hideSuggestBoxes();
+    renderAll();
+
+    setTimeout(() => {
+      const inputs = [...document.querySelectorAll(`input[data-bill="${billIndex}"][data-field="quantity"]`)];
+      const last = inputs[inputs.length - 1];
+      if(last){
+        last.focus();
+        last.select();
+      }
+    }, 50);
+  }
+
+  function clearZeroRows(billIndex){
+    const bill = loadedBills[billIndex];
+    if(!bill) return;
+
+    const before = bill.items.length;
+    bill.items = bill.items.filter(x => n(x.quantity) > 0);
+    const removed = before - bill.items.length;
+
+    if(removed > 0){
+      dirty = true;
+      renderAll();
+      const emptyBills = emptyBillNumbers();
+      const emptyNote = emptyBills.length ? ` Empty bill(s) now: ${emptyBills.join(', ')}.` : '';
+      showMessage(`${removed} zero quantity row(s) removed from ${bill.series_code}-${bill.sales_number}. Add replacement item if needed before saving.${emptyNote}`, emptyBills.length ? 'warn' : 'info');
+    }else{
+      showMessage('No zero quantity rows found in this bill.', 'info');
+    }
+  }
+  window.clearZeroRows = clearZeroRows;
+
+  function clearAllZeroRows(){
+    clearMessage();
+    if(!loadedBills.length){
+      showMessage('Load bills first.', 'warn');
+      return false;
+    }
+
+    const zeroCount = loadedBills.reduce((sum, bill) => sum + bill.items.filter(item => n(item.quantity) <= 0).length, 0);
+    if(!zeroCount){
+      showMessage('No zero quantity rows found in loaded bills.', 'info');
+      return true;
+    }
+
+    const ok = confirm(`Remove ${zeroCount} zero quantity row(s) from all loaded bills? This will not save until Review & Save.`);
+    if(!ok) return false;
+
+    let removed = 0;
+    loadedBills.forEach(bill => {
+      const before = bill.items.length;
+      bill.items = bill.items.filter(item => n(item.quantity) > 0);
+      removed += before - bill.items.length;
+    });
+
+    dirty = true;
+    renderAll();
+
+    const emptyBills = emptyBillNumbers();
+    if(emptyBills.length){
+      showMessage(`${removed} zero quantity row(s) removed from all bills. ${emptyBills.length} bill(s) now have no items: ${emptyBills.join(', ')}. Add replacement items before saving, or they will be skipped.`, 'warn');
+    }else{
+      showMessage(`${removed} zero quantity row(s) removed from all loaded bills. No empty bills found.`, 'success');
+    }
+
+    return true;
+  }
+
+  function removeRow(billIndex, itemIndex){
+    const bill = loadedBills[billIndex];
+    if(!bill || !bill.items[itemIndex]) return;
+
+    const item = bill.items[itemIndex];
+    const ok = confirm(`Remove this row from bill ${bill.series_code}-${bill.sales_number}?\n\n${item.item_code} - ${item.item_name}\n\nThis will not save until Review & Save.`);
+    if(!ok) return;
+
+    if(item.is_new){
+      bill.items.splice(itemIndex, 1);
+    }else{
+      item.quantity = 0;
+    }
+
+    dirty = true;
+    renderAll();
+  }
+  window.removeRow = removeRow;
+
+  function adjustQuantities(){
+    clearMessage();
+    if(!loadedBills.length){
+      showMessage('Load bills first.', 'warn');
+      return false;
+    }
+
+    const ok = confirm('Adjust negative-stock item quantities on this page? This only changes the pending bill quantity. Stock will be updated only by SQL during Review & Save.');
+    if(!ok) return false;
+
+    const groups = {};
+    let negativeRowsFound = 0;
+
+    loadedBills.forEach((bill, billIndex) => {
+      bill.items.forEach((item, itemIndex) => {
+        const code = String(item.item_code || '').trim();
+        if(!code || n(item.balance_qty) >= 0) return;
+        negativeRowsFound++;
+
+        if(!groups[code]){
+          groups[code] = { balance: n(item.balance_qty), rows: [] };
+        }else{
+          groups[code].balance = Math.min(n(groups[code].balance), n(item.balance_qty));
+        }
+
+        groups[code].rows.push({
+          billIndex,
+          itemIndex,
+          billDate: bill.bill_date || '',
+          salesId: n(bill.sales_id)
+        });
+      });
+    });
+
+    if(!negativeRowsFound){
+      showMessage('No negative-stock rows are loaded on this page. If you see negative stock elsewhere, click LOAD BILLS again and make sure the uploaded page is the latest bulkedit.html.', 'info');
+      return true;
+    }
+
+    let adjustedRows = 0;
+    let touchedItems = 0;
+    const adjustmentDetails = [];
+    const unresolved = [];
+
+    Object.keys(groups).forEach(code => {
+      const group = groups[code];
+      const shortage = Math.abs(n(group.balance));
+      if(shortage <= 0.0001) return;
+      touchedItems++;
+
+      let remaining = shortage;
+      let itemReduced = 0;
+
+      group.rows.sort((a,b) => {
+        if(a.billDate === b.billDate) return b.salesId - a.salesId;
+        return String(b.billDate).localeCompare(String(a.billDate));
+      });
+
+      for(const row of group.rows){
+        if(remaining <= 0.0001) break;
+        const item = loadedBills[row.billIndex]?.items?.[row.itemIndex];
+        if(!item) continue;
+
+        const currentQty = n(item.quantity);
+        if(currentQty <= 0) continue;
+
+        const reducible = Math.min(currentQty, remaining);
+        if(reducible > 0){
+          item.quantity = round2(currentQty - reducible);
+          remaining = round2(remaining - reducible);
+          itemReduced = round2(itemReduced + reducible);
+          adjustedRows++;
+        }
+      }
+
+      if(itemReduced > 0){
+        adjustmentDetails.push(`${code}: -${fmt(itemReduced)}`);
+      }
+      if(remaining > 0.0001){
+        unresolved.push(`${code}: ${fmt(remaining)} still negative from ${fmt(shortage)}`);
+      }
+    });
+
+    if(!adjustedRows){
+      showMessage('No negative-stock quantities could be adjusted from the loaded bills.', 'info');
+      return true;
+    }
+
+    dirty = true;
+    renderAll();
+
+    const detailText = adjustmentDetails.slice(0, 6).join(', ');
+    const moreText = adjustmentDetails.length > 6 ? `, +${adjustmentDetails.length - 6} more` : '';
+    const unresolvedText = unresolved.length ? ` Unresolved: ${unresolved.join(', ')}.` : '';
+    showMessage(`Stock adjust prepared. Changed ${adjustedRows} row(s) across ${touchedItems} item group(s). ${detailText}${moreText}.${unresolvedText} Review & Save will send these quantities to SQL.`, unresolved.length ? 'warn' : 'success');
+    return true;
+  }
+  window.adjustQuantities = adjustQuantities;
+
+  function updateFieldFromInput(input, renderAfter=false){
+    const billIndex = Number(input.dataset.bill);
+    const itemIndex = Number(input.dataset.item);
+    const field = input.dataset.field;
+    if(!loadedBills[billIndex] || !loadedBills[billIndex].items[itemIndex]) return;
+
+    let val = n(input.value);
+    if(val < 0) val = 0;
+
+    const item = loadedBills[billIndex].items[itemIndex];
+    if(field === 'price'){
+      setItemBasePrice(item, val);
+    }else if(field === 'price_gst'){
+      setItemPriceGst(item, val);
+    }else{
+      item[field] = val;
+    }
+    dirty = true;
+
+    if(renderAfter) renderAll();
+  }
+
+  els.billsRoot.addEventListener('input', (e) => {
+    if(e.target && e.target.matches('input[data-field]')){
+      updateFieldFromInput(e.target, false);
+      return;
+    }
+
+    if(e.target && e.target.matches('input[data-add-search]')){
+      const billIndex = Number(e.target.dataset.addSearch);
+      const matches = searchItems(e.target.value);
+      renderSuggestBox(billIndex, matches, 0);
+    }
+  });
+
+  els.billsRoot.addEventListener('click', (e) => {
+    const sug = e.target.closest('[data-suggest-bill]');
+    if(sug){
+      const billIndex = Number(sug.dataset.suggestBill);
+      const idx = Number(sug.dataset.suggestIndex);
+      const item = activeSuggest.matches[idx];
+      addItemToBill(billIndex, item);
+      return;
+    }
+  });
+
+  els.billsRoot.addEventListener('focusin', (e) => {
+    if(e.target && e.target.matches('input[data-add-search]') && e.target.value.trim()){
+      const billIndex = Number(e.target.dataset.addSearch);
+      renderSuggestBox(billIndex, searchItems(e.target.value), 0);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if(!e.target.closest('.item-search-wrap')) hideSuggestBoxes();
+  });
+
+  els.billsRoot.addEventListener('change', (e) => {
+    if(e.target && e.target.matches('input[data-field]')){
+      updateFieldFromInput(e.target, true);
+    }
+  });
+
+  els.billsRoot.addEventListener('keydown', (e) => {
+    const input = e.target;
+
+    if(input && input.matches('input[data-add-search]')){
+      if(e.key === 'ArrowDown'){
+        e.preventDefault();
+        if(activeSuggest.matches.length){
+          activeSuggest.selectedIndex = Math.min(activeSuggest.selectedIndex + 1, activeSuggest.matches.length - 1);
+          renderSuggestBox(Number(input.dataset.addSearch), activeSuggest.matches, activeSuggest.selectedIndex);
+        }
+      }else if(e.key === 'ArrowUp'){
+        e.preventDefault();
+        if(activeSuggest.matches.length){
+          activeSuggest.selectedIndex = Math.max(activeSuggest.selectedIndex - 1, 0);
+          renderSuggestBox(Number(input.dataset.addSearch), activeSuggest.matches, activeSuggest.selectedIndex);
+        }
+      }else if(e.key === 'Enter'){
+        e.preventDefault();
+        const item = activeSuggest.matches[activeSuggest.selectedIndex || 0];
+        if(item) addItemToBill(Number(input.dataset.addSearch), item);
+      }else if(e.key === 'Escape'){
+        hideSuggestBoxes();
+      }
+      return;
+    }
+
+    if(!input || !input.matches('input[data-field]')) return;
+
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      updateFieldFromInput(input, true);
+      const all = [...document.querySelectorAll('input[data-field]')];
+      const idx = all.indexOf(input);
+      if(idx >= 0 && all[idx + 1]){
+        all[idx + 1].focus();
+        all[idx + 1].select();
+      }
+    }
+  });
+
+  function buildPayloadAndReview(){
+    const skippedBills = [];
+    const zeroRows = [];
+    const changedBills = [];
+    const changedRows = [];
+    const newRows = [];
+    const payload = [];
+
+    loadedBills.forEach(bill => {
+      const liveItems = [];
+      const removedItems = [];
+      let billChanged = false;
+
+      bill.items.forEach(item => {
+        const qty = round2(item.quantity);
+        const price = round2(item.price);
+        const priceGst = round2(item.price_gst);
+        const discountPercent = round2(item.discount_percent);
+        const gstPercent = round2(item.gst_percent);
+        const stockDelta = round2(n(item.old_quantity) - qty);
+        const basePayloadItem = {
+          item_id: item.item_id ?? null,
+          item_code: item.item_code || '',
+          item_name: item.item_name || '',
+          quantity: qty,
+          old_quantity: round2(item.old_quantity),
+          price,
+          old_price: round2(item.old_price),
+          price_gst: priceGst,
+          old_price_gst: round2(item.old_price_gst),
+          sales_price: price,
+          sales_price_gst: priceGst,
+          discount_percent: discountPercent,
+          gst_percent: gstPercent,
+          hsn_code: item.hsn_code || '',
+          stock_delta: stockDelta,
+          is_new: !!item.is_new
+        };
+
+        if(n(item.quantity) <= 0){
+          zeroRows.push({
+            billNo: `${bill.series_code || ''}-${bill.sales_number || ''}`,
+            itemName: item.item_name,
+            itemCode: item.item_code,
+            oldQty: n(item.old_quantity)
+          });
+          if(n(item.old_quantity) > 0 || item.is_new) billChanged = true;
+          removedItems.push(basePayloadItem);
+          return;
+        }
+
+        if(item.is_new){
+          billChanged = true;
+          newRows.push({
+            billNo: `${bill.series_code || ''}-${bill.sales_number || ''}`,
+            itemName: item.item_name,
+            itemCode: item.item_code,
+            qty: n(item.quantity),
+            price: n(item.price),
+            priceGst: n(item.price_gst)
+          });
+        }
+
+        if(isChanged(item)){
+          billChanged = true;
+          changedRows.push({
+            billNo: `${bill.series_code || ''}-${bill.sales_number || ''}`,
+            itemName: item.item_name,
+            itemCode: item.item_code,
+            oldQty: n(item.old_quantity),
+            newQty: n(item.quantity),
+            oldPrice: n(item.old_price),
+            newPrice: n(item.price),
+            oldPriceGst: n(item.old_price_gst),
+            newPriceGst: n(item.price_gst),
+            isNew: !!item.is_new
+          });
+        }
+
+        liveItems.push(basePayloadItem);
+      });
+
+      if(!liveItems.length){
+        skippedBills.push(`${bill.series_code || ''}-${bill.sales_number || ''}`);
+        return;
+      }
+
+      if(!billChanged) return;
+
+      changedBills.push(`${bill.series_code || ''}-${bill.sales_number || ''}`);
+
+      const exactTotal = recalcBillExactTotal(bill);
+      const invoiceAmount = roundInvoiceTotal(exactTotal);
+
+      payload.push({
+        sales_id: n(bill.sales_id),
+        invoice_amount: invoiceAmount,
+        round_off: invoiceAmount - exactTotal,
+        removed_items: removedItems,
+        items: liveItems
+      });
+    });
+
+    return { payload, skippedBills, zeroRows, changedBills, changedRows, newRows };
+  }
+
+  function openConfirmModal(review){
+    pendingPayload = review.payload;
+
+    const stats = getAllStats();
+    const topChanged = review.changedRows.slice(0, 15).map(r => `
+      <li>
+        <b>${esc(r.billNo)}</b> — ${esc(r.itemCode)} ${esc(r.itemName)} ${r.isNew ? '<span class="tag tag-new">NEW</span>' : ''}<br>
+        Qty: ${fmt(r.oldQty)} → <b>${fmt(r.newQty)}</b>,
+        Price: ${fmt(r.oldPrice)} -> <b>${fmt(r.newPrice)}</b>,
+        Price + GST: ${fmt(r.oldPriceGst)} -> <b>${fmt(r.newPriceGst)}</b>
+      </li>
+    `).join('');
+
+    els.confirmBody.innerHTML = `
+      <div class="msg warn">
+        <b>Please check carefully before saving.</b><br>
+        This will update the sales bill header and replace sales item rows. Stock movement must come from your existing database triggers/SQL, not from this page.
+      </div>
+
+      <ul class="review-list">
+        <li>Changed bills: <b>${review.changedBills.length}</b></li>
+        <li>Changed rows: <b>${review.changedRows.length}</b></li>
+        <li>New rows added: <b class="${review.newRows.length ? 'safe-text' : ''}">${review.newRows.length}</b></li>
+        <li>Rows becoming zero/removing from bill: <b class="${review.zeroRows.length ? 'danger-text' : 'safe-text'}">${review.zeroRows.length}</b></li>
+        <li>Blocked/skipped empty bills: <b class="${review.skippedBills.length ? 'danger-text' : 'safe-text'}">${review.skippedBills.length}</b></li>
+        <li>Old total: <b>${money(stats.originalTotal)}</b></li>
+        <li>New total: <b>${money(stats.total)}</b></li>
+        <li>Total difference: <b>${money(stats.total - stats.originalTotal)}</b></li>
+      </ul>
+
+      ${review.skippedBills.length ? `
+        <div class="msg error" style="margin-top:12px">
+          These bills still have no valid item rows and will NOT be saved: ${esc(review.skippedBills.join(', '))}<br>
+          Cancel and add replacement item if you want to repair them.
+        </div>
+      ` : ''}
+
+      <h3>First Changed Rows</h3>
+      <ul class="review-list">${topChanged || '<li>No row changes detected.</li>'}</ul>
+
+      <div class="field" style="margin-top:16px">
+        <label>Type SAVE to confirm</label>
+        <input id="saveConfirmText" autocomplete="off" placeholder="Type SAVE here" />
+      </div>
+      <div class="small-note">
+        This extra confirmation prevents accidental bulk edits.
+      </div>
+    `;
+
+    els.confirmSaveBtn.disabled = true;
+    els.confirmModal.classList.remove('hidden');
+
+    setTimeout(() => {
+      const inp = document.getElementById('saveConfirmText');
+      if(inp){
+        inp.focus();
+        inp.addEventListener('input', () => {
+          els.confirmSaveBtn.disabled = inp.value.trim().toUpperCase() !== 'SAVE';
+        });
+        inp.addEventListener('keydown', event => {
+          if(event.key === 'Enter' && inp.value.trim().toUpperCase() === 'SAVE'){
+            event.preventDefault();
+            els.confirmSaveBtn.click();
+          }
+        });
+      }
+    }, 50);
+  }
+
+  function closeConfirmModal(){
+    els.confirmModal.classList.add('hidden');
+    pendingPayload = null;
+  }
+
+  async function saveBulkEditDirectly(bills){
+    let savedBills = 0;
+    let savedRows = 0;
+
+    for(const bill of (bills || [])){
+      const salesId = n(bill.sales_id);
+      const items = Array.isArray(bill.items) ? bill.items : [];
+      if(!salesId || !items.length) continue;
+
+      const headerPayload = {
+        invoice_amount: round2(bill.invoice_amount),
+        round_off: round2(bill.round_off)
+      };
+
+      const { error: headError } = await sb
+        .from('sales_details')
+        .update(headerPayload)
+        .eq('id', salesId);
+
+      if(headError) throw headError;
+
+      const { error: deleteError } = await sb
+        .from('sales_item_details')
+        .delete()
+        .eq('sales_id', salesId);
+
+      if(deleteError) throw deleteError;
+
+      const itemRows = items.map(item => ({
+        sales_id: salesId,
+        item_code: item.item_code || '',
+        item_name: item.item_name || '',
+        quantity: round2(item.quantity),
+        price: round2(item.price),
+        sales_price: round2(item.sales_price ?? item.price),
+        sales_price_gst: round2(item.sales_price_gst ?? item.price_gst),
+        discount_percent: round2(item.discount_percent),
+        gst_percent: round2(item.gst_percent),
+        hsn_code: item.hsn_code || ''
+      }));
+
+      const { error: insertError } = await sb
+        .from('sales_item_details')
+        .insert(itemRows);
+
+      if(insertError) throw insertError;
+
+      savedBills++;
+      savedRows += itemRows.length;
+    }
+
+    return { savedBills, savedRows };
+  }
+
+  async function reviewAndSave(){
+    clearMessage();
+
+    if(!loadedBills.length){
+      showMessage('No bills loaded.', 'warn');
+      return;
+    }
+
+    const review = buildPayloadAndReview();
+
+    if(review.skippedBills.length){
+      const ok = confirm(`${review.skippedBills.length} bill(s) still have no valid items. They will be skipped and not saved.\n\nDo you want to continue review?`);
+      if(!ok) return;
+    }
+
+    if(!review.payload.length){
+      showMessage('All loaded bills became zero/no-item bills, so nothing can be saved. Add at least one valid item to a bill first.', 'warn');
+      return;
+    }
+
+    if(review.changedRows.length === 0 && review.zeroRows.length === 0 && review.newRows.length === 0){
+      showMessage('No changes found to save.', 'info');
+      return;
+    }
+
+    openConfirmModal(review);
+  }
+
+  async function confirmSaveNow(){
+    if(!pendingPayload || !pendingPayload.length){
+      showMessage('Nothing prepared to save.', 'warn');
+      closeConfirmModal();
+      return;
+    }
+
+    els.confirmSaveBtn.disabled = true;
+    els.confirmSaveBtn.textContent = 'SAVING...';
+    const savedPayload = pendingPayload;
+
+    let data = null;
+    let error = null;
+    try{
+      data = await saveBulkEditDirectly(savedPayload);
+    }catch(saveError){
+      error = saveError;
+    }
+
+    els.confirmSaveBtn.textContent = 'SAVE NOW';
+
+    if(error){
+      els.confirmSaveBtn.disabled = false;
+      showMessage('Save failed: ' + error.message + '. No HTML stock calculation was run. Please check sales item table permissions/triggers.', 'error');
+      closeConfirmModal();
+      return;
+    }
+
+    closeConfirmModal();
+    dirty = false;
+
+    let msg = 'Bulk save completed successfully.';
+    if(data && data.savedBills !== undefined) msg = `Bulk save completed successfully. Saved ${data.savedBills} bill(s), ${data.savedRows} item row(s).`;
+    showMessage(msg, 'success');
+
+    setTimeout(() => {
+      window.location.reload();
+    }, 900);
+  }
+
+  window.addEventListener('beforeunload', (e) => {
+    if(dirty){
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  function openLandingPercentModal(){
+    clearMessage();
+    if(!loadedBills.length){
+      showMessage('Load bills first.', 'warn');
+      return false;
+    }
+    els.landingPercentInput.value = '';
+    els.landingPercentModal.classList.remove('hidden');
+    setTimeout(() => {
+      els.landingPercentInput.focus();
+      els.landingPercentInput.select();
+    }, 0);
+    return true;
+  }
+
+  function closeLandingPercentModal(){
+    els.landingPercentModal.classList.add('hidden');
+  }
+
+  function applyLandingPercentToLoadedBills(){
+    const rawVal = String(els.landingPercentInput.value ?? '').trim();
+    closeLandingPercentModal();
+
+    if(!rawVal) return false;
+    const pct = Number(rawVal);
+    if(!Number.isFinite(pct) || pct === 0) return false;
+
+    let updated = 0;
+    let skipped = 0;
+    loadedBills.forEach(bill => {
+      bill.items.forEach(item => {
+        const baseLanding = n(item.landing) > 0 ? n(item.landing) : purchaseGstRate(item);
+        if(baseLanding <= 0){
+          skipped++;
+          return;
+        }
+        const nextPriceGst = round2(baseLanding * (1 + (pct / 100)));
+        setItemPriceGst(item, nextPriceGst);
+        updated++;
+      });
+    });
+
+    if(!updated){
+      showMessage('No loaded items had a landing cost to calculate from.', 'warn');
+      return false;
+    }
+
+    dirty = true;
+    renderAll();
+    const sign = pct > 0 ? '+' : '';
+    const skipNote = skipped ? ` (${skipped} row(s) had no landing cost and were skipped.)` : '';
+    showMessage(`Applied Landing ${sign}${pct}% to ${updated} item row(s).${skipNote} Click REVIEW & SAVE when ready.`, 'success');
+    return true;
+  }
+
+  els.loadBtn.addEventListener('click', loadBills);
+  els.applyPriceBtn.addEventListener('click', applyPriceType);
+  els.landingPercentBtn.addEventListener('click', openLandingPercentModal);
+  els.cancelLandingPctBtn.addEventListener('click', closeLandingPercentModal);
+  els.confirmLandingPctBtn.addEventListener('click', applyLandingPercentToLoadedBills);
+  els.landingPercentModal.addEventListener('mousedown', (e) => {
+    if(e.target === els.landingPercentModal) closeLandingPercentModal();
+  });
+  els.landingPercentInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      applyLandingPercentToLoadedBills();
+    }else if(e.key === 'Escape'){
+      e.preventDefault();
+      closeLandingPercentModal();
+    }
+  });
+  els.clearAllZeroBtn.addEventListener('click', clearAllZeroRows);
+  els.saveBtn.addEventListener('click', reviewAndSave);
+  els.cancelSaveBtn.addEventListener('click', closeConfirmModal);
+  els.confirmSaveBtn.addEventListener('click', confirmSaveNow);
+
+  function focusNextAfterEnter(event, action, nextElement){
+    if(event.key !== 'Enter') return;
+    event.preventDefault();
+    Promise.resolve(action()).then(completed => {
+      if(completed && nextElement) nextElement.focus();
+    });
+  }
+
+  els.fromDate.addEventListener('keydown', event => {
+    if(event.key === 'Enter'){
+      event.preventDefault();
+      els.toDate.focus();
+    }
+  });
+  els.toDate.addEventListener('keydown', event => {
+    if(event.key === 'Enter'){
+      event.preventDefault();
+      els.loadBtn.focus();
+    }
+  });
+  els.loadBtn.addEventListener('keydown', event => {
+    focusNextAfterEnter(event, loadBills, els.applyPriceBtn);
+  });
+  els.applyPriceBtn.addEventListener('keydown', event => {
+    focusNextAfterEnter(event, applyPriceType, els.adjustBtn);
+  });
+  els.adjustBtn.addEventListener('keydown', event => {
+    focusNextAfterEnter(event, adjustQuantities, els.clearAllZeroBtn);
+  });
+  els.clearAllZeroBtn.addEventListener('keydown', event => {
+    focusNextAfterEnter(event, clearAllZeroRows, null);
+  });
+
+  function setActionButtonsDisabled(disabled){
+    [els.loadBtn, els.applyPriceBtn, els.landingPercentBtn, els.adjustBtn, els.clearAllZeroBtn, els.saveBtn].forEach(btn => {
+      btn.disabled = disabled;
+    });
+  }
+
+  async function initPage(){
+    setTodayDefaults();
+    renderAll();
+    setActionButtonsDisabled(true);
+
+    if(!sb){
+      showMessage('Neon client is not initialized. Please check neonClient.bundle.js.', 'error');
+      return;
+    }
+
+    if(typeof requirePageAccess === 'function'){
+      const ok = await requirePageAccess('sales_edit');
+      if(!ok) return;
+    }
+
+    setActionButtonsDisabled(false);
+
+    els.salesmanSelect.value = 'VAJRA';
+    await loadAllItems();
+
+    els.fromDate.focus();
+    els.fromDate.select();
+  }
+
+  initPage();
+</script>
+</body>
+</html>

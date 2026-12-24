@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<link rel="manifest" href="site.webmanifest">
+  <title>VAJRA CRM PRO</title>
+  <script src="common-ui.js"></script>
+  <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+  
+  <style>
+    :root{
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --success:#059669;
+      --success-dark:#047857;
+      --danger:#dc2626;
+      --danger-dark:#b91c1c;
+      --warning:#d97706;
+      --warning-dark:#b45309;
+      --purple:#7c3aed;
+      --panel:rgba(255,255,255,.96);
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:#cbd5e1;
+      --shadow:0 14px 30px rgba(0,0,0,.14);
+      --radius:18px;
+      --bg-soft:#f8fafc;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:'Segoe UI',Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:
+        linear-gradient(rgba(15,23,42,.72), rgba(15,23,42,.72)),
+        url("background.jpg") center/cover fixed no-repeat;
+      min-height:100vh;
+      padding-bottom:16px;
+    }
+
+    .page{
+      max-width:1720px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      padding:18px;
+      border-radius:24px;
+      background:rgba(15,23,42,.88);
+      color:#fff;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(8px);
+    }
+
+    .whatsapp-mode-bar{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin:12px 0;
+      padding:10px 14px;
+      border:1px solid #cbd5e1;
+      border-radius:12px;
+      background:rgba(255,255,255,.96);
+      color:#334155;
+      font-weight:800;
+    }
+
+    .whatsapp-mode-switch{
+      display:inline-flex;
+      padding:3px;
+      border:1px solid #cbd5e1;
+      border-radius:9px;
+      background:#f1f5f9;
+    }
+
+    .whatsapp-mode-switch button{
+      min-height:34px;
+      padding:0 10px;
+      border:0;
+      border-radius:6px;
+      background:transparent;
+      color:#334155;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .whatsapp-mode-switch button[aria-pressed="true"]{
+      background:#86efac;
+      color:#052e1a;
+    }
+
+    .topbar-left{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width:0;
+    }
+
+    .logo{
+      width:54px;
+      height:54px;
+      border-radius:16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:27px;
+      background:linear-gradient(135deg,var(--primary),#60a5fa);
+      flex-shrink:0;
+    }
+
+    .title-wrap h1{
+      margin:0;
+      font-size:28px;
+      line-height:1.1;
+    }
+
+    .title-wrap p{
+      margin:6px 0 0;
+      color:#cbd5e1;
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .topbar-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      border:none;
+      border-radius:12px;
+      padding:11px 16px;
+      min-height:44px;
+      font-size:14px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn:active{transform:scale(.98)}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:var(--primary-dark)}
+    .btn-success{background:var(--success);color:#fff}
+    .btn-success:hover{background:var(--success-dark)}
+    .btn-light{background:#e2e8f0;color:#0f172a}
+    .btn-danger{background:var(--danger);color:#fff}
+    .btn-danger:hover{background:var(--danger-dark)}
+    .btn-warning{background:var(--warning);color:#fff}
+    .btn-warning:hover{background:var(--warning-dark)}
+
+    .stats{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns:repeat(6,1fr);
+      gap:14px;
+    }
+
+    .stat{
+      background:var(--panel);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:16px;
+      text-align:center;
+    }
+
+    .stat .label{
+      font-size:12px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.5px;
+      font-weight:800;
+    }
+
+    .stat .value{
+      margin-top:8px;
+      font-size:28px;
+      font-weight:900;
+    }
+
+    .layout{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+      align-items:start;
+    }
+
+    .stack{
+      display:grid;
+      gap:16px;
+    }
+
+    .create-stack{width:100%;}
+    .crm-list-panel{width:100%;}
+    .profile-panel-wrap{width:100%;}
+    .profile-panel-wrap[hidden]{display:none;}
+
+    .panel{
+      background:var(--panel);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .panel-create{
+      border-top:7px solid #2563eb;
+      background:linear-gradient(135deg,#eff6ff,#ffffff 68%);
+    }
+
+    .panel-list{
+      border-top:7px solid #059669;
+      background:linear-gradient(135deg,#ecfdf5,#ffffff 68%);
+    }
+
+    .panel-profile{
+      border-top:7px solid #7c3aed;
+      background:linear-gradient(135deg,#f5f3ff,#ffffff 68%);
+    }
+
+    .panel-create .panel-header{background:linear-gradient(135deg,#dbeafe,#ffffff)}
+    .panel-list .panel-header{background:linear-gradient(135deg,#d1fae5,#ffffff)}
+    .panel-profile .panel-header{background:linear-gradient(135deg,#ede9fe,#ffffff)}
+
+    .crm-list-panel{
+      overflow:visible;
+    }
+
+    .crm-list-panel > .panel-header{
+      background:rgba(255,255,255,.98);
+      border-radius:22px 22px 0 0;
+    }
+
+    .panel-header{
+      padding:18px;
+      border-bottom:1px solid #e2e8f0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .panel-header h2{
+      margin:0;
+      font-size:20px;
+    }
+
+    .panel-header p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .panel-body{
+      padding:18px;
+    }
+
+    .status{
+      display:none;
+      margin-bottom:14px;
+      padding:12px 14px;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:700;
+      white-space:pre-line;
+    }
+    .status.success{display:block;background:#dcfce7;color:#166534}
+    .status.error{display:block;background:#fee2e2;color:#991b1b}
+    .status.info{display:block;background:#dbeafe;color:#1e40af}
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(180px, 1fr));
+      gap:14px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .field.full{grid-column:1/-1}
+
+    .field label{
+      font-size:13px;
+      font-weight:800;
+      color:#334155;
+    }
+
+    .field input,
+    .field select,
+    .field textarea{
+      width:100%;
+      min-height:46px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      font-size:14px;
+      outline:none;
+      transition:.15s ease;
+      font-family:inherit;
+      text-transform:uppercase;
+    }
+
+    .field textarea{
+      min-height:110px;
+      resize:vertical;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(37,99,235,.14);
+    }
+
+    .helper{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .checkbox-grid{
+      display:grid;
+      grid-template-columns:repeat(5, minmax(160px, 1fr));
+      gap:10px;
+      margin-top:4px;
+    }
+
+    .check-item{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:12px;
+      padding:10px 12px;
+      min-height:44px;
+    }
+
+    .check-item input{
+      width:auto;
+      min-height:auto;
+      margin:0;
+      transform:scale(1.08);
+    }
+
+    .form-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:16px;
+    }
+
+    .quick-filters{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .chip{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid #cbd5e1;
+      background:#fff;
+      font-size:12px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .chip.active{
+      background:#dbeafe;
+      color:#1d4ed8;
+      border-color:#93c5fd;
+    }
+
+    .toolbar{
+      display:grid;
+      grid-template-columns:1.5fr 1fr .8fr 1fr 1fr;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .toolbar input,
+    .toolbar select{
+      width:100%;
+      min-height:46px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      font-size:14px;
+      outline:none;
+      text-transform:uppercase;
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(37,99,235,.14);
+    }
+
+    .table-wrap{
+      max-height:72vh;
+      overflow:auto;
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      background:#fff;
+      scroll-behavior:smooth;
+      width:100%;
+    }
+
+    .table-wrap::-webkit-scrollbar{height:14px;width:14px}
+    .table-wrap::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:999px;border:3px solid #fff}
+    .table-wrap::-webkit-scrollbar-track{background:#f1f5f9;border-radius:999px}
+
+    table{
+      width:100%;
+      min-width:min(1120px, calc(100vw - 32px));
+      border-collapse:collapse;
+      table-layout:fixed;
+    }
+
+    th, td{
+      padding:12px 10px;
+      border-bottom:1px solid #e2e8f0;
+      text-align:left;
+      vertical-align:top;
+      font-size:14px;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+
+    thead th{
+      position:sticky;
+      top:0;
+      z-index:35;
+      background:#eff6ff;
+      color:#1e3a8a;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.4px;
+    }
+
+
+
+    #crmCustomerTable th:nth-child(1), #crmCustomerTable td:nth-child(1){width:62px}
+    #crmCustomerTable th:nth-child(2), #crmCustomerTable td:nth-child(2){width:170px}
+    #crmCustomerTable th:nth-child(3), #crmCustomerTable td:nth-child(3){width:125px}
+    #crmCustomerTable th:nth-child(4), #crmCustomerTable td:nth-child(4){width:130px}
+    #crmCustomerTable th:nth-child(5), #crmCustomerTable td:nth-child(5){width:210px}
+    #crmCustomerTable th:nth-child(6), #crmCustomerTable td:nth-child(6){width:105px}
+    #crmCustomerTable th:nth-child(7), #crmCustomerTable td:nth-child(7){width:120px}
+    #crmCustomerTable th:nth-child(8), #crmCustomerTable td:nth-child(8){width:105px}
+    #crmCustomerTable th:nth-child(9), #crmCustomerTable td:nth-child(9){width:125px}
+    #crmCustomerTable th:nth-child(10), #crmCustomerTable td:nth-child(10){width:260px}
+    #crmCustomerTable th:nth-child(11), #crmCustomerTable td:nth-child(11){width:245px}
+
+    tbody tr:hover{
+      background:#f8fafc;
+    }
+
+    tbody tr.selected{
+      background:#eff6ff;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:5px 10px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:800;
+      background:#dbeafe;
+      color:#1d4ed8;
+      margin:2px;
+    }
+
+    .priority-high{background:#fee2e2;color:#b91c1c}
+    .priority-medium{background:#fef3c7;color:#92400e}
+    .priority-low{background:#dcfce7;color:#166534}
+    .badge-purple{background:#ede9fe;color:#6d28d9}
+    .badge-soft{background:#e0f2fe;color:#0369a1}
+
+    .table-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .mini-btn{
+      border:none;
+      border-radius:10px;
+      padding:8px 10px;
+      min-height:36px;
+      font-size:12px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .mini-view{background:#ede9fe;color:#6d28d9}
+    .mini-edit{background:#dbeafe;color:#1d4ed8}
+    .mini-delete{background:#fee2e2;color:#b91c1c}
+    .mini-solve{background:#dcfce7;color:#166534}
+    .mini-progress{background:#fef3c7;color:#92400e}
+    .mini-whatsapp{background:#dcfce7;color:#166534}
+
+    .status-open{background:#fee2e2;color:#b91c1c}
+    .status-progress{background:#fef3c7;color:#92400e}
+    .status-solved{background:#dcfce7;color:#166534}
+    .status-closed{background:#e0f2fe;color:#0369a1}
+
+    .timeline{display:grid;gap:10px}
+    .timeline-item{border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#fff}
+    .timeline-item .line1{font-size:13px;font-weight:900}
+    .timeline-item .line2{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.45}
+
+    .empty{
+      text-align:center;
+      color:var(--muted);
+      padding:28px 10px;
+      font-weight:700;
+    }
+
+    .followup-list{
+      display:grid;
+      gap:12px;
+    }
+
+    .followup-card{
+      border:1px solid #e2e8f0;
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+    }
+
+    .followup-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .followup-name{
+      font-weight:900;
+      font-size:15px;
+    }
+
+    .followup-meta{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:4px;
+    }
+
+    .followup-note{
+      margin-top:10px;
+      line-height:1.5;
+      font-size:13px;
+    }
+
+    .profile-empty{
+      text-align:center;
+      color:var(--muted);
+      padding:42px 10px;
+      font-weight:700;
+    }
+
+    .profile-card{
+      display:grid;
+      gap:14px;
+    }
+
+    .profile-top{
+      padding:16px;
+      border-radius:16px;
+      background:linear-gradient(135deg,#eff6ff,#f8fafc);
+      border:1px solid #dbeafe;
+    }
+
+    .profile-name{
+      font-size:22px;
+      font-weight:900;
+      line-height:1.2;
+    }
+
+    .profile-meta{
+      margin-top:8px;
+      display:grid;
+      gap:6px;
+      font-size:13px;
+      color:#334155;
+    }
+
+    .sub-panel{
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .sub-head{
+      padding:12px 14px;
+      font-size:13px;
+      font-weight:900;
+      color:#1e3a8a;
+      background:#eff6ff;
+      border-bottom:1px solid #dbeafe;
+    }
+
+    .sub-body{
+      padding:14px;
+    }
+
+    .metric-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+    }
+
+    .metric{
+      border:1px solid #e2e8f0;
+      border-radius:12px;
+      padding:12px;
+      background:#f8fafc;
+    }
+
+    .metric .m-label{
+      font-size:11px;
+      color:var(--muted);
+      font-weight:800;
+      text-transform:uppercase;
+    }
+
+    .metric .m-value{
+      margin-top:6px;
+      font-size:20px;
+      font-weight:900;
+    }
+
+    .simple-list{
+      display:grid;
+      gap:10px;
+    }
+
+    .simple-item{
+      border:1px solid #e2e8f0;
+      border-radius:12px;
+      padding:10px 12px;
+      background:#fff;
+    }
+
+    .simple-item .line1{
+      font-size:13px;
+      font-weight:800;
+    }
+
+    .simple-item .line2{
+      margin-top:4px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .note-box{
+      white-space:pre-line;
+      line-height:1.55;
+      font-size:13px;
+    }
+
+    .btn-purple{background:var(--purple);color:#fff}.btn-purple:hover{background:#6d28d9}
+    .closed-toggle-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px;border:1px solid #dbeafe;border-radius:16px;background:linear-gradient(135deg,#eff6ff,#f8fafc)}
+    .closed-toggle-title{font-weight:900;color:#1e3a8a;font-size:14px}.closed-toggle-sub{margin-top:4px;color:#64748b;font-size:12px;line-height:1.4}
+    .detail-card{display:grid;gap:8px;min-width:260px}.detail-title{font-weight:900;font-size:14px;color:#0f172a;line-height:1.3}.detail-text{color:#475569;font-size:12px;line-height:1.45;white-space:normal}.detail-mini-grid{display:flex;flex-wrap:wrap;gap:6px}
+    .age-pill{display:inline-block;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:900;background:#f1f5f9;color:#334155;margin:2px}.age-danger{background:#fee2e2;color:#991b1b}.age-warning{background:#fef3c7;color:#92400e}.age-ok{background:#dcfce7;color:#166534}.closed-row{opacity:.82;background:#f8fafc}
+    .old-detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.old-detail-box{border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#f8fafc}.old-detail-box .k{font-size:11px;color:#64748b;font-weight:900;text-transform:uppercase;letter-spacing:.3px}.old-detail-box .v{margin-top:6px;font-size:14px;font-weight:800;color:#0f172a;line-height:1.35;word-break:break-word}
+
+    @media (max-width:1500px){
+      .form-grid{grid-template-columns:repeat(3, minmax(180px, 1fr))}
+      .checkbox-grid{grid-template-columns:repeat(3, minmax(160px, 1fr))}
+    }
+
+    @media (max-width:1100px){
+      .stats{grid-template-columns:repeat(3,1fr)}
+      .form-grid{grid-template-columns:1fr 1fr}
+      .checkbox-grid{grid-template-columns:repeat(2,1fr)}
+      .toolbar{grid-template-columns:1fr 1fr}
+    }
+
+    @media (max-width:768px){
+      .page{padding:12px}
+      .topbar{padding:16px}
+      .title-wrap h1{font-size:21px}
+      .stats{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      .checkbox-grid{grid-template-columns:1fr}
+      .toolbar{grid-template-columns:1fr}
+      .topbar-actions{width:100%}
+      .topbar-actions .btn{flex:1}
+      table{min-width:1080px}
+    }
+
+    @media (max-width:900px){
+      thead th{top:0}
+      table{min-width:980px}
+      th,td{font-size:13px;padding:10px 8px}
+    }
+
+    @media (max-width:480px){
+      .panel-header,.panel-body{padding:14px}
+      .btn{width:100%}
+      .form-actions .btn{width:100%}
+      .metric-grid{grid-template-columns:1fr}
+      .old-detail-grid{grid-template-columns:1fr}
+    }
+  </style>
+
+
+
+<script src="page-loading.js"></script>
+</head>
+<body>
+  <div class="page">
+    <div id="statusBox" class="status"></div>
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="logo">🏬</div>
+        <div class="title-wrap">
+          <h1>VAJRA CRM REPORT</h1>
+          <p>Complaint report • Follow-up • Service tracking • WhatsApp sharing</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-light" id="backBtn">⬅ Back</button>
+        <button class="btn btn-purple" id="closedToggleBtn">👁 View Solved</button>
+        <button class="btn btn-primary" id="newCustomerBtn">＋ New Complaint</button>
+      </div>
+    </div>
+    <div class="whatsapp-mode-bar"><span>Send with:</span><div class="whatsapp-mode-switch" role="group" aria-label="WhatsApp sending method"><button type="button" data-whatsapp-mode="web" aria-pressed="false">WhatsApp Web</button><button type="button" data-whatsapp-mode="desktop" aria-pressed="true">WhatsApp Desktop</button></div></div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Total Customers</div>
+        <div class="value" id="totalCustomers">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Visible Results</div>
+        <div class="value" id="filteredCustomers">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Today Follow-ups</div>
+        <div class="value" id="todayFollowups">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Overdue</div>
+        <div class="value" id="overdueFollowups">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Open Complaints</div>
+        <div class="value" id="openComplaintsCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Solved</div>
+        <div class="value" id="solvedComplaintsCount">0</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- CRM REPORT LIST -->
+      <section class="panel panel-list crm-list-panel">
+        <div class="panel-header">
+          <div>
+            <h2>CRM Customer List</h2>
+            <p>Active complaints are shown by default. Solved complaints are hidden by default. Use the button to check completed old work.</p>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="closed-toggle-wrap">
+            <div>
+              <div class="closed-toggle-title" id="closedModeTitle">Active CRM View</div>
+              <div class="closed-toggle-sub" id="closedModeSub">Solved complaints are hidden. Use the button to check old completed complaint details whenever needed.</div>
+            </div>
+            <button class="btn btn-purple" id="closedToggleBtn2">👁 View Solved</button>
+          </div>
+
+          <div class="quick-filters">
+            <button class="chip active" data-quick="ALL">ACTIVE / ALL</button>
+            <button class="chip" data-quick="TODAY">TODAY FOLLOW-UP</button>
+            <button class="chip" data-quick="PENDING">PENDING FOLLOW-UP</button>
+            <button class="chip" data-quick="OVERDUE">OVERDUE</button>
+            <button class="chip" data-quick="OPENCOMPLAINT">OPEN COMPLAINT</button>
+            <button class="chip" data-quick="SOLVED">SOLVED</button>
+                      </div>
+
+          <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="SEARCH NAME OR MOBILE...">
+            <input type="text" id="salesmanFilter" placeholder="SEARCH SALESMAN...">
+            <select id="priorityFilter">
+              <option value="">ALL PRIORITY</option>
+              <option value="LOW">LOW</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="HIGH">HIGH</option>
+            </select>
+            <select id="statusFilter">
+              <option value="">ALL STATUS</option>
+              <option value="OPEN">OPEN</option>
+              <option value="IN PROGRESS">IN PROGRESS</option>
+              <option value="SOLVED">SOLVED</option>
+                          </select>
+            <input type="text" id="addressFilter" placeholder="SEARCH ADDRESS...">
+          </div>
+
+          <div class="table-wrap" id="crmTableWrap">
+            <table id="crmCustomerTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Mobile</th>
+                  <th>Salesman</th>
+                  <th>Address</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Next Follow-up</th>
+                  <th>Old Details / Last Work</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customerTableBody">
+                <tr><td colspan="11" class="empty">Loading CRM customers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMER OLD DETAILS / PROFILE -->
+      <section class="panel panel-profile profile-panel-wrap" id="profilePanelWrap" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Customer Profile</h2>
+            <p>CRM details, complaint tracker + billing history</p>
+          </div>
+          <button class="mini-btn" type="button" onclick="closeProfile()" aria-label="Close customer profile">Close</button>
+        </div>
+        <div class="panel-body" id="profilePanel">
+          <div class="profile-empty">Select a customer to view full profile and sales history</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    
+  const sb = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("crm");
+  if (!ok) return;
+  });
+
+    const TABLE_NAME = "crm_customers";
+
+    let customers = [];
+    let editingId = null;
+    let selectedCustomerId = null;
+    let quickFilter = "ALL";
+    let showClosedComplaints = false;
+
+    const form = document.getElementById("customerForm");
+    const statusBox = document.getElementById("statusBox");
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const newCustomerBtn = document.getElementById("newCustomerBtn");
+    const closedToggleBtn = document.getElementById("closedToggleBtn");
+    const closedToggleBtn2 = document.getElementById("closedToggleBtn2");
+    const backBtn = document.getElementById("backBtn");
+
+    const customerName = document.getElementById("customerName");
+    const customerMobile = document.getElementById("customerMobile");
+    const salesman = document.getElementById("salesman");
+    const customerAddress = document.getElementById("customerAddress");
+    const priority = document.getElementById("priority");
+    const nextFollowupDate = document.getElementById("nextFollowupDate");
+    const crmType = document.getElementById("crmType");
+    const complaintTitle = document.getElementById("complaintTitle");
+    const complaintOpenDate = document.getElementById("complaintOpenDate");
+    const assignedTo = document.getElementById("assignedTo");
+
+    const searchInput = document.getElementById("searchInput");
+    const salesmanFilter = document.getElementById("salesmanFilter");
+    const priorityFilter = document.getElementById("priorityFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const addressFilter = document.getElementById("addressFilter");
+
+    const customerTableBody = document.getElementById("customerTableBody");
+    const followupList = document.getElementById("followupList");
+    const profilePanelWrap = document.getElementById("profilePanelWrap");
+    const profilePanel = document.getElementById("profilePanel");
+
+    const totalCustomers = document.getElementById("totalCustomers");
+    const filteredCustomers = document.getElementById("filteredCustomers");
+    const todayFollowups = document.getElementById("todayFollowups");
+    const overdueFollowups = document.getElementById("overdueFollowups");
+    const openComplaintsCount = document.getElementById("openComplaintsCount");
+    const solvedComplaintsCount = document.getElementById("solvedComplaintsCount");
+    const closedModeTitle = document.getElementById("closedModeTitle");
+    const closedModeSub = document.getElementById("closedModeSub");
+
+    const formTitle = document.getElementById("formTitle");
+    const formSubtitle = document.getElementById("formSubtitle");
+    const modeBadge = document.getElementById("modeBadge");
+
+    function getWhatsAppMode() {
+      try {
+        return localStorage.getItem("report_whatsapp_mode") === "web" ? "web" : "desktop";
+      } catch (_error) {
+        return "desktop";
+      }
+    }
+
+    function setWhatsAppMode(mode) {
+      const selectedMode = mode === "web" ? "web" : "desktop";
+      try {
+        localStorage.setItem("report_whatsapp_mode", selectedMode);
+      } catch (_error) {}
+      document.querySelectorAll("[data-whatsapp-mode]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.whatsappMode === selectedMode));
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      document.querySelectorAll("[data-whatsapp-mode]").forEach(button => {
+        button.addEventListener("click", () => setWhatsAppMode(button.dataset.whatsappMode));
+      });
+      setWhatsAppMode("desktop");
+      enableUppercase();
+      bindEvents();
+      bindEnterJump();
+      await pageLoading.run("Loading CRM customers...", loadCustomers);
+    });
+
+    function bindEvents() {
+      if (form) form.addEventListener("submit", handleSubmit);
+      if (resetBtn) resetBtn.addEventListener("click", resetForm);
+      newCustomerBtn.addEventListener("click", () => {
+        window.location.href = "crm_register.html";
+      });
+
+      closedToggleBtn.addEventListener("click", toggleClosedComplaints);
+      closedToggleBtn2.addEventListener("click", toggleClosedComplaints);
+
+      backBtn.addEventListener("click", () => {
+        if (window.history.length > 1) window.history.back();
+        else window.location.href = "dashboard.html";
+      });
+
+      searchInput.addEventListener("input", renderCustomers);
+      salesmanFilter.addEventListener("input", renderCustomers);
+      priorityFilter.addEventListener("change", renderCustomers);
+      statusFilter.addEventListener("change", () => { showClosedComplaints = ["SOLVED", "CLOSED"].includes(normalize(statusFilter.value)); updateClosedButtons(); renderCustomers(); renderFollowups(); });
+      addressFilter.addEventListener("input", renderCustomers);
+
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          quickFilter = chip.dataset.quick;
+          showClosedComplaints = ["SOLVED", "CLOSED"].includes(quickFilter);
+          if (quickFilter === "SOLVED") statusFilter.value = "SOLVED";
+          if (quickFilter === "CLOSED") statusFilter.value = "CLOSED";
+          if (!showClosedComplaints && statusFilter.value === "CLOSED") statusFilter.value = "";
+          updateClosedButtons();
+          renderCustomers();
+          renderFollowups();
+        });
+      });
+    }
+
+    function bindEnterJump() {
+      if (!form) return;
+      const fields = Array.from(form.querySelectorAll("input, select, textarea, button"))
+        .filter(el => !el.disabled && el.type !== "hidden" && el.offsetParent !== null);
+
+      fields.forEach((el, index) => {
+        el.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+
+          if (el.tagName === "TEXTAREA" && !e.ctrlKey) {
+            return;
+          }
+
+          e.preventDefault();
+          const direction = e.shiftKey ? -1 : 1;
+          const next = fields[index + direction];
+
+          if (next) {
+            next.focus();
+            if (typeof next.select === "function" && ["INPUT", "TEXTAREA"].includes(next.tagName)) {
+              setTimeout(() => next.select(), 0);
+            }
+          } else if (!e.shiftKey) {
+            saveBtn.focus();
+          }
+        });
+      });
+    }
+
+    function enableUppercase() {
+      document.querySelectorAll("input[type='text'], input[type='tel'], textarea").forEach(el => {
+        el.setAttribute("autocapitalize", "characters");
+        el.addEventListener("input", () => {
+          const start = el.selectionStart;
+          const end = el.selectionEnd;
+          el.value = String(el.value || "").toUpperCase();
+          try { el.setSelectionRange(start, end); } catch (_) {}
+        });
+      });
+    }
+
+
+    function defaultMeta() {
+      return {
+        entry_type: "LEAD",
+        complaint_status: "OPEN",
+        complaint_title: "",
+        complaint_open_date: "",
+        complaint_solved_date: "",
+        solution_notes: "",
+        assigned_to: "",
+        last_contact_date: ""
+      };
+    }
+
+    function parseNotes(raw) {
+      const text = String(raw || "");
+      const marker = "[[CRM_META_V1]]";
+      const idx = text.indexOf(marker);
+      if (idx === -1) return { visible: text.trim(), meta: defaultMeta() };
+      const visible = text.slice(0, idx).trim();
+      const metaText = text.slice(idx + marker.length).trim();
+      try {
+        const meta = { ...defaultMeta(), ...(JSON.parse(metaText) || {}) };
+        return { visible, meta };
+      } catch (_) {
+        return { visible: text.trim(), meta: defaultMeta() };
+      }
+    }
+
+    function buildNotes(visible, meta) {
+      const cleanMeta = { ...defaultMeta(), ...(meta || {}) };
+      return `${String(visible || "").trim()}\n\n[[CRM_META_V1]]${JSON.stringify(cleanMeta)}`.trim();
+    }
+
+    function getMeta(row) {
+      return parseNotes(row?.notes).meta;
+    }
+
+    function getVisibleNotes(row) {
+      return parseNotes(row?.notes).visible;
+    }
+
+    function isClosedComplaint(row) {
+      const meta = getMeta(row);
+      const status = normalize(meta.complaint_status);
+      return ["SOLVED", "CLOSED"].includes(status);
+    }
+
+    function daysBetween(fromDate, toDate = todayStr()) {
+      if (!fromDate) return null;
+      const start = new Date(String(fromDate) + "T00:00:00");
+      const end = new Date(String(toDate) + "T00:00:00");
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+      return Math.max(0, Math.floor((end - start) / 86400000));
+    }
+
+    function ageBadge(row) {
+      const meta = getMeta(row);
+      const status = normalize(meta.complaint_status);
+      const openDays = daysBetween(meta.complaint_open_date || row.created_at?.slice?.(0,10));
+      if (openDays === null) return "";
+      if (status === "CLOSED") return `<span class="age-pill age-ok">CLOSED OLD RECORD</span>`;
+      if (status === "SOLVED") return `<span class="age-pill age-ok">SOLVED IN ${openDays} DAY(S)</span>`;
+      if (openDays >= 7) return `<span class="age-pill age-danger">OLD: ${openDays} DAY(S)</span>`;
+      if (openDays >= 3) return `<span class="age-pill age-warning">PENDING: ${openDays} DAY(S)</span>`;
+      return `<span class="age-pill age-ok">NEW: ${openDays} DAY(S)</span>`;
+    }
+
+    function toggleClosedComplaints() {
+      showClosedComplaints = !showClosedComplaints;
+      quickFilter = "ALL";
+      statusFilter.value = "";
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.quick === quickFilter));
+      updateClosedButtons();
+      renderCustomers();
+      if (followupList) renderFollowups();
+    }
+
+    function updateClosedButtons() {
+      const text = showClosedComplaints ? "🙈 Hide Solved" : "👁 View Solved";
+      closedToggleBtn.textContent = text;
+      closedToggleBtn2.textContent = text;
+      if (closedModeTitle) closedModeTitle.textContent = showClosedComplaints ? "Solved View" : "Active CRM View";
+      if (closedModeSub) closedModeSub.textContent = showClosedComplaints ? "Showing solved and closed complaint history only. Click hide to return to active CRM work." : "Solved complaints are hidden. Use the button to check old completed complaint details whenever needed.";
+    }
+
+    function statusClass(status) {
+      const s = normalize(status);
+      if (s === "OPEN") return "status-open";
+      if (s === "IN PROGRESS") return "status-progress";
+      if (s === "SOLVED") return "status-solved";
+      if (s === "CLOSED") return "status-closed";
+      return "badge-soft";
+    }
+
+    function showStatus(message, type="success") {
+      statusBox.className = `status ${type}`;
+      statusBox.textContent = message;
+    }
+
+    function hideStatus() {
+      statusBox.className = "status";
+      statusBox.textContent = "";
+    }
+
+    function normalize(v) {
+      return String(v || "").trim().toUpperCase();
+    }
+
+    function todayStr() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function getSelectedInterests() {
+      return Array.from(document.querySelectorAll(".interest-check:checked")).map(x => x.value.toUpperCase());
+    }
+
+    function setSelectedInterests(list) {
+      const values = Array.isArray(list) ? list : [];
+      document.querySelectorAll(".interest-check").forEach(chk => {
+        chk.checked = values.includes(chk.value.toUpperCase());
+      });
+    }
+
+    function setMode(mode) {
+      const isEdit = mode === "edit";
+      formTitle.textContent = isEdit ? "Edit CRM Customer" : "Create CRM Customer";
+      formSubtitle.textContent = isEdit ? "Update customer and follow-up details" : "Add customer, complaint and follow-up details";
+      saveBtn.textContent = isEdit ? "Update CRM Customer" : "Save CRM Customer";
+      modeBadge.textContent = isEdit ? "EDIT MODE" : "CREATE MODE";
+      modeBadge.style.background = isEdit ? "#fef3c7" : "#dbeafe";
+      modeBadge.style.color = isEdit ? "#92400e" : "#1d4ed8";
+    }
+
+    function resetForm() {
+      if (!form) return;
+      editingId = null;
+      form.reset();
+      crmType.value = "LEAD";
+      complaintOpenDate.value = todayStr();
+      complaintTitle.value = "";
+      assignedTo.value = "";
+      setMode("create");
+      hideStatus();
+      updateClosedButtons();
+      customerName.focus();
+    }
+
+    async function loadCustomers() {
+      customerTableBody.innerHTML = `<tr><td colspan="11" class="empty">Loading CRM customers...</td></tr>`;
+
+      const { data, error } = await sb
+        .from(TABLE_NAME)
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        showStatus(
+          "CRM TABLE NOT FOUND OR ERROR.\n\nCREATE THIS TABLE IN SUPABASE:\n" +
+          "crm_customers (id, name, mobile, salesman, address, priority, next_followup_date, notes, created_at)",
+          "error"
+        );
+        customerTableBody.innerHTML = `<tr><td colspan="11" class="empty">Error loading CRM customers</td></tr>`;
+        if (followupList) followupList.innerHTML = `<div class="empty">Error loading follow-ups</div>`;
+        return;
+      }
+
+      customers = data || [];
+      updateStats();
+      renderCustomers();
+      if (followupList) renderFollowups();
+
+      if (selectedCustomerId) {
+        const row = customers.find(x => Number(x.id) === Number(selectedCustomerId));
+        if (row) openProfile(row.id);
+      }
+    }
+
+    function updateStats() {
+      const today = todayStr();
+
+      totalCustomers.textContent = customers.length;
+      todayFollowups.textContent = customers.filter(c => String(c.next_followup_date || "") === today).length;
+      overdueFollowups.textContent = customers.filter(c => c.next_followup_date && String(c.next_followup_date) < today).length;
+      openComplaintsCount.textContent = customers.filter(c => {
+        const meta = getMeta(c);
+        return normalize(meta.entry_type) === "COMPLAINT" && ["OPEN", "IN PROGRESS"].includes(normalize(meta.complaint_status));
+      }).length;
+      solvedComplaintsCount.textContent = customers.filter(c => isClosedComplaint(c)).length;
+      filteredCustomers.textContent = customers.filter(c => showClosedComplaints ? isClosedComplaint(c) : !isClosedComplaint(c)).length;
+    }
+
+    function applyQuickFilter(list) {
+      const today = todayStr();
+
+      if (quickFilter === "TODAY") {
+        return list.filter(c => String(c.next_followup_date || "") === today);
+      }
+      if (quickFilter === "PENDING") {
+        return list.filter(c => c.next_followup_date && !isClosedComplaint(c));
+      }
+      if (quickFilter === "OVERDUE") {
+        return list.filter(c => c.next_followup_date && String(c.next_followup_date) < today);
+      }
+      if (quickFilter === "OPENCOMPLAINT") {
+        return list.filter(c => {
+          const meta = getMeta(c);
+          return normalize(meta.entry_type) === "COMPLAINT" && ["OPEN", "IN PROGRESS"].includes(normalize(meta.complaint_status));
+        });
+      }
+      if (quickFilter === "SOLVED") {
+        return list.filter(c => normalize(getMeta(c).complaint_status) === "SOLVED");
+      }
+      if (quickFilter === "CLOSED") {
+        return list.filter(c => normalize(getMeta(c).complaint_status) === "CLOSED");
+      }
+      return list;
+    }
+
+    function renderCustomers() {
+      const term = normalize(searchInput.value);
+      const sm = normalize(salesmanFilter.value);
+      const pr = normalize(priorityFilter.value);
+      const st = normalize(statusFilter.value);
+      const addr = normalize(addressFilter.value);
+
+      let filtered = customers.filter(c => {
+        const viewingCompleted = showClosedComplaints || ["SOLVED", "CLOSED"].includes(quickFilter) || ["SOLVED", "CLOSED"].includes(normalize(statusFilter.value));
+        if (!viewingCompleted && isClosedComplaint(c)) return false;
+        if (showClosedComplaints && quickFilter === "ALL" && !isClosedComplaint(c)) return false;
+        const meta = getMeta(c);
+        const visibleNotes = getVisibleNotes(c);
+        return (
+          (!term || normalize(c.name).includes(term) || normalize(c.mobile).includes(term) || normalize(meta.complaint_title).includes(term) || normalize(visibleNotes).includes(term)) &&
+          (!sm || normalize(c.salesman).includes(sm) || normalize(meta.assigned_to).includes(sm)) &&
+          (!pr || normalize(c.priority) === pr) &&
+          (!st || normalize(meta.complaint_status) === st) &&
+          (!addr || normalize(c.address).includes(addr))
+        );
+      });
+
+      filtered = applyQuickFilter(filtered);
+
+      filteredCustomers.textContent = filtered.length;
+
+      if (!filtered.length) {
+        customerTableBody.innerHTML = `<tr><td colspan="11" class="empty">No CRM customers found</td></tr>`;
+        return;
+      }
+
+      customerTableBody.innerHTML = filtered.map(c => {
+        const meta = getMeta(c);
+        const visibleNotes = getVisibleNotes(c);
+        const pClass = normalize(c.priority) === "HIGH"
+          ? "priority-high"
+          : normalize(c.priority) === "MEDIUM"
+          ? "priority-medium"
+          : "priority-low";
+
+        const selectedClass = Number(selectedCustomerId) === Number(c.id) ? "selected" : "";
+        const rowClass = `${selectedClass} ${isClosedComplaint(c) ? "closed-row" : ""}`.trim();
+        const oldInfo = ageBadge(c);
+
+        return `
+          <tr class="${rowClass}">
+            <td>${c.id ?? ""}</td>
+            <td>${escapeHtml(normalize(c.name))}</td>
+            <td>${escapeHtml(normalize(c.mobile))}</td>
+            <td>${escapeHtml(normalize(c.salesman || meta.assigned_to))}</td>
+            <td>${escapeHtml(normalize(c.address))}</td>
+            <td><span class="badge badge-purple">${escapeHtml(normalize(meta.entry_type || "LEAD"))}</span></td>
+            <td><span class="badge ${statusClass(meta.complaint_status)}">${escapeHtml(normalize(meta.complaint_status || "OPEN"))}</span></td>
+            <td><span class="badge ${pClass}">${escapeHtml(normalize(c.priority || "LOW"))}</span></td>
+            <td>${escapeHtml(String(c.next_followup_date || ""))}</td>
+            <td>
+              <div class="detail-card">
+                <div class="detail-title">${escapeHtml(normalize(meta.complaint_title || "NO TITLE"))}</div>
+                <div class="detail-mini-grid">
+                  ${oldInfo}
+                  ${meta.last_contact_date ? `<span class="age-pill">LAST: ${escapeHtml(meta.last_contact_date)}</span>` : ""}
+                  ${meta.complaint_open_date ? `<span class="age-pill">OPEN: ${escapeHtml(meta.complaint_open_date)}</span>` : ""}
+                  ${meta.complaint_solved_date ? `<span class="age-pill age-ok">DONE: ${escapeHtml(meta.complaint_solved_date)}</span>` : ""}
+                </div>
+                <div class="detail-text"><b>NOTE:</b> ${escapeHtml(normalize(visibleNotes || "NO NOTE" )).slice(0, 140)}</div>
+                <div class="detail-text"><b>SOLUTION:</b> ${escapeHtml(normalize(meta.solution_notes || "NOT ADDED" )).slice(0, 120)}</div>
+              </div>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button class="mini-btn mini-view" onclick="openProfile(${c.id})">View</button>
+                <button class="mini-btn mini-whatsapp" onclick="shareComplaintWhatsApp(${c.id})">WhatsApp</button>
+                <button class="mini-btn mini-edit" onclick="editCustomer(${c.id})">Edit</button>
+                ${["SOLVED","CLOSED"].includes(normalize(meta.complaint_status))
+                  ? `<button class="mini-btn mini-progress" onclick="reopenComplaint(${c.id})">Reopen</button>`
+                  : `<button class="mini-btn mini-progress" onclick="followupComplaint(${c.id})">Follow Up</button>
+                     <button class="mini-btn mini-solve" onclick="solveComplaint(${c.id})">Solved</button>`}
+                <button class="mini-btn mini-delete" onclick="deleteCustomer(${c.id}, '${escapeJs(normalize(c.name))}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderFollowups() {
+      if (!followupList) return;
+      const today = todayStr();
+
+      const list = customers
+        .filter(c => !isClosedComplaint(c))
+        .filter(c => c.next_followup_date || ["OPEN", "IN PROGRESS"].includes(normalize(getMeta(c).complaint_status)))
+        .sort((a, b) => String(a.next_followup_date || "9999-12-31").localeCompare(String(b.next_followup_date || "9999-12-31")));
+
+      if (!list.length) {
+        followupList.innerHTML = `<div class="empty">No follow-ups available</div>`;
+        return;
+      }
+
+      followupList.innerHTML = list.slice(0, 15).map(c => {
+        const meta = getMeta(c);
+        const pClass = normalize(c.priority) === "HIGH"
+          ? "priority-high"
+          : normalize(c.priority) === "MEDIUM"
+          ? "priority-medium"
+          : "priority-low";
+
+        const isToday = String(c.next_followup_date) === today;
+        const isOverdue = c.next_followup_date && String(c.next_followup_date) < today;
+
+        return `
+          <div class="followup-card">
+            <div class="followup-head">
+              <div>
+                <div class="followup-name">${escapeHtml(normalize(c.name))}</div>
+                <div class="followup-meta">
+                  MOBILE: ${escapeHtml(normalize(c.mobile))} |
+                  TYPE: ${escapeHtml(normalize(meta.entry_type || "LEAD"))} |
+                  STATUS: ${escapeHtml(normalize(meta.complaint_status || "OPEN"))} |
+                  DATE: ${escapeHtml(String(c.next_followup_date || ""))}
+                  ${isToday ? ' | TODAY' : ''}
+                  ${isOverdue ? ' | OVERDUE' : ''}
+                </div>
+              </div>
+              <div>
+                <span class="badge ${statusClass(meta.complaint_status)}">${escapeHtml(normalize(meta.complaint_status || "OPEN"))}</span>
+                <span class="badge ${pClass}">${escapeHtml(normalize(c.priority || "LOW"))}</span>
+              </div>
+            </div>
+            <div class="followup-note">${escapeHtml(normalize(meta.complaint_title || getVisibleNotes(c) || "NO NOTES" )).slice(0, 180)}</div>
+            <div class="table-actions" style="margin-top:10px;">
+              <button class="mini-btn mini-view" onclick="openProfile(${c.id})">Open</button>
+              ${["SOLVED","CLOSED"].includes(normalize(meta.complaint_status))
+                ? `<button class="mini-btn mini-progress" onclick="reopenComplaint(${c.id})">Reopen</button>`
+                : `<button class="mini-btn mini-progress" onclick="followupComplaint(${c.id})">Follow Up</button>
+                   <button class="mini-btn mini-solve" onclick="solveComplaint(${c.id})">Solved</button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      hideStatus();
+
+      const existingRow = editingId ? customers.find(x => Number(x.id) === Number(editingId)) : null;
+      const existingParsed = existingRow ? parseNotes(existingRow.notes) : { visible: "", meta: defaultMeta() };
+      const existingMeta = existingParsed.meta || defaultMeta();
+
+      const payload = {
+        name: normalize(customerName.value),
+        mobile: normalize(customerMobile.value),
+        salesman: normalize(salesman.value),
+        address: normalize(customerAddress.value),
+        priority: normalize(priority.value || "LOW"),
+        next_followup_date: nextFollowupDate.value || null,
+        notes: buildNotes(existingParsed.visible || normalize(complaintTitle.value), {
+          ...existingMeta,
+          entry_type: normalize(crmType.value || "LEAD"),
+          complaint_status: editingId ? normalize(existingMeta.complaint_status || "OPEN") : "OPEN",
+          complaint_title: normalize(complaintTitle.value),
+          complaint_open_date: complaintOpenDate.value || existingMeta.complaint_open_date || todayStr(),
+          assigned_to: normalize(assignedTo.value),
+          last_contact_date: existingMeta.last_contact_date || "",
+          complaint_solved_date: existingMeta.complaint_solved_date || "",
+          solution_notes: existingMeta.solution_notes || ""
+        })
+      };
+
+      if (!payload.name || !payload.mobile) {
+        showStatus("NAME AND MOBILE ARE REQUIRED.", "error");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = editingId ? "Updating..." : "Saving...";
+
+      try {
+        if (editingId) {
+          const { error } = await sb
+            .from(TABLE_NAME)
+            .update(payload)
+            .eq("id", editingId);
+
+          if (error) throw error;
+          showStatus("CRM CUSTOMER UPDATED SUCCESSFULLY.", "success");
+        } else {
+          const { error } = await sb
+            .from(TABLE_NAME)
+            .insert([payload]);
+
+          if (error) throw error;
+          showStatus("CRM CUSTOMER SAVED SUCCESSFULLY.", "success");
+        }
+
+        await loadCustomers();
+        resetForm();
+      } catch (error) {
+        showStatus(error.message || "SAVE FAILED.", "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = editingId ? "Update CRM Customer" : "Save CRM Customer";
+      }
+    }
+
+    async function editCustomer(id) {
+      window.location.href = `crm_register.html?id=${encodeURIComponent(id)}`;
+    }
+
+    function closeProfile() {
+      selectedCustomerId = null;
+      profilePanelWrap.hidden = true;
+      profilePanel.innerHTML = `<div class="profile-empty">Select a customer to view full profile and sales history</div>`;
+      renderCustomers();
+    }
+
+    async function deleteCustomer(id, name) {
+      const ok = confirm(`DELETE CUSTOMER "${name}"?`);
+      if (!ok) return;
+
+      const { error } = await sb
+        .from(TABLE_NAME)
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        showStatus(error.message || "DELETE FAILED.", "error");
+        return;
+      }
+
+      if (Number(editingId) === Number(id)) resetForm();
+      if (Number(selectedCustomerId) === Number(id)) {
+        closeProfile();
+      }
+
+      showStatus("CRM CUSTOMER DELETED SUCCESSFULLY.", "success");
+      await loadCustomers();
+    }
+
+    async function openProfile(id) {
+      const row = customers.find(x => Number(x.id) === Number(id));
+      if (!row) return;
+
+      selectedCustomerId = id;
+      profilePanelWrap.hidden = false;
+      renderCustomers();
+
+      profilePanel.innerHTML = `<div class="profile-empty">Loading customer profile...</div>`;
+      requestAnimationFrame(() => profilePanelWrap.scrollIntoView({ behavior: "smooth", block: "start" }));
+
+      const salesSummary = await loadSalesSummaryByMobile(row.mobile);
+      const salesItems = await loadRecentSalesItemsByMobile(row.mobile);
+
+      const meta = getMeta(row);
+      const visibleNotes = getVisibleNotes(row);
+      const pClass = normalize(row.priority) === "HIGH"
+        ? "priority-high"
+        : normalize(row.priority) === "MEDIUM"
+        ? "priority-medium"
+        : "priority-low";
+
+      profilePanel.innerHTML = `
+        <div class="profile-card">
+          <div class="profile-top">
+            <div class="profile-name">${escapeHtml(normalize(row.name))}</div>
+            <div class="profile-meta">
+              <div><b>MOBILE:</b> ${escapeHtml(normalize(row.mobile))}</div>
+              <div><b>SALESMAN:</b> ${escapeHtml(normalize(row.salesman))}</div>
+              <div><b>ASSIGNED TO:</b> ${escapeHtml(normalize(meta.assigned_to))}</div>
+              <div><b>ADDRESS:</b> ${escapeHtml(normalize(row.address))}</div>
+            </div>
+            <div style="margin-top:10px;">
+              <span class="badge badge-purple">${escapeHtml(normalize(meta.entry_type || "LEAD"))}</span>
+              <span class="badge ${statusClass(meta.complaint_status)}">${escapeHtml(normalize(meta.complaint_status || "OPEN"))}</span>
+              <span class="badge ${pClass}">${escapeHtml(normalize(row.priority || "LOW"))}</span>
+              ${row.next_followup_date ? `<span class="badge badge-soft">FOLLOW-UP: ${escapeHtml(String(row.next_followup_date))}</span>` : ""}
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-head">OLD DETAILS - EASY VIEW</div>
+            <div class="sub-body">
+              <div class="old-detail-grid">
+                <div class="old-detail-box"><div class="k">Complaint Age</div><div class="v">${daysBetween(meta.complaint_open_date || row.created_at?.slice?.(0,10)) ?? "-"} DAY(S)</div></div>
+                <div class="old-detail-box"><div class="k">Current Status</div><div class="v">${escapeHtml(normalize(meta.complaint_status || "OPEN"))}</div></div>
+                <div class="old-detail-box"><div class="k">Last Contact Date</div><div class="v">${escapeHtml(meta.last_contact_date || "-")}</div></div>
+                <div class="old-detail-box"><div class="k">Next Follow-up</div><div class="v">${escapeHtml(row.next_followup_date || "NO FOLLOW-UP")}</div></div>
+                <div class="old-detail-box"><div class="k">Assigned / Salesman</div><div class="v">${escapeHtml(normalize(meta.assigned_to || row.salesman || "-"))}</div></div>
+                <div class="old-detail-box"><div class="k">Open → Solved</div><div class="v">${escapeHtml((meta.complaint_open_date || "-") + " → " + (meta.complaint_solved_date || "-"))}</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-head">COMPLAINT / ENQUIRY SUMMARY</div>
+            <div class="sub-body">
+              <div class="metric-grid">
+                <div class="metric">
+                  <div class="m-label">TITLE</div>
+                  <div class="m-value" style="font-size:16px;">${escapeHtml(normalize(meta.complaint_title || "-"))}</div>
+                </div>
+                <div class="metric">
+                  <div class="m-label">STATUS</div>
+                  <div class="m-value" style="font-size:16px;">${escapeHtml(normalize(meta.complaint_status || "OPEN"))}</div>
+                </div>
+                <div class="metric">
+                  <div class="m-label">OPEN DATE</div>
+                  <div class="m-value" style="font-size:16px;">${escapeHtml(meta.complaint_open_date || "-")}</div>
+                </div>
+                <div class="metric">
+                  <div class="m-label">SOLVED DATE</div>
+                  <div class="m-value" style="font-size:16px;">${escapeHtml(meta.complaint_solved_date || "-")}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-head">CRM TIMELINE</div>
+            <div class="sub-body">
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="line1">Customer Requirement / Complaint</div>
+                  <div class="line2">${escapeHtml(normalize(visibleNotes || "NO NOTES AVAILABLE"))}</div>
+                </div>
+                <div class="timeline-item">
+                  <div class="line1">Solution / Action Taken</div>
+                  <div class="line2">${escapeHtml(normalize(meta.solution_notes || "NO SOLUTION ADDED YET"))}</div>
+                </div>
+                <div class="timeline-item">
+                  <div class="line1">Last Contact</div>
+                  <div class="line2">${escapeHtml(meta.last_contact_date || "-")}</div>
+                </div>
+              </div>
+              <div class="table-actions" style="margin-top:12px;">
+                ${["SOLVED","CLOSED"].includes(normalize(meta.complaint_status))
+                  ? `<button class="mini-btn mini-progress" onclick="reopenComplaint(${row.id})">Reopen Complaint</button>`
+                  : `<button class="mini-btn mini-progress" onclick="followupComplaint(${row.id})">Add Follow Up</button>
+                     <button class="mini-btn mini-solve" onclick="solveComplaint(${row.id})">Mark as Solved</button>`}
+                <button class="mini-btn mini-whatsapp" onclick="shareComplaintWhatsApp(${row.id})">Share WhatsApp</button>
+                <button class="mini-btn mini-edit" onclick="editCustomer(${row.id})">Edit Profile</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-head">SALES SUMMARY</div>
+            <div class="sub-body">
+              <div class="metric-grid">
+                <div class="metric">
+                  <div class="m-label">TOTAL SALES BILLS</div>
+                  <div class="m-value">${salesSummary.totalBills}</div>
+                </div>
+                <div class="metric">
+                  <div class="m-label">TOTAL SALES AMOUNT</div>
+                  <div class="m-value">₹ ${salesSummary.totalAmount.toFixed(2)}</div>
+                </div>
+                <div class="metric">
+                  <div class="m-label">LAST BILL DATE</div>
+                  <div class="m-value" style="font-size:16px;">${salesSummary.lastBillDate || "-"}</div>
+                </div>
+                <div class="metric">
+                  <div class="m-label">LAST BILL NO</div>
+                  <div class="m-value" style="font-size:16px;">${salesSummary.lastBillNo || "-"}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-head">RECENT SALES ITEMS</div>
+            <div class="sub-body">
+              ${
+                salesItems.length
+                  ? `<div class="simple-list">
+                      ${salesItems.map(item => `
+                        <div class="simple-item">
+                          <div class="line1">${escapeHtml(normalize(item.item_name || ""))}</div>
+                          <div class="line2">
+                            CODE: ${escapeHtml(normalize(item.item_code || ""))} |
+                            QTY: ${Number(item.quantity || 0).toFixed(2)} |
+                            DATE: ${escapeHtml(item.bill_date || "")} |
+                            BILL: ${escapeHtml(item.bill_no || "")}
+                          </div>
+                        </div>
+                      `).join("")}
+                    </div>`
+                  : `<div class="empty" style="padding:8px 0;">NO SALES HISTORY FOUND FOR THIS MOBILE NUMBER</div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadSalesSummaryByMobile(mobile) {
+      try {
+        const { data, error } = await sb
+          .from("sales_details")
+          .select("id, sales_number, series_code, bill_date, invoice_amount, customer_mobile")
+          .eq("customer_mobile", mobile)
+          .order("id", { ascending: false });
+
+        if (error || !data) {
+          return { totalBills: 0, totalAmount: 0, lastBillDate: "", lastBillNo: "" };
+        }
+
+        const totalAmount = (data || []).reduce((sum, row) => sum + Number(row.invoice_amount || 0), 0);
+        const last = data[0];
+
+        return {
+          totalBills: data.length,
+          totalAmount,
+          lastBillDate: last?.bill_date || "",
+          lastBillNo: last ? `${last.series_code || ""}-${last.sales_number || ""}` : ""
+        };
+      } catch (_) {
+        return { totalBills: 0, totalAmount: 0, lastBillDate: "", lastBillNo: "" };
+      }
+    }
+
+    async function loadRecentSalesItemsByMobile(mobile) {
+      try {
+        const { data: headers, error: headerErr } = await sb
+          .from("sales_details")
+          .select("id, sales_number, series_code, bill_date")
+          .eq("customer_mobile", mobile)
+          .order("id", { ascending: false })
+          .limit(10);
+
+        if (headerErr || !headers || !headers.length) return [];
+
+        const salesIds = headers.map(h => h.id);
+        const headerMap = {};
+        headers.forEach(h => {
+          headerMap[h.id] = h;
+        });
+
+        const { data: items, error: itemsErr } = await sb
+          .from("sales_item_details")
+          .select("sales_id, item_code, item_name, quantity")
+          .in("sales_id", salesIds)
+          .limit(30);
+
+        if (itemsErr || !items) return [];
+
+        return items.map(x => ({
+          ...x,
+          bill_date: headerMap[x.sales_id]?.bill_date || "",
+          bill_no: `${headerMap[x.sales_id]?.series_code || ""}-${headerMap[x.sales_id]?.sales_number || ""}`
+        }));
+      } catch (_) {
+        return [];
+      }
+    }
+
+
+    async function followupComplaint(id) {
+      const row = customers.find(x => Number(x.id) === Number(id));
+      if (!row) return;
+
+      const parsed = parseNotes(row.notes);
+      const meta = { ...defaultMeta(), ...(parsed.meta || {}) };
+
+      const remark = prompt("ENTER FOLLOW-UP REMARK", meta.solution_notes || "");
+      if (remark === null) return;
+
+      const nextDate = prompt("ENTER NEXT FOLLOW-UP DATE (YYYY-MM-DD)", row.next_followup_date || todayStr());
+      if (nextDate === null) return;
+
+      const cleanNextDate = String(nextDate || "").trim();
+
+      if (cleanNextDate && !/^\d{4}-\d{2}-\d{2}$/.test(cleanNextDate)) {
+        showStatus("PLEASE ENTER DATE IN YYYY-MM-DD FORMAT.", "error");
+        return;
+      }
+
+      const updatedMeta = {
+        ...meta,
+        complaint_status: "IN PROGRESS",
+        solution_notes: normalize(remark || "FOLLOW-UP UPDATED"),
+        last_contact_date: todayStr()
+      };
+
+      const { error } = await sb
+        .from(TABLE_NAME)
+        .update({
+          notes: buildNotes(parsed.visible, updatedMeta),
+          next_followup_date: cleanNextDate || null
+        })
+        .eq("id", id);
+
+      if (error) {
+        showStatus(error.message || "FOLLOW-UP UPDATE FAILED.", "error");
+        return;
+      }
+
+      showStatus("FOLLOW-UP UPDATED SUCCESSFULLY.", "success");
+      await loadCustomers();
+      await openProfile(id);
+    }
+
+    async function solveComplaint(id) {
+      const row = customers.find(x => Number(x.id) === Number(id));
+      if (!row) return;
+
+      const parsed = parseNotes(row.notes);
+      const meta = {
+        ...defaultMeta(),
+        ...(parsed.meta || {}),
+        complaint_status: "SOLVED",
+        complaint_solved_date: todayStr(),
+        last_contact_date: todayStr()
+      };
+
+      const solutionText = prompt("ENTER SOLUTION / ACTION TAKEN", meta.solution_notes || "ISSUE SOLVED");
+      if (solutionText === null) return;
+
+      meta.solution_notes = normalize(solutionText || "ISSUE SOLVED");
+
+      const { error } = await sb
+        .from(TABLE_NAME)
+        .update({
+          notes: buildNotes(parsed.visible, meta),
+          next_followup_date: null
+        })
+        .eq("id", id);
+
+      if (error) {
+        showStatus(error.message || "FAILED TO MARK AS SOLVED.", "error");
+        return;
+      }
+
+      showStatus("COMPLAINT MARKED AS SOLVED SUCCESSFULLY.", "success");
+      showClosedComplaints = false;
+      quickFilter = "ALL";
+      statusFilter.value = "";
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.quick === quickFilter));
+      updateClosedButtons();
+      await loadCustomers();
+      closeProfile();
+    }
+
+    function formatWhatsAppLine(label, value) {
+      const clean = normalize(value || "-");
+      return `${label} ${clean || "-"}`;
+    }
+
+    function buildComplaintWhatsAppMessage(row) {
+      const meta = getMeta(row);
+      const visibleNotes = getVisibleNotes(row);
+
+      return `🏬 *VAJRA LIGHTS & ELECTRICALS*
+🛠️ *COMPLAINT DETAILS*
+
+${formatWhatsAppLine("👤 Customer:", row.name)}
+${formatWhatsAppLine("📱 Mobile:", row.mobile)}
+${formatWhatsAppLine("🏠 Address:", row.address)}
+
+${formatWhatsAppLine("📝 Complaint:", meta.complaint_title || visibleNotes)}
+${formatWhatsAppLine("🧾 Customer Note:", visibleNotes)}
+
+- AFTER SOLVING THIS COMPLAINT, PLEASE INFORM US. THANKS! 🙏`;
+    }
+
+    function getWhatsappNumber(row) {
+      let phone = String(row?.mobile || "").replace(/\D/g, "");
+      if (phone.length === 10) phone = "91" + phone;
+      return phone;
+    }
+
+    function shareComplaintWhatsApp(id) {
+      const row = customers.find(x => Number(x.id) === Number(id));
+      if (!row) {
+        showStatus("CUSTOMER NOT FOUND FOR WHATSAPP SHARE.", "error");
+        return;
+      }
+
+      const message = buildComplaintWhatsAppMessage(row);
+      const phone = getWhatsappNumber(row);
+      const encoded = encodeURIComponent(message);
+
+      if (getWhatsAppMode() === "desktop") {
+        const query = new URLSearchParams({ text: message });
+        if (phone) query.set("phone", phone);
+        window.location.href = `whatsapp://send?${query.toString()}`;
+        return;
+      }
+
+      const url = phone && phone.length >= 10
+        ? `https://wa.me/${phone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+      window.open(url, "crm_whatsapp_share");
+    }
+
+
+    async function reopenComplaint(id) {
+      const row = customers.find(x => Number(x.id) === Number(id));
+      if (!row) return;
+
+      const parsed = parseNotes(row.notes);
+      const meta = { ...parsed.meta, complaint_status: "OPEN", complaint_solved_date: "", last_contact_date: todayStr() };
+
+      const { error } = await sb
+        .from(TABLE_NAME)
+        .update({ notes: buildNotes(parsed.visible, meta) })
+        .eq("id", id);
+
+      if (error) {
+        showStatus(error.message || "FAILED TO REOPEN COMPLAINT.", "error");
+        return;
+      }
+
+      showStatus("COMPLAINT REOPENED SUCCESSFULLY.", "success");
+      await loadCustomers();
+      await openProfile(id);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJs(value) {
+      return String(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    window.editCustomer = editCustomer;
+    window.deleteCustomer = deleteCustomer;
+    window.openProfile = openProfile;
+    window.closeProfile = closeProfile;
+    window.solveComplaint = solveComplaint;
+    window.followupComplaint = followupComplaint;
+    window.reopenComplaint = reopenComplaint;
+    window.shareComplaintWhatsApp = shareComplaintWhatsApp;
+  </script>
+</body>
+</html>

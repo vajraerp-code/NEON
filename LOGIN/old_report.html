@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <title>Old Reports (Archive) - VAJRA LIGHTS</title>
+    <script src="neonClient.bundle.js"></script>
+    <script src="page_permissions.js"></script>
+    <script src="common-ui.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-image: url("https://www.transparenttextures.com/patterns/dark-wood.png");
+            background-color: #3b2a1e;
+            color: #fff;
+            margin: 0;
+        }
+
+        .top-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .top-header-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-header h2 {
+            margin: 0;
+            color: #ffd700;
+        }
+
+        .archive-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+            background: rgba(22, 163, 74, 0.25);
+            border: 1px solid rgba(134, 239, 172, 0.45);
+            color: #bbf7d0;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .nav-tab {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .nav-tab.active {
+            background: #ffd700;
+            color: #1c1208;
+            border-color: #ffd700;
+        }
+
+        .whatsapp-mode-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 12px;
+        }
+
+        .whatsapp-mode-label {
+            font-weight: bold;
+        }
+
+        .whatsapp-mode-switch {
+            display: inline-flex;
+            padding: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .whatsapp-mode-switch button {
+            margin: 0;
+            color: #fff;
+            background: transparent;
+        }
+
+        .whatsapp-mode-switch button[aria-pressed="true"] {
+            color: #052e1a;
+            background: #86efac;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+        }
+
+        .filter-bar label {
+            font-weight: bold;
+            font-size: 13px;
+            margin-left: 4px;
+        }
+
+        input, select {
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+            margin: 3px;
+            font-size: 13px;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #ffd700;
+            color: #1a1209;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 2px;
+        }
+
+        button:hover {
+            background: #ffcc00;
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            color: #f8fafc;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .summary-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 10px 0;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .summary-strip strong {
+            color: #ffd700;
+        }
+
+        .pagination-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.85);
+            color: #ffd700;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        tr.bill-row {
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+
+        tr.bill-row:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        tr.bill-row.expanded {
+            background: rgba(255, 215, 0, 0.16);
+        }
+
+        tr.billed-row {
+            background: rgba(0, 180, 0, 0.18);
+        }
+
+        .total-row {
+            font-weight: bold;
+            background: rgba(255, 215, 0, 0.18);
+        }
+
+        .payment-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            margin-left: 6px;
+            white-space: nowrap;
+        }
+
+        .payment-cash { background: #15803d; }
+        .payment-credit { background: #b91c1c; }
+        .payment-pending { background: #c2410c; }
+        .payment-billed { background: #15803d; }
+
+        .dropdown-wood {
+            background-image: url("https://www.transparenttextures.com/patterns/light-wood.png");
+            background-color: #e4c9a8;
+            color: #000;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .dropdown-wood table {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+        }
+
+        .dropdown-wood th {
+            background: #c89f6d;
+            color: #000;
+            border-color: rgba(0, 0, 0, 0.18);
+        }
+
+        .dropdown-wood td {
+            border-color: rgba(0, 0, 0, 0.14);
+            color: #000;
+        }
+
+        .dropdown-wood .total-row {
+            background: rgba(200, 159, 109, 0.35);
+            color: #000;
+        }
+
+        .dropdown-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 12px;
+            color: #2b1d0e;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: nowrap;
+        }
+
+        button.icon-action {
+            width: 32px;
+            min-width: 32px;
+            height: 32px;
+            padding: 0;
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            background: #475569;
+        }
+
+        button.icon-action svg {
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+        }
+
+        button.icon-whatsapp { background: #16a34a; }
+        button.icon-whatsapp:hover { background: #15803d; }
+        button.icon-print { background: #059669; }
+        button.icon-print:hover { background: #047857; }
+
+        .expand-chevron {
+            display: inline-block;
+            width: 14px;
+            color: #ffd700;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: #fde68a;
+            font-size: 15px;
+        }
+
+        .source-pill {
+            font-size: 11px;
+            color: #e5e7eb;
+            opacity: 0.85;
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 10px; }
+            th, td { padding: 7px 6px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-header">
+    <div class="top-header-left">
+        <h2 id="report_title">Old Sales Report (Archive)</h2>
+        <span class="archive-badge">🔒 Read-Only Archive · Live Stock Safe</span>
+    </div>
+    <div>
+        <button type="button" class="btn-secondary" onclick="window.location.href='dashboard.html'">← Dashboard</button>
+        <button type="button" class="btn-secondary" onclick="window.location.href='report.html'">📊 Live Reports</button>
+    </div>
+</div>
+
+<div class="nav-tabs" role="tablist" aria-label="Old Report Type">
+    <button type="button" class="nav-tab" data-mode="sales" onclick="switchMode('sales')">🧾 Old Sales</button>
+    <button type="button" class="nav-tab" data-mode="purchase" onclick="switchMode('purchase')">📦 Old Purchase</button>
+    <button type="button" class="nav-tab" data-mode="sales_order" onclick="switchMode('sales_order')">📋 Old Sales Order</button>
+</div>
+
+<div class="whatsapp-mode-bar">
+    <span class="whatsapp-mode-label">Send with:</span>
+    <div class="whatsapp-mode-switch" role="group" aria-label="WhatsApp sending method">
+        <button type="button" data-whatsapp-mode="web" aria-pressed="false">WhatsApp Web</button>
+        <button type="button" data-whatsapp-mode="desktop" aria-pressed="true">WhatsApp Desktop</button>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <label>Report Type:</label>
+    <select id="report_type">
+        <option value="sales">Old Sales</option>
+        <option value="purchase">Old Purchase</option>
+        <option value="sales_order">Old Sales Order</option>
+    </select>
+
+    <label>Quick Period:</label>
+    <select id="quick_year_filter">
+        <option value="latest_month">Latest Month in Archive</option>
+        <option value="2026">Year 2026</option>
+        <option value="2025">Year 2025</option>
+        <option value="2024">Year 2024</option>
+        <option value="2023">Year 2023</option>
+        <option value="2022">Year 2022</option>
+        <option value="2021">Year 2021</option>
+        <option value="2020">Year 2020</option>
+        <option value="2019">Year 2019</option>
+        <option value="2018">Year 2018</option>
+        <option value="2017">Year 2017</option>
+        <option value="all">All Years (2017–2026)</option>
+    </select>
+
+    <label>From:</label>
+    <input type="date" id="from_date">
+
+    <label>To:</label>
+    <input type="date" id="to_date">
+
+    <label id="bill_filter_label">Bill No:</label>
+    <input type="search" id="bill_filter" placeholder="e.g. Q-5269 or 5269" autocomplete="off">
+
+    <label id="series_label">Series:</label>
+    <select id="series_filter">
+        <option value="">All</option>
+    </select>
+
+    <label id="party_label">Customer Name:</label>
+    <input type="text" id="customer_filter" placeholder="Search name">
+
+    <label>Mobile:</label>
+    <input type="text" id="mobile_filter" placeholder="Search mobile">
+
+    <label>GST No:</label>
+    <input type="text" id="gst_filter" placeholder="Search GST">
+
+    <label>Item Name / Code:</label>
+    <input type="text" id="item_filter" placeholder="Search item inside bills">
+
+    <label>Value From:</label>
+    <input type="number" id="amount_from" placeholder="Min" min="0" step="0.01" style="width:90px;">
+
+    <label>Value To:</label>
+    <input type="number" id="amount_to" placeholder="Max" min="0" step="0.01" style="width:90px;">
+
+    <label>Source:</label>
+    <select id="source_filter">
+        <option value="">All Sources</option>
+    </select>
+
+    <button type="button" onclick="applyFilters(true)">🔍 Search</button>
+    <button type="button" class="btn-secondary" onclick="clearFilters()">Reset</button>
+</div>
+
+<div class="summary-strip">
+    <div id="summary_text">Loading archive...</div>
+    <div class="pagination-bar">
+        <label style="font-size:12px;">Rows/page:</label>
+        <select id="page_size" onchange="applyFilters(true)">
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="200">200</option>
+            <option value="500">500</option>
+            <option value="1000">1000</option>
+        </select>
+        <button type="button" id="prev_page_btn" onclick="changePage(-1)">◀ Prev</button>
+        <span id="page_info" style="font-size:13px;">Page 1</span>
+        <button type="button" id="next_page_btn" onclick="changePage(1)">Next ▶</button>
+    </div>
+</div>
+
+<table>
+    <thead id="report_head"></thead>
+    <tbody id="report_body">
+        <tr><td colspan="11" class="empty-state">Loading historical archive...</td></tr>
+    </tbody>
+</table>
+
+<script>
+    const sb = window.neonClient;
+    let currentMode = "sales";
+    let currentPage = 1;
+    let totalMatchingRows = 0;
+    let currentRows = [];
+    let itemCache = new Map();
+    let metaCache = {};
+    let requestSeq = 0;
+    let searchDebounceTimer = null;
+
+    const ICONS = {
+        message: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg>`,
+        print: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>`
+    };
+
+    const MODE_CFG = {
+        sales: {
+            title: "Old Sales Report (Archive)",
+            headerTable: "old_sales",
+            itemTable: "old_sale_items",
+            fkCol: "old_sale_id",
+            dateCol: "bill_date",
+            numCol: "bill_no",
+            partyCol: "customer_name",
+            mobileCol: "customer_mobile",
+            amountCol: "bill_total",
+            billerCol: "biller",
+            hasSeries: true,
+            partyLabel: "Customer Name:",
+            billLabel: "Bill No:",
+        },
+        purchase: {
+            title: "Old Purchase Report (Archive)",
+            headerTable: "old_purchases",
+            itemTable: "old_purchase_items",
+            fkCol: "old_purchase_id",
+            dateCol: "bill_date",
+            numCol: "invoice_no",
+            altNumCol: "purchase_bill_no",
+            partyCol: "supplier_name",
+            mobileCol: "supplier_mobile",
+            amountCol: "invoice_total",
+            billerCol: "entered_by",
+            hasSeries: false,
+            partyLabel: "Supplier Name:",
+            billLabel: "Inv / Bill No:",
+        },
+        sales_order: {
+            title: "Old Sales Order Report (Archive)",
+            headerTable: "old_sales_orders",
+            itemTable: "old_sales_order_items",
+            fkCol: "old_sales_order_id",
+            dateCol: "order_date",
+            numCol: "order_no",
+            partyCol: "customer_name",
+            mobileCol: "customer_mobile",
+            amountCol: "order_total",
+            billerCol: "entered_by",
+            hasSeries: true,
+            partyLabel: "Customer Name:",
+            billLabel: "Order No:",
+        }
+    };
+
+    function escapeHTML(v) {
+        return String(v ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function fmtMoney(n) {
+        const val = Number(n || 0);
+        return "₹" + val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getCleanIndianMobile(v) {
+        const digits = String(v || "").replace(/\D/g, "");
+        if (digits.length === 10) return digits;
+        if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+        return "";
+    }
+
+    function getWhatsAppMode() {
+        try { return localStorage.getItem("report_whatsapp_mode") === "web" ? "web" : "desktop"; }
+        catch (_) { return "desktop"; }
+    }
+
+    function setWhatsAppMode(mode) {
+        const sel = mode === "web" ? "web" : "desktop";
+        try { localStorage.setItem("report_whatsapp_mode", sel); } catch (_) {}
+        document.querySelectorAll("[data-whatsapp-mode]").forEach(btn => {
+            btn.setAttribute("aria-pressed", String(btn.dataset.whatsappMode === sel));
+        });
+    }
+
+    function openWhatsAppMessage(mobile, text) {
+        const phone = getCleanIndianMobile(mobile);
+        if (getWhatsAppMode() === "desktop") {
+            const q = new URLSearchParams({ text: text || "" });
+            if (phone) q.set("phone", "91" + phone);
+            window.location.href = `whatsapp://send?${q.toString()}`;
+            return;
+        }
+        const enc = encodeURIComponent(text || "");
+        const url = phone ? `https://wa.me/91${phone}?text=${enc}` : `https://wa.me/?text=${enc}`;
+        window.open(url, "_blank");
+    }
+
+    function getInitialMode() {
+        const params = new URLSearchParams(window.location.search);
+        const m = String(params.get("mode") || "sales").trim().toLowerCase();
+        return MODE_CFG[m] ? m : "sales";
+    }
+
+    function updateUrlMode(mode) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("mode", mode);
+        window.history.replaceState({}, "", url.toString());
+    }
+
+    function applyQuickPeriod(period, meta) {
+        const fromEl = document.getElementById("from_date");
+        const toEl = document.getElementById("to_date");
+        if (period === "all") {
+            fromEl.value = "";
+            toEl.value = "";
+            return;
+        }
+        if (period === "latest_month") {
+            const maxDt = (meta && meta.max_date) ? String(meta.max_date).slice(0, 10) : "2026-03-31";
+            const d = new Date(maxDt + "T00:00:00");
+            const first = new Date(d.getFullYear(), d.getMonth(), 1);
+            const y = first.getFullYear();
+            const m = String(first.getMonth() + 1).padStart(2, "0");
+            fromEl.value = `${y}-${m}-01`;
+            toEl.value = maxDt;
+            return;
+        }
+        if (/^\d{4}$/.test(period)) {
+            fromEl.value = `${period}-01-01`;
+            toEl.value = `${period}-12-31`;
+        }
+    }
+
+    function renderTableHeader() {
+        const thead = document.getElementById("report_head");
+        if (currentMode === "purchase") {
+            thead.innerHTML = `
+                <tr>
+                    <th>Bill No</th>
+                    <th>Invoice No</th>
+                    <th>Date</th>
+                    <th>Supplier</th>
+                    <th>Mobile</th>
+                    <th>GST No</th>
+                    <th>Total</th>
+                    <th>Source</th>
+                    <th>Actions</th>
+                </tr>
+            `;
+        } else if (currentMode === "sales_order") {
+            thead.innerHTML = `
+                <tr>
+                    <th>Series</th>
+                    <th>Order No</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Mobile</th>
+                    <th>Advance</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Source</th>
+                    <th>Actions</th>
+                </tr>
+            `;
+        } else {
+            thead.innerHTML = `
+                <tr>
+                    <th>Series</th>
+                    <th>Bill No</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Mobile</th>
+                    <th>GST No</th>
+                    <th>Total</th>
+                    <th>Source</th>
+                    <th>Actions</th>
+                </tr>
+            `;
+        }
+    }
+
+    async function getAuthBearerToken() {
+        try {
+            const { data } = await sb.auth.getSession();
+            return data?.session?.access_token || "";
+        } catch (_) {
+            return "";
+        }
+    }
+
+    async function callOldReportServerApi(endpoint, payload) {
+        const token = await getAuthBearerToken();
+        if (!token) return null;
+        try {
+            const resp = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(payload || {})
+            });
+            if (!resp.ok) return null;
+            const json = await resp.json().catch(() => null);
+            return json && json.ok ? json : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    async function loadMeta(mode) {
+        if (!metaCache[mode]) {
+            const apiRes = await callOldReportServerApi("/api/old-report/meta", { mode });
+            if (apiRes && apiRes.meta) {
+                metaCache[mode] = apiRes.meta;
+            } else {
+                const { data, error } = await sb.rpc("get_old_report_meta", { p_mode: mode });
+                if (!error && data) {
+                    metaCache[mode] = data;
+                }
+            }
+        }
+        const meta = metaCache[mode] || { series: [], sources: [], count: 0 };
+        const cfg = MODE_CFG[mode];
+
+        const serSel = document.getElementById("series_filter");
+        const serLbl = document.getElementById("series_label");
+        serSel.style.display = cfg.hasSeries ? "" : "none";
+        serLbl.style.display = cfg.hasSeries ? "" : "none";
+        serSel.innerHTML = `<option value="">All</option>` + (meta.series || []).map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+
+        const srcSel = document.getElementById("source_filter");
+        srcSel.innerHTML = `<option value="">All Sources</option>` + (meta.sources || []).map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+
+        return meta;
+    }
+
+    async function switchMode(mode) {
+        if (!MODE_CFG[mode]) mode = "sales";
+        currentMode = mode;
+        currentPage = 1;
+        itemCache.clear();
+        updateUrlMode(mode);
+
+        const cfg = MODE_CFG[mode];
+        document.getElementById("report_title").textContent = cfg.title;
+        document.title = cfg.title + " - VAJRA LIGHTS";
+        document.getElementById("report_type").value = mode;
+        document.getElementById("party_label").textContent = cfg.partyLabel;
+        document.getElementById("bill_filter_label").textContent = cfg.billLabel;
+
+        document.querySelectorAll(".nav-tab").forEach(tab => {
+            tab.classList.toggle("active", tab.dataset.mode === mode);
+        });
+
+        renderTableHeader();
+        const meta = await loadMeta(mode);
+
+        // Reset text filters on mode switch, keep Quick Period clean
+        document.getElementById("bill_filter").value = "";
+        document.getElementById("customer_filter").value = "";
+        document.getElementById("mobile_filter").value = "";
+        document.getElementById("gst_filter").value = "";
+        document.getElementById("item_filter").value = "";
+        document.getElementById("amount_from").value = "";
+        document.getElementById("amount_to").value = "";
+        document.getElementById("quick_year_filter").value = "latest_month";
+        applyQuickPeriod("latest_month", meta);
+
+        await loadReport();
+    }
+
+    function clearFilters() {
+        document.getElementById("bill_filter").value = "";
+        document.getElementById("series_filter").value = "";
+        document.getElementById("customer_filter").value = "";
+        document.getElementById("mobile_filter").value = "";
+        document.getElementById("gst_filter").value = "";
+        document.getElementById("item_filter").value = "";
+        document.getElementById("amount_from").value = "";
+        document.getElementById("amount_to").value = "";
+        document.getElementById("source_filter").value = "";
+        document.getElementById("quick_year_filter").value = "latest_month";
+        applyQuickPeriod("latest_month", metaCache[currentMode]);
+        applyFilters(true);
+    }
+
+    function applyFilters(resetPage = true) {
+        if (resetPage) currentPage = 1;
+        loadReport();
+    }
+
+    function changePage(delta) {
+        const pageSize = Number(document.getElementById("page_size").value) || 100;
+        const maxPage = Math.max(1, Math.ceil(totalMatchingRows / pageSize));
+        const next = Math.min(maxPage, Math.max(1, currentPage + delta));
+        if (next === currentPage) return;
+        currentPage = next;
+        loadReport();
+    }
+
+    async function loadReport() {
+        const seq = ++requestSeq;
+        const cfg = MODE_CFG[currentMode];
+        const colCount = currentMode === "sales_order" ? 10 : 9;
+        const body = document.getElementById("report_body");
+        body.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">Loading records...</td></tr>`;
+
+        const fromDate = document.getElementById("from_date").value || null;
+        const toDate = document.getElementById("to_date").value || null;
+        const billSearch = document.getElementById("bill_filter").value.trim();
+        const seriesVal = document.getElementById("series_filter").value.trim();
+        const custSearch = document.getElementById("customer_filter").value.trim();
+        const mobSearch = document.getElementById("mobile_filter").value.trim();
+        const gstSearch = document.getElementById("gst_filter").value.trim();
+        const itemSearch = document.getElementById("item_filter").value.trim();
+        const amtFrom = document.getElementById("amount_from").value.trim();
+        const amtTo = document.getElementById("amount_to").value.trim();
+        const billerSearch = "";
+        const srcVal = document.getElementById("source_filter").value.trim();
+        const pageSize = Number(document.getElementById("page_size").value) || 100;
+
+        // Prefer direct authenticated Neon Postgres API on server.js (instant, bypasses PostgREST schema cache lag),
+        // with automatic fallback to Neon Data API when hosted statically.
+        const serverRes = await callOldReportServerApi("/api/old-report/list", {
+            mode: currentMode,
+            fromDate,
+            toDate,
+            billNo: billSearch,
+            series: seriesVal,
+            customer: custSearch,
+            mobile: mobSearch,
+            gst: gstSearch,
+            item: itemSearch,
+            amountFrom: amtFrom,
+            amountTo: amtTo,
+            biller: billerSearch,
+            source: srcVal,
+            page: currentPage,
+            pageSize
+        });
+        if (seq !== requestSeq) return;
+
+        let data = null;
+        let count = 0;
+        let error = null;
+
+        if (serverRes) {
+            data = serverRes.rows || [];
+            count = Number(serverRes.count || 0);
+        } else {
+            // Fallback: Neon Data API
+            let itemBillIds = null;
+            if (itemSearch) {
+                const { data: idRows, error: idErr } = await sb.rpc("find_old_bill_ids_by_item", {
+                    p_mode: currentMode,
+                    p_item: itemSearch,
+                    p_from: fromDate,
+                    p_to: toDate,
+                    p_limit: 1000
+                });
+                if (seq !== requestSeq) return;
+                if (idErr) {
+                    console.error(idErr);
+                    body.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">Error searching items: ${escapeHTML(idErr.message || idErr)}</td></tr>`;
+                    return;
+                }
+                itemBillIds = (idRows || []).map(r => r.bill_id).filter(Boolean);
+                if (!itemBillIds.length) {
+                    currentRows = [];
+                    totalMatchingRows = 0;
+                    updateSummaryBar(0, 0, pageSize);
+                    body.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">No old bills found containing item "${escapeHTML(itemSearch)}".</td></tr>`;
+                    return;
+                }
+            }
+
+            let q = sb.from(cfg.headerTable).select("*", { count: "exact" });
+
+            if (fromDate) q = q.gte(cfg.dateCol, fromDate);
+            if (toDate) q = q.lte(cfg.dateCol, toDate);
+            if (cfg.hasSeries && seriesVal) q = q.eq("series_code", seriesVal);
+            if (srcVal) q = q.eq("source", srcVal);
+            if (custSearch) q = q.ilike(cfg.partyCol, `%${custSearch}%`);
+            if (mobSearch) q = q.ilike(cfg.mobileCol, `%${mobSearch}%`);
+            if (gstSearch) q = q.ilike("gst_number", `%${gstSearch}%`);
+            if (billerSearch) q = q.ilike(cfg.billerCol, `%${billerSearch}%`);
+            if (amtFrom !== "" && !Number.isNaN(Number(amtFrom))) q = q.gte(cfg.amountCol, Number(amtFrom));
+            if (amtTo !== "" && !Number.isNaN(Number(amtTo))) q = q.lte(cfg.amountCol, Number(amtTo));
+
+            if (billSearch) {
+                if (currentMode === "purchase") {
+                    q = q.or(`invoice_no.ilike.%${billSearch}%,purchase_bill_no.ilike.%${billSearch}%`);
+                } else {
+                    q = q.ilike(cfg.numCol, `%${billSearch}%`);
+                }
+            }
+
+            if (itemBillIds) {
+                q = q.in("id", itemBillIds);
+            }
+
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize - 1;
+            q = q.order(cfg.dateCol, { ascending: false }).order("id", { ascending: false }).range(start, end);
+
+            const res = await q;
+            if (seq !== requestSeq) return;
+            data = res.data;
+            count = res.count;
+            error = res.error;
+        }
+
+        if (error) {
+            console.error(error);
+            body.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">Error loading report: ${escapeHTML(error.message || error)}</td></tr>`;
+            return;
+        }
+
+        currentRows = data || [];
+        totalMatchingRows = typeof count === "number" ? count : currentRows.length;
+
+        if (!currentRows.length) {
+            updateSummaryBar(0, 0, pageSize);
+            body.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">No records match these filters. Try changing the date range or Quick Period above.</td></tr>`;
+            return;
+        }
+
+        let pageSum = 0;
+        const htmlParts = [];
+
+        for (const row of currentRows) {
+            const amt = Number(row[cfg.amountCol] || 0);
+            pageSum += amt;
+
+            const actionsHtml = `
+                <div class="row-actions">
+                    <button type="button" class="icon-action icon-whatsapp" title="Share bill on WhatsApp" onclick="event.stopPropagation(); shareOldWhatsApp(${row.id})">${ICONS.message}</button>
+                    <button type="button" class="icon-action icon-print" title="Print bill" onclick="event.stopPropagation(); printOldBill(${row.id})">${ICONS.print}</button>
+                </div>
+            `;
+
+            if (currentMode === "purchase") {
+                const payBadge = row.pay_terms
+                    ? `<span class="payment-badge ${String(row.pay_terms).toUpperCase().includes("CASH") ? "payment-cash" : "payment-credit"}">${escapeHTML(String(row.pay_terms).toUpperCase())}</span>`
+                    : "";
+                htmlParts.push(`
+                    <tr id="row-${row.id}" class="bill-row" onclick="toggleOldDetails(${row.id})">
+                        <td><span class="expand-chevron" id="chev-${row.id}">▸</span>${escapeHTML(row.purchase_bill_no)}</td>
+                        <td>${escapeHTML(row.invoice_no)}${payBadge}</td>
+                        <td>${escapeHTML(row.bill_date)}</td>
+                        <td>${escapeHTML(row.supplier_name)}</td>
+                        <td>${escapeHTML(row.supplier_mobile)}</td>
+                        <td>${escapeHTML(row.gst_number)}</td>
+                        <td><strong>${fmtMoney(amt)}</strong></td>
+                        <td><span class="source-pill">${escapeHTML(row.source)}</span></td>
+                        <td>${actionsHtml}</td>
+                    </tr>
+                    <tr id="details-${row.id}" style="display:none;">
+                        <td colspan="9"><div id="items-${row.id}">Loading...</div></td>
+                    </tr>
+                `);
+            } else if (currentMode === "sales_order") {
+                const isBilled = String(row.status || "").toLowerCase() === "billed";
+                const statusBadge = `<span class="payment-badge ${isBilled ? "payment-billed" : "payment-pending"}">${escapeHTML(row.status || "Pending")}</span>`;
+                htmlParts.push(`
+                    <tr id="row-${row.id}" class="bill-row ${isBilled ? "billed-row" : ""}" onclick="toggleOldDetails(${row.id})">
+                        <td><span class="expand-chevron" id="chev-${row.id}">▸</span>${escapeHTML(row.series_code)}</td>
+                        <td>${escapeHTML(row.order_no)}</td>
+                        <td>${escapeHTML(row.order_date)}</td>
+                        <td>${escapeHTML(row.customer_name)}</td>
+                        <td>${escapeHTML(row.customer_mobile)}</td>
+                        <td>${fmtMoney(row.advance_amount)}</td>
+                        <td>${statusBadge}</td>
+                        <td><strong>${fmtMoney(amt)}</strong></td>
+                        <td><span class="source-pill">${escapeHTML(row.source)}</span></td>
+                        <td>${actionsHtml}</td>
+                    </tr>
+                    <tr id="details-${row.id}" style="display:none;">
+                        <td colspan="10"><div id="items-${row.id}">Loading...</div></td>
+                    </tr>
+                `);
+            } else {
+                const btype = String(row.bill_type || "").toUpperCase();
+                const payBadge = btype
+                    ? `<span class="payment-badge ${btype.includes("CREDIT") ? "payment-credit" : "payment-cash"}">${escapeHTML(btype)}</span>`
+                    : "";
+                htmlParts.push(`
+                    <tr id="row-${row.id}" class="bill-row" onclick="toggleOldDetails(${row.id})">
+                        <td><span class="expand-chevron" id="chev-${row.id}">▸</span>${escapeHTML(row.series_code)}</td>
+                        <td>${escapeHTML(row.bill_no)}${payBadge}</td>
+                        <td>${escapeHTML(row.bill_date)}</td>
+                        <td>${escapeHTML(row.customer_name)}</td>
+                        <td>${escapeHTML(row.customer_mobile)}</td>
+                        <td>${escapeHTML(row.gst_number)}</td>
+                        <td><strong>${fmtMoney(amt)}</strong></td>
+                        <td><span class="source-pill">${escapeHTML(row.source)}</span></td>
+                        <td>${actionsHtml}</td>
+                    </tr>
+                    <tr id="details-${row.id}" style="display:none;">
+                        <td colspan="9"><div id="items-${row.id}">Loading...</div></td>
+                    </tr>
+                `);
+            }
+        }
+
+        const totalColSpan = currentMode === "sales_order" ? 7 : 6;
+        htmlParts.push(`
+            <tr class="total-row">
+                <td colspan="${totalColSpan}">PAGE TOTAL (${currentRows.length} bills shown)</td>
+                <td>${fmtMoney(pageSum)}</td>
+                <td colspan="2"></td>
+            </tr>
+        `);
+
+        body.innerHTML = htmlParts.join("");
+        updateSummaryBar(currentRows.length, pageSum, pageSize);
+    }
+
+    function updateSummaryBar(shownCount, pageSum, pageSize) {
+        const maxPage = Math.max(1, Math.ceil(totalMatchingRows / pageSize));
+        const startIdx = totalMatchingRows === 0 ? 0 : ((currentPage - 1) * pageSize + 1);
+        const endIdx = Math.min(totalMatchingRows, startIdx + shownCount - 1);
+        const meta = metaCache[currentMode];
+        const archiveTotalText = meta && meta.count
+            ? ` | Full Archive: <strong>${Number(meta.count).toLocaleString("en-IN")}</strong> (${meta.min_date} → ${meta.max_date})`
+            : "";
+
+        document.getElementById("summary_text").innerHTML =
+            `Showing <strong>${startIdx.toLocaleString("en-IN")}–${endIdx.toLocaleString("en-IN")}</strong> of <strong>${totalMatchingRows.toLocaleString("en-IN")}</strong> matching bills` +
+            ` | Page Total: <strong>${fmtMoney(pageSum)}</strong>${archiveTotalText}`;
+
+        document.getElementById("page_info").textContent = `Page ${currentPage} / ${maxPage}`;
+        document.getElementById("prev_page_btn").disabled = currentPage <= 1;
+        document.getElementById("next_page_btn").disabled = currentPage >= maxPage;
+    }
+
+    async function fetchItemsForBill(id) {
+        const cacheKey = `${currentMode}:${id}`;
+        if (itemCache.has(cacheKey)) return itemCache.get(cacheKey);
+        const serverRes = await callOldReportServerApi("/api/old-report/items", { mode: currentMode, id });
+        if (serverRes && Array.isArray(serverRes.items)) {
+            itemCache.set(cacheKey, serverRes.items);
+            return serverRes.items;
+        }
+        const cfg = MODE_CFG[currentMode];
+        const { data, error } = await sb
+            .from(cfg.itemTable)
+            .select("*")
+            .eq(cfg.fkCol, id)
+            .order("id", { ascending: true });
+        if (error) throw error;
+        const rows = data || [];
+        itemCache.set(cacheKey, rows);
+        return rows;
+    }
+
+    async function toggleOldDetails(id) {
+        const detailRow = document.getElementById(`details-${id}`);
+        const mainRow = document.getElementById(`row-${id}`);
+        const chev = document.getElementById(`chev-${id}`);
+        const container = document.getElementById(`items-${id}`);
+        if (!detailRow || !container) return;
+
+        if (detailRow.style.display === "table-row") {
+            detailRow.style.display = "none";
+            mainRow?.classList.remove("expanded");
+            if (chev) chev.textContent = "▸";
+            return;
+        }
+
+        detailRow.style.display = "table-row";
+        mainRow?.classList.add("expanded");
+        if (chev) chev.textContent = "▾";
+
+        const header = currentRows.find(r => Number(r.id) === Number(id));
+        const cfg = MODE_CFG[currentMode];
+        const headerTotal = Number(header?.[cfg.amountCol] || 0);
+
+        try {
+            const items = await fetchItemsForBill(id);
+            if (!items.length) {
+                container.innerHTML = `<div class="dropdown-wood">No item rows recorded for this bill.</div>`;
+                return;
+            }
+
+            let sub = 0;
+            const rowsHtml = items.map((it, idx) => {
+                const lt = Number(it.line_total || 0);
+                sub += lt;
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${escapeHTML(it.item_code || "-")}</td>
+                        <td>${escapeHTML(it.item_name || "-")}</td>
+                        <td>${escapeHTML(it.hsn_code || "-")}</td>
+                        <td>${Number(it.qty || 0)}</td>
+                        <td>${fmtMoney(it.rate)}</td>
+                        <td>${fmtMoney(it.discount)}</td>
+                        <td>${Number(it.tax_percent || 0).toFixed(2)}%</td>
+                        <td>${fmtMoney(it.tax_amount)}</td>
+                        <td><strong>${fmtMoney(lt)}</strong></td>
+                    </tr>
+                `;
+            }).join("");
+
+            const roundOff = headerTotal - sub;
+            const metaLine = [
+                header?.address ? `Address: ${escapeHTML(header.address)}` : "",
+                header?.invoice_date ? `Invoice Date: ${escapeHTML(header.invoice_date)}` : "",
+                header?.gst_number ? `GST: ${escapeHTML(header.gst_number)}` : "",
+                header?.source ? `Source: ${escapeHTML(header.source)}` : ""
+            ].filter(Boolean).join(" &nbsp;|&nbsp; ");
+
+            container.innerHTML = `
+                <div class="dropdown-wood">
+                    ${metaLine ? `<div class="dropdown-meta">${metaLine}</div>` : ""}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item Code</th>
+                                <th>Item Name</th>
+                                <th>HSN</th>
+                                <th>Qty</th>
+                                <th>Rate</th>
+                                <th>Discount</th>
+                                <th>Tax %</th>
+                                <th>Tax Amt</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                            <tr class="total-row">
+                                <td colspan="9">ITEM SUBTOTAL</td>
+                                <td>${fmtMoney(sub)}</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="9">ROUND OFF / ADJUSTMENT</td>
+                                <td>${fmtMoney(roundOff)}</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="9">BILL TOTAL</td>
+                                <td>${fmtMoney(headerTotal)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } catch (err) {
+            console.error(err);
+            container.innerHTML = `<div class="dropdown-wood">Error loading items: ${escapeHTML(err.message || err)}</div>`;
+        }
+    }
+
+    async function shareOldWhatsApp(id) {
+        const header = currentRows.find(r => Number(r.id) === Number(id));
+        if (!header) return;
+        const cfg = MODE_CFG[currentMode];
+        let items = [];
+        try { items = await fetchItemsForBill(id); } catch (_) {}
+
+        const docTitle = currentMode === "purchase" ? "OLD PURCHASE BILL" : (currentMode === "sales_order" ? "OLD SALES ORDER" : "OLD SALES BILL");
+        const num = header[cfg.numCol] || header.purchase_bill_no || id;
+        const lines = items.slice(0, 30).map((it, i) =>
+            `${i + 1}. ${it.item_name || it.item_code} x ${Number(it.qty || 0)} = ${fmtMoney(it.line_total)}`
+        );
+        if (items.length > 30) lines.push(`... and ${items.length - 30} more items`);
+
+        const msg = [
+            "*VAJRA LIGHTS & ELECTRICALS*",
+            `*${docTitle} (ARCHIVE)*`,
+            `No: ${num} | Date: ${header[cfg.dateCol] || ""}`,
+            `Party: ${header[cfg.partyCol] || "-"}`,
+            header[cfg.mobileCol] ? `Mobile: ${header[cfg.mobileCol]}` : "",
+            "",
+            ...lines,
+            "",
+            `*Total: ${fmtMoney(header[cfg.amountCol])}*`
+        ].filter(Boolean).join("\n");
+
+        openWhatsAppMessage(header[cfg.mobileCol], msg);
+    }
+
+    async function printOldBill(id) {
+        const header = currentRows.find(r => Number(r.id) === Number(id));
+        if (!header) return;
+        const cfg = MODE_CFG[currentMode];
+        let items = [];
+        try { items = await fetchItemsForBill(id); } catch (_) {}
+
+        const docTitle = currentMode === "purchase" ? "OLD PURCHASE INVOICE" : (currentMode === "sales_order" ? "OLD SALES ORDER" : "OLD SALES BILL");
+        const num = header[cfg.numCol] || header.purchase_bill_no || id;
+        const headerTotal = Number(header[cfg.amountCol] || 0);
+        let sub = 0;
+
+        const rowsHtml = items.map((it, idx) => {
+            const lt = Number(it.line_total || 0);
+            sub += lt;
+            return `<tr>
+                <td>${idx + 1}</td>
+                <td>${escapeHTML(it.item_code || "-")}</td>
+                <td>${escapeHTML(it.item_name || "-")}</td>
+                <td>${escapeHTML(it.hsn_code || "-")}</td>
+                <td style="text-align:right">${Number(it.qty || 0)}</td>
+                <td style="text-align:right">${Number(it.rate || 0).toFixed(2)}</td>
+                <td style="text-align:right">${Number(it.tax_percent || 0).toFixed(1)}%</td>
+                <td style="text-align:right">${Number(it.tax_amount || 0).toFixed(2)}</td>
+                <td style="text-align:right">${lt.toFixed(2)}</td>
+            </tr>`;
+        }).join("");
+
+        const w = window.open("", "_blank", "width=900,height=700");
+        if (!w) { alert("Popup blocked. Please allow popups to print."); return; }
+        w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHTML(docTitle)} ${escapeHTML(num)}</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 24px; color: #111; }
+                h2 { margin: 0 0 4px; text-align: center; }
+                .sub { text-align: center; color: #555; font-size: 13px; margin-bottom: 16px; }
+                .meta { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 13px; line-height: 1.5; border: 1px solid #ccc; padding: 10px; border-radius: 6px; }
+                table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                th, td { border: 1px solid #999; padding: 6px 8px; }
+                th { background: #f3f4f6; }
+                .tot { font-weight: bold; background: #fef9c3; }
+                @media print { .no-print { display: none; } }
+            </style></head><body>
+            <div class="no-print" style="text-align:right;margin-bottom:10px;"><button onclick="window.print()" style="padding:8px 16px;font-weight:bold;cursor:pointer;">🖨️ Print</button></div>
+            <h2>VAJRA LIGHTS &amp; ELECTRICALS</h2>
+            <div class="sub">${escapeHTML(docTitle)} (Historical Archive Copy)</div>
+            <div class="meta">
+                <div>
+                    <strong>Party:</strong> ${escapeHTML(header[cfg.partyCol] || "-")}<br>
+                    <strong>Mobile:</strong> ${escapeHTML(header[cfg.mobileCol] || "-")}<br>
+                    ${header.address ? `<strong>Address:</strong> ${escapeHTML(header.address)}<br>` : ""}
+                    ${header.gst_number ? `<strong>GST No:</strong> ${escapeHTML(header.gst_number)}` : ""}
+                </div>
+                <div style="text-align:right;">
+                    <strong>No:</strong> ${escapeHTML(num)}<br>
+                    <strong>Date:</strong> ${escapeHTML(header[cfg.dateCol] || "-")}<br>
+                    ${header.biller || header.entered_by ? `<strong>By:</strong> ${escapeHTML(header.biller || header.entered_by)}<br>` : ""}
+                    <strong>Source:</strong> ${escapeHTML(header.source || "-")}
+                </div>
+            </div>
+            <table>
+                <thead><tr><th>#</th><th>Code</th><th>Item Name</th><th>HSN</th><th>Qty</th><th>Rate</th><th>Tax%</th><th>Tax</th><th>Total</th></tr></thead>
+                <tbody>
+                    ${rowsHtml}
+                    <tr class="tot"><td colspan="8" style="text-align:right;">ITEM SUBTOTAL</td><td style="text-align:right;">₹${sub.toFixed(2)}</td></tr>
+                    <tr class="tot"><td colspan="8" style="text-align:right;">GRAND TOTAL</td><td style="text-align:right;">₹${headerTotal.toFixed(2)}</td></tr>
+                </tbody>
+            </table>
+        </body></html>`);
+        w.document.close();
+    }
+
+    function scheduleFilterSearch() {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => applyFilters(true), 350);
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        const profile = await getLoggedInProfile();
+        if (!profile) return;
+
+        setWhatsAppMode(getWhatsAppMode());
+        document.querySelectorAll("[data-whatsapp-mode]").forEach(btn => {
+            btn.addEventListener("click", () => setWhatsAppMode(btn.dataset.whatsappMode));
+        });
+
+        document.getElementById("report_type").addEventListener("change", (e) => {
+            switchMode(e.target.value);
+        });
+
+        document.getElementById("quick_year_filter").addEventListener("change", (e) => {
+            applyQuickPeriod(e.target.value, metaCache[currentMode]);
+            applyFilters(true);
+        });
+
+        ["from_date", "to_date", "series_filter", "source_filter"].forEach(id => {
+            document.getElementById(id).addEventListener("change", () => applyFilters(true));
+        });
+
+        ["bill_filter", "customer_filter", "mobile_filter", "gst_filter", "item_filter", "amount_from", "amount_to"].forEach(id => {
+            document.getElementById(id).addEventListener("input", scheduleFilterSearch);
+        });
+
+        await switchMode(getInitialMode());
+    });
+</script>
+</body>
+</html>

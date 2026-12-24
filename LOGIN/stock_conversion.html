@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Conversion - VAJRA LIGHTS</title>
+
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<script src="neonClient.bundle.js"></script>
+<script src="page_permissions.js"></script>
+<script src="common-ui.js"></script>
+
+<style>
+:root{
+  --bg:#07111f;
+  --panel:#0d1b2f;
+  --panel2:#10243d;
+  --text:#eaf3ff;
+  --muted:#93a9c7;
+  --line:#263b5c;
+  --blue:#38bdf8;
+  --green:#22c55e;
+  --red:#ef4444;
+  --yellow:#facc15;
+  --violet:#a855f7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,system-ui,sans-serif;
+  background:linear-gradient(135deg,#050b14,#0b1f38);
+  color:var(--text);
+}
+.header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:#07111f;
+  border-bottom:1px solid var(--line);
+  padding:14px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.header h2{margin:0;font-size:22px}
+.wrap{max-width:1600px;margin:auto;padding:16px}
+.card{
+  background:linear-gradient(180deg,rgba(13,27,47,.98),rgba(8,17,31,.98));
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:16px;
+  box-shadow:0 14px 35px rgba(0,0,0,.28);
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+h3{margin:0 0 12px;font-size:18px}
+label{
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+input,textarea,select{
+  width:100%;
+  height:44px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#071323;
+  color:var(--text);
+  padding:0 12px;
+  font-size:15px;
+  outline:none;
+}
+textarea{height:70px;padding:10px 12px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(56,189,248,.15)}
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:12px;
+}
+.full{margin-bottom:12px}
+.btn{
+  border:0;
+  border-radius:12px;
+  padding:12px 16px;
+  font-weight:900;
+  cursor:pointer;
+  color:white;
+}
+.btn-blue{background:linear-gradient(180deg,#38bdf8,#0284c7)}
+.btn-green{background:linear-gradient(180deg,#22c55e,#15803d)}
+.btn-red{background:linear-gradient(180deg,#ef4444,#b91c1c)}
+.btn-dark{background:#14243b;border:1px solid var(--line)}
+.btn-violet{background:linear-gradient(180deg,#a855f7,#7e22ce)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.summary{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:12px;
+}
+.box{
+  background:#08172a;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+}
+.box span{color:var(--muted);font-size:12px}
+.box b{display:block;margin-top:5px;font-size:24px}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:820px;
+}
+th,td{
+  border-bottom:1px solid var(--line);
+  padding:9px;
+  text-align:left;
+  vertical-align:top;
+}
+th{
+  background:#0b1f38;
+  color:#b8d8ff;
+  position:sticky;
+  top:0;
+  z-index:3;
+}
+.table-wrap{
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:14px;
+  max-height:430px;
+  position:relative;
+}
+.table-wrap input{height:40px;border-radius:10px}
+.small-btn{
+  border:0;
+  border-radius:10px;
+  padding:8px 10px;
+  cursor:pointer;
+  font-weight:800;
+  color:white;
+  background:#213754;
+}
+.small-btn.del{background:#7f1d1d}
+.badge{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:900;
+  margin:2px 0;
+}
+.in{background:#123f21;color:#baffcb}
+.out{background:#3f1212;color:#ffb4b4}
+.msg{
+  display:none;
+  margin-top:12px;
+  padding:12px;
+  border-radius:12px;
+  font-weight:800;
+}
+.ok{background:#0d3b22;color:#bdffd5}
+.err{background:#481515;color:#ffc5c5}
+.warn{background:#45340b;color:#ffe699}
+
+/* One global dropdown. It is attached to body, so it will never hide inside table overflow. */
+#globalSuggestList{
+  display:none;
+  position:fixed;
+  background:#071527;
+  border:1px solid #31527c;
+  border-radius:14px;
+  max-height:330px;
+  overflow:auto;
+  z-index:999999;
+  box-shadow:0 18px 45px rgba(0,0,0,.55);
+}
+.suggest-item{
+  padding:10px 12px;
+  border-bottom:1px solid #16304f;
+  cursor:pointer;
+  background:#071527;
+}
+.suggest-item:hover,
+.suggest-item.active{
+  background:#0e7490;
+  color:white;
+}
+.suggest-item b{display:block;color:white;font-size:14px}
+.suggest-item small{color:#c8def8;font-size:12px}
+.mini-note{color:var(--muted);font-size:12px;margin:0 0 10px;line-height:1.35}
+.department-stock{display:none;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#08172a;max-height:245px;overflow:auto}
+.department-stock table{min-width:560px}
+.price-input{min-width:100px}
+@media(max-width:1400px){
+  .summary{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:900px){
+  .grid,.row,.summary{grid-template-columns:1fr}
+  .header h2{font-size:18px}
+  .wrap{padding:10px}
+  .card{padding:12px;border-radius:14px}
+  table{min-width:760px}
+}
+</style>
+
+
+
+<script src="page-loading.js"></script>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>🔁 Ultra Stock Conversion</h2>
+  <div class="actions">
+    <button class="btn btn-dark" onclick="location.href='stock_ledger.html'">Stock Ledger</button>
+    <button class="btn btn-dark" onclick="location.href='dashboard.html'">Dashboard</button>
+  </div>
+</div>
+
+<div id="globalSuggestList"></div>
+
+<div class="wrap">
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>From Items - Stock Reduce</h3>
+      <p class="mini-note">You can now reduce stock from one item or many items in the same conversion.</p>
+
+      <div class="actions" style="margin-bottom:12px">
+        <select id="fromDepartment" aria-label="Source department" style="width:190px" onchange="refreshFromDepartment()"></select>
+        <button class="btn btn-dark" onclick="toggleDepartmentStock()">View Department Stock</button>
+        <button class="btn btn-blue" onclick="addFromRow()">+ Add Source Item</button>
+      </div>
+
+      <div id="departmentStock" class="department-stock"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:38%">Search Item</th>
+              <th>Code</th>
+              <th>Stock</th>
+              <th>Reduce Qty</th>
+              <th>After</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="fromBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>To Items - Stock Increase</h3>
+      <p class="mini-note">Dropdown opens outside the table, so it will not get hidden while selecting target items.</p>
+
+      <div class="actions" style="margin-bottom:12px">
+        <button class="btn btn-blue" onclick="addToRow()">+ Add Target Item</button>
+        <button class="btn btn-violet" onclick="autoRatio()">Auto Ratio</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%">Search Item</th>
+              <th>Code</th>
+              <th>Stock</th>
+              <th>Add Qty</th>
+              <th>After</th>
+              <th>Price</th>
+              <th>Price+GST</th>
+              <th>Landing</th>
+              <th>P1+GST</th>
+              <th>P2+GST</th>
+              <th>P3+GST</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="toBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h3>Conversion Details</h3>
+
+    <div class="row">
+      <div>
+        <label>Conversion No</label>
+        <input id="conversionNo" readonly>
+      </div>
+      <div>
+        <label>Date</label>
+        <input id="conversionDate" type="date">
+      </div>
+    </div>
+
+    <div class="full">
+      <label>Remarks</label>
+      <textarea id="remarks" placeholder="Example: 1 box converted to 10 pieces / multiple old items converted to new item"></textarea>
+    </div>
+
+    <div class="summary">
+      <div class="box"><span>From Lines</span><b id="sumFromLines">0</b></div>
+      <div class="box"><span>Total Stock Out</span><b id="sumOut">0</b></div>
+      <div class="box"><span>From Value (Landing)</span><b id="sumFromValue">0.00</b></div>
+      <div class="box"><span>To Lines / Total In</span><b id="sumIn">0</b></div>
+      <div class="box"><span>To Value (Landing)</span><b id="sumToValue">0.00</b></div>
+      <div class="box"><span>Status</span><b id="sumStatus">Ready</b></div>
+    </div>
+
+    <div class="actions" style="margin-top:16px">
+      <button class="btn btn-green" onclick="saveConversion()">💾 Save Conversion</button>
+      <button class="btn btn-red" onclick="clearForm()">Reset</button>
+      <button class="btn btn-blue" onclick="loadHistory()">Refresh History</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>Recent Conversions</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Date</th>
+            <th>From Items</th>
+            <th>To Items</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const sb = window.neonClient;
+
+let stockItems = [];
+let fromRows = [];
+let toRows = [];
+let activeSuggest = null;
+
+const globalList = document.getElementById("globalSuggestList");
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await pageLoading.run("Loading stock conversion...", async () => {
+  if(typeof requirePageAccess === "function"){
+    const ok = await requirePageAccess("stock_conversion");
+    if(!ok) return;
+  }
+
+  conversionDate.value = new Date().toISOString().slice(0,10);
+  makeConversionNo();
+
+  await loadStock();
+  populateDepartmentFilter();
+  addFromRow(false);
+  addToRow(false);
+  await loadHistory();
+
+  document.addEventListener("click", e => {
+    if(activeSuggest && !globalList.contains(e.target) && e.target !== activeSuggest.input){
+      hideSuggest();
+    }
+  });
+
+  window.addEventListener("resize", positionSuggest);
+  document.addEventListener("scroll", positionSuggest, true);
+  });
+});
+
+function makeConversionNo(){
+  const d = new Date();
+  conversionNo.value =
+    "SC-" +
+    d.getFullYear().toString().slice(2) +
+    String(d.getMonth()+1).padStart(2,"0") +
+    String(d.getDate()).padStart(2,"0") +
+    "-" + String(Date.now()).slice(-5);
+}
+
+async function loadStock(){
+  stockItems = [];
+  let from = 0;
+  const size = 1000;
+
+  while(true){
+    const {data,error} = await sb
+      .from("stock_balance_view")
+      .select("*")
+      .range(from, from + size - 1)
+      .order("item_name",{ascending:true});
+
+    if(error){
+      showMsg("Stock loading failed: " + error.message, "err");
+      return;
+    }
+
+    stockItems.push(...(data || []));
+    if(!data || data.length < size) break;
+    from += size;
+  }
+}
+
+function positiveStockItems(){ return stockItems.filter(it => Number(it.balance || 0) > 0); }
+function populateDepartmentFilter(){
+  const selected = fromDepartment.value || "ALL";
+  const departments = [...new Set(positiveStockItems().map(it => String(it.department || "ALL").trim() || "ALL"))].sort((a,b) => a.localeCompare(b));
+  fromDepartment.innerHTML = `<option value="ALL">All departments</option>` + departments.map(dept => `<option value="${esc(dept)}">${esc(dept)}</option>`).join("");
+  fromDepartment.value = departments.includes(selected) || selected === "ALL" ? selected : "ALL";
+}
+function sourceItemsForDepartment(){
+  const department = fromDepartment.value || "ALL";
+  return positiveStockItems().filter(it => department === "ALL" || String(it.department || "ALL").trim() === department);
+}
+function refreshFromDepartment(){ hideSuggest(); if(departmentStock.style.display === "block") renderDepartmentStock(); }
+function toggleDepartmentStock(){
+  const opening = departmentStock.style.display !== "block";
+  departmentStock.style.display = opening ? "block" : "none";
+  if(opening) renderDepartmentStock();
+}
+function renderDepartmentStock(){
+  const items = sourceItemsForDepartment();
+  const label = fromDepartment.options[fromDepartment.selectedIndex]?.text || "Selected department";
+  const rows = items.map(it => `<tr><td>${esc(it.item_code)}</td><td>${esc(it.item_name)}</td><td>${qty(it.balance)}</td></tr>`).join("") || `<tr><td colspan="3">No items with stock in this department.</td></tr>`;
+  departmentStock.innerHTML = `<b>${esc(label)} — ${items.length} item(s) with stock</b><table><thead><tr><th>Code</th><th>Item</th><th>Available Stock</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function addFromRow(focusSearch = true){
+  const id = makeRowId("f");
+  fromRows.push({id, item:null});
+
+  const tr = document.createElement("tr");
+  tr.id = id;
+  tr.innerHTML = `
+    <td><input class="fromSearch" autocomplete="off" placeholder="Type item code / name / barcode"></td>
+    <td><input class="fromCode" readonly></td>
+    <td><input class="fromStock" readonly></td>
+    <td><input class="fromQty" type="number" min="0" step="0.01"></td>
+    <td><input class="fromAfter" readonly></td>
+    <td><button class="small-btn del" onclick="removeFromRow('${id}')">❌</button></td>
+  `;
+  fromBody.appendChild(tr);
+
+  const search = tr.querySelector(".fromSearch");
+  const qtyInput = tr.querySelector(".fromQty");
+
+  bindItemSearch(search, (it) => {
+    const row = fromRows.find(r => r.id === id);
+    if(row) row.item = it;
+    search.value = displayItem(it);
+    tr.querySelector(".fromCode").value = it.item_code || "";
+    tr.querySelector(".fromStock").value = qty(it.balance);
+    updateConvertedTargetPrices();
+    updateSummary();
+    qtyInput.focus();
+    qtyInput.select();
+  });
+
+  qtyInput.addEventListener("input", () => { updateConvertedTargetPrices(); updateSummary(); });
+  qtyInput.addEventListener("keydown", e => handleQtyEnter(e, "from", id));
+  if(focusSearch) focusInput(search);
+  return tr;
+}
+
+function addToRow(focusSearch = true){
+  const id = makeRowId("t");
+  toRows.push({id, item:null, prices:{}});
+
+  const tr = document.createElement("tr");
+  tr.id = id;
+  tr.innerHTML = `
+    <td><input class="toSearch" autocomplete="off" placeholder="Type item code / name / barcode"></td>
+    <td><input class="toCode" readonly></td>
+    <td><input class="toStock" readonly></td>
+    <td><input class="toQty" type="number" min="0" step="0.01"></td>
+    <td><input class="toAfter" readonly></td>
+    <td><input class="toPrice price-input" type="number" min="0" step="0.01"></td>
+    <td><input class="toPriceGst price-input" type="number" min="0" step="0.01"></td>
+    <td><input class="toLanding price-input" type="number" min="0" step="0.01"></td>
+    <td><input class="toP1Gst price-input" type="number" min="0" step="0.01"></td>
+    <td><input class="toP2Gst price-input" type="number" min="0" step="0.01"></td>
+    <td><input class="toP3Gst price-input" type="number" min="0" step="0.01"></td>
+    <td><button class="small-btn del" onclick="removeToRow('${id}')">❌</button></td>
+  `;
+  toBody.appendChild(tr);
+
+  const search = tr.querySelector(".toSearch");
+  const qtyInput = tr.querySelector(".toQty");
+
+  bindItemSearch(search, (it) => {
+    const row = toRows.find(r => r.id === id);
+    if(row) row.item = it;
+    search.value = displayItem(it);
+    tr.querySelector(".toCode").value = it.item_code || "";
+    tr.querySelector(".toStock").value = qty(it.balance);
+    setToRowPrices(row, tr, getConvertedUnitPrices());
+    updateSummary();
+    qtyInput.focus();
+    qtyInput.select();
+  });
+
+  qtyInput.addEventListener("input", () => { updateConvertedTargetPrices(); updateSummary(); });
+  bindToPriceInputs(id, tr);
+  qtyInput.addEventListener("keydown", e => handleQtyEnter(e, "to", id));
+  if(focusSearch) focusInput(search);
+  return tr;
+}
+
+function focusInput(input){
+  requestAnimationFrame(() => {
+    input?.focus();
+    input?.select();
+  });
+}
+
+function handleQtyEnter(e, section, currentId){
+  if(e.key !== "Enter" && e.key !== "NumpadEnter") return;
+  e.preventDefault();
+  updateSummary();
+
+  const rows = section === "from" ? fromRows : toRows;
+  const currentIndex = rows.findIndex(r => r.id === currentId);
+  const nextRow = currentIndex >= 0 ? rows[currentIndex + 1] : null;
+  if(nextRow){
+    const selector = section === "from" ? ".fromSearch" : ".toSearch";
+    focusInput(document.getElementById(nextRow.id)?.querySelector(selector));
+    return;
+  }
+
+  if(section === "from") addFromRow(true);
+  else addToRow(true);
+}
+
+function removeFromRow(id){
+  document.getElementById(id)?.remove();
+  fromRows = fromRows.filter(r => r.id !== id);
+  updateSummary();
+  if(fromRows.length === 0) addFromRow();
+}
+
+function removeToRow(id){
+  document.getElementById(id)?.remove();
+  toRows = toRows.filter(r => r.id !== id);
+  updateSummary();
+  if(toRows.length === 0) addToRow();
+}
+
+function bindItemSearch(input, onSelect){
+  input.addEventListener("input", () => showSuggestions(input, onSelect));
+  input.addEventListener("focus", () => {
+    if(input.value.trim()) showSuggestions(input, onSelect);
+  });
+  input.addEventListener("keydown", e => handleSuggestKeys(e));
+}
+
+function showSuggestions(input, onSelect){
+  const q = normalize(input.value);
+  globalList.innerHTML = "";
+
+  if(!q){ hideSuggest(); return; }
+
+  const words = q.split(" ").filter(Boolean);
+  const candidates = input.classList.contains("fromSearch") ? sourceItemsForDepartment() : stockItems;
+  const found = candidates.filter(it => {
+    const hay = normalize(`${it.item_code || ""} ${it.item_name || ""} ${it.barcode || ""}`);
+    return words.every(w => hay.includes(w));
+  }).slice(0,100);
+
+  if(!found.length){ hideSuggest(); return; }
+
+  activeSuggest = {input, onSelect, items:found, index:0};
+
+  found.forEach((it, index) => {
+    const div = document.createElement("div");
+    div.className = "suggest-item" + (index === 0 ? " active" : "");
+    div.innerHTML = `
+      <b>${esc(it.item_code)} - ${esc(it.item_name)}</b>
+      <small>Stock: ${qty(it.balance)} | GST: ${money(it.gst_percent)}% ${it.barcode ? " | Barcode: " + esc(it.barcode) : ""}</small>
+    `;
+    div.addEventListener("mousedown", e => {
+      e.preventDefault();
+      chooseSuggest(index);
+    });
+    globalList.appendChild(div);
+  });
+
+  globalList.style.display = "block";
+  positionSuggest();
+}
+
+function positionSuggest(){
+  if(!activeSuggest || globalList.style.display !== "block") return;
+
+  const r = activeSuggest.input.getBoundingClientRect();
+  const width = Math.max(r.width, 390);
+  const spaceBelow = window.innerHeight - r.bottom - 8;
+  const listHeight = Math.min(330, globalList.scrollHeight || 330);
+
+  let top = r.bottom + 6;
+  if(spaceBelow < 180 && r.top > spaceBelow){
+    top = Math.max(8, r.top - listHeight - 6);
+  }
+
+  let left = r.left;
+  if(left + width > window.innerWidth - 8){
+    left = Math.max(8, window.innerWidth - width - 8);
+  }
+
+  globalList.style.left = left + "px";
+  globalList.style.top = top + "px";
+  globalList.style.width = width + "px";
+}
+
+function handleSuggestKeys(e){
+  if(!activeSuggest || globalList.style.display !== "block") return;
+
+  const max = activeSuggest.items.length - 1;
+
+  if(e.key === "ArrowDown"){
+    e.preventDefault();
+    activeSuggest.index = Math.min(max, activeSuggest.index + 1);
+    markActiveItem();
+  }else if(e.key === "ArrowUp"){
+    e.preventDefault();
+    activeSuggest.index = Math.max(0, activeSuggest.index - 1);
+    markActiveItem();
+  }else if(e.key === "Enter"){
+    e.preventDefault();
+    chooseSuggest(activeSuggest.index);
+  }else if(e.key === "Escape"){
+    e.preventDefault();
+    hideSuggest();
+  }
+}
+
+function markActiveItem(){
+  [...globalList.children].forEach((el,i) => {
+    el.classList.toggle("active", i === activeSuggest.index);
+    if(i === activeSuggest.index) el.scrollIntoView({block:"nearest"});
+  });
+}
+
+function chooseSuggest(index){
+  if(!activeSuggest) return;
+  const it = activeSuggest.items[index];
+  const onSelect = activeSuggest.onSelect;
+  hideSuggest();
+  onSelect(it);
+}
+
+function hideSuggest(){
+  globalList.style.display = "none";
+  globalList.innerHTML = "";
+  activeSuggest = null;
+}
+
+function roundPrice(value){ return Math.round(Number(value || 0) * 100) / 100; }
+function addGst(base, gst){ return roundPrice(Number(base || 0) * (1 + Number(gst || 0) / 100)); }
+function removeGst(gross, gst){ return roundPrice(Number(gross || 0) / (1 + Number(gst || 0) / 100)); }
+function getConvertedUnitPrices(){
+  const from = getValidFromRows(false);
+  const totalOut = from.reduce((sum, row) => sum + row.qty, 0);
+  const totalIn = toRows.reduce((sum, row) => {
+    const tr = document.getElementById(row.id);
+    return sum + Number(tr?.querySelector(".toQty")?.value || 0);
+  }, 0);
+  if(!totalOut || !totalIn) return null;
+  const total = field => from.reduce((sum, row) => sum + row.qty * Number(row.item[field] || 0), 0);
+  const basePrice = total("purchase_price") || total("price");
+  const priceGst = total("purchase_price_gst") || total("price_gst");
+  return {
+    price: roundPrice(basePrice / totalIn),
+    price_gst: roundPrice((priceGst || total("landing")) / totalIn),
+    landing: roundPrice(total("landing") / totalIn),
+    price1_gst: roundPrice(total("price1_gst") / totalIn),
+    price2_gst: roundPrice(total("price2_gst") / totalIn),
+    price3_gst: roundPrice(total("price3_gst") / totalIn)
+  };
+}
+function setToRowPrices(row, tr, prices){
+  const p = prices || {
+    price: row.item?.purchase_price || 0, price_gst: row.item?.purchase_price_gst || 0,
+    landing: row.item?.landing || 0, price1_gst: row.item?.price1_gst || 0,
+    price2_gst: row.item?.price2_gst || 0, price3_gst: row.item?.price3_gst || 0
+  };
+  row.prices = {...p};
+  tr.querySelector(".toPrice").value = money(p.price);
+  tr.querySelector(".toPriceGst").value = money(p.price_gst);
+  tr.querySelector(".toLanding").value = money(p.landing);
+  tr.querySelector(".toP1Gst").value = money(p.price1_gst);
+  tr.querySelector(".toP2Gst").value = money(p.price2_gst);
+  tr.querySelector(".toP3Gst").value = money(p.price3_gst);
+}
+function updateConvertedTargetPrices(){
+  const prices = getConvertedUnitPrices();
+  if(!prices) return;
+  toRows.forEach(row => {
+    const tr = document.getElementById(row.id);
+    if(row.item && tr) setToRowPrices(row, tr, prices);
+  });
+}
+function bindToPriceInputs(id, tr){
+  const fields = {
+    toPrice:"price", toPriceGst:"price_gst", toLanding:"landing",
+    toP1Gst:"price1_gst", toP2Gst:"price2_gst", toP3Gst:"price3_gst"
+  };
+  Object.entries(fields).forEach(([className, field]) => tr.querySelector("." + className).addEventListener("input", e => {
+    const row = toRows.find(r => r.id === id);
+    if(!row) return;
+    row.prices[field] = roundPrice(e.target.value);
+    const gst = Number(row.item?.gst_percent || 0);
+    if(field === "price"){
+      row.prices.price_gst = addGst(row.prices.price, gst);
+      tr.querySelector(".toPriceGst").value = money(row.prices.price_gst);
+    } else if(field === "price_gst"){
+      row.prices.price = removeGst(row.prices.price_gst, gst);
+      tr.querySelector(".toPrice").value = money(row.prices.price);
+    }
+  }));
+}
+function targetPricePayload(row){
+  const tr = document.getElementById(row.id);
+  const gst = Number(row.item.gst_percent || 0);
+  const value = selector => roundPrice(tr.querySelector(selector).value);
+  const p1g = value(".toP1Gst"), p2g = value(".toP2Gst"), p3g = value(".toP3Gst");
+  return {
+    purchase_price:value(".toPrice"), purchase_price_gst:value(".toPriceGst"), landing:value(".toLanding"),
+    price1:removeGst(p1g,gst), price1_gst:p1g,
+    price2:removeGst(p2g,gst), price2_gst:p2g,
+    price3:removeGst(p3g,gst), price3_gst:p3g
+  };
+}
+
+function updateSummary(){
+  let totalOut = 0;
+  let totalFromValue = 0;
+  let fromLineCount = 0;
+  let lowStock = false;
+
+  fromRows.forEach(r => {
+    const tr = document.getElementById(r.id);
+    if(!tr) return;
+
+    const q = Number(tr.querySelector(".fromQty").value || 0);
+    const bal = r.item ? Number(r.item.balance || 0) : 0;
+    tr.querySelector(".fromAfter").value = qty(bal - q);
+
+    if(r.item && q > 0){
+      totalOut += q;
+      totalFromValue += q * Number(r.item.landing || 0);
+      fromLineCount++;
+      if(q > bal) lowStock = true;
+    }
+  });
+
+  let totalIn = 0;
+  let totalToValue = 0;
+  let toLineCount = 0;
+
+  toRows.forEach(r => {
+    const tr = document.getElementById(r.id);
+    if(!tr) return;
+
+    const q = Number(tr.querySelector(".toQty").value || 0);
+    const bal = r.item ? Number(r.item.balance || 0) : 0;
+    tr.querySelector(".toAfter").value = qty(bal + q);
+
+    if(r.item && q > 0){
+      totalIn += q;
+      totalToValue += q * Number(r.item.landing || 0);
+      toLineCount++;
+    }
+  });
+
+  let status = "Ready";
+  if(fromLineCount === 0) status = "Add From Item";
+  else if(lowStock) status = "Low Stock";
+  else if(toLineCount === 0) status = "Add To Item";
+
+  sumFromLines.textContent = fromLineCount;
+  sumOut.textContent = qty(totalOut);
+  sumFromValue.textContent = money(totalFromValue);
+  sumIn.textContent = `${toLineCount} / ${qty(totalIn)}`;
+  sumToValue.textContent = money(totalToValue);
+  sumStatus.textContent = status;
+}
+
+function autoRatio(){
+  const fromData = getValidFromRows(false);
+  const totalOut = fromData.reduce((s,r) => s + r.qty, 0);
+
+  if(totalOut <= 0){
+    showMsg("First enter From Qty.", "warn");
+    return;
+  }
+
+  const ratio = prompt("Enter conversion ratio. Example: total source qty × 10, type 10");
+  const r = Number(ratio || 0);
+  if(r <= 0) return;
+
+  const first = toRows[0];
+  if(first){
+    const tr = document.getElementById(first.id);
+    if(tr) tr.querySelector(".toQty").value = qty(totalOut * r);
+  }
+
+  updateSummary();
+}
+
+async function saveConversion(){
+  try{
+    hideMsg();
+
+    const conversion_no = conversionNo.value;
+    const conversion_date = conversionDate.value;
+    const remarkText = remarks.value || "";
+
+    const validFrom = getValidFromRows(true);
+    const validTo = getValidToRows(true);
+
+    if(validFrom.length === 0) throw new Error("Add at least one source item with reduce qty.");
+    if(validTo.length === 0) throw new Error("Add at least one target item with qty.");
+
+    const fromCodes = new Set();
+    for(const r of validFrom){
+      if(fromCodes.has(r.item.item_code)) throw new Error("Same source item selected more than once. Please keep one line per item.");
+      fromCodes.add(r.item.item_code);
+    }
+
+    const toCodes = new Set();
+    for(const r of validTo){
+      if(toCodes.has(r.item.item_code)) throw new Error("Same target item selected more than once. Please keep one line per item.");
+      toCodes.add(r.item.item_code);
+      if(fromCodes.has(r.item.item_code)) throw new Error("From item and To item cannot be same: " + r.item.item_code);
+    }
+
+    const totalOut = validFrom.reduce((s,r)=>s+r.qty,0);
+    const totalIn = validTo.reduce((s,r)=>s+r.qty,0);
+
+    const user = JSON.parse(localStorage.getItem("userProfile") || "{}");
+    const created_by =
+      user.full_name ||
+      user.username ||
+      user.email ||
+      localStorage.getItem("loggedUser") ||
+      "";
+
+    const header = {
+      conversion_no,
+      conversion_date,
+      from_item_code:validFrom.length === 1 ? validFrom[0].item.item_code : "MULTI",
+      from_item_name:validFrom.length === 1 ? validFrom[0].item.item_name : "MULTI ITEMS",
+      from_qty:totalOut,
+      to_item_code:validTo.length === 1 ? validTo[0].item.item_code : "MULTI",
+      to_item_name:validTo.length === 1 ? validTo[0].item.item_name : "MULTI ITEMS",
+      to_qty:totalIn,
+      remarks:remarkText,
+      created_by
+    };
+
+    const {data:savedHeader, error:headErr} = await sb
+      .from("stock_conversion_details")
+      .insert(header)
+      .select("id")
+      .single();
+
+    if(headErr) throw headErr;
+
+    // stock_ledger.reference_id is bigint in your database, so use numeric conversion id.
+    const ledgerReferenceId = savedHeader?.id;
+    if(!ledgerReferenceId) throw new Error("Conversion saved but numeric ledger reference id was not returned.");
+
+    const conversionItems = [
+      ...validFrom.map(r => ({
+        conversion_no,
+        item_code:r.item.item_code,
+        item_name:r.item.item_name,
+        qty_out:r.qty,
+        qty_in:0
+      })),
+      ...validTo.map(r => ({
+        conversion_no,
+        item_code:r.item.item_code,
+        item_name:r.item.item_name,
+        qty_out:0,
+        qty_in:r.qty
+      }))
+    ];
+
+    const {error:itemErr} = await sb.from("stock_conversion_items").insert(conversionItems);
+    if(itemErr) throw itemErr;
+
+    const ledgerRows = [
+      ...validFrom.map(r => ({
+        item_code:r.item.item_code,
+        qty_in:0,
+        qty_out:r.qty,
+        txn_type:"STOCK CONVERSION OUT",
+        reference_id:ledgerReferenceId
+      })),
+      ...validTo.map(r => ({
+        item_code:r.item.item_code,
+        qty_in:r.qty,
+        qty_out:0,
+        txn_type:"STOCK CONVERSION IN",
+        reference_id:ledgerReferenceId
+      }))
+    ];
+
+    const {error:ledErr} = await sb.from("stock_ledger").insert(ledgerRows);
+    if(ledErr) throw ledErr;
+
+    // Save the target item's purchase/landing prices and its P1/P2/P3 base prices.
+    // Only the GST-inclusive tier prices are edited on this screen; the base prices are derived here.
+    for(const r of validTo){
+      const {error:priceErr} = await sb
+        .from("stock_items")
+        .update(targetPricePayload(r))
+        .eq("item_code", r.item.item_code);
+      if(priceErr) throw new Error(`Price update failed for ${r.item.item_code}: ${priceErr.message}`);
+    }
+
+    showMsg("Stock conversion saved successfully. Stock ledger and target prices updated.", "ok");
+
+    clearForm(false);
+    await loadStock();
+    populateDepartmentFilter();
+    await loadHistory();
+
+  }catch(err){
+    showMsg("Save failed: " + err.message, "err");
+  }
+}
+
+function getValidFromRows(throwErrors){
+  const arr = [];
+
+  for(const r of fromRows){
+    const tr = document.getElementById(r.id);
+    if(!tr) continue;
+
+    const q = Number(tr.querySelector(".fromQty").value || 0);
+
+    if(!r.item && q > 0 && throwErrors) throw new Error("Select source item for every reduce qty line.");
+    if(r.item && q <= 0 && throwErrors) throw new Error("Enter reduce qty for source item: " + r.item.item_code);
+
+    if(r.item && q > 0){
+      if(q > Number(r.item.balance || 0)) throw new Error("Source item stock is not enough: " + r.item.item_code);
+      arr.push({id:r.id, item:r.item, qty:q});
+    }
+  }
+
+  return arr;
+}
+
+function getValidToRows(throwErrors){
+  const arr = [];
+
+  for(const r of toRows){
+    const tr = document.getElementById(r.id);
+    if(!tr) continue;
+
+    const q = Number(tr.querySelector(".toQty").value || 0);
+
+    if(!r.item && q > 0 && throwErrors) throw new Error("Select target item for every add qty line.");
+    if(r.item && q <= 0 && throwErrors) throw new Error("Enter add qty for target item: " + r.item.item_code);
+
+    if(r.item && q > 0){
+      arr.push({id:r.id, item:r.item, qty:q});
+    }
+  }
+
+  return arr;
+}
+
+async function loadHistory(){
+  historyBody.innerHTML = `<tr><td colspan="5">Loading...</td></tr>`;
+
+  const {data,error} = await sb
+    .from("stock_conversion_details")
+    .select("*")
+    .order("id",{ascending:false})
+    .limit(100);
+
+  if(error){
+    historyBody.innerHTML = `<tr><td colspan="5">${esc(error.message)}</td></tr>`;
+    return;
+  }
+
+  historyBody.innerHTML = "";
+
+  for(const r of data || []){
+    const {data:items} = await sb
+      .from("stock_conversion_items")
+      .select("*")
+      .eq("conversion_no", r.conversion_no);
+
+    const fromText = (items || [])
+      .filter(x => Number(x.qty_out || 0) > 0)
+      .map(x => `${esc(x.item_code)} - ${esc(x.item_name)} <span class="badge out">-${qty(x.qty_out)}</span>`)
+      .join("<br>");
+
+    const toText = (items || [])
+      .filter(x => Number(x.qty_in || 0) > 0)
+      .map(x => `${esc(x.item_code)} - ${esc(x.item_name)} <span class="badge in">+${qty(x.qty_in)}</span>`)
+      .join("<br>");
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${esc(r.conversion_no)}</b></td>
+      <td>${esc(r.conversion_date)}</td>
+      <td>${fromText || `${esc(r.from_item_code)} - ${esc(r.from_item_name)} <span class="badge out">-${qty(r.from_qty)}</span>`}</td>
+      <td>${toText || "-"}</td>
+      <td>${esc(r.remarks || "")}</td>
+    `;
+    historyBody.appendChild(tr);
+  }
+}
+
+function clearForm(newNo=true){
+  hideSuggest();
+  fromRows = [];
+  toRows = [];
+
+  remarks.value = "";
+  fromBody.innerHTML = "";
+  toBody.innerHTML = "";
+
+  const firstFromRow = addFromRow(false);
+  addToRow(false);
+  focusInput(firstFromRow.querySelector(".fromSearch"));
+
+  conversionDate.value = new Date().toISOString().slice(0,10);
+  if(newNo) makeConversionNo();
+
+  updateSummary();
+}
+
+function displayItem(it){
+  return `${it.item_code || ""} - ${it.item_name || ""}`.trim();
+}
+function showMsg(text,type){
+  msg.textContent = text;
+  msg.className = "msg " + type;
+  msg.style.display = "block";
+}
+function hideMsg(){msg.style.display="none"}
+function makeRowId(prefix){return prefix + Date.now() + Math.floor(Math.random()*9999)}
+function normalize(v){return String(v || "").toLowerCase().replace(/\s+/g," ").trim()}
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function qty(v){const n = Number(v || 0); return Number.isInteger(n) ? String(n) : n.toFixed(2)}
+function money(v){return Number(v || 0).toFixed(2)}
+</script>
+
+</body>
+</html>

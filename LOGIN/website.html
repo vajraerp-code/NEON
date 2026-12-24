@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VAJRA LIGHTS &amp; ELECTRICALS — Online Showroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --navy-950:#020617;
+  --navy-900:#0f172a;
+  --navy-800:#1e293b;
+  --brand:#2563eb;
+  --brand-hover:#1d4ed8;
+  --accent:#f59e0b;
+  --accent-soft:#fef3c7;
+  --emerald:#059669;
+  --emerald-soft:#ecfdf5;
+  --rose:#e11d48;
+  --rose-soft:#fff1f2;
+  --wa:#25d366;
+  --bg:#f1f5f9;
+  --surface:#ffffff;
+  --text:#0f172a;
+  --text-muted:#64748b;
+  --border:#e2e8f0;
+  --red-led:#ff1f35;
+  --white-led:#f8fbff;
+  --radius-sm:10px;
+  --radius-md:16px;
+  --radius-lg:22px;
+  --shadow-sm:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+  --shadow-md:0 10px 30px rgba(15,23,42,.10);
+  --shadow-lg:0 24px 60px rgba(2,6,23,.28);
+}
+
+html{scroll-behavior:smooth;overflow-x:clip}
+body{
+  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* ================= STICKY LUXURY HEADER ================= */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:1000;
+  background:rgba(2,6,23,.96);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  box-shadow:0 6px 24px rgba(2,6,23,.28);
+}
+
+.top-inner{
+  max-width:1440px;
+  margin:auto;
+  padding:10px 16px;
+  display:grid;
+  grid-template-columns:auto 1fr auto auto;
+  align-items:center;
+  gap:12px;
+}
+
+/* Signature VAJRA Neon LED Signboard */
+.led-board{
+  background:linear-gradient(180deg,#090d16,#111827 55%,#05070c);
+  border:1.5px solid rgba(148,163,184,.28);
+  border-radius:12px;
+  padding:8px 13px 7px;
+  min-width:268px;
+  box-shadow:
+    inset 0 0 18px rgba(255,255,255,.06),
+    inset 0 -8px 16px rgba(0,0,0,.55),
+    0 4px 18px rgba(0,0,0,.35);
+  position:relative;
+  overflow:hidden;
+  cursor:pointer;
+}
+.led-board:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 12px 10px,rgba(255,255,255,.07) 0 1px,transparent 2px),
+    linear-gradient(90deg,rgba(255,255,255,.04),transparent 35%,rgba(255,255,255,.04));
+  background-size:14px 14px,100% 100%;
+  pointer-events:none;
+}
+.shop-led{
+  position:relative;
+  z-index:1;
+  display:block;
+  font-weight:800;
+  letter-spacing:1.1px;
+  line-height:1.05;
+  white-space:nowrap;
+  font-size:18px;
+  text-transform:uppercase;
+}
+.led-v{
+  color:var(--red-led);
+  text-shadow:0 0 3px #fff,0 0 8px #ff2b3f,0 0 18px #ff001e;
+  animation:redFlicker 5.2s infinite steps(1,end);
+}
+.led-white{
+  color:var(--white-led);
+  text-shadow:0 0 2px #fff,0 0 8px #bae6fd,0 0 18px rgba(56,189,248,.65);
+  animation:whiteFlicker 7s infinite steps(1,end);
+}
+.led-word-2{animation-delay:.9s}
+.led-word-3{animation-delay:1.8s}
+.led-word-4{animation-delay:2.6s}
+.led-sub{
+  position:relative;
+  z-index:1;
+  margin-top:3px;
+  display:block;
+  color:#94a3b8;
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:1.6px;
+  text-transform:uppercase;
+}
+@keyframes whiteFlicker{
+  0%,7%,12%,16%,31%,44%,58%,73%,88%,100%{opacity:1;filter:brightness(1.1)}
+  8%,45%,74%{opacity:.68;filter:brightness(.7)}
+  9%,46%,75%{opacity:.32;filter:brightness(.45)}
+  10%,47%,76%{opacity:.98;filter:brightness(1)}
+}
+@keyframes redFlicker{
+  0%,11%,18%,26%,41%,67%,81%,100%{opacity:1;filter:brightness(1.18)}
+  12%,68%{opacity:.55;filter:brightness(.6)}
+  13%,69%{opacity:.98;filter:brightness(1.08)}
+  42%,82%{opacity:.28;filter:brightness(.35)}
+  43%,83%{opacity:1;filter:brightness(1.22)}
+}
+
+/* Search Bar */
+.search-wrap{
+  display:flex;
+  align-items:center;
+  border-radius:14px;
+  overflow:hidden;
+  background:rgba(255,255,255,.97);
+  border:2px solid transparent;
+  height:44px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.search-wrap:focus-within{
+  border-color:#38bdf8;
+  box-shadow:0 0 0 3px rgba(56,189,248,.22);
+}
+.search-wrap input{
+  flex:1;
+  border:none;
+  outline:none;
+  padding:0 14px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--text);
+  background:transparent;
+  min-width:0;
+}
+.search-wrap input::placeholder{color:#94a3b8;font-weight:500}
+.search-clear{
+  display:none;
+  border:none;
+  background:transparent;
+  color:#64748b;
+  font-size:18px;
+  padding:0 10px;
+  height:100%;
+}
+.search-clear.show{display:grid;place-items:center}
+.search-go{
+  width:48px;
+  height:100%;
+  border:none;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;
+  font-size:18px;
+  font-weight:800;
+  display:grid;
+  place-items:center;
+}
+.search-go:hover{filter:brightness(1.1)}
+
+/* Header Action Buttons */
+.top-btn{
+  height:42px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.07);
+  color:#fff;
+  padding:0 14px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:700;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  transition:all .16s ease;
+}
+.top-btn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.32)}
+.top-btn.wa-btn{border-color:rgba(37,211,102,.45);color:#bbf7d0}
+.top-btn.wa-btn:hover{background:rgba(37,211,102,.18);color:#fff}
+.top-btn .btn-ico{font-size:15px;line-height:1}
+.cart-btn{
+  background:linear-gradient(135deg,#f59e0b,#f97316);
+  color:#0f172a;
+  border-color:transparent;
+  font-weight:800;
+  box-shadow:0 4px 14px rgba(245,158,11,.32);
+}
+.cart-btn:hover{filter:brightness(1.06);background:linear-gradient(135deg,#f59e0b,#f97316);color:#0f172a}
+.cart-count{
+  display:inline-grid;
+  place-items:center;
+  min-width:22px;
+  height:22px;
+  padding:0 6px;
+  border-radius:999px;
+  background:#0f172a;
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+}
+
+/* ================= LIVE DYNAMIC CATEGORY STRIP ================= */
+.cat-strip{
+  background:rgba(15,23,42,.95);
+  border-top:1px solid rgba(255,255,255,.06);
+  overflow-x:auto;
+  white-space:nowrap;
+  scrollbar-width:none;
+}
+.cat-strip::-webkit-scrollbar{display:none}
+.cat-strip-inner{
+  max-width:1440px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 16px;
+}
+.cat-pill{
+  border:1px solid rgba(148,163,184,.22);
+  color:#e2e8f0;
+  background:rgba(255,255,255,.06);
+  border-radius:999px;
+  padding:7px 14px;
+  font-size:12.5px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:all .16s ease;
+  flex:0 0 auto;
+}
+.cat-pill:hover{background:rgba(255,255,255,.14);color:#fff}
+.cat-pill.active{
+  background:linear-gradient(135deg,#38bdf8,#2563eb);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 4px 14px rgba(37,99,235,.4);
+}
+.cat-pill .pill-cnt{
+  font-size:10.5px;
+  font-weight:800;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(15,23,42,.45);
+  color:#cbd5e1;
+}
+.cat-pill.active .pill-cnt{
+  background:rgba(255,255,255,.24);
+  color:#fff;
+}
+
+/* ================= MAIN CONTAINER & HERO ================= */
+.container{max-width:1440px;margin:auto;padding:16px}
+
+.hero{
+  position:relative;
+  background:
+    radial-gradient(circle at 12% 15%,rgba(56,189,248,.28),transparent 42%),
+    radial-gradient(circle at 88% 85%,rgba(245,158,11,.22),transparent 44%),
+    linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#020617 100%);
+  color:#fff;
+  border-radius:var(--radius-lg);
+  padding:24px 26px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow-md);
+  overflow:hidden;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.hero-copy{max-width:740px;position:relative;z-index:1}
+.hero-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 12px;
+  border-radius:999px;
+  background:rgba(245,158,11,.18);
+  border:1px solid rgba(251,191,36,.42);
+  color:#fde68a;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.4px;
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+.hero h1{
+  font-size:28px;
+  font-weight:800;
+  line-height:1.2;
+  letter-spacing:-.4px;
+  margin-bottom:8px;
+}
+.hero p{
+  color:#cbd5e1;
+  font-size:14px;
+  line-height:1.6;
+}
+.hero-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  position:relative;
+  z-index:1;
+}
+.hero-actions button{
+  border:none;
+  border-radius:14px;
+  padding:12px 18px;
+  font-size:13.5px;
+  font-weight:800;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition:transform .14s ease,filter .14s ease;
+}
+.hero-actions button:active{transform:scale(.97)}
+.hero-call{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0f172a;box-shadow:0 6px 18px rgba(245,158,11,.3)}
+.hero-wa{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.28)}
+
+/* ================= STATUS / FILTER BAR ================= */
+.status-bar{
+  background:var(--surface);
+  padding:11px 14px;
+  border-radius:var(--radius-md);
+  margin-bottom:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+}
+.status-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status-title{font-size:14px;font-weight:800;color:var(--text)}
+.status-sub{font-size:12px;color:var(--text-muted);font-weight:500}
+.active-cat-chip{
+  display:none;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  color:#1d4ed8;
+  font-size:11.5px;
+  font-weight:800;
+}
+.active-cat-chip.show{display:inline-flex}
+.active-cat-chip button{
+  border:none;
+  background:none;
+  color:#1d4ed8;
+  font-size:14px;
+  font-weight:800;
+  line-height:1;
+}
+.status-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stock-filter{
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:8px 13px;
+  background:#f8fafc;
+  color:#334155;
+  font-size:12.5px;
+  font-weight:700;
+  white-space:nowrap;
+  transition:all .15s ease;
+}
+.stock-filter.active{
+  background:#0f172a;
+  color:#fff;
+  border-color:#0f172a;
+}
+.sort{
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:8px 12px;
+  background:#f8fafc;
+  color:#0f172a;
+  font-size:12.5px;
+  font-weight:700;
+  outline:none;
+}
+
+/* ================= PRODUCT GRID (1:1 STUDIO CARDS) ================= */
+.products{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:14px;
+}
+.card{
+  background:var(--surface);
+  border-radius:var(--radius-md);
+  border:1px solid var(--border);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  box-shadow:var(--shadow-sm);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.card:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--shadow-md);
+  border-color:#cbd5e1;
+}
+.img-wrap{
+  aspect-ratio:1 / 1;
+  width:100%;
+  background:#ffffff;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-bottom:1px solid #f1f5f9;
+  overflow:hidden;
+  cursor:zoom-in;
+}
+.img-wrap img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  display:block;
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.card:hover .img-wrap img{transform:scale(1.04)}
+.stock-badge{
+  position:absolute;
+  top:9px;
+  left:9px;
+  background:rgba(236,253,245,.94);
+  color:#047857;
+  border:1px solid #a7f3d0;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:800;
+  backdrop-filter:blur(6px);
+}
+.stock-badge.out{
+  background:rgba(255,241,242,.95);
+  color:#be123c;
+  border-color:#fecdd3;
+}
+.cat-tag{
+  position:absolute;
+  bottom:8px;
+  left:8px;
+  max-width:calc(100% - 16px);
+  background:rgba(15,23,42,.78);
+  color:#f8fafc;
+  padding:3px 9px;
+  border-radius:8px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.3px;
+  text-transform:uppercase;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  backdrop-filter:blur(6px);
+}
+.off-badge{
+  position:absolute;
+  top:9px;
+  right:9px;
+  background:linear-gradient(135deg,#e11d48,#f43f5e);
+  color:#fff;
+  padding:3px 8px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:800;
+  box-shadow:0 3px 10px rgba(225,29,72,.3);
+}
+
+.card-body{
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  flex:1;
+}
+.name{
+  font-size:13.5px;
+  line-height:1.38;
+  font-weight:700;
+  color:var(--text);
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  min-height:37px;
+}
+.code-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  font-size:11px;
+  color:var(--text-muted);
+  font-weight:600;
+}
+.code-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dept-pill{
+  font-size:10px;
+  font-weight:700;
+  color:#475569;
+  background:#f1f5f9;
+  padding:2px 7px;
+  border-radius:6px;
+  flex:0 0 auto;
+}
+
+.price-line{
+  display:flex;
+  align-items:baseline;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:2px;
+}
+.price{font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-.3px}
+.old{text-decoration:line-through;color:#94a3b8;font-size:12px;font-weight:600}
+.extra-note{
+  font-size:11px;
+  font-weight:700;
+  color:var(--emerald);
+  background:var(--emerald-soft);
+  padding:3px 8px;
+  border-radius:7px;
+  width:max-content;
+  max-width:100%;
+}
+
+.card-actions{
+  margin-top:auto;
+  padding-top:6px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:6px;
+}
+.add-btn{
+  border:none;
+  height:39px;
+  border-radius:11px;
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  color:#fff;
+  font-size:12.5px;
+  font-weight:800;
+  transition:all .15s ease;
+}
+.add-btn:hover{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.add-btn:active{transform:scale(.97)}
+.wa-mini{
+  border:1px solid #bbf7d0;
+  width:39px;
+  height:39px;
+  border-radius:11px;
+  background:#f0fdf4;
+  color:#15803d;
+  font-size:16px;
+  font-weight:800;
+  display:grid;
+  place-items:center;
+  transition:all .15s ease;
+}
+.wa-mini:hover{background:var(--wa);color:#fff;border-color:var(--wa)}
+
+/* Loading Skeletons & Empty State */
+.skeleton-card{
+  background:#fff;
+  border-radius:var(--radius-md);
+  border:1px solid var(--border);
+  overflow:hidden;
+  padding:10px;
+}
+.skel-box{
+  background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.3s infinite;
+  border-radius:10px;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.empty{
+  grid-column:1/-1;
+  background:#fff;
+  border-radius:var(--radius-lg);
+  padding:48px 20px;
+  text-align:center;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);
+}
+.empty h3{font-size:17px;font-weight:800;margin-bottom:6px}
+.empty p{color:var(--text-muted);font-size:13.5px;margin-bottom:14px}
+.empty button{
+  border:none;
+  background:var(--brand);
+  color:#fff;
+  padding:10px 18px;
+  border-radius:12px;
+  font-weight:800;
+  font-size:13px;
+}
+
+/* ================= FOOTER ================= */
+.footer{margin-top:32px;background:#0f172a;color:#fff;border-top:1px solid rgba(255,255,255,.08)}
+.footer-inner{max-width:1440px;margin:auto;padding:30px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.footer h4{margin-bottom:10px;color:#fbbf24;font-size:12.5px;letter-spacing:1px;text-transform:uppercase}
+.footer p{line-height:1.85;font-size:13.5px;color:#cbd5e1}
+.copy{background:#020617;text-align:center;padding:14px 14px calc(76px + env(safe-area-inset-bottom,0px));font-size:12.5px;color:#94a3b8}
+
+/* ================= FLOATING VOICE & CART PILLS ================= */
+.float-cart{
+  position:fixed;
+  right:16px;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  height:50px;
+  border-radius:999px;
+  border:none;
+  background:linear-gradient(135deg,#f59e0b,#f97316);
+  color:#0f172a;
+  font-size:14px;
+  font-weight:800;
+  padding:0 18px;
+  z-index:1001;
+  box-shadow:0 8px 24px rgba(245,158,11,.38);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.float-voice{
+  position:fixed;
+  left:16px;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  height:46px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(15,23,42,.95);
+  color:#fff;
+  font-size:12.5px;
+  font-weight:700;
+  padding:0 15px;
+  z-index:1001;
+  box-shadow:0 8px 24px rgba(2,6,23,.32);
+  display:none;
+  align-items:center;
+  gap:8px;
+  backdrop-filter:blur(10px);
+}
+.float-voice.visible{display:inline-flex}
+.float-voice.playing{background:#065f46;border-color:#34d399}
+.voice-dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;flex:0 0 auto}
+.float-voice.playing .voice-dot{background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:voicePulse 1.3s infinite}
+@keyframes voicePulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+
+/* ================= CART DRAWER & MODALS ================= */
+.overlay{position:fixed;inset:0;background:rgba(2,6,23,.65);backdrop-filter:blur(3px);z-index:2000;opacity:0;pointer-events:none;transition:.2s}
+.overlay.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;right:0;top:0;bottom:0;
+  width:min(440px,100%);
+  background:#fff;
+  z-index:2001;
+  transform:translateX(105%);
+  transition:.25s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;
+  box-shadow:-12px 0 40px rgba(2,6,23,.25);
+}
+.drawer.show{transform:none}
+.drawer-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.drawer-head h2{font-size:17px;font-weight:800}
+.drawer-head button{border:none;background:#f1f5f9;border-radius:50%;width:36px;height:36px;font-size:20px;color:#334155}
+.cart-items{padding:14px 16px;overflow:auto;flex:1}
+.cart-row{display:grid;grid-template-columns:68px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid #f1f5f9;align-items:center}
+.cart-row img{width:68px;height:68px;object-fit:contain;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:zoom-in}
+.cart-row h4{font-size:13px;font-weight:700;line-height:1.35;margin-bottom:3px}
+.cart-row small{color:var(--text-muted);font-size:11px;font-weight:600}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{width:28px;height:28px;border:1px solid var(--border);background:#f8fafc;border-radius:8px;font-weight:800}
+.remove{border:none;background:none;color:var(--rose);font-size:11.5px;font-weight:700;margin-top:6px}
+.drawer-foot{border-top:1px solid var(--border);padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));background:#f8fafc}
+.total{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;margin-bottom:4px}
+.foot-note{font-size:11.5px;color:var(--emerald);font-weight:700;margin-bottom:12px}
+.checkout-btn{
+  width:100%;border:none;border-radius:14px;padding:14px;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;font-weight:800;font-size:14px;
+  box-shadow:0 6px 18px rgba(37,99,235,.28);
+}
+.checkout-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+.modal{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);
+  width:min(430px,calc(100% - 24px));
+  max-height:90dvh;
+  overflow-y:auto;
+  background:#fff;border-radius:22px;z-index:2101;padding:22px;
+  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.2s;
+}
+.modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal h2{font-size:19px;font-weight:800;margin-bottom:6px}
+.modal p{color:var(--text-muted);line-height:1.5;font-size:13.5px;margin-bottom:16px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:5px}
+.field input,.field textarea{
+  width:100%;border:1.5px solid var(--border);border-radius:12px;padding:11px 12px;outline:none;font-size:14px;font-weight:600;
+}
+.field input:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.phone-field{display:grid;grid-template-columns:56px 1fr}
+.phone-field span{display:grid;place-items:center;background:#f1f5f9;border:1.5px solid var(--border);border-right:0;border-radius:12px 0 0 12px;font-weight:800;font-size:13px;color:#334155}
+.phone-field input{border-radius:0 12px 12px 0}
+.primary{
+  width:100%;border:none;border-radius:14px;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;padding:13px;font-weight:800;font-size:14px;
+  box-shadow:0 6px 18px rgba(37,99,235,.25);
+}
+.loc-box{
+  background:#f8fafc;
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  padding:11px;
+  margin-bottom:13px;
+}
+.loc-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:7px;
+}
+.loc-head label{margin:0;font-size:12px;font-weight:800;color:#0f172a}
+.loc-opt{font-size:10.5px;font-weight:700;color:var(--text-muted)}
+.loc-btn{
+  width:100%;
+  border:1.5px dashed #3b82f6;
+  background:#eff6ff;
+  color:#1d4ed8;
+  border-radius:11px;
+  padding:10px 12px;
+  font-size:13px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  transition:all .15s ease;
+}
+.loc-btn:hover{background:#dbeafe}
+.loc-btn:disabled{opacity:.65;cursor:wait}
+.loc-btn.captured{
+  border-style:solid;
+  border-color:#10b981;
+  background:#ecfdf5;
+  color:#047857;
+}
+.loc-status{
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--text-muted);
+  margin-top:6px;
+  line-height:1.4;
+}
+.loc-status.err{color:var(--rose)}
+.loc-attached{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:8px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:#fff;
+  border:1px solid #a7f3d0;
+  font-size:12px;
+  font-weight:700;
+  color:#065f46;
+}
+.loc-attached.show{display:flex;flex-wrap:wrap}
+.loc-attached a{color:#1d4ed8;text-decoration:underline;font-weight:800}
+.loc-clear{
+  border:none;background:#fee2e2;color:#b91c1c;
+  border-radius:7px;padding:4px 8px;font-size:11px;font-weight:800;
+}
+.error{color:var(--rose);font-size:12.5px;font-weight:700;min-height:18px;margin-top:8px}
+
+/* Lightbox & Toast */
+.image-lightbox{position:fixed;inset:0;z-index:2600;background:rgba(2,6,23,.9);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.image-lightbox.show{opacity:1;pointer-events:auto}
+.image-lightbox-img{max-width:92vw;max-height:86vh;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.6);transform:scale(.94);transition:transform .2s ease;display:block}
+.image-lightbox.show .image-lightbox-img{transform:scale(1)}
+.image-lightbox-close{position:fixed;top:16px;right:16px;width:44px;height:44px;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.image-lightbox-close:hover{background:rgba(255,255,255,.3)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:3000;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:calc(100% - 24px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:1280px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:980px){
+  .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .top-inner{grid-template-columns:1fr auto auto}
+  .search-wrap{grid-column:1/-1;grid-row:2}
+  .led-board{min-width:0}
+  .footer-inner{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .topbar{padding-top:env(safe-area-inset-top,0px)}
+  .top-inner{
+    padding:8px 10px 9px;
+    gap:7px;
+    grid-template-columns:minmax(0,1fr) auto auto;
+  }
+  .led-board{
+    padding:6px 9px 5px;
+    border-radius:10px;
+    min-width:0;
+    width:100%;
+  }
+  .shop-led{font-size:clamp(11.5px,3.5vw,14.5px);letter-spacing:.35px}
+  .led-sub{font-size:clamp(7.5px,2.1vw,8.5px);letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-btn{height:38px;padding:0 10px;font-size:12px;border-radius:10px;gap:5px}
+  .top-btn.wa-btn{width:38px;padding:0;justify-content:center}
+  .top-btn.wa-btn .btn-lbl{display:none}
+  .cart-btn .btn-lbl{display:none}
+  .cart-btn{padding:0 9px;gap:4px}
+  .cart-count{min-width:20px;height:20px;font-size:10.5px;padding:0 5px}
+  .search-wrap{height:42px;border-radius:12px}
+  .search-wrap input,.field input,.field textarea{font-size:16px}
+  .cat-strip-inner{padding:8px 10px;gap:6px}
+  .cat-pill{padding:6px 11px;font-size:12px}
+  .container{padding:10px 10px 16px}
+  .hero{padding:14px 14px 15px;border-radius:16px;margin-bottom:10px;gap:12px}
+  .hero-badge{font-size:10px;padding:4px 9px;margin-bottom:7px}
+  .hero h1{font-size:clamp(17px,5vw,21px);margin-bottom:5px}
+  .hero p{font-size:12.5px;line-height:1.5}
+  .hero-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hero-actions button{justify-content:center;padding:10px 10px;font-size:12px;border-radius:12px;white-space:nowrap}
+  .status-bar{padding:10px;border-radius:14px;margin-bottom:10px;flex-direction:column;align-items:stretch;gap:8px}
+  .status-left{justify-content:space-between;width:100%}
+  .status-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stock-filter,.sort{width:100%;max-width:none;padding:9px 10px;font-size:12px;text-align:center}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card{border-radius:14px}
+  .stock-badge{top:7px;left:7px;font-size:9.5px;padding:2.5px 7px}
+  .off-badge{top:7px;right:7px;font-size:9.5px;padding:2.5px 6.5px}
+  .cat-tag{bottom:6px;left:6px;font-size:9px;padding:2.5px 7px;border-radius:6px}
+  .card-body{padding:9px;gap:4px}
+  .name{font-size:12.5px;line-height:1.32;min-height:33px}
+  .code-line{font-size:10.5px}
+  .price{font-size:clamp(15px,4.4vw,18px)}
+  .old{font-size:11px}
+  .extra-note{font-size:9.5px;padding:2px 6px}
+  .card-actions{padding-top:5px;gap:5px}
+  .add-btn{height:36px;font-size:11.5px;border-radius:9px;padding:0 6px}
+  .wa-mini{width:36px;height:36px;font-size:14px;border-radius:9px}
+  .footer-inner{grid-template-columns:1fr;padding:22px 14px;gap:16px}
+  .float-cart{height:44px;padding:0 13px;font-size:12.5px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .float-voice{height:40px;padding:0 11px;font-size:11.5px;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:calc(52vw - 14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drawer{width:100%}
+  .modal{padding:18px;border-radius:18px}
+}
+@media(max-width:360px){
+  .products{gap:7px}
+  .card-body{padding:8px}
+  .add-btn{font-size:11px}
+  .hero-actions button{font-size:11.5px;padding:9px 6px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-inner">
+    <div class="led-board" onclick="selectCategory('')" aria-label="VAJRA LIGHTS AND ELECTRICALS">
+      <span class="shop-led"><span class="led-v">V</span><span class="led-white led-word-1">AJRA</span> <span class="led-white led-word-2">LIGHTS</span></span>
+      <span class="shop-led"><span class="led-white led-word-3">AND</span> <span class="led-white led-word-4">ELECTRICALS</span></span>
+      <span class="led-sub">Lights • Decor • Electricals • Plumbing • Interlock</span>
+    </div>
+
+    <div class="search-wrap">
+      <input id="searchInput" placeholder="Search lights, showpieces, switches, taps, code..." oninput="handleSearchInput()">
+      <button type="button" id="searchClearBtn" class="search-clear" onclick="clearSearch()" aria-label="Clear search">&times;</button>
+      <button type="button" class="search-go" onclick="renderProducts()" aria-label="Search">⌕</button>
+    </div>
+
+    <button type="button" class="top-btn wa-btn" onclick="sendGeneralWhatsApp()" aria-label="WhatsApp Enquiry"><span class="btn-ico">💬</span><span class="btn-lbl">WhatsApp</span></button>
+    <button type="button" class="top-btn cart-btn" onclick="openCart()" aria-label="Open Cart"><span class="btn-ico">🛒</span><span class="btn-lbl">Cart</span> <span class="cart-count" data-cart-count>0</span></button>
+  </div>
+
+  <!-- Live Dynamic Categories auto-populated from VAJRA ERP stock_items.category -->
+  <nav class="cat-strip" aria-label="Product categories">
+    <div class="cat-strip-inner" id="categoryStrip">
+      <button type="button" class="cat-pill active" onclick="selectCategory('')">All Products</button>
+    </div>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="hero-badge">★ Special Extra Shop Discount on Cart Enquiries</div>
+      <h1>Lighting, Home Decor, Electricals, Plumbing &amp; Interlock</h1>
+      <p>Browse our live showroom catalogue by category. Select the items you like, tap <strong>Add to Cart</strong> &amp; <strong>Proceed</strong> — our shop team will contact you with special extra discounts on every item.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="hero-call" onclick="window.location.href='tel:+918606808063'">📞 Call 86068 08063</button>
+      <button type="button" class="hero-wa" onclick="sendGeneralWhatsApp()">💬 WhatsApp Enquiry</button>
+    </div>
+  </section>
+
+  <section class="status-bar">
+    <div class="status-left">
+      <div>
+        <div class="status-title" id="countText">Loading Showroom...</div>
+        <div class="status-sub" id="statusText">Fetching live catalogue &amp; categories...</div>
+      </div>
+      <span class="active-cat-chip" id="activeCatChip">
+        <span id="activeCatLabel"></span>
+        <button type="button" onclick="selectCategory('')" aria-label="Clear category">&times;</button>
+      </span>
+    </div>
+    <div class="status-actions">
+      <button class="stock-filter" id="stockFilterButton" type="button" aria-pressed="false" onclick="toggleStockFilter()">Show all products</button>
+      <select class="sort" id="sortSelect" onchange="renderProducts()">
+        <option value="featured">Sort: Latest</option>
+        <option value="name">Name A–Z</option>
+        <option value="priceLow">Price: Low to High</option>
+        <option value="priceHigh">Price: High to Low</option>
+        <option value="stockHigh">Stock: High to Low</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="products" id="products">
+    <div class="skeleton-card"><div class="skel-box" style="aspect-ratio:1/1;margin-bottom:10px"></div><div class="skel-box" style="height:14px;width:85%;margin-bottom:8px"></div><div class="skel-box" style="height:18px;width:45%"></div></div>
+    <div class="skeleton-card"><div class="skel-box" style="aspect-ratio:1/1;margin-bottom:10px"></div><div class="skel-box" style="height:14px;width:80%;margin-bottom:8px"></div><div class="skel-box" style="height:18px;width:50%"></div></div>
+    <div class="skeleton-card"><div class="skel-box" style="aspect-ratio:1/1;margin-bottom:10px"></div><div class="skel-box" style="height:14px;width:75%;margin-bottom:8px"></div><div class="skel-box" style="height:18px;width:40%"></div></div>
+    <div class="skeleton-card"><div class="skel-box" style="aspect-ratio:1/1;margin-bottom:10px"></div><div class="skel-box" style="height:14px;width:82%;margin-bottom:8px"></div><div class="skel-box" style="height:18px;width:48%"></div></div>
+    <div class="skeleton-card"><div class="skel-box" style="aspect-ratio:1/1;margin-bottom:10px"></div><div class="skel-box" style="height:14px;width:78%;margin-bottom:8px"></div><div class="skel-box" style="height:18px;width:44%"></div></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div><h4>VAJRA SHOWROOM</h4><p>VAJRA LIGHTS AND ELECTRICALS</p><p>Lighting • Home Decor • Electricals • Plumbing • Interlock</p></div>
+    <div><h4>CONTACT</h4><p>Phone: +91 86068 08063</p><p>WhatsApp: +91 86068 08063</p><p>Kerala, India</p></div>
+    <div><h4>COLLECTIONS</h4><p>Fancy &amp; Architectural Lights</p><p>Showpieces &amp; Artificial Plants</p><p>Switches, Wires &amp; Metal Boxes</p><p>Taps, Sanitary &amp; Interlock</p></div>
+    <div><h4>SERVICES</h4><p>Special Extra Shop Discounts</p><p>WhatsApp Quick Enquiry</p><p>Bulk &amp; Project Quotations</p><p>Live Stock Catalogue</p></div>
+  </div>
+  <div class="copy">&copy; <span id="year"></span> VAJRA LIGHTS AND ELECTRICALS</div>
+</footer>
+
+<button class="float-voice" id="welcomeVoiceBtn" type="button" onclick="toggleWelcomeVoice()" aria-label="Play or stop welcome voice message"><span class="voice-dot" aria-hidden="true"></span><span id="welcomeVoiceLabel">Discount Info</span></button>
+<audio id="welcomeAudio" src="welcome-voice.mp3" preload="auto"></audio>
+<button class="float-cart" type="button" onclick="openCart()">🛒 Cart · <span data-cart-count>0</span></button>
+
+<div class="overlay" id="pageOverlay" onclick="handleOverlayClick()"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="drawer-head"><h2>Your Cart</h2><button type="button" onclick="closePanels()" aria-label="Close">&times;</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>Estimated Total</span><span id="cartTotal">₹0</span></div>
+    <div class="foot-note">✓ Extra special shop discount will be applied after you proceed!</div>
+    <button type="button" class="checkout-btn" id="checkoutButton" onclick="openCheckout()">Proceed for Extra Discount</button>
+  </div>
+</aside>
+
+<section class="modal" id="mobileModal" aria-modal="true" role="dialog">
+  <h2>Welcome to VAJRA</h2>
+  <p>Enter your mobile number so our showroom can share special extra discounts, stock availability, and updates on your selected items.</p>
+  <div class="field">
+    <label for="welcomeMobile">Mobile number</label>
+    <div class="phone-field"><span>+91</span><input id="welcomeMobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number" onkeydown="if(event.key==='Enter'){event.preventDefault();saveWelcomeMobile();}"></div>
+  </div>
+  <button type="button" class="primary" onclick="saveWelcomeMobile()">Continue Shopping</button>
+  <div class="error" id="welcomeError"></div>
+</section>
+
+<section class="modal" id="checkoutModal" aria-modal="true" role="dialog">
+  <h2>Send Your Cart Enquiry</h2>
+  <p>We will receive your selected items and contact you shortly with our special extra shop discount &amp; delivery details.</p>
+  <div class="field"><label for="customerName">Name (optional)</label><input id="customerName" maxlength="100" autocomplete="name" placeholder="Your name"></div>
+  <div class="field"><label for="checkoutMobile">Mobile number</label><div class="phone-field"><span>+91</span><input id="checkoutMobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number"></div></div>
+  <div class="loc-box">
+    <div class="loc-head">
+      <label>Delivery Location (Google Maps)</label>
+      <span class="loc-opt">For Direct Delivery</span>
+    </div>
+    <button type="button" class="loc-btn" id="shareLocBtn" onclick="captureCustomerLocation()">📍 Share Exact GPS Location</button>
+    <div class="loc-status" id="locStatus">Tap to attach your exact Google Maps pin for easy delivery (or enter address below).</div>
+    <div class="loc-attached" id="locAttached">
+      <span>✓ Exact GPS Pin Attached</span>
+      <span style="display:inline-flex;align-items:center;gap:8px">
+        <a id="locPreviewLink" href="#" target="_blank" rel="noopener">View Map ↗</a>
+        <button type="button" class="loc-clear" onclick="clearCapturedLocation()">Remove</button>
+      </span>
+    </div>
+  </div>
+  <div class="field"><label for="customerAddress">Delivery / Courier Address (optional)</label><textarea id="customerAddress" rows="2" maxlength="280" placeholder="House / Shop name, Place, Landmark, Pincode (for courier or shop delivery)"></textarea></div>
+  <div class="field"><label for="customerNote">Message / Note (optional)</label><textarea id="customerNote" rows="2" maxlength="200" placeholder="Preferred brand, delivery time, or any question"></textarea></div>
+  <button type="button" class="primary" id="submitCheckout" onclick="submitCheckout()">Submit Enquiry</button>
+  <div class="error" id="checkoutError"></div>
+</section>
+
+<div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Product image preview" onclick="if(event.target===this) closeImageLightbox()">
+  <button class="image-lightbox-close" type="button" onclick="closeImageLightbox()" aria-label="Close image">&times;</button>
+  <img class="image-lightbox-img" id="imageLightboxImg" src="" alt="Product image">
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="neonClient.bundle.js"></script>
+<script>
+const sb = window.neonClient;
+const WHATSAPP_NUMBER = "918606808063";
+
+let allProducts = [];
+let activeCategory = ''; // Exact custom category from stock_items.category (or 'DEPT:...' fallback)
+let showAllProducts = false;
+let cart = readStoredJson('vajra_cart', []);
+let customerMobile = localStorage.getItem('vajra_customer_mobile') || '';
+
+async function loadProducts(){
+  try{
+    document.getElementById('statusText').textContent = 'Loading live showroom products...';
+    let rows = [];
+    let from = 0;
+    const batchSize = 500;
+    // Ultra-fast query: fetch ONLY items that have a live product_image_url!
+    while(true){
+      const to = from + batchSize - 1;
+      const {data, error} = await sb
+        .from('stock_items')
+        .select('id,item_code,item_name,brand,department,category,price1,price1_gst,gst_percent,product_image_url,product_image_updated_at')
+        .not('product_image_url', 'is', null)
+        .neq('product_image_url', '')
+        .order('product_image_updated_at', {ascending:false, nullsFirst:false})
+        .range(from, to);
+      if(error) throw error;
+      if(!data || data.length === 0) break;
+      rows = rows.concat(data);
+      if(data.length < batchSize) break;
+      from += batchSize;
+      if(from > 10000) break;
+    }
+    allProducts = rows.map(normalizeProduct);
+    await attachStockBalance();
+    buildCategoryStrip();
+  }catch(err){
+    console.error(err);
+    document.getElementById('statusText').textContent = 'Could not load products right now. Please refresh.';
+  }
+  renderProducts();
+}
+
+function normalizeProduct(row){
+  const price = Math.round(Number(row.price1 || row.price1_gst || row.price || row.sales_price || row.sales_price_gst || 0));
+  const discountPercent = getProductDiscount(row.item_code || row.id || row.item_name || '');
+  return {
+    id: row.id || row.item_code || Math.random(),
+    item_code: row.item_code || '',
+    item_name: row.item_name || 'Unnamed Product',
+    brand: row.brand || '',
+    department: String(row.department || '').trim().toUpperCase(),
+    category: String(row.category || '').trim().toUpperCase(),
+    price,
+    old_price: price ? Math.round(price / (1 - discountPercent / 100)) : 0,
+    discount_percent: discountPercent,
+    balance: Number(row.balance || 0),
+    gst_percent: Number(row.gst_percent || 0),
+    product_image_url: row.product_image_url || row.image_url || '',
+    updated_at: row.product_image_updated_at || ''
+  };
+}
+
+function getProductDiscount(productKey){
+  const discounts = [40, 50, 60];
+  const hash = String(productKey).split('').reduce((total, char) => total + char.charCodeAt(0), 0);
+  return discounts[hash % discounts.length];
+}
+
+async function attachStockBalance(){
+  try{
+    const codes = Array.from(new Set(allProducts.map(p => p.item_code).filter(Boolean)));
+    if(!codes.length) return;
+    const map = new Map();
+    const chunkSize = 150;
+    for(let i = 0; i < codes.length; i += chunkSize){
+      const chunk = codes.slice(i, i + chunkSize);
+      const {data, error} = await sb
+        .from('stock_balance_view')
+        .select('item_code,balance')
+        .in('item_code', chunk);
+      if(error) continue;
+      (data || []).forEach(x => map.set(String(x.item_code), Number(x.balance || 0)));
+    }
+    allProducts.forEach(p => {
+      if(map.has(String(p.item_code))) p.balance = map.get(String(p.item_code));
+    });
+  }catch(e){
+    console.log(e);
+  }
+}
+
+function getStockEligibleProducts(){
+  return allProducts.filter(p => {
+    const hasImage = p.product_image_url && p.product_image_url.trim() !== '';
+    const matchesStock = showAllProducts || p.balance > 0;
+    return hasImage && matchesStock;
+  });
+}
+
+/**
+ * Dynamically builds the top Category Strip from exact `stock_items.category` values
+ * assigned in VAJRA ERP (AI Photo Studio / Stock), with live item counts per category!
+ */
+function buildCategoryStrip(){
+  const strip = document.getElementById('categoryStrip');
+  if(!strip) return;
+  const eligible = getStockEligibleProducts();
+
+  const catCounts = new Map();
+  const deptCounts = new Map();
+
+  eligible.forEach(p => {
+    if(p.category){
+      catCounts.set(p.category, (catCounts.get(p.category) || 0) + 1);
+    } else if(p.department && p.department !== 'ALL'){
+      deptCounts.set(p.department, (deptCounts.get(p.department) || 0) + 1);
+    }
+  });
+
+  const sortedCats = Array.from(catCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const sortedDepts = Array.from(deptCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+  const pills = [];
+  pills.push(
+    `<button type="button" class="cat-pill ${activeCategory === '' ? 'active' : ''}" onclick="selectCategory('')">All <span class="pill-cnt">${eligible.length}</span></button>`
+  );
+
+  // User-created custom categories FIRST (from VAJRA ERP v6.1!)
+  sortedCats.forEach(([cat, cnt]) => {
+    const isActive = activeCategory === cat;
+    pills.push(
+      `<button type="button" class="cat-pill ${isActive ? 'active' : ''}" data-cat="${escapeAttr(cat)}" onclick="selectCategory(this.dataset.cat)">${escapeHtml(formatCategoryLabel(cat))} <span class="pill-cnt">${cnt}</span></button>`
+    );
+  });
+
+  // Only show uncategorized department pills if there are still uncategorized items
+  if(sortedDepts.length > 0 && sortedCats.length === 0){
+    sortedDepts.forEach(([dept, cnt]) => {
+      const key = `DEPT:${dept}`;
+      const isActive = activeCategory === key;
+      pills.push(
+        `<button type="button" class="cat-pill ${isActive ? 'active' : ''}" data-cat="${escapeAttr(key)}" onclick="selectCategory(this.dataset.cat)">${escapeHtml(formatCategoryLabel(dept))} <span class="pill-cnt">${cnt}</span></button>`
+      );
+    });
+  }
+
+  strip.innerHTML = pills.join('');
+}
+
+function formatCategoryLabel(raw){
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function selectCategory(cat){
+  activeCategory = cat || '';
+  buildCategoryStrip();
+  renderProducts();
+}
+
+function handleSearchInput(){
+  const input = document.getElementById('searchInput');
+  const clearBtn = document.getElementById('searchClearBtn');
+  if(clearBtn) clearBtn.classList.toggle('show', Boolean(input.value));
+  renderProducts();
+}
+
+function clearSearch(){
+  const input = document.getElementById('searchInput');
+  if(input) input.value = '';
+  handleSearchInput();
+}
+
+function toggleStockFilter(){
+  showAllProducts = !showAllProducts;
+  buildCategoryStrip();
+  renderProducts();
+}
+
+function renderProducts(){
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+  const sort = document.getElementById('sortSelect').value;
+
+  let list = getStockEligibleProducts().filter(p => {
+    if(activeCategory){
+      if(activeCategory.startsWith('DEPT:')){
+        const targetDept = activeCategory.slice(5);
+        if(p.department !== targetDept) return false;
+      } else if(p.category !== activeCategory){
+        return false;
+      }
+    }
+    if(tokens.length){
+      const hay = [p.item_name, p.item_code, p.category, p.brand, p.department].join(' ').toLowerCase();
+      if(!tokens.every(t => hay.includes(t))) return false;
+    }
+    return true;
+  });
+
+  if(sort === 'name') list.sort((a,b) => a.item_name.localeCompare(b.item_name));
+  else if(sort === 'priceLow') list.sort((a,b) => a.price - b.price);
+  else if(sort === 'priceHigh') list.sort((a,b) => b.price - a.price);
+  else if(sort === 'stockHigh') list.sort((a,b) => b.balance - a.balance);
+
+  document.getElementById('countText').textContent = `${list.length} ${list.length === 1 ? 'Product' : 'Products'}`;
+
+  const chip = document.getElementById('activeCatChip');
+  const chipLabel = document.getElementById('activeCatLabel');
+  if(chip && chipLabel){
+    if(activeCategory){
+      chipLabel.textContent = formatCategoryLabel(activeCategory.replace(/^DEPT:/, ''));
+      chip.classList.add('show');
+    } else {
+      chip.classList.remove('show');
+    }
+  }
+
+  const stockFilterButton = document.getElementById('stockFilterButton');
+  stockFilterButton.textContent = showAllProducts ? 'In-stock only' : 'Show all products';
+  stockFilterButton.classList.toggle('active', showAllProducts);
+  stockFilterButton.setAttribute('aria-pressed', String(showAllProducts));
+
+  document.getElementById('statusText').textContent = showAllProducts
+    ? 'Showing all catalogue items with photos (including out-of-stock).'
+    : 'Showing live in-stock items. Tap any photo to zoom.';
+
+  const box = document.getElementById('products');
+  if(!list.length){
+    box.innerHTML = `<div class="empty">
+      <h3>No matching products found</h3>
+      <p>${showAllProducts ? 'Try another search word or clear the category filter.' : 'Try “Show all products” or clear your filter to see more items.'}</p>
+      <button type="button" onclick="activeCategory='';clearSearch();if(!showAllProducts) toggleStockFilter();">Show All Catalogue</button>
+    </div>`;
+    return;
+  }
+  box.innerHTML = list.map(productCard).join('');
+}
+
+function productCard(p){
+  const off = p.price ? p.discount_percent : 0;
+  const displayCat = p.category || p.department;
+  return `
+    <article class="card">
+      <div class="img-wrap" data-full-src="${escapeAttr(p.product_image_url)}" data-alt="${escapeAttr(p.item_name)}" onclick="openImageLightbox(this.dataset.fullSrc, this.dataset.alt)">
+        <span class="stock-badge ${p.balance>0?'':'out'}">${p.balance>0?'In Stock':'Ask Stock'}</span>
+        ${off ? `<span class="off-badge">${off}% OFF</span>` : ''}
+        ${displayCat ? `<span class="cat-tag">${escapeHtml(displayCat)}</span>` : ''}
+        <img src="${optimizeImage(p.product_image_url)}" alt="${escapeAttr(p.item_name)}" loading="lazy" onerror="this.closest('.card').style.display='none'">
+      </div>
+      <div class="card-body">
+        <div class="name">${escapeHtml(p.item_name)}</div>
+        <div class="code-line">
+          <span class="code-txt">${escapeHtml(p.item_code)}</span>
+          ${p.brand ? `<span class="dept-pill">${escapeHtml(p.brand)}</span>` : ''}
+        </div>
+        <div class="price-line">
+          <div class="price">${formatPrice(p.price)}</div>
+          ${p.old_price && p.old_price > p.price ? `<div class="old">${formatPrice(p.old_price)}</div>` : ''}
+        </div>
+        <div class="extra-note">+ Extra shop discount in cart</div>
+        <div class="card-actions">
+          <button type="button" class="add-btn" data-product-id="${escapeAttr(String(p.id))}" onclick="addToCart(this.dataset.productId)">+ Add to Cart</button>
+          <button type="button" class="wa-mini" data-name="${escapeAttr(p.item_name)}" data-code="${escapeAttr(p.item_code)}" onclick="sendProductWhatsApp(this.dataset.name, this.dataset.code)" title="Ask on WhatsApp" aria-label="Ask on WhatsApp">💬</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function optimizeImage(url, width = 700){
+  if(!url) return '';
+  if(url.includes('res.cloudinary.com') && url.includes('/upload/')){
+    return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width},c_pad,b_white/`);
+  }
+  return url;
+}
+
+function openImageLightbox(url, altText = 'Product image'){
+  if(!url) return;
+  const box = document.getElementById('imageLightbox');
+  const img = document.getElementById('imageLightboxImg');
+  if(!box || !img) return;
+  img.alt = altText || 'Product image';
+  img.src = optimizeImage(url, 1600);
+  box.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeImageLightbox(){
+  const box = document.getElementById('imageLightbox');
+  const img = document.getElementById('imageLightboxImg');
+  if(!box) return;
+  box.classList.remove('show');
+  document.body.style.overflow = '';
+  if(img) img.src = '';
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && document.getElementById('imageLightbox')?.classList.contains('show')){
+    closeImageLightbox();
+  }
+});
+
+function formatPrice(n){
+  const v = Math.round(Number(n || 0));
+  if(!v) return 'Ask Price';
+  return '₹' + v.toLocaleString('en-IN',{maximumFractionDigits:0});
+}
+
+function sendGeneralWhatsApp(){ openWhatsApp('Hi, I need product details & special discount from VAJRA LIGHTS AND ELECTRICALS.'); }
+function sendProductWhatsApp(name, code){ openWhatsApp(`Hi VAJRA, please share best discounted price & stock for:\n${name} (Code: ${code})`); }
+function openWhatsApp(text){ window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,'_blank'); }
+function escapeHtml(str){ return String(str || '').replace(/[&<>'"]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[s])); }
+function escapeAttr(str){ return escapeHtml(str).replace(/`/g,'&#096;'); }
+
+function readStoredJson(key, fallback){
+  try{ const value = JSON.parse(localStorage.getItem(key)); return Array.isArray(value) ? value : fallback; }catch(_){ return fallback; }
+}
+
+function validMobile(value){ return String(value || '').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'').length === 10; }
+function normalizedMobile(value){ return String(value || '').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'').slice(-10); }
+
+function saveCart(){
+  localStorage.setItem('vajra_cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function addToCart(productId){
+  const product = allProducts.find(item => String(item.id) === String(productId));
+  if(!product) return;
+  const existing = cart.find(item => String(item.product_id) === String(product.id));
+  if(existing) existing.quantity += 1;
+  else cart.push({product_id:String(product.id),item_code:product.item_code,item_name:product.item_name,displayed_price:product.price,image_url:product.product_image_url,quantity:1});
+  saveCart();
+  showToast(`${product.item_name} added to cart`);
+}
+
+function changeQuantity(productId, change){
+  const item = cart.find(row => String(row.product_id) === String(productId));
+  if(!item) return;
+  item.quantity = Math.max(0, Number(item.quantity || 1) + change);
+  cart = cart.filter(row => row.quantity > 0);
+  saveCart();
+}
+
+function removeFromCart(productId){ cart = cart.filter(row => String(row.product_id) !== String(productId)); saveCart(); }
+
+function renderCart(){
+  const count = cart.reduce((sum,item)=>sum + Number(item.quantity || 0),0);
+  document.querySelectorAll('[data-cart-count]').forEach(node=>node.textContent=count);
+  const itemsBox = document.getElementById('cartItems');
+  const total = cart.reduce((sum,item)=>sum + Number(item.displayed_price || 0) * Number(item.quantity || 0),0);
+  document.getElementById('cartTotal').textContent = formatPrice(total);
+  document.getElementById('checkoutButton').disabled = !cart.length;
+  if(!cart.length){ itemsBox.innerHTML='<div class="empty" style="border:none;box-shadow:none;padding:30px 10px"><h3>Your cart is empty</h3><p>Add products to request your special extra shop discount.</p></div>'; return; }
+  itemsBox.innerHTML = cart.map(item=>`<div class="cart-row">
+    <img src="${escapeAttr(optimizeImage(item.image_url || ''))}" alt="${escapeAttr(item.item_name)}" data-full-src="${escapeAttr(item.image_url || '')}" onclick="openImageLightbox(this.dataset.fullSrc, this.alt)">
+    <div><h4>${escapeHtml(item.item_name)}</h4><small>${escapeHtml(item.item_code)}</small><div class="qty"><button type="button" onclick="changeQuantity('${escapeAttr(item.product_id)}',-1)">−</button><b>${item.quantity}</b><button type="button" onclick="changeQuantity('${escapeAttr(item.product_id)}',1)">+</button></div></div>
+    <div style="text-align:right"><b>${formatPrice(Number(item.displayed_price || 0) * Number(item.quantity || 0))}</b><br><button type="button" class="remove" onclick="removeFromCart('${escapeAttr(item.product_id)}')">Remove</button></div>
+  </div>`).join('');
+}
+
+function openCart(){ closePanels(); document.getElementById('pageOverlay').classList.add('show'); document.getElementById('cartDrawer').classList.add('show'); }
+function closePanels(){ document.getElementById('pageOverlay').classList.remove('show'); document.getElementById('cartDrawer').classList.remove('show'); document.querySelectorAll('.modal').forEach(node=>node.classList.remove('show')); }
+function showModal(id){ closePanels(); document.getElementById('pageOverlay').classList.add('show'); document.getElementById(id).classList.add('show'); }
+function handleOverlayClick(){ if(document.getElementById('mobileModal').classList.contains('show') && !validMobile(customerMobile)) return; closePanels(); }
+
+const WELCOME_VOICE_TEXT = "വജ്ര ലൈറ്റ്സ് ആൻഡ് ഇലക്ട്രിക്കൽസിലേക്ക് സ്വാഗതം. ഇവിടെ കാണിച്ചിരിക്കുന്ന വിലയ്ക്ക് പുറമെ, ഓരോ ഐറ്റത്തിനും പ്രത്യേക അധിക ഡിസ്കൗണ്ടുകൾ ഉണ്ടാകും. അതിനാൽ നിങ്ങൾക്ക് ആവശ്യമുള്ള ഐറ്റങ്ങൾ എല്ലാം സെലക്ട് ചെയ്ത്, ആഡ് ടു കാർട്ട് ചെയ്ത് പ്രൊസീഡ് ചെയ്യൂ. പ്രൊസീഡ് ചെയ്തതിനു ശേഷം ഞങ്ങളുടെ ഷോപ്പിൽ നിന്നും പ്രത്യേക ഡിസ്കൗണ്ട് നൽകി നിങ്ങളെ ബന്ധപ്പെടുന്നതാണ്. നന്ദി.";
+const WELCOME_VOICE_SESSION_KEY = 'vajra_welcome_voice_played_session';
+function hasPlayedWelcomeVoiceThisSession(){
+  try{ return sessionStorage.getItem(WELCOME_VOICE_SESSION_KEY) === '1'; }catch(_){ return false; }
+}
+function markWelcomeVoicePlayedThisSession(){
+  welcomeVoicePlayedThisVisit = true;
+  try{ sessionStorage.setItem(WELCOME_VOICE_SESSION_KEY, '1'); }catch(_){}
+}
+let welcomeVoicePlaying = false;
+let welcomeVoiceStarting = false;
+let welcomeVoicePlayedThisVisit = hasPlayedWelcomeVoiceThisSession();
+let welcomeVoiceUnlockBound = false;
+
+function updateWelcomeVoiceButton(isPlaying){
+  welcomeVoicePlaying = Boolean(isPlaying);
+  const btn = document.getElementById('welcomeVoiceBtn');
+  const label = document.getElementById('welcomeVoiceLabel');
+  if(!btn || !label) return;
+  btn.classList.add('visible');
+  btn.classList.toggle('playing', welcomeVoicePlaying);
+  label.textContent = welcomeVoicePlaying ? 'Stop Voice' : 'Discount Info';
+}
+
+function removeWelcomeVoiceUnlockListeners(){
+  if(!welcomeVoiceUnlockBound) return;
+  welcomeVoiceUnlockBound = false;
+  ['click', 'touchend', 'keydown'].forEach(evt => {
+    document.removeEventListener(evt, unlockWelcomeVoiceOnGesture, true);
+  });
+}
+
+function attachWelcomeVoiceUnlockListeners(){
+  if(welcomeVoiceUnlockBound || welcomeVoicePlayedThisVisit || hasPlayedWelcomeVoiceThisSession()) return;
+  welcomeVoiceUnlockBound = true;
+  ['click', 'touchend', 'keydown'].forEach(evt => {
+    document.addEventListener(evt, unlockWelcomeVoiceOnGesture, { capture: true, passive: true });
+  });
+}
+
+function unlockWelcomeVoiceOnGesture(event){
+  if(welcomeVoicePlayedThisVisit || hasPlayedWelcomeVoiceThisSession() || welcomeVoicePlaying || welcomeVoiceStarting){
+    removeWelcomeVoiceUnlockListeners();
+    return;
+  }
+  if(event && event.target && event.target.closest && event.target.closest('#welcomeVoiceBtn')){
+    return;
+  }
+  playWelcomeVoice({ fromAutoVisit: true });
+}
+
+function stopWelcomeVoice(){
+  welcomeVoiceStarting = false;
+  const audio = document.getElementById('welcomeAudio');
+  if(audio){
+    audio.pause();
+    audio.currentTime = 0;
+  }
+  if('speechSynthesis' in window){
+    try{ window.speechSynthesis.cancel(); }catch(_){}
+  }
+  updateWelcomeVoiceButton(false);
+}
+
+function playWelcomeVoiceFallback(){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(WELCOME_VOICE_TEXT);
+    utter.lang = 'ml-IN';
+    utter.rate = 0.95;
+    utter.onstart = () => {
+      markWelcomeVoicePlayedThisSession();
+      removeWelcomeVoiceUnlockListeners();
+      updateWelcomeVoiceButton(true);
+    };
+    utter.onend = () => updateWelcomeVoiceButton(false);
+    utter.onerror = () => updateWelcomeVoiceButton(false);
+    window.speechSynthesis.speak(utter);
+  }catch(_){
+    updateWelcomeVoiceButton(false);
+  }
+}
+
+function playWelcomeVoice(options = {}){
+  const fromAutoVisit = Boolean(options && options.fromAutoVisit);
+  const audio = document.getElementById('welcomeAudio');
+  if(!audio){
+    markWelcomeVoicePlayedThisSession();
+    removeWelcomeVoiceUnlockListeners();
+    playWelcomeVoiceFallback();
+    return;
+  }
+  try{
+    welcomeVoiceStarting = true;
+    audio.currentTime = 0;
+    audio.onplay = () => {
+      welcomeVoiceStarting = false;
+      markWelcomeVoicePlayedThisSession();
+      removeWelcomeVoiceUnlockListeners();
+      updateWelcomeVoiceButton(true);
+    };
+    audio.onended = () => updateWelcomeVoiceButton(false);
+    audio.onpause = () => {
+      if(audio.ended || audio.currentTime === 0) updateWelcomeVoiceButton(false);
+    };
+    const playPromise = audio.play();
+    if(playPromise && typeof playPromise.then === 'function'){
+      playPromise.then(() => {
+        welcomeVoiceStarting = false;
+        markWelcomeVoicePlayedThisSession();
+        removeWelcomeVoiceUnlockListeners();
+      }).catch((err) => {
+        welcomeVoiceStarting = false;
+        if(fromAutoVisit && err && (err.name === 'NotAllowedError' || err.name === 'AbortError')){
+          updateWelcomeVoiceButton(false);
+          attachWelcomeVoiceUnlockListeners();
+          return;
+        }
+        markWelcomeVoicePlayedThisSession();
+        removeWelcomeVoiceUnlockListeners();
+        playWelcomeVoiceFallback();
+      });
+    } else {
+      welcomeVoiceStarting = false;
+      markWelcomeVoicePlayedThisSession();
+      removeWelcomeVoiceUnlockListeners();
+    }
+  }catch(_){
+    welcomeVoiceStarting = false;
+    if(fromAutoVisit){
+      updateWelcomeVoiceButton(false);
+      attachWelcomeVoiceUnlockListeners();
+      return;
+    }
+    markWelcomeVoicePlayedThisSession();
+    removeWelcomeVoiceUnlockListeners();
+    playWelcomeVoiceFallback();
+  }
+}
+
+function triggerWelcomeVoiceOnVisit(){
+  updateWelcomeVoiceButton(false);
+  if(welcomeVoicePlayedThisVisit || hasPlayedWelcomeVoiceThisSession()) return;
+  playWelcomeVoice({ fromAutoVisit: true });
+}
+
+function toggleWelcomeVoice(){
+  markWelcomeVoicePlayedThisSession();
+  removeWelcomeVoiceUnlockListeners();
+  if(welcomeVoicePlaying) stopWelcomeVoice();
+  else playWelcomeVoice();
+}
+
+function saveWelcomeMobile(){
+  const input = document.getElementById('welcomeMobile');
+  if(!validMobile(input.value)){ document.getElementById('welcomeError').textContent='Please enter a valid 10-digit mobile number.'; return; }
+  customerMobile = normalizedMobile(input.value);
+  localStorage.setItem('vajra_customer_mobile', customerMobile);
+  closePanels();
+  updateWelcomeVoiceButton(false);
+  if(!welcomeVoicePlayedThisVisit && !hasPlayedWelcomeVoiceThisSession()){
+    markWelcomeVoicePlayedThisSession();
+    removeWelcomeVoiceUnlockListeners();
+    playWelcomeVoice();
+  }
+  showToast('Thank you! Select items, Add to Cart & Proceed for extra discounts!');
+}
+
+let capturedLocation = null;
+
+function updateLocationUI(){
+  const btn = document.getElementById('shareLocBtn');
+  const status = document.getElementById('locStatus');
+  const attached = document.getElementById('locAttached');
+  const preview = document.getElementById('locPreviewLink');
+  if(!btn || !status || !attached) return;
+  if(capturedLocation && capturedLocation.mapsUrl){
+    btn.classList.add('captured');
+    btn.textContent = '✓ Location Attached · Tap to Refresh GPS';
+    status.classList.remove('err');
+    const accText = capturedLocation.accuracy ? ` (±${Math.round(capturedLocation.accuracy)}m accuracy)` : '';
+    status.textContent = `Google Maps delivery pin ready${accText}.`;
+    if(preview) preview.href = capturedLocation.mapsUrl;
+    attached.classList.add('show');
+  } else {
+    btn.classList.remove('captured');
+    btn.textContent = '📍 Share Exact GPS Location';
+    status.classList.remove('err');
+    status.textContent = 'Tap to attach your exact Google Maps pin for easy delivery (or enter address below).';
+    attached.classList.remove('show');
+  }
+}
+
+function clearCapturedLocation(){
+  capturedLocation = null;
+  updateLocationUI();
+}
+
+function captureCustomerLocation(){
+  const btn = document.getElementById('shareLocBtn');
+  const status = document.getElementById('locStatus');
+  if(!navigator.geolocation){
+    if(status){
+      status.classList.add('err');
+      status.textContent = 'GPS location is not supported on this browser. Please type your delivery address below.';
+    }
+    return;
+  }
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Getting exact GPS location...'; }
+  if(status){ status.classList.remove('err'); status.textContent = 'Please allow location permission on your phone/browser...'; }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = Number(pos.coords.latitude).toFixed(6);
+      const lng = Number(pos.coords.longitude).toFixed(6);
+      capturedLocation = {
+        lat,
+        lng,
+        accuracy: pos.coords.accuracy || 0,
+        mapsUrl: `https://maps.google.com/?q=${lat},${lng}`
+      };
+      if(btn) btn.disabled = false;
+      updateLocationUI();
+      showToast('Exact Google Maps location attached!');
+    },
+    err => {
+      if(btn) btn.disabled = false;
+      updateLocationUI();
+      if(status){
+        status.classList.add('err');
+        if(err && err.code === 1){
+          status.textContent = 'Location permission denied. Please type your delivery address below or allow GPS in browser settings.';
+        } else if(err && err.code === 3){
+          status.textContent = 'GPS timed out. Tap again or type your delivery address below.';
+        } else {
+          status.textContent = 'Could not detect GPS location. Please type your delivery address below.';
+        }
+      }
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+function buildEnquiryNote(addressVal, noteVal, loc){
+  const locLine = loc && loc.mapsUrl ? `Location: ${loc.mapsUrl}` : '';
+  const addrClean = String(addressVal || '').replace(/\s+/g, ' ').trim();
+  const noteClean = String(noteVal || '').replace(/\s+/g, ' ').trim();
+  const parts = [];
+  if(locLine) parts.push(locLine);
+  // Reserve full space for Google Maps URL so it is never truncated within 500 chars
+  const remainingForText = Math.max(0, 495 - (locLine ? locLine.length + 1 : 0));
+  if(addrClean && noteClean){
+    const addrBudget = Math.min(addrClean.length, Math.max(120, remainingForText - 120));
+    const addrPart = `Address: ${addrClean.slice(0, addrBudget)}`;
+    parts.push(addrPart);
+    const noteBudget = Math.max(0, remainingForText - addrPart.length - 8);
+    if(noteBudget > 5) parts.push(`Note: ${noteClean.slice(0, noteBudget)}`);
+  } else if(addrClean){
+    parts.push(`Address: ${addrClean.slice(0, Math.max(0, remainingForText - 9))}`);
+  } else if(noteClean){
+    parts.push(locLine ? `Note: ${noteClean.slice(0, Math.max(0, remainingForText - 6))}` : noteClean.slice(0, 500));
+  }
+  return parts.join('\n').slice(0, 500) || null;
+}
+
+function openCheckout(){
+  if(!cart.length) return;
+  document.getElementById('checkoutMobile').value = customerMobile;
+  document.getElementById('checkoutError').textContent = '';
+  updateLocationUI();
+  showModal('checkoutModal');
+}
+
+async function submitCheckout(){
+  const mobileInput = document.getElementById('checkoutMobile');
+  const errorBox = document.getElementById('checkoutError');
+  if(!validMobile(mobileInput.value)){ errorBox.textContent='Please enter a valid 10-digit mobile number.'; return; }
+  const button = document.getElementById('submitCheckout');
+  button.disabled=true; button.textContent='Submitting...'; errorBox.textContent='';
+  try{
+    const items=cart.slice(0,100).map(item=>({product_id:String(item.product_id||'').slice(0,100),item_code:String(item.item_code||'').slice(0,100),item_name:String(item.item_name||'').slice(0,250),quantity:Math.max(1,Math.min(999,Math.floor(Number(item.quantity)||1))),displayed_price:Math.max(0,Math.min(100000000,Number(item.displayed_price)||0)),image_url:String(item.image_url||'').slice(0,1500)}));
+    const estimatedTotal=items.reduce((sum,item)=>sum+item.displayed_price*item.quantity,0);
+    const addressVal = document.getElementById('customerAddress')?.value || '';
+    const noteVal = document.getElementById('customerNote')?.value || '';
+    const combinedNote = buildEnquiryNote(addressVal, noteVal, capturedLocation);
+    const {error}=await sb.from('website_enquiries').insert({
+      customer_name:(document.getElementById('customerName').value||'').trim().slice(0,100)||null,
+      mobile:'91'+normalizedMobile(mobileInput.value),
+      note:combinedNote,
+      items,
+      item_count:items.reduce((sum,item)=>sum+item.quantity,0),
+      estimated_total:estimatedTotal,
+      status:'new',source:'website'
+    });
+    if(error) throw error;
+    customerMobile=normalizedMobile(mobileInput.value); localStorage.setItem('vajra_customer_mobile',customerMobile);
+    if(document.getElementById('customerAddress')) document.getElementById('customerAddress').value = '';
+    if(document.getElementById('customerNote')) document.getElementById('customerNote').value = '';
+    clearCapturedLocation();
+    cart=[]; saveCart(); closePanels();
+    showToast('Enquiry submitted! We will contact you shortly with your special discount.');
+  }catch(err){ errorBox.textContent=err.message; }
+  finally{ button.disabled=false; button.textContent='Submit Enquiry'; }
+}
+
+let toastTimer;
+function showToast(message){ const node=document.getElementById('toast'); node.textContent=message; node.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>node.classList.remove('show'),3500); }
+
+document.getElementById('year').textContent = new Date().getFullYear();
+renderCart();
+if(!validMobile(customerMobile)) setTimeout(()=>showModal('mobileModal'),350);
+else triggerWelcomeVoiceOnVisit();
+loadProducts();
+</script>
+</body>
+</html>

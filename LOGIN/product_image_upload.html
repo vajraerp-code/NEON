@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Product Image Upload - VAJRA</title>
+
+  <script src="neonClient.bundle.js"></script>
+    <script src="page_permissions.js"></script>
+      <script src="common-ui.js"></script>
+
+
+
+  <style>
+    :root {
+      --bg: #07111f;
+      --card: rgba(15, 23, 42, 0.92);
+      --card2: rgba(30, 41, 59, 0.86);
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 28%),
+        var(--bg);
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(22px, 4vw, 34px);
+      letter-spacing: -0.04em;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: #bae6fd;
+      font-weight: 800;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card), rgba(15, 23, 42, 0.78));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    label {
+      display: block;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(2, 6, 23, 0.62);
+      color: var(--text);
+      border-radius: 16px;
+      outline: none;
+      padding: 15px 15px;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(56, 189, 248, 0.8);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+    }
+
+    select option {
+      background: #0f172a;
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    .suggestions {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      max-height: 320px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      background: #020617;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .suggestion {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      cursor: pointer;
+    }
+
+    .suggestion:hover,
+    .suggestion.active {
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .s-code {
+      color: #7dd3fc;
+      font-weight: 950;
+      font-size: 13px;
+    }
+
+    .s-name {
+      color: #e5e7eb;
+      margin-top: 3px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .s-meta {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 12px;
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(56, 189, 248, 0.42);
+      border-radius: 24px;
+      background: rgba(2, 6, 23, 0.46);
+      min-height: 330px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      overflow: hidden;
+    }
+
+    .dropzone.drag {
+      border-color: var(--good);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .drop-icon {
+      font-size: 46px;
+      margin-bottom: 10px;
+    }
+
+    .drop-title {
+      font-size: 19px;
+      font-weight: 950;
+    }
+
+    .drop-sub {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .preview {
+      width: 100%;
+      max-height: 430px;
+      object-fit: contain;
+      border-radius: 18px;
+      background: #020617;
+      display: none;
+    }
+
+    .mobile-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: white;
+      font-size: 15px;
+      font-weight: 950;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn.good {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 12px 28px rgba(34, 197, 94, 0.2);
+    }
+
+    .btn.dark {
+      background: rgba(30, 41, 59, 0.95);
+      box-shadow: none;
+      border: 1px solid var(--line);
+    }
+
+    .btn.warn {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .selected-box {
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.08);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .selected-box b {
+      color: #86efac;
+    }
+
+    .info-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .info-row {
+      border: 1px solid var(--line);
+      background: var(--card2);
+      border-radius: 16px;
+      padding: 12px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .info-row b {
+      color: #fff;
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      display: none;
+      font-weight: 850;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .status.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .status.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .status.wait {
+      display: block;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .progress-wrap {
+      height: 10px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.2s ease;
+    }
+
+    .footer-actions {
+      position: sticky;
+      bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      z-index: 10;
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    .mode-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      margin-bottom: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(2, 6, 23, 0.58);
+    }
+
+    .mode-btn {
+      border: 0;
+      border-radius: 13px;
+      padding: 11px 18px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+    }
+
+    .mode-page[hidden] { display: none !important; }
+    .advanced-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 16px; align-items: start; }
+    .advanced-actions { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+    .advanced-actions .btn:last-child { grid-column: 1 / -1; }
+    .advanced-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .candidate-list { display: grid; gap: 12px; max-height: 72vh; overflow: auto; padding-right: 4px; }
+    .candidate-empty { color: var(--muted); text-align: center; padding: 40px 12px; }
+    .candidate-card { display: grid; grid-template-columns: 128px 1fr; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: rgba(2, 6, 23, 0.5); }
+    .candidate-card img { width: 128px; height: 128px; object-fit: contain; border-radius: 12px; background: #fff; }
+    .candidate-meta { display: grid; gap: 8px; min-width: 0; }
+    .candidate-row { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 12px; }
+    .candidate-reason { color: #94a3b8; font-size: 11px; line-height: 1.35; }
+    .verification-badge { display: inline-flex; width: fit-content; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; font-weight: 900; }
+    .verification-badge.verified { color: #bbf7d0; border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); }
+    .verification-badge.review { color: #fde68a; border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.12); }
+    .verification-badge.blocked { color: #fecaca; border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.12); }
+    .verification-sources { display: flex; gap: 7px; flex-wrap: wrap; }
+    .verification-sources a { color: #7dd3fc; font-size: 11px; text-decoration: none; }
+    .advanced-progress { margin-top: 14px; padding: 14px; border: 1px solid rgba(56,189,248,.34); border-radius: 16px; background: rgba(2,6,23,.62); }
+    .advanced-progress[hidden] { display: none; }
+    .advanced-progress-head { display: flex; justify-content: space-between; gap: 12px; color: #e0f2fe; font-size: 12px; font-weight: 900; }
+    .advanced-progress-track { height: 13px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: rgba(148,163,184,.2); }
+    .advanced-progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#0284c7,#38bdf8,#22c55e); transition: width .35s ease; }
+    .advanced-progress-detail { margin-top: 9px; color: #cbd5e1; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+    .advanced-progress-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; color: #94a3b8; font-size: 11px; }
+    .advanced-progress-cancel { margin-top: 10px; padding: 8px 11px; border: 1px solid rgba(239,68,68,.45); border-radius: 10px; color: #fecaca; background: rgba(127,29,29,.25); cursor: pointer; font-weight: 850; }
+    .candidate-row input[type="checkbox"] { width: auto; accent-color: var(--good); }
+    .candidate-meta input { padding: 10px 12px; border-radius: 12px; font-size: 13px; }
+    .candidate-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .candidate-tools button { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; color: #dbeafe; background: #1e293b; cursor: pointer; font-weight: 800; }
+    .batch-options { display: flex; gap: 10px; align-items: center; color: #cbd5e1; font-size: 13px; margin: 12px 0; }
+    .batch-options input { width: auto; }
+    .ai-edit-option { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid rgba(56,189,248,.32); border-radius: 14px; background: rgba(56,189,248,.08); color:#e0f2fe; font-size:13px; font-weight:900; }
+    .ai-edit-option input { width:18px;height:18px;min-height:18px;padding:0;margin:0;accent-color:#38bdf8; }
+
+    @media (max-width: 820px) {
+      .app { padding: 12px; }
+      .topbar { align-items: flex-start; }
+      .grid { grid-template-columns: 1fr; }
+      .pill { display: none; }
+      .dropzone { min-height: 260px; }
+      .card-head, .card-body { padding: 14px; }
+      .footer-actions { grid-template-columns: 1fr; }
+      .advanced-grid { grid-template-columns: 1fr; }
+      .candidate-list { max-height: none; }
+      .candidate-card { grid-template-columns: 92px 1fr; }
+      .candidate-card img { width: 92px; height: 92px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Product Image Upload</h1>
+        <p>Search stock item → upload image → save image URL to stock table</p>
+      </div>
+      <div class="pill" id="stockCountPill">Loading stock...</div>
+    </div>
+
+    <div id="normalMode" class="mode-page">
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>1. Select product</h2>
+          <span class="pill" style="display:inline-flex;">Code / Name Search</span>
+        </div>
+
+        <div class="card-body">
+          <div class="field">
+            <label>Item code or item name</label>
+            <input id="itemSearch" autocomplete="off" placeholder="Type item code or name..." />
+            <div class="suggestions" id="suggestions"></div>
+          </div>
+
+          <div class="selected-box" id="selectedBox"></div>
+
+          <div class="field">
+            <label>Image title / alt text optional</label>
+            <input id="imageAlt" placeholder="Example: Polycab Etira Plate 12M" />
+          </div>
+
+          <div class="info-list">
+            <div class="info-row"><b>Mobile:</b> Tap camera for direct photo, or gallery for existing image.</div>
+            <div class="info-row"><b>Desktop:</b> Drag and drop image, or click upload.</div>
+            <div class="info-row"><b>Best practice:</b> Upload compressed JPG/WebP under 1 MB for fast loading.</div>
+          </div>
+
+          <div id="status" class="status"></div>
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>2. Upload image</h2>
+          <span class="pill" style="display:inline-flex;">Cloudinary</span>
+        </div>
+
+        <div class="card-body">
+          <div class="dropzone" id="dropzone">
+            <div id="dropText">
+              <div class="drop-icon">📸</div>
+              <div class="drop-title">Drop image here or click to upload</div>
+              <div class="drop-sub">JPG, PNG, WEBP supported</div>
+            </div>
+            <img id="preview" class="preview" alt="Preview" />
+          </div>
+
+          <input id="fileInput" class="hidden-file" type="file" accept="image/*" />
+          <input id="cameraInput" class="hidden-file" type="file" accept="image/*" capture="environment" />
+
+          <div class="mobile-actions">
+            <button class="btn dark" type="button" onclick="openGallery()">🖼 Gallery / File</button>
+            <button class="btn dark" type="button" onclick="openCamera()">📷 Camera</button>
+          </div>
+
+          <label class="ai-edit-option" for="useAiEdit">
+            <input id="useAiEdit" type="checkbox" />
+            <span>Use Gemini AI to edit this image before upload</span>
+          </label>
+
+          <div class="footer-actions">
+            <button class="btn warn" type="button" onclick="clearForm()">Reset</button>
+            <button class="btn good" id="saveBtn" type="button" onclick="saveProductImage()">Save Image URL</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    </div>
+
+  </div>
+
+<script>
+/* =========================================================
+   1) SUPABASE CONFIG
+   ========================================================= */
+      const sb = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("crm");
+  if (!ok) return;
+  });
+
+
+/* =========================================================
+   2) CLOUDINARY CONFIG
+   Create an unsigned upload preset in Cloudinary.
+   Dashboard → Settings → Upload → Upload presets → Add upload preset
+   Signing Mode: Unsigned
+   ========================================================= */
+const CLOUDINARY_CLOUD_NAME = "dhjrnv1ba";
+const CLOUDINARY_UPLOAD_PRESET = "vajra_unsigned";
+const CLOUDINARY_FOLDER = "vajra-products";
+
+/* =========================================================
+   3) STATE
+   ========================================================= */
+let stockItems = [];
+let selectedItem = null;
+let selectedFile = null;
+let activeSuggestionIndex = -1;
+let advancedCandidates = [];
+let advancedLoadedItems = [];
+let advancedCandidateSequence = 0;
+let pdfJsLoadingPromise = null;
+let lastAiCatalogRequestAt = 0;
+let advancedDocumentStudy = null;
+let advancedFullAnalysisCache = null;
+let aiReviewHistoryAvailable = null;
+let aiReviewsByHash = new Map();
+let advancedGenerationJob = null;
+let advancedWorkflowRunning = false;
+
+const itemSearch = document.getElementById("itemSearch");
+const suggestions = document.getElementById("suggestions");
+const selectedBox = document.getElementById("selectedBox");
+const statusBox = document.getElementById("status");
+const stockCountPill = document.getElementById("stockCountPill");
+const dropzone = document.getElementById("dropzone");
+const fileInput = document.getElementById("fileInput");
+const cameraInput = document.getElementById("cameraInput");
+const preview = document.getElementById("preview");
+const dropText = document.getElementById("dropText");
+const saveBtn = document.getElementById("saveBtn");
+const progressWrap = document.getElementById("progressWrap");
+const progressBar = document.getElementById("progressBar");
+const advancedBrand = document.getElementById("advancedBrand");
+const catalogPdf = document.getElementById("catalogPdf");
+const advancedStatus = document.getElementById("advancedStatus");
+const candidateList = document.getElementById("candidateList");
+const candidateCount = document.getElementById("candidateCount");
+const batchSaveBtn = document.getElementById("batchSaveBtn");
+const generateMissingBtn = document.getElementById("extractPdfBtn");
+const advancedProgress = document.getElementById("advancedProgress");
+const advancedProgressPhase = document.getElementById("advancedProgressPhase");
+const advancedProgressPercent = document.getElementById("advancedProgressPercent");
+const advancedProgressFill = document.getElementById("advancedProgressFill");
+const advancedProgressDetail = document.getElementById("advancedProgressDetail");
+const advancedProgressStats = document.getElementById("advancedProgressStats");
+const advancedProgressCancel = document.getElementById("advancedProgressCancel");
+const generationMode = document.getElementById("generationMode");
+const advancedStockOptions = document.getElementById("advancedStockOptions");
+
+generationMode?.addEventListener("change", updateGenerateMissingButton);
+document.getElementById("onlyMissingImages")?.addEventListener("change", updateGenerateMissingButton);
+
+/* =========================================================
+   4) LOAD ALL STOCK - PAGINATED FOR 10000+ ITEMS
+   ========================================================= */
+async function loadAllStock() {
+  try {
+    setStatus("Loading full stock list...", "wait");
+
+    const pageSize = 1000;
+    let from = 0;
+    let all = [];
+
+    while (true) {
+      const { data, error } = await sb
+        .from("stock_items")
+        .select("*")
+        .order("item_name", { ascending: true })
+        .range(from, from + pageSize - 1);
+
+      if (error) throw error;
+
+      all = all.concat(data || []);
+      if (!data || data.length < pageSize) break;
+
+      from += pageSize;
+    }
+
+    stockItems = all.map(x => ({
+      ...x,
+      search_key: normalize(getItemCatalogText(x))
+    }));
+
+    stockCountPill.textContent = `${stockItems.length.toLocaleString("en-IN")} items loaded`;
+    setStatus("Stock loaded. Type item code or name to search.", "ok");
+    const advancedMode = document.getElementById("advancedMode");
+    if (advancedMode && !advancedMode.hidden) refreshAdvancedStockOptions();
+  } catch (err) {
+    console.error(err);
+    setStatus("Stock loading failed: " + cleanErr(err), "err");
+    stockCountPill.textContent = "Stock load failed";
+  }
+}
+
+function normalize(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/* smart contains: "ETIRA 12 PLATE" matches "POLYCAB BLACK ETIRA PLATE 12M" */
+function smartMatch(item, query) {
+  const q = normalize(query);
+  if (!q) return false;
+  const parts = q.split(/\s+/).filter(Boolean);
+  return parts.every(p => item.search_key.includes(p));
+}
+
+function searchStock(query) {
+  if (!query || normalize(query).length < 1) return [];
+  const q = normalize(query);
+
+  const starts = [];
+  const contains = [];
+
+  for (const item of stockItems) {
+    const code = normalize(item.item_code || "");
+    const name = normalize(item.item_name || "");
+
+    if (code.startsWith(q) || name.startsWith(q)) {
+      starts.push(item);
+    } else if (smartMatch(item, query)) {
+      contains.push(item);
+    }
+
+    if (starts.length + contains.length >= 80) break;
+  }
+
+  return starts.concat(contains).slice(0, 50);
+}
+
+function renderSuggestions(list) {
+  activeSuggestionIndex = -1;
+
+  if (!list.length) {
+    suggestions.style.display = "none";
+    suggestions.innerHTML = "";
+    return;
+  }
+
+  suggestions.innerHTML = list.map((item, idx) => `
+    <div class="suggestion" data-index="${idx}">
+      <div class="s-code">${escapeHtml(item.item_code || "-")}</div>
+      <div class="s-name">${escapeHtml(item.item_name || "-")}</div>
+      <div class="s-meta">
+        Dept: ${escapeHtml(item.department || "ALL")}
+        ${item.product_image_url ? " · Image already saved" : ""}
+      </div>
+    </div>
+  `).join("");
+
+  suggestions.style.display = "block";
+
+  suggestions.querySelectorAll(".suggestion").forEach(el => {
+    el.addEventListener("mousedown", () => {
+      const idx = Number(el.dataset.index);
+      selectItem(list[idx]);
+    });
+  });
+}
+
+itemSearch.addEventListener("input", () => {
+  selectedItem = null;
+  selectedBox.style.display = "none";
+  renderSuggestions(searchStock(itemSearch.value));
+});
+
+itemSearch.addEventListener("keydown", (e) => {
+  const items = suggestions.querySelectorAll(".suggestion");
+  if (!items.length) return;
+
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    activeSuggestionIndex = Math.min(activeSuggestionIndex + 1, items.length - 1);
+    markActive(items);
+  }
+
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    activeSuggestionIndex = Math.max(activeSuggestionIndex - 1, 0);
+    markActive(items);
+  }
+
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const list = searchStock(itemSearch.value);
+    const item = list[activeSuggestionIndex >= 0 ? activeSuggestionIndex : 0];
+    if (item) selectItem(item);
+  }
+
+  if (e.key === "Escape") {
+    suggestions.style.display = "none";
+  }
+});
+
+function markActive(items) {
+  items.forEach(x => x.classList.remove("active"));
+  if (items[activeSuggestionIndex]) {
+    items[activeSuggestionIndex].classList.add("active");
+    items[activeSuggestionIndex].scrollIntoView({ block: "nearest" });
+  }
+}
+
+function selectItem(item) {
+  selectedItem = item;
+  itemSearch.value = `${item.item_code || ""} - ${item.item_name || ""}`;
+  suggestions.style.display = "none";
+
+  document.getElementById("imageAlt").value = item.item_name || "";
+
+  selectedBox.innerHTML = `
+    <div><b>Selected:</b> ${escapeHtml(item.item_code || "-")} · ${escapeHtml(item.item_name || "-")}</div>
+    <div style="margin-top:6px;color:#cbd5e1;font-size:13px;">Department: ${escapeHtml(item.department || "ALL")}</div>
+    ${item.product_image_url ? `<div style="margin-top:6px;color:#fde68a;font-size:13px;">This item already has an image. Saving again will replace the old URL.</div>` : ""}
+  `;
+  selectedBox.style.display = "block";
+}
+
+/* =========================================================
+   5) IMAGE PICK / DROP / PREVIEW
+   ========================================================= */
+dropzone.addEventListener("click", () => fileInput.click());
+
+function openGallery() {
+  fileInput.click();
+}
+
+function openCamera() {
+  cameraInput.click();
+}
+
+fileInput.addEventListener("change", e => handleFile(e.target.files[0]));
+cameraInput.addEventListener("change", e => handleFile(e.target.files[0]));
+
+dropzone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropzone.classList.add("drag");
+});
+
+dropzone.addEventListener("dragleave", () => {
+  dropzone.classList.remove("drag");
+});
+
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("drag");
+  handleFile(e.dataTransfer.files[0]);
+});
+
+function handleFile(file) {
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    setStatus("Please select an image file only.", "err");
+    return;
+  }
+
+  selectedFile = file;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    preview.src = e.target.result;
+    preview.style.display = "block";
+    dropText.style.display = "none";
+  };
+  reader.readAsDataURL(file);
+
+  setStatus(`Image selected: ${file.name}`, "ok");
+}
+
+/* =========================================================
+   6) COMPRESS IMAGE BEFORE UPLOAD
+   ========================================================= */
+async function compressImage(file, maxWidth = 1400, quality = 0.82) {
+  const bitmap = await createImageBitmap(file);
+
+  let width = bitmap.width;
+  let height = bitmap.height;
+
+  if (width > maxWidth) {
+    height = Math.round((height * maxWidth) / width);
+    width = maxWidth;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, width, height);
+
+  return new Promise(resolve => {
+    canvas.toBlob(blob => {
+      resolve(new File([blob], makeSafeFileName(selectedItem), { type: "image/jpeg" }));
+    }, "image/jpeg", quality);
+  });
+}
+
+function makeSafeFileName(item) {
+  const code = String(item?.item_code || "product").replace(/[^a-zA-Z0-9_-]/g, "_");
+  return `${code}_${Date.now()}.jpg`;
+}
+
+/* =========================================================
+   7) UPLOAD TO CLOUDINARY + SAVE URL TO SUPABASE
+   ========================================================= */
+async function saveProductImage() {
+  let savedItemCode = "";
+  try {
+    if (!selectedItem) {
+      setStatus("Please select an item from stock first.", "err");
+      return;
+    }
+
+    if (!selectedFile) {
+      setStatus("Please select or capture an image first.", "err");
+      return;
+    }
+
+    saveBtn.disabled = true;
+    setStatus("Compressing image...", "wait");
+    setProgress(10);
+
+    const compressedFile = await compressImage(selectedFile);
+    setProgress(25);
+
+    let uploadFile = compressedFile;
+    if(document.getElementById("useAiEdit")?.checked){
+      setStatus("Gemini is editing this product image...", "wait");
+      uploadFile = await editProductImageWithAi(compressedFile);
+      setProgress(55);
+    }
+
+    const imageUrl = await uploadToCloudinary(uploadFile);
+    setProgress(80);
+
+    setStatus("Saving image URL to stock table...", "wait");
+
+    const altText = document.getElementById("imageAlt").value.trim() || selectedItem.item_name || "";
+
+    const { error } = await sb
+      .from("stock_items")
+      .update({
+        product_image_url: imageUrl,
+        product_image_alt: altText,
+        product_image_updated_at: new Date().toISOString()
+      })
+      .eq("item_code", selectedItem.item_code);
+
+    if (error) throw error;
+
+    savedItemCode = selectedItem.item_code;
+    selectedItem.product_image_url = imageUrl;
+    await recordAiReview({
+      productValue: formatProductValue(selectedItem),
+      blob: compressedFile,
+      imageSha256: await sha256Blob(compressedFile),
+      sourceType: "manual",
+      generated: false,
+      remoteUrl: "",
+      verification: null,
+      page: 0
+    }, "accepted", imageUrl);
+    setProgress(100);
+
+    clearForm();
+    setStatus(`Saved successfully. Image URL updated for ${savedItemCode}. Ready for the next item.`, "ok");
+    itemSearch.focus();
+  } catch (err) {
+    console.error(err);
+    setStatus("Save failed: " + cleanErr(err), "err");
+  } finally {
+    saveBtn.disabled = false;
+    setTimeout(() => {
+      progressWrap.style.display = "none";
+      progressBar.style.width = "0%";
+    }, 1200);
+  }
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(new Error("Could not read the selected image"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function editProductImageWithAi(file) {
+  const {data} = await sb.auth.getSession();
+  const token = data?.session?.access_token;
+  if(!token) throw new Error("Please sign in again before using Gemini image editing.");
+
+  const base64 = await blobToBase64(file);
+  const prompt = document.getElementById("imageAlt")?.value.trim()
+    || selectedItem?.item_name
+    || "Improve the image for a clean electrical product catalogue photo.";
+  const endpoint = getAiCatalogEndpoint().replace(/\/api\/ai-catalog-page$/, "/api/ai-bulk-image-edit");
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      itemCode: selectedItem.item_code,
+      prompt: `Clean catalogue product edit for ${prompt}. Keep the product unchanged, remove distracting background clutter, improve lighting, and show the full product with a plain centered background. Preserve the actual product shape, colour and proportions.`,
+      imageBase64: base64,
+      mimeType: file.type || "image/jpeg"
+    })
+  });
+
+  const responseText = await response.text();
+  let result = {};
+  try {
+    result = responseText ? JSON.parse(responseText) : {};
+  } catch (_) {
+    result = {};
+  }
+  if(!response.ok) {
+    const detail = result.error || responseText.slice(0, 300).trim();
+    throw new Error(detail || `Gemini image editing failed (${response.status} ${response.statusText})`);
+  }
+  if(!result.imageBase64) throw new Error("Gemini returned no edited image");
+
+  const binary = atob(result.imageBase64);
+  const bytes = new Uint8Array(binary.length);
+  for(let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+  const mimeType = result.mimeType || "image/png";
+  return new File([bytes], makeSafeFileName(selectedItem), {type:mimeType});
+}
+
+async function uploadToCloudinary(file, item = selectedItem) {
+  const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  formData.append("folder", CLOUDINARY_FOLDER);
+
+  const publicId = `${item?.item_code || "product"}_${Date.now()}`
+    .replace(/[^a-zA-Z0-9_-]/g, "_");
+
+  formData.append("public_id", publicId);
+
+  const res = await fetch(url, {
+    method: "POST",
+    body: formData
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    throw new Error(json.error?.message || "Cloudinary upload failed");
+  }
+
+  return json.secure_url;
+}
+
+function getItemCatalogText(item) {
+  return [
+    item?.item_code,
+    item?.item_name,
+    item?.barcode,
+    item?.description,
+    item?.item_description,
+    item?.product_description,
+    item?.brand,
+    item?.model,
+    item?.colour,
+    item?.color,
+    item?.shape,
+    item?.ampere,
+    item?.amps,
+    item?.watt,
+    item?.watts,
+    item?.voltage,
+    item?.volt,
+    item?.type,
+    item?.department
+  ].filter(value => value !== null && value !== undefined && value !== "").join(" ");
+}
+
+function getItemDescriptionText(item) {
+  return [
+    item?.item_name,
+    item?.description,
+    item?.item_description,
+    item?.product_description,
+    item?.brand,
+    item?.model,
+    item?.colour,
+    item?.color,
+    item?.shape,
+    item?.ampere,
+    item?.amps,
+    item?.watt,
+    item?.watts,
+    item?.voltage,
+    item?.volt,
+    item?.type,
+    item?.department
+  ].filter(value => value !== null && value !== undefined && value !== "").join(" ");
+}
+
+function normalizeCatalogDescription(text) {
+  return normalize(text)
+    .replace(/\b(\d+(?:\s+\d+)?)\s*(?:w|watt|watts)\b/g, "$1 watt")
+    .replace(/\b(\d+(?:\s+\d+)?)\s*(?:a|amp|amps|ampere|amperes)\b/g, "$1 ampere")
+    .replace(/\b(\d+(?:\s+\d+)?)\s*(?:v|volt|volts|voltage)\b/g, "$1 volt")
+    .replace(/\bcolour\b/g, "color")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* =========================================================
+   8) ADVANCED PDF / BRAND MODE
+   ========================================================= */
+function setUploadMode(mode) {
+  const advanced = mode === "advanced";
+  document.getElementById("normalMode").hidden = advanced;
+  document.getElementById("advancedMode").hidden = !advanced;
+  document.getElementById("normalModeBtn")?.classList.toggle("active", !advanced);
+  document.getElementById("advancedModeBtn")?.classList.toggle("active", advanced);
+  if (advanced) refreshAdvancedStockOptions();
+}
+
+function setAdvancedStatus(message, type = "ok") {
+  advancedStatus.className = "status " + type;
+  advancedStatus.textContent = message;
+}
+
+function getBrandItems() {
+  const brand = normalize(advancedBrand.value);
+  const list = brand
+    ? stockItems.filter(item => item.search_key.includes(brand))
+    : stockItems;
+  return list;
+}
+
+function formatProductValue(item) {
+  return `${item?.item_code || ""} - ${item?.item_name || ""}`.trim();
+}
+
+function refreshAdvancedStockOptions() {
+  const items = getBrandItems().slice(0, 5000);
+  advancedStockOptions.innerHTML = items.map(item =>
+    `<option value="${escapeHtml(formatProductValue(item))}"></option>`
+  ).join("");
+  return items;
+}
+
+advancedBrand?.addEventListener("input", () => {
+  advancedLoadedItems = [];
+  advancedDocumentStudy = null;
+  advancedFullAnalysisCache = null;
+  updateGenerateMissingButton();
+});
+advancedBrand?.addEventListener("change", refreshAdvancedStockOptions);
+catalogPdf?.addEventListener("change", () => {
+  advancedDocumentStudy = null;
+  advancedFullAnalysisCache = null;
+  updateGenerateMissingButton();
+});
+
+function resolveAdvancedItem(value) {
+  const raw = String(value || "").trim();
+  const code = raw.includes(" - ") ? raw.split(" - ")[0].trim() : raw;
+  const codeKey = normalize(code);
+  return stockItems.find(item => normalize(item.item_code) === codeKey)
+    || stockItems.find(item => formatProductValue(item).toLowerCase() === raw.toLowerCase())
+    || null;
+}
+
+async function buildBrandProductList() {
+  if (advancedGenerationJob?.running) {
+    setAdvancedStatus("Cancel the active generation job before loading another product list.", "err");
+    return;
+  }
+  const brand = advancedBrand.value.trim();
+  if (!brand) {
+    setAdvancedStatus("Enter a brand name first.", "err");
+    return;
+  }
+
+  clearAdvancedQueue(false);
+  advancedDocumentStudy = null;
+  advancedFullAnalysisCache = null;
+  updateGenerateMissingButton();
+  const onlyMissing = document.getElementById("onlyMissingImages").checked;
+  const matches = getBrandItems()
+    .filter(item => !onlyMissing || !item.product_image_url)
+    .slice(0, 250);
+
+  advancedLoadedItems = matches;
+  refreshAdvancedStockOptions();
+  await loadAiReviewHistory(matches);
+
+  renderAdvancedCandidates();
+  setAdvancedStatus(
+    matches.length
+      ? `${matches.length} ${brand} stock items loaded for full-catalogue AI matching.${aiReviewHistoryAvailable ? ` ${aiReviewsByHash.size} prior image decisions loaded as learning memory.` : ""} Now choose the PDF and click Analyze PDF & Generate with AI.`
+      : `No ${brand} products matched the current stock filter.`,
+    matches.length ? "ok" : "err"
+  );
+}
+
+async function sha256Blob(blob) {
+  if (!blob || !window.crypto?.subtle) return "";
+  try {
+    const digest = await window.crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+    return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  } catch (_) {
+    return "";
+  }
+}
+
+function getReviewApiEndpoint(path) {
+  return getAiCatalogEndpoint().replace(/\/api\/ai-catalog-page$/, path);
+}
+
+async function getReviewApiHeaders() {
+  const { data } = await sb.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new Error("A signed-in session is required for review history");
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`
+  };
+}
+
+async function loadAiReviewHistory(items) {
+  aiReviewsByHash = new Map();
+  const codes = [...new Set((items || []).map(item => String(item.item_code || "")).filter(Boolean))];
+  if (!codes.length) return;
+  try {
+    const response = await fetch(getReviewApiEndpoint("/api/product-image-review-history"), {
+      method: "POST",
+      headers: await getReviewApiHeaders(),
+      body: JSON.stringify({ itemCodes: codes })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Review history request failed");
+    (result.reviews || []).forEach(review => {
+      const hash = String(review.image_sha256 || "");
+      if (hash && !aiReviewsByHash.has(hash)) aiReviewsByHash.set(hash, review);
+    });
+    aiReviewHistoryAvailable = true;
+  } catch (error) {
+    aiReviewHistoryAvailable = false;
+    console.info("AI review history is unavailable. Apply supabase_product_image_ai_reviews.sql to enable learning.");
+  }
+}
+
+async function recordAiReview(candidate, decision, imageUrl = "") {
+  if (!candidate || aiReviewHistoryAvailable === false) return;
+  const item = resolveAdvancedItem(candidate.productValue);
+  if (!item) return;
+  const verification = candidate.verification || {};
+  const sourceType = candidate.sourceType || (candidate.generated
+    ? "ai_generated"
+    : (candidate.remoteUrl ? "official_url" : "catalogue_crop"));
+  try {
+    const payload = {
+      item_code: String(item.item_code || ""),
+      item_name: String(item.item_name || ""),
+      brand: advancedBrand.value.trim() || String(item.brand || ""),
+      decision,
+      source_type: sourceType,
+      image_url: imageUrl || candidate.remoteUrl || null,
+      image_sha256: candidate.imageSha256 || null,
+      catalogue_page: candidate.page || null,
+      catalogue_code: candidate.catalogueCode || null,
+      catalogue_confidence: Number.isFinite(candidate.catalogConfidence) ? candidate.catalogConfidence : null,
+      verification_verdict: verification.verdict || null,
+      verification_confidence: verification.confidence !== undefined && Number.isFinite(Number(verification.confidence))
+        ? Number(verification.confidence)
+        : null,
+      web_supported: verification.webSupported === true,
+      official_source_found: verification.officialSourceFound === true,
+      verification_reason: String(verification.reason || "").slice(0, 2000) || null,
+      hard_conflicts: Array.isArray(verification.hardConflicts) ? verification.hardConflicts : [],
+      matched_attributes: Array.isArray(verification.matchedAttributes) ? verification.matchedAttributes : [],
+      evidence_sources: Array.isArray(verification.sources) ? verification.sources : [],
+      visual_observation: verification.visual && typeof verification.visual === "object" ? verification.visual : {},
+      model_name: verification.model || null
+    };
+    const response = await fetch(getReviewApiEndpoint("/api/product-image-review"), {
+      method: "POST",
+      headers: await getReviewApiHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Review write failed");
+    aiReviewHistoryAvailable = true;
+    if (candidate.imageSha256) {
+      aiReviewsByHash.set(candidate.imageSha256, {
+        item_code: item.item_code,
+        decision,
+        image_sha256: candidate.imageSha256,
+        verification_verdict: verification.verdict || null,
+        verification_confidence: verification.confidence || null,
+        created_at: new Date().toISOString()
+      });
+    }
+  } catch (error) {
+    aiReviewHistoryAvailable = false;
+    console.info("AI review was not recorded. Apply the review-history migration to enable learning.");
+  }
+}
+
+function clearAdvancedQueue(showMessage = true) {
+  if (advancedGenerationJob?.running) {
+    setAdvancedStatus("Cancel the active generation job before clearing its review queue.", "err");
+    return;
+  }
+  advancedCandidates.forEach(candidate => {
+    if (candidate.objectUrl) URL.revokeObjectURL(candidate.objectUrl);
+  });
+  advancedCandidates = [];
+  renderAdvancedCandidates();
+  if (showMessage) setAdvancedStatus("Advanced queue cleared.", "ok");
+}
+
+function findCatalogMatches(pageText) {
+  const text = normalizeCatalogDescription(pageText);
+  const textWords = new Set(text.split(" ").filter(Boolean));
+  const compactText = text.replace(/\s+/g, "");
+  const brandWords = new Set(normalizeCatalogDescription(advancedBrand.value).split(" ").filter(Boolean));
+  const ignoredWords = new Set(["and", "with", "for", "the", "type", "item", "product", "all"]);
+  const scored = [];
+
+  for (const item of getBrandItems()) {
+    const code = normalize(item.item_code);
+    const compactCode = code.replace(/\s+/g, "");
+    const namePhrase = normalizeCatalogDescription(item.item_name);
+    const modelPhrase = normalizeCatalogDescription(item.model);
+    const descriptionWords = normalizeCatalogDescription(getItemDescriptionText(item))
+      .split(" ")
+      .filter(word => word.length >= 2 && !brandWords.has(word) && !ignoredWords.has(word));
+
+    let score = 0;
+    const uniqueWords = [...new Set(descriptionWords)];
+    const matchedWords = uniqueWords.filter(word => textWords.has(word));
+    const coverage = matchedWords.length / Math.max(uniqueWords.length, 1);
+
+    matchedWords.forEach(word => {
+      score += /\d/.test(word) || word.length >= 6 ? 12 : 6;
+    });
+    score += Math.round(coverage * 90);
+
+    if (namePhrase.length >= 5 && text.includes(namePhrase)) score += 100;
+    if (modelPhrase.length >= 2 && text.includes(modelPhrase)) score += 85;
+
+    // Internal and catalogue item codes may differ, so code is supporting evidence only.
+    if (compactCode.length >= 3 && compactText.includes(compactCode)) score += 18;
+
+    if (matchedWords.length >= 2 && score >= 32) scored.push({ item, score });
+  }
+
+  return scored.sort((a, b) => b.score - a.score).slice(0, 10).map(row => row.item);
+}
+
+async function getPdfObject(page, objectName) {
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      resolve(value || null);
+    };
+
+    try {
+      page.objs.get(objectName, finish);
+    } catch (error) {
+      console.warn("PDF image object could not be read:", error);
+      finish(null);
+    }
+    setTimeout(() => finish(null), 5000);
+  });
+}
+
+function pdfImageToCanvas(image) {
+  const source = image?.bitmap || image;
+  const width = Number(image?.width || source?.width || 0);
+  const height = Number(image?.height || source?.height || 0);
+  if (!width || !height || width < 160 || height < 160 || width * height < 40000) return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+
+  if (source && typeof source === "object" && !image?.data) {
+    try {
+      ctx.drawImage(source, 0, 0, width, height);
+      return canvas;
+    } catch (error) {
+      console.warn("PDF bitmap draw failed:", error);
+    }
+  }
+
+  const data = image?.data;
+  if (!data) return null;
+  const pixelCount = width * height;
+  const rgba = new Uint8ClampedArray(pixelCount * 4);
+
+  if (data.length === pixelCount * 4) {
+    rgba.set(data);
+  } else if (data.length === pixelCount * 3) {
+    for (let p = 0, q = 0; p < data.length; p += 3, q += 4) {
+      rgba[q] = data[p];
+      rgba[q + 1] = data[p + 1];
+      rgba[q + 2] = data[p + 2];
+      rgba[q + 3] = 255;
+    }
+  } else if (data.length === pixelCount) {
+    for (let p = 0, q = 0; p < data.length; p += 1, q += 4) {
+      rgba[q] = rgba[q + 1] = rgba[q + 2] = data[p];
+      rgba[q + 3] = 255;
+    }
+  } else {
+    return null;
+  }
+
+  ctx.putImageData(new ImageData(rgba, width, height), 0, 0);
+  return canvas;
+}
+
+function canvasToJpegBlob(canvas) {
+  return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.88));
+}
+
+async function loadPdfJs() {
+  if (window.pdfjsLib) return window.pdfjsLib;
+  if (pdfJsLoadingPromise) return pdfJsLoadingPromise;
+
+  pdfJsLoadingPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    script.onload = () => {
+      if (!window.pdfjsLib) {
+        reject(new Error("PDF reader loaded without its browser API"));
+        return;
+      }
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      resolve(window.pdfjsLib);
+    };
+    script.onerror = () => reject(new Error("PDF reader download failed"));
+    document.head.appendChild(script);
+  });
+
+  return pdfJsLoadingPromise;
+}
+
+function getAiCatalogEndpoint() {
+  const configuredUrl = window.AI_CATALOG_API_URL || localStorage.getItem("AI_CATALOG_API_URL");
+  if (configuredUrl) return configuredUrl;
+
+  if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+    const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+    const apiOrigin = isLocalHost
+      ? (window.location.port && window.location.port !== "3000"
+        ? `${window.location.protocol}//localhost:3000`
+        : window.location.origin)
+      : "https://vajra-billing.onrender.com";
+    return `${apiOrigin}/api/ai-catalog-page`;
+  }
+
+  return "http://localhost:3000/api/ai-catalog-page";
+}
+
+function buildAiStockCandidates(pageText, preferredCodes = []) {
+  const loadedCodes = new Set(advancedLoadedItems.map(item => String(item.item_code || "")));
+  const ranked = findCatalogMatches(pageText).filter(item => loadedCodes.has(String(item.item_code || "")));
+  const preferredSet = new Set(preferredCodes.map(String));
+  const preferred = advancedLoadedItems.filter(item => preferredSet.has(String(item.item_code || "")));
+  const combined = [...preferred, ...ranked];
+  const unique = [...new Map(combined.map(item => [String(item.item_code || ""), item])).values()];
+
+  return unique.slice(0, 60).map(item => ({
+    item_code: item.item_code || "",
+    item_name: item.item_name || "",
+    description: getItemDescriptionText(item)
+  }));
+}
+
+async function renderPdfPageForAi(page) {
+  const initialViewport = page.getViewport({ scale: 2 });
+  const scale = initialViewport.width > 1800 ? 2 * (1800 / initialViewport.width) : 2;
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+  const context = canvas.getContext("2d", { alpha: false });
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: context, viewport }).promise;
+  return canvas;
+}
+
+function cropAiProduct(pageCanvas, box) {
+  if (!Array.isArray(box) || box.length !== 4) return null;
+  let [ymin, xmin, ymax, xmax] = box.map(value => Math.max(0, Math.min(1000, Number(value) || 0)));
+  if (ymax <= ymin || xmax <= xmin) return null;
+
+  const paddingX = Math.min(18, (xmax - xmin) * 0.06);
+  const paddingY = Math.min(18, (ymax - ymin) * 0.06);
+  xmin = Math.max(0, xmin - paddingX);
+  xmax = Math.min(1000, xmax + paddingX);
+  ymin = Math.max(0, ymin - paddingY);
+  ymax = Math.min(1000, ymax + paddingY);
+
+  const sx = Math.round((xmin / 1000) * pageCanvas.width);
+  const sy = Math.round((ymin / 1000) * pageCanvas.height);
+  const sw = Math.max(1, Math.round(((xmax - xmin) / 1000) * pageCanvas.width));
+  const sh = Math.max(1, Math.round(((ymax - ymin) / 1000) * pageCanvas.height));
+  if (sw < 80 || sh < 80) return null;
+
+  const crop = document.createElement("canvas");
+  crop.width = sw;
+  crop.height = sh;
+  const ctx = crop.getContext("2d", { alpha: false });
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, sw, sh);
+  ctx.drawImage(pageCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+  return crop;
+}
+
+async function analyzeCatalogPageWithAi(pageCanvas, pageNumber, candidates, documentContext = "") {
+  const dataUrl = pageCanvas.toDataURL("image/jpeg", 0.82);
+  const endpoint = getAiCatalogEndpoint();
+  const requestBody = JSON.stringify({
+    pageImageBase64: dataUrl.split(",")[1],
+    mimeType: "image/jpeg",
+    brand: advancedBrand.value.trim(),
+    pageNumber,
+    candidates,
+    documentContext
+  });
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const throttleWait = Math.max(0, 3500 - (Date.now() - lastAiCatalogRequestAt));
+    if (throttleWait) await new Promise(resolve => setTimeout(resolve, throttleWait));
+    lastAiCatalogRequestAt = Date.now();
+
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody
+      });
+    } catch (error) {
+      throw new Error(`AI backend is unavailable at ${endpoint}. Start it with: node server.js`);
+    }
+
+    const result = await response.json().catch(() => ({}));
+    if (response.ok) return Array.isArray(result.detections) ? result.detections : [];
+
+    if ((response.status === 429 || response.status === 503) && attempt < 3) {
+      const isCapacityError = response.status === 503;
+      const waitSeconds = isCapacityError
+        ? Math.max(10, Number(result.retryAfterSeconds) || attempt * 10)
+        : Math.max(5, Number(result.retryAfterSeconds) || 60) + 1;
+      setAdvancedStatus(
+        isCapacityError
+          ? `Gemini is temporarily busy. Retrying page ${pageNumber} in ${waitSeconds} seconds...`
+          : `Gemini quota cooling down. Resuming page ${pageNumber} in ${waitSeconds} seconds...`,
+        "wait"
+      );
+      await new Promise(resolve => setTimeout(resolve, waitSeconds * 1000));
+      continue;
+    }
+
+    throw new Error(result.error || "AI catalogue service failed");
+  }
+
+  return [];
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+    reader.onerror = () => reject(reader.error || new Error("PDF could not be read"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function analyzeFullCatalogWithAi(file, candidates) {
+  const endpoint = getAiCatalogEndpoint().replace(/ai-catalog-page$/, "ai-catalog-document");
+  const pdfBase64 = await fileToBase64(file);
+  const requestBody = JSON.stringify({
+    pdfBase64,
+    mimeType: file.type || "application/pdf",
+    brand: advancedBrand.value.trim(),
+    candidates
+  });
+
+  for (let attempt = 1; attempt <= 6; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody
+      });
+    } catch (error) {
+      throw new Error(`AI backend is unavailable at ${endpoint}. Start it with: node server.js`);
+    }
+
+    const result = await response.json().catch(() => ({}));
+    if (response.ok) return result;
+
+    if ((response.status === 429 || response.status === 503) && attempt < 6) {
+      const isCapacityError = response.status === 503;
+      const waitSeconds = isCapacityError
+        ? Math.max(15, Number(result.retryAfterSeconds) || attempt * 15)
+        : Math.max(65, Number(result.retryAfterSeconds) || 0) + 1;
+      setAdvancedStatus(
+        isCapacityError
+          ? `Gemini is temporarily busy. Attempt ${attempt + 1} of 6 will retry in ${waitSeconds} seconds. Keep this page open...`
+          : `Gemini free quota is cooling down. Attempt ${attempt + 1} of 6 will resume in ${waitSeconds} seconds. Keep this page open...`,
+        "wait"
+      );
+      await new Promise(resolve => setTimeout(resolve, waitSeconds * 1000));
+      continue;
+    }
+
+    throw new Error(result.error || "Full-catalogue AI service failed");
+  }
+
+  return [];
+}
+
+async function verifyCatalogCandidateWithAi(cropCanvas, item, detection, documentContext) {
+  const endpoint = getAiCatalogEndpoint().replace(/ai-catalog-page$/, "ai-catalog-verify");
+  const dataUrl = cropCanvas.toDataURL("image/jpeg", 0.88);
+  const requestBody = JSON.stringify({
+    imageBase64: dataUrl.split(",")[1],
+    mimeType: "image/jpeg",
+    brand: advancedBrand.value.trim(),
+    item: {
+      item_code: item.item_code || "",
+      item_name: item.item_name || "",
+      description: getItemDescriptionText(item)
+    },
+    catalogueContext: documentContext,
+    initialConfidence: Number(detection.confidence) || 0
+  });
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody
+      });
+    } catch (_) {
+      return {
+        verdict: "uncertain",
+        verified: false,
+        autoApprove: false,
+        reason: "Verification backend was unavailable.",
+        sources: []
+      };
+    }
+    const result = await response.json().catch(() => ({}));
+    if (response.ok) return result;
+    if ((response.status === 429 || response.status === 503) && attempt < 3) {
+      const waitSeconds = Math.max(12, Number(result.retryAfterSeconds) || attempt * 15);
+      setAdvancedStatus(`Verifier is temporarily busy. Retrying in ${waitSeconds} seconds...`, "wait");
+      await new Promise(resolve => setTimeout(resolve, waitSeconds * 1000));
+      continue;
+    }
+    return {
+      verdict: "uncertain",
+      verified: false,
+      autoApprove: false,
+      reason: result.error || "Independent verification did not complete.",
+      sources: []
+    };
+  }
+}
+
+async function runFullAiWorkflow() {
+  if (advancedGenerationJob?.running || advancedWorkflowRunning) {
+    setAdvancedStatus("The AI workflow is already running. Follow its progress below.", "wait");
+    return;
+  }
+  advancedWorkflowRunning = true;
+  updateGenerateMissingButton();
+  try {
+    if (!advancedDocumentStudy) await extractPdfCatalog();
+    if (!advancedDocumentStudy) return;
+
+    const remaining = getGenerationTargetItems().length;
+    if (remaining) {
+      setAdvancedStatus(`PDF analysis complete. Starting generation for ${remaining} remaining products...`, "wait");
+      await generateMissingCatalogImages();
+    } else {
+      setAdvancedStatus("AI workflow complete. No unmatched products require generation.", "ok");
+    }
+  } finally {
+    advancedWorkflowRunning = false;
+    updateGenerateMissingButton();
+  }
+}
+
+async function extractPdfCatalog() {
+  if (advancedGenerationJob?.running) {
+    setAdvancedStatus("Cancel the active generation job before analyzing another PDF.", "err");
+    return;
+  }
+  const file = catalogPdf.files[0];
+  if (!file) {
+    setAdvancedStatus("Choose a PDF catalogue first.", "err");
+    return;
+  }
+  if (!advancedBrand.value.trim()) {
+    setAdvancedStatus("Enter the brand or product series first so AI receives the correct stock candidates.", "err");
+    return;
+  }
+  if (!advancedLoadedItems.length) {
+    setAdvancedStatus("Click Load typed items first. AI will analyze the complete PDF only against that loaded stock list.", "err");
+    return;
+  }
+  if (file.size > 14 * 1024 * 1024) {
+    setAdvancedStatus("This PDF is over 14 MB. Compress or split it before full-document AI analysis.", "err");
+    return;
+  }
+  const button = document.getElementById("extractPdfBtn");
+  button.disabled = true;
+  clearAdvancedQueue(false);
+  refreshAdvancedStockOptions();
+
+  try {
+    setAdvancedStatus("Loading PDF reader...", "wait");
+    await loadPdfJs();
+    setAdvancedStatus("AI is reading the complete PDF and learning its product/image layout...", "wait");
+    const data = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data }).promise;
+    const stockCandidates = advancedLoadedItems.slice(0, 250).map(item => ({
+      item_code: item.item_code || "",
+      item_name: item.item_name || "",
+      description: getItemDescriptionText(item)
+    }));
+    const analysisCacheKey = JSON.stringify({
+      name: file.name,
+      size: file.size,
+      modified: file.lastModified,
+      brand: advancedBrand.value.trim().toLowerCase(),
+      codes: stockCandidates.map(item => item.item_code)
+    });
+    let fullResult;
+    if (advancedFullAnalysisCache?.key === analysisCacheKey) {
+      fullResult = advancedFullAnalysisCache.result;
+      setAdvancedStatus("Reusing the completed full-PDF study and refining matched pages...", "wait");
+    } else {
+      fullResult = await analyzeFullCatalogWithAi(file, stockCandidates);
+      advancedFullAnalysisCache = { key: analysisCacheKey, result: fullResult };
+    }
+    const fullDetections = Array.isArray(fullResult.detections) ? fullResult.detections : [];
+    const documentAnalysis = fullResult.documentAnalysis || {};
+    const documentContext = JSON.stringify({
+      layout_summary: documentAnalysis.layout_summary || "",
+      code_image_relationship: documentAnalysis.code_image_relationship || "",
+      visual_style_summary: documentAnalysis.visual_style_summary || ""
+    });
+    let relevantPages = (Array.isArray(documentAnalysis.relevant_pages) ? documentAnalysis.relevant_pages : [])
+      .map(Number)
+      .filter(pageNo => Number.isInteger(pageNo) && pageNo >= 1 && pageNo <= pdf.numPages);
+    relevantPages = [...new Set(relevantPages)];
+
+    const detectedPages = [...new Set(fullDetections
+      .map(detection => Number(detection.image_page))
+      .filter(pageNo => Number.isInteger(pageNo) && pageNo >= 1 && pageNo <= pdf.numPages))];
+    relevantPages = detectedPages.length
+      ? detectedPages.slice(0, 20)
+      : (relevantPages.length
+          ? relevantPages.slice(0, 20)
+          : Array.from({ length: Math.min(pdf.numPages, 20) }, (_, index) => index + 1));
+
+    const refinedDetections = [];
+    const pageCanvases = new Map();
+    for (let index = 0; index < relevantPages.length; index += 1) {
+      const pageNo = relevantPages[index];
+      setAdvancedStatus(`Full PDF understood. Refining product images on relevant page ${index + 1} of ${relevantPages.length}...`, "wait");
+      const page = await pdf.getPage(pageNo);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items.map(item => item.str || "").join(" ");
+      const preferredCodes = fullDetections
+        .filter(detection => Number(detection.image_page) === pageNo)
+        .map(detection => detection.item_code);
+      const pageCandidates = buildAiStockCandidates(pageText, preferredCodes);
+      if (!pageCandidates.length) continue;
+
+      const pageCanvas = await renderPdfPageForAi(page);
+      pageCanvases.set(pageNo, pageCanvas);
+      const pageDetections = await analyzeCatalogPageWithAi(pageCanvas, pageNo, pageCandidates, documentContext);
+      pageDetections.forEach(detection => refinedDetections.push({ ...detection, image_page: pageNo, detectionStage: "page" }));
+    }
+
+    for (const pageNo of relevantPages.slice(0, 3)) {
+      if (!pageCanvases.has(pageNo)) {
+        pageCanvases.set(pageNo, await renderPdfPageForAi(await pdf.getPage(pageNo)));
+      }
+    }
+
+    const detections = [
+      ...fullDetections.map(detection => ({ ...detection, detectionStage: "document" })),
+      ...refinedDetections
+    ];
+    const bestByItem = new Map();
+    detections.forEach(detection => {
+      const existing = bestByItem.get(detection.item_code);
+      const score = Number(detection.confidence) + (detection.detectionStage === "page" ? 0.03 : 0);
+      const existingScore = existing
+        ? Number(existing.confidence) + (existing.detectionStage === "page" ? 0.03 : 0)
+        : -1;
+      if (!existing || score > existingScore) {
+        bestByItem.set(detection.item_code, detection);
+      }
+    });
+
+    let detectedCount = 0;
+    for (const detection of bestByItem.values()) {
+      const pageNo = Math.max(1, Math.min(pdf.numPages, Number(detection.image_page) || 1));
+      let pageCanvas = pageCanvases.get(pageNo);
+      if (!pageCanvas) {
+        setAdvancedStatus(`Cropping AI-matched product images from page ${pageNo}...`, "wait");
+        pageCanvas = await renderPdfPageForAi(await pdf.getPage(pageNo));
+        pageCanvases.set(pageNo, pageCanvas);
+      }
+
+      const item = stockItems.find(row => String(row.item_code || "") === String(detection.item_code || ""));
+      const cropCanvas = cropAiProduct(pageCanvas, detection.box_2d);
+      if (!item || !cropCanvas) continue;
+      const blob = await canvasToJpegBlob(cropCanvas);
+      if (!blob) continue;
+
+      const confidence = Math.round((Number(detection.confidence) || 0) * 100);
+      const imageQuality = Math.round((Number(detection.image_quality_score) || 0) * 100);
+      const lowQuality = imageQuality < 72 || cropCanvas.width < 400 || cropCanvas.height < 400;
+      const imageSha256 = await sha256Blob(blob);
+      const priorReview = imageSha256 ? aiReviewsByHash.get(imageSha256) : null;
+      const priorAccepted = priorReview
+        && String(priorReview.item_code || "") === String(item.item_code || "")
+        && ["accepted", "generated_accepted"].includes(priorReview.decision);
+      const priorRejected = priorReview
+        && String(priorReview.item_code || "") === String(item.item_code || "")
+        && ["rejected", "ai_blocked"].includes(priorReview.decision);
+      setAdvancedStatus(`Independently verifying ${item.item_code || item.item_name} with visual inspection and grounded web evidence...`, "wait");
+      const verification = await verifyCatalogCandidateWithAi(cropCanvas, item, detection, documentContext);
+      const blocked = priorRejected || verification.verdict === "mismatch" || (verification.hardConflicts || []).length > 0;
+      const catalogCandidate = {
+        id: ++advancedCandidateSequence,
+        page: pageNo,
+        blob,
+        objectUrl: URL.createObjectURL(blob),
+        remoteUrl: "",
+        productValue: formatProductValue(item),
+        approved: !blocked && !lowQuality && (Boolean(verification.autoApprove) || (priorAccepted && verification.verified)),
+        generated: false,
+        lowQuality,
+        imageQuality,
+        catalogConfidence: Number(detection.confidence) || 0,
+        catalogueCode: detection.catalogue_code || "",
+        imageSha256,
+        priorReview: (priorAccepted || priorRejected) ? priorReview : null,
+        verification,
+        blocked,
+        sourceLabel: `Full-PDF AI ${confidence}% · page ${pageNo}`,
+        aiReason: [detection.reason, lowQuality ? (detection.quality_issue || "Catalogue crop may be too small or unclear.") : ""].filter(Boolean).join(" ")
+      };
+      advancedCandidates.push(catalogCandidate);
+      if (blocked && !priorRejected) await recordAiReview(catalogCandidate, "ai_blocked");
+      detectedCount += 1;
+    }
+
+    advancedDocumentStudy = {
+      documentAnalysis,
+      referenceImages: [...pageCanvases.entries()].slice(0, 3).map(([pageNumber, canvas]) => ({
+        pageNumber,
+        mimeType: "image/jpeg",
+        data: canvas.toDataURL("image/jpeg", 0.72).split(",")[1]
+      }))
+    };
+
+    renderAdvancedCandidates();
+    updateGenerateMissingButton();
+    const verifiedCount = advancedCandidates.filter(candidate => candidate.verification?.verified).length;
+    const blockedCount = advancedCandidates.filter(candidate => candidate.blocked).length;
+    setAdvancedStatus(
+      detectedCount
+        ? `Full-PDF AI found ${detectedCount} candidates: ${verifiedCount} independently verified with web evidence, ${blockedCount} blocked as mismatches, and ${detectedCount - verifiedCount - blockedCount} requiring review.`
+        : "Full-PDF AI found no confident matches. Check the typed brand/model and loaded stock items.",
+      detectedCount ? "ok" : "err"
+    );
+  } catch (error) {
+    console.error(error);
+    setAdvancedStatus("AI PDF analysis failed: " + cleanErr(error), "err");
+  } finally {
+    updateGenerateMissingButton();
+  }
+}
+
+function getGenerationTargetItems() {
+  const mode = generationMode?.value || "missing-low-quality";
+  const generatedCodes = new Set(advancedCandidates.filter(candidate => candidate.generated).map(candidate => {
+    const item = resolveAdvancedItem(candidate.productValue);
+    return String(item?.item_code || "");
+  }).filter(Boolean));
+  const catalogueCandidates = new Map();
+  advancedCandidates.filter(candidate => !candidate.generated).forEach(candidate => {
+    const item = resolveAdvancedItem(candidate.productValue);
+    const code = String(item?.item_code || "");
+    if (!code) return;
+    if (!catalogueCandidates.has(code)) catalogueCandidates.set(code, []);
+    catalogueCandidates.get(code).push(candidate);
+  });
+  const onlyMissing = document.getElementById("onlyMissingImages").checked;
+
+  return advancedLoadedItems.flatMap(item => {
+    const code = String(item.item_code || "");
+    if (!code || generatedCodes.has(code) || (onlyMissing && item.product_image_url)) return [];
+    const catalogueRows = catalogueCandidates.get(code) || [];
+    const hasCatalogueImage = catalogueRows.length > 0;
+    const hasLowQualityImage = hasCatalogueImage && catalogueRows.every(candidate => candidate.lowQuality);
+    if (mode === "missing" && hasCatalogueImage) return [];
+    if (mode === "missing-low-quality" && hasCatalogueImage && !hasLowQualityImage) return [];
+    return [{
+      item,
+      reason: !hasCatalogueImage
+        ? "No matching catalogue image was found."
+        : (hasLowQualityImage ? "The matching catalogue image was assessed as low quality." : "Full AI creation mode was selected.")
+    }];
+  });
+}
+
+function updateGenerateMissingButton() {
+  if (!generateMissingBtn) return;
+  const count = advancedDocumentStudy ? getGenerationTargetItems().length : 0;
+  const running = advancedGenerationJob?.running === true;
+  const canAnalyze = Boolean(advancedBrand.value.trim() && catalogPdf.files[0] && advancedLoadedItems.length);
+  generateMissingBtn.disabled = advancedWorkflowRunning || running || (!canAnalyze && !count);
+  generateMissingBtn.textContent = running
+    ? `Generating ${advancedGenerationJob.completed}/${advancedGenerationJob.total}`
+    : advancedWorkflowRunning
+      ? (advancedDocumentStudy ? "Finishing AI workflow..." : "Analyzing PDF with AI...")
+      : advancedDocumentStudy && count
+        ? `Resume AI generation (${count} remaining)`
+        : advancedDocumentStudy
+          ? "AI workflow complete"
+          : "Analyze PDF & Generate with AI";
+}
+
+function base64ImageToBlob(base64, mimeType) {
+  const bytes = atob(base64);
+  const output = new Uint8Array(bytes.length);
+  for (let index = 0; index < bytes.length; index += 1) output[index] = bytes.charCodeAt(index);
+  return new Blob([output], { type: mimeType || "image/png" });
+}
+
+function formatAdvancedElapsed(milliseconds) {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [hours, minutes, seconds].map(value => String(value).padStart(2, "0")).join(":");
+}
+
+function renderAdvancedGenerationProgress() {
+  const job = advancedGenerationJob;
+  if (!job) return;
+  advancedProgress.hidden = false;
+  const percent = job.total ? Math.min(100, Math.round((job.completed / job.total) * 100)) : 0;
+  advancedProgressFill.style.width = `${percent}%`;
+  advancedProgressPercent.textContent = `${percent}%`;
+  advancedProgressPhase.textContent = job.phase || "Working...";
+  advancedProgressDetail.textContent = job.detail || "Preparing generation queue...";
+  advancedProgressStats.textContent = `Processed ${job.completed}/${job.total} · Created ${job.generated} · Failed ${job.failed} · Retry ${job.retryAttempt || 0} · Elapsed ${formatAdvancedElapsed(Date.now() - job.startedAt)}`;
+  advancedProgressCancel.hidden = !job.running;
+  updateGenerateMissingButton();
+}
+
+function updateAdvancedGenerationProgress(patch = {}) {
+  if (!advancedGenerationJob) return;
+  Object.assign(advancedGenerationJob, patch);
+  renderAdvancedGenerationProgress();
+}
+
+function startAdvancedGenerationProgress(total) {
+  if (advancedGenerationJob?.timer) clearInterval(advancedGenerationJob.timer);
+  advancedGenerationJob = {
+    running: true,
+    cancelled: false,
+    paused: false,
+    total,
+    completed: 0,
+    generated: 0,
+    failed: 0,
+    retryAttempt: 0,
+    startedAt: Date.now(),
+    phase: "Starting AI generation",
+    detail: `Preparing ${total} unmatched products...`,
+    abortController: null,
+    timer: null
+  };
+  advancedGenerationJob.timer = setInterval(renderAdvancedGenerationProgress, 1000);
+  renderAdvancedGenerationProgress();
+  return advancedGenerationJob;
+}
+
+function cancelAdvancedGeneration() {
+  const job = advancedGenerationJob;
+  if (!job?.running) return;
+  job.cancelled = true;
+  job.phase = "Cancelling safely...";
+  job.detail = "The current request is being stopped. Completed images will remain in the review queue.";
+  job.abortController?.abort();
+  renderAdvancedGenerationProgress();
+}
+
+function generationCancelledError() {
+  const error = new Error("AI generation cancelled by user");
+  error.code = "GENERATION_CANCELLED";
+  return error;
+}
+
+function generationQuotaPausedError(message) {
+  const error = new Error(message || "Gemini image generation quota is unavailable.");
+  error.code = "GENERATION_QUOTA_PAUSED";
+  return error;
+}
+
+async function waitForGenerationRetry(seconds, job, itemLabel, attempt) {
+  const retryUntil = Date.now() + Math.max(1, seconds) * 1000;
+  while (Date.now() < retryUntil) {
+    if (job.cancelled) throw generationCancelledError();
+    const remaining = Math.max(1, Math.ceil((retryUntil - Date.now()) / 1000));
+    updateAdvancedGenerationProgress({
+      phase: "AI temporarily busy · waiting to retry",
+      detail: `${itemLabel} · attempt ${attempt} · retrying in ${remaining} second${remaining === 1 ? "" : "s"}`,
+      retryAttempt: attempt
+    });
+    await new Promise(resolve => setTimeout(resolve, Math.min(1000, remaining * 1000)));
+  }
+}
+
+async function generateCatalogueStyleImage(item, job, queueIndex, queueTotal) {
+  const endpoint = getAiCatalogEndpoint().replace(/ai-catalog-page$/, "ai-catalog-generate");
+  const requestBody = JSON.stringify({
+    brand: advancedBrand.value.trim(),
+    item: {
+      item_code: item.item_code || "",
+      item_name: item.item_name || "",
+      description: getItemDescriptionText(item)
+    },
+    documentAnalysis: advancedDocumentStudy.documentAnalysis,
+    referenceImages: advancedDocumentStudy.referenceImages
+  });
+
+  const itemLabel = `${item.item_code || item.item_name} (${queueIndex}/${queueTotal})`;
+  for (let attempt = 1; ; attempt += 1) {
+    if (job.cancelled) throw generationCancelledError();
+    updateAdvancedGenerationProgress({
+      phase: "Generating product image",
+      detail: `${itemLabel} · request attempt ${attempt} is running...`,
+      retryAttempt: attempt
+    });
+    let response;
+    job.abortController = new AbortController();
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody,
+        signal: job.abortController.signal
+      });
+    } catch (error) {
+      if (job.cancelled || error?.name === "AbortError") throw generationCancelledError();
+      const waitSeconds = Math.min(300, Math.max(15, attempt * 20));
+      await waitForGenerationRetry(waitSeconds, job, `${itemLabel} · backend/network unavailable`, attempt);
+      continue;
+    } finally {
+      job.abortController = null;
+    }
+    const result = await response.json().catch(() => ({}));
+    if (response.ok && result.imageBase64) return result;
+    if (result.quotaUnavailable) {
+      throw generationQuotaPausedError(result.error);
+    }
+    const transient = response.status === 429 || response.status === 503 || response.status >= 500;
+    if (transient) {
+      const waitSeconds = Math.min(300, Math.max(15, Number(result.retryAfterSeconds) || attempt * 20));
+      await waitForGenerationRetry(waitSeconds, job, `${itemLabel} · ${result.error || `AI returned ${response.status}`}`, attempt);
+      continue;
+    }
+    throw new Error(result.error || "AI image generation failed");
+  }
+}
+
+async function generateMissingCatalogImages() {
+  if (advancedGenerationJob?.running) {
+    setAdvancedStatus("AI generation is already running. See the progress monitor below.", "wait");
+    return;
+  }
+  if (!advancedDocumentStudy?.referenceImages?.length) {
+    setAdvancedStatus("Analyze the complete PDF first so AI can learn the catalogue style.", "err");
+    return;
+  }
+
+  const allTargets = getGenerationTargetItems();
+  if (!allTargets.length) {
+    setAdvancedStatus("No products need AI generation under the selected creation mode.", "ok");
+    updateGenerateMissingButton();
+    return;
+  }
+
+  const batch = allTargets;
+  const job = startAdvancedGenerationProgress(batch.length);
+  let generated = 0;
+  let failed = 0;
+  let processed = 0;
+
+  for (let index = 0; index < batch.length; index += 1) {
+    if (job.cancelled) break;
+    const { item, reason } = batch[index];
+    setAdvancedStatus(`Generating review image ${index + 1} of ${batch.length} for ${item.item_code || item.item_name}...`, "wait");
+    try {
+      const result = await generateCatalogueStyleImage(item, job, index + 1, batch.length);
+      const blob = base64ImageToBlob(result.imageBase64, result.mimeType);
+      const imageSha256 = await sha256Blob(blob);
+      const priorReview = imageSha256 ? aiReviewsByHash.get(imageSha256) : null;
+      const priorReviewForItem = priorReview && String(priorReview.item_code || "") === String(item.item_code || "")
+        ? priorReview
+        : null;
+      advancedCandidates.push({
+        id: ++advancedCandidateSequence,
+        page: 0,
+        blob,
+        objectUrl: URL.createObjectURL(blob),
+        remoteUrl: "",
+        productValue: formatProductValue(item),
+        approved: false,
+        generated: true,
+        imageSha256,
+        priorReview: priorReviewForItem,
+        blocked: Boolean(priorReviewForItem && ["rejected", "ai_blocked"].includes(priorReviewForItem.decision)),
+        sourceLabel: "AI-generated · catalogue-inspired",
+        aiReason: `${reason} Generated from the full-catalogue style study and stock description. Verify colour, size, module count and physical accuracy before approving.`
+      });
+      generated += 1;
+      processed += 1;
+      updateAdvancedGenerationProgress({
+        completed: processed,
+        generated,
+        failed,
+        retryAttempt: 0,
+        phase: "Image created for review",
+        detail: `${item.item_code || item.item_name} completed. Moving to the next product...`
+      });
+      renderAdvancedCandidates();
+    } catch (error) {
+      if (error?.code === "GENERATION_CANCELLED") break;
+      if (error?.code === "GENERATION_QUOTA_PAUSED") {
+        job.paused = true;
+        updateAdvancedGenerationProgress({
+          phase: "Generation paused · quota unavailable",
+          detail: `${item.item_code || item.item_name}: ${cleanErr(error)} No image was marked failed.`,
+          retryAttempt: 0
+        });
+        break;
+      }
+      console.error("Generated catalogue image failed:", error);
+      failed += 1;
+      processed += 1;
+      updateAdvancedGenerationProgress({
+        completed: processed,
+        generated,
+        failed,
+        retryAttempt: 0,
+        phase: "Permanent error · continuing queue",
+        detail: `${item.item_code || item.item_name} failed: ${cleanErr(error)}`
+      });
+    }
+  }
+
+  job.running = false;
+  if (job.timer) clearInterval(job.timer);
+  updateAdvancedGenerationProgress({
+    completed: processed,
+    generated,
+    failed,
+    phase: job.cancelled ? "Generation cancelled" : (job.paused ? "Generation paused · quota unavailable" : "Generation queue complete"),
+    detail: job.cancelled
+      ? `Stopped after ${processed} of ${batch.length}. Completed images remain available for review.`
+      : job.paused
+        ? `Enable Gemini billing/quota for the configured image model, restart the server if configuration changed, then click Resume AI generation.`
+        : `Processed all ${batch.length} products. Review generated images before approval.`
+  });
+  renderAdvancedCandidates();
+  updateGenerateMissingButton();
+  const remaining = getGenerationTargetItems().length;
+  setAdvancedStatus(
+    job.cancelled
+      ? `AI generation cancelled: ${generated} created, ${failed} permanently failed, ${remaining} still unmatched.`
+      : job.paused
+        ? `AI generation paused safely because the configured Gemini image model has quota limit 0. Enable billing or usable quota, then resume; no product was marked failed.`
+      : `AI generation complete: ${generated} created for review, ${failed} permanently failed${remaining ? `, ${remaining} still unmatched` : ""}. Generated images require individual approval.`,
+    job.paused || (failed && !generated) ? "err" : "ok"
+  );
+}
+
+const EMPTY_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="100%" height="100%" fill="#e2e8f0"/><text x="50%" y="47%" text-anchor="middle" fill="#475569" font-family="Arial" font-size="16">Paste official</text><text x="50%" y="59%" text-anchor="middle" fill="#475569" font-family="Arial" font-size="16">image URL</text></svg>'
+);
+
+function getVerificationPresentation(candidate) {
+  if (candidate.blocked) return { css: "blocked", label: "Mismatch detected · approval blocked" };
+  if (candidate.generated) return { css: "review", label: "AI generated · manual verification required" };
+  const verification = candidate.verification;
+  if (!verification) return { css: "review", label: "Not independently verified" };
+  const confidence = Math.round((Number(verification.confidence) || 0) * 100);
+  return verification.verified
+    ? { css: "verified", label: `Visual + web verified ${confidence}%` }
+    : { css: "review", label: `Uncertain ${confidence}% · review required` };
+}
+
+function renderVerificationSources(candidate) {
+  const sources = Array.isArray(candidate.verification?.sources) ? candidate.verification.sources : [];
+  const links = sources
+    .filter(source => /^https?:\/\//i.test(String(source.url || "")))
+    .slice(0, 4)
+    .map(source => `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title || "Evidence source")}</a>`)
+    .join("");
+  return links ? `<div class="verification-sources">${links}</div>` : "";
+}
+
+function renderAdvancedCandidates() {
+  candidateCount.textContent = `${advancedCandidates.length} image${advancedCandidates.length === 1 ? "" : "s"}`;
+  batchSaveBtn.disabled = !advancedCandidates.some(candidate => candidate.approved);
+  updateGenerateMissingButton();
+
+  if (!advancedCandidates.length) {
+    candidateList.innerHTML = '<div class="candidate-empty">No images are waiting for review.</div>';
+    return;
+  }
+
+  candidateList.innerHTML = advancedCandidates.map(candidate => `
+    <div class="candidate-card" data-candidate-id="${candidate.id}">
+      <img src="${escapeHtml(candidate.objectUrl || candidate.remoteUrl || EMPTY_IMAGE)}" alt="Catalogue candidate" />
+      <div class="candidate-meta">
+        <div class="candidate-row">
+          <input type="checkbox" ${candidate.approved ? "checked" : ""} ${candidate.blocked ? "disabled" : ""} onchange="setCandidateApproved(${candidate.id}, this.checked)" />
+          <b>${escapeHtml(candidate.sourceLabel)}</b>
+        </div>
+        <div class="verification-badge ${getVerificationPresentation(candidate).css}">${escapeHtml(getVerificationPresentation(candidate).label)}</div>
+        ${candidate.priorReview ? `<div class="candidate-reason"><b>Learning memory:</b> this exact image was previously ${escapeHtml(candidate.priorReview.decision)}.</div>` : ""}
+        ${Number.isFinite(candidate.imageQuality) ? `<div class="candidate-reason">Catalogue image quality: ${candidate.imageQuality}%${candidate.lowQuality ? " · AI alternative recommended" : ""}</div>` : ""}
+        ${candidate.aiReason ? `<div class="candidate-reason">${escapeHtml(candidate.aiReason)}</div>` : ""}
+        ${candidate.verification?.reason ? `<div class="candidate-reason"><b>Independent check:</b> ${escapeHtml(candidate.verification.reason)}</div>` : ""}
+        ${renderVerificationSources(candidate)}
+        <input list="advancedStockOptions" value="${escapeHtml(candidate.productValue)}" placeholder="Item code - product name" onchange="setCandidateProduct(${candidate.id}, this.value)" />
+        <input value="${escapeHtml(candidate.remoteUrl)}" placeholder="Optional official image URL" onchange="setCandidateUrl(${candidate.id}, this.value, this)" />
+        <div class="candidate-tools">
+          <button type="button" onclick="searchCandidateWeb(${candidate.id})">Search web</button>
+          <button type="button" onclick="removeAdvancedCandidate(${candidate.id})">Remove</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function getCandidate(id) {
+  return advancedCandidates.find(candidate => candidate.id === Number(id));
+}
+
+function setCandidateApproved(id, approved) {
+  const candidate = getCandidate(id);
+  if (candidate) candidate.approved = candidate.blocked ? false : approved;
+  batchSaveBtn.disabled = !advancedCandidates.some(row => row.approved);
+}
+
+function setCandidateProduct(id, value) {
+  const candidate = getCandidate(id);
+  if (!candidate) return;
+  candidate.productValue = value;
+  candidate.approved = false;
+  candidate.verification = null;
+  candidate.blocked = false;
+  renderAdvancedCandidates();
+}
+
+function setCandidateUrl(id, value, input) {
+  const candidate = getCandidate(id);
+  if (!candidate) return;
+  candidate.remoteUrl = String(value || "").trim();
+  candidate.approved = false;
+  candidate.verification = null;
+  candidate.blocked = false;
+  const image = input?.closest(".candidate-card")?.querySelector("img");
+  if (image && candidate.remoteUrl) image.src = candidate.remoteUrl;
+  renderAdvancedCandidates();
+}
+
+function searchCandidateWeb(id) {
+  const candidate = getCandidate(id);
+  const item = resolveAdvancedItem(candidate?.productValue);
+  if (!item) {
+    setAdvancedStatus("Select a valid stock product before searching.", "err");
+    return;
+  }
+  const query = `${advancedBrand.value} ${item.item_code || ""} ${item.item_name || ""} official product image`;
+  window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`, "_blank", "noopener");
+}
+
+async function removeAdvancedCandidate(id) {
+  const candidate = getCandidate(id);
+  if (candidate) await recordAiReview(candidate, "rejected");
+  if (candidate?.objectUrl) URL.revokeObjectURL(candidate.objectUrl);
+  advancedCandidates = advancedCandidates.filter(row => row.id !== Number(id));
+  renderAdvancedCandidates();
+}
+
+function approveAllMatchedCandidates() {
+  let approved = 0;
+  advancedCandidates.forEach(candidate => {
+    const hasProduct = Boolean(resolveAdvancedItem(candidate.productValue));
+    const hasSource = Boolean(candidate.blob || /^https?:\/\//i.test(candidate.remoteUrl));
+    candidate.approved = !candidate.generated
+      && !candidate.blocked
+      && Boolean(candidate.verification?.verified)
+      && hasProduct
+      && hasSource;
+    if (candidate.approved) approved += 1;
+  });
+  renderAdvancedCandidates();
+  setAdvancedStatus(`${approved} valid matches approved. Review the checked rows before uploading.`, approved ? "ok" : "err");
+}
+
+async function saveApprovedCandidates() {
+  const approved = advancedCandidates.filter(candidate => candidate.approved);
+  if (!approved.length) {
+    setAdvancedStatus("Approve at least one reviewed image.", "err");
+    return;
+  }
+
+  batchSaveBtn.disabled = true;
+  const onlyMissing = document.getElementById("onlyMissingImages").checked;
+  let saved = 0;
+  let skipped = 0;
+  let failed = 0;
+
+  for (let index = 0; index < approved.length; index += 1) {
+    const candidate = approved[index];
+    const item = resolveAdvancedItem(candidate.productValue);
+    setAdvancedStatus(`Uploading ${index + 1} of ${approved.length}...`, "wait");
+
+    try {
+      if (!item) throw new Error("Stock product match is invalid");
+      if (candidate.blocked) throw new Error("Independent verification found a product mismatch");
+      if (onlyMissing && item.product_image_url) {
+        candidate.approved = false;
+        skipped += 1;
+        continue;
+      }
+
+      let source = candidate.remoteUrl;
+      if (!source && candidate.blob) {
+        source = new File([candidate.blob], `${item.item_code || "product"}.jpg`, { type: "image/jpeg" });
+      }
+      if (!source) throw new Error("Image source is missing");
+      if (typeof source === "string" && !/^https?:\/\//i.test(source)) throw new Error("Image URL must start with http:// or https://");
+
+      const imageUrl = await uploadToCloudinary(source, item);
+      const { error } = await sb
+        .from("stock_items")
+        .update({
+          product_image_url: imageUrl,
+          product_image_alt: item.item_name || "",
+          product_image_updated_at: new Date().toISOString()
+        })
+        .eq("item_code", item.item_code);
+
+      if (error) throw error;
+      item.product_image_url = imageUrl;
+      await recordAiReview(candidate, candidate.generated ? "generated_accepted" : "accepted", imageUrl);
+      candidate.approved = false;
+      saved += 1;
+    } catch (error) {
+      console.error("Advanced image save failed:", error);
+      failed += 1;
+    }
+  }
+
+  renderAdvancedCandidates();
+  setAdvancedStatus(
+    `Batch complete: ${saved} saved, ${skipped} skipped, ${failed} failed.`,
+    failed ? "err" : "ok"
+  );
+  batchSaveBtn.disabled = !advancedCandidates.some(candidate => candidate.approved);
+}
+
+/* =========================================================
+   9) HELPERS
+   ========================================================= */
+function setStatus(msg, type) {
+  statusBox.className = "status " + type;
+  statusBox.textContent = msg;
+}
+
+function setProgress(n) {
+  progressWrap.style.display = "block";
+  progressBar.style.width = `${n}%`;
+}
+
+function cleanErr(err) {
+  return err?.message || JSON.stringify(err);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function clearForm() {
+  selectedItem = null;
+  selectedFile = null;
+  itemSearch.value = "";
+  document.getElementById("imageAlt").value = "";
+  selectedBox.style.display = "none";
+  suggestions.style.display = "none";
+  preview.src = "";
+  preview.style.display = "none";
+  dropText.style.display = "block";
+  fileInput.value = "";
+  cameraInput.value = "";
+  const useAiEdit = document.getElementById("useAiEdit");
+  if(useAiEdit) useAiEdit.checked = false;
+  setStatus("Ready.", "ok");
+}
+
+/* =========================================================
+   START
+   ========================================================= */
+loadAllStock();
+</script>
+</body>
+</html>

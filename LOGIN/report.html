@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <title>Sales Report - VAJRA LIGHTS</title>
+    <script src="neonClient.bundle.js"></script>
+    <script src="page_permissions.js"></script>
+    <script src="common-ui.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-image: url("https://www.transparenttextures.com/patterns/dark-wood.png");
+            background-color: #3b2a1e;
+            color: #fff;
+        }
+
+        .filter-bar{
+            display:flex;
+            flex-wrap:wrap;
+            align-items:center;
+            gap:8px;
+            margin-bottom:10px;
+        }
+
+        .filter-bar label{
+            font-weight:bold;
+            margin-right:2px;
+        }
+
+        .whatsapp-mode-bar{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            margin:0 0 12px;
+        }
+
+        .whatsapp-mode-label{
+            font-weight:bold;
+        }
+
+        .whatsapp-mode-switch{
+            display:inline-flex;
+            padding:3px;
+            border:1px solid rgba(255,255,255,.28);
+            border-radius:8px;
+            background:rgba(0,0,0,.35);
+        }
+
+        .whatsapp-mode-switch button{
+            margin:0;
+            color:#fff;
+            background:transparent;
+        }
+
+        .whatsapp-mode-switch button[aria-pressed="true"]{
+            color:#052e1a;
+            background:#86efac;
+        }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            margin-top:20px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            border-radius:8px;
+            overflow:hidden;
+        }
+
+        th, td {
+            border:1px solid rgba(255,255,255,0.15);
+            padding:10px;
+            text-align:left;
+            vertical-align:top;
+        }
+
+        th {
+            background: rgba(0,0,0,0.8);
+            color:#ffd700;
+            font-weight:bold;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+            cursor:pointer;
+        }
+
+        .bill-profit-trigger{
+            position:relative;
+            display:inline-block;
+            padding:3px 5px;
+            margin:-3px -5px;
+            border-radius:4px;
+            outline:none;
+        }
+
+        .bill-profit-trigger:hover,
+        .bill-profit-trigger:focus,
+        .bill-profit-trigger.profit-open{
+            background:rgba(255,215,0,.16);
+        }
+
+        .bill-profit-tooltip{
+            position:absolute;
+            z-index:30;
+            left:50%;
+            bottom:calc(100% + 8px);
+            transform:translateX(-50%);
+            display:none;
+            min-width:130px;
+            padding:8px 10px;
+            border:1px solid rgba(255,215,0,.65);
+            border-radius:7px;
+            background:#17110b;
+            color:#ffd700;
+            box-shadow:0 8px 22px rgba(0,0,0,.45);
+            font-size:12px;
+            font-weight:bold;
+            text-align:center;
+            white-space:nowrap;
+            pointer-events:none;
+        }
+
+        .bill-profit-trigger:hover .bill-profit-tooltip,
+        .bill-profit-trigger:focus .bill-profit-tooltip,
+        .bill-profit-trigger.profit-open .bill-profit-tooltip{
+            display:block;
+        }
+
+        .total-row {
+            font-weight:bold;
+            background: rgba(255,215,0,0.15);
+        }
+
+        .converted-row{
+            background: rgba(0,200,0,0.25);
+        }
+
+        .missing-item-row {
+            background: rgba(255, 105, 180, 0.32) !important;
+        }
+
+        .missing-item-row:hover {
+            background: rgba(255, 105, 180, 0.48) !important;
+        }
+
+        .missing-item-cell {
+            background: rgba(255, 80, 120, 0.22) !important;
+            color: #ffd6df;
+            font-weight: bold;
+        }
+
+        .warn-badge{
+            display:inline-block;
+            margin-left:6px;
+            color:#ff6b9a;
+            font-weight:900;
+        }
+
+        input, select {
+            padding:6px;
+            border-radius:6px;
+            border:1px solid #aaa;
+            margin:5px;
+        }
+
+        button {
+            padding:6px 10px;
+            border:none;
+            border-radius:6px;
+            background:#ffd700;
+            cursor:pointer;
+            font-weight:bold;
+            margin:2px;
+        }
+
+        button:hover {
+            background:#ffcc00;
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            color: #f8fafc;
+            cursor: not-allowed;
+        }
+
+        .dropdown-wood {
+            background-image: url("https://www.transparenttextures.com/patterns/light-wood.png");
+            background-color: #e4c9a8;
+            color:#000;
+            padding:15px;
+            border-radius:6px;
+        }
+
+        .dropdown-wood table {
+            background: rgba(255,255,255,0.85);
+            color:#000;
+        }
+
+        .dropdown-wood th {
+            background:#c89f6d;
+            color:#000;
+        }
+
+        .small-note{
+            opacity:.85;
+            font-size:12px;
+            margin-top:6px;
+        }
+
+        .wa-col button{
+            min-width: 86px;
+        }
+
+        button.customer-bills-whatsapp{
+            background:#16a34a;
+            color:#fff;
+            font-weight:800;
+        }
+
+        button.customer-bills-whatsapp:hover{
+            background:#15803d;
+        }
+
+        button.customer-bills-image{
+            background:#2563eb;
+            color:#fff;
+            font-weight:800;
+        }
+
+        button.customer-bills-image:hover{
+            background:#1d4ed8;
+        }
+
+        .row-actions{
+            display:flex;
+            align-items:center;
+            gap:4px;
+            flex-wrap:wrap;
+            min-width:max-content;
+        }
+
+        button.icon-action,
+        .wa-col button.icon-action{
+            width:32px;
+            min-width:32px;
+            height:32px;
+            padding:0;
+            margin:1px;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            color:#fff;
+            background:#475569;
+        }
+
+        button.icon-action svg{
+            width:17px;
+            height:17px;
+            pointer-events:none;
+        }
+
+        button.icon-action:hover{ background:#334155; }
+        button.icon-edit{ background:#2563eb; }
+        button.icon-edit:hover{ background:#1d4ed8; }
+        button.icon-print{ background:#059669; }
+        button.icon-print:hover{ background:#047857; }
+        button.icon-packing{ background:#0891b2; }
+        button.icon-packing:hover{ background:#0e7490; }
+        button.icon-eway{ background:#7c3aed; }
+        button.icon-eway:hover{ background:#6d28d9; }
+        button.icon-whatsapp{ background:#16a34a; }
+        button.icon-whatsapp:hover{ background:#15803d; }
+        button.icon-convert{ background:#d97706; }
+        button.icon-convert:hover{ background:#b45309; }
+        button.icon-delete{ background:#dc2626; }
+        button.icon-delete:hover{ background:#b91c1c; }
+        button.icon-action:disabled,
+        button.icon-action:disabled:hover{
+            background:#9ca3af;
+            color:#f8fafc;
+            opacity:.65;
+        }
+
+        .cancel-btn {
+            background:#dc2626;
+            color:white;
+        }
+
+        .cancel-btn:hover {
+            background:#b91c1c;
+        }
+
+        .cancelled-row {
+            background: rgba(255, 0, 0, 0.28) !important;
+            opacity: 0.78;
+        }
+
+        .cancelled-row:hover {
+            background: rgba(255, 0, 0, 0.38) !important;
+        }
+
+        .cancelled-badge {
+            display:inline-block;
+            padding:3px 7px;
+            border-radius:999px;
+            background:#dc2626;
+            color:white;
+            font-size:11px;
+            font-weight:900;
+            margin-left:6px;
+        }
+
+        .payment-badge {
+            display:inline-block;
+            padding:3px 7px;
+            border-radius:999px;
+            color:#fff;
+            font-size:10px;
+            font-weight:900;
+            letter-spacing:.35px;
+            margin:4px 0 0 6px;
+            white-space:nowrap;
+        }
+
+        .payment-cash { background:#15803d; }
+        .payment-credit { background:#b91c1c; }
+        .payment-advance-credit { background:#c2410c; }
+
+        .cancel-info {
+            color:#ffd6d6;
+            font-size:11px;
+            margin-top:4px;
+            line-height:1.35;
+        }
+
+        .remark-report-cell {
+            color:#ffe4b5;
+            font-weight:700;
+            max-width:220px;
+            white-space:normal;
+            line-height:1.35;
+        }
+
+        .followup-report-cell {
+            max-width:240px;
+            white-space:normal;
+        }
+
+        .followup-wrap{
+            display:flex;
+            flex-direction:column;
+            align-items:flex-start;
+            gap:5px;
+            max-width:240px;
+        }
+
+        .followup-btn{
+            background:#38bdf8;
+            color:#042f3d;
+            font-size:12px;
+            padding:5px 9px;
+            border-radius:999px;
+            box-shadow:0 2px 8px rgba(56,189,248,.25);
+        }
+
+        .followup-btn:hover{
+            background:#7dd3fc;
+        }
+
+        .followup-text{
+            font-size:11px;
+            color:#9ae6b4;
+            font-weight:800;
+            line-height:1.35;
+            word-break:break-word;
+        }
+
+        .followup-empty{
+            color:rgba(255,255,255,.45);
+            font-size:11px;
+            font-weight:700;
+        }
+
+        #report_title{
+            display:inline-block;
+            user-select:none;
+            -webkit-user-select:none;
+            touch-action:manipulation;
+        }
+
+        .quotation-summary{
+            display:grid;
+            grid-template-columns:repeat(3, minmax(130px, 190px));
+            gap:12px;
+            margin:0 0 16px;
+        }
+
+        .quotation-summary[hidden]{
+            display:none;
+        }
+
+        .quotation-summary-card{
+            padding:13px 16px;
+            border:1px solid rgba(255,255,255,.18);
+            border-radius:12px;
+            background:rgba(255,255,255,.08);
+        }
+
+        .quotation-summary-label{
+            display:block;
+            margin-bottom:4px;
+            color:rgba(255,255,255,.72);
+            font-size:12px;
+            font-weight:800;
+            text-transform:uppercase;
+        }
+
+        .quotation-summary-value{
+            font-size:25px;
+            font-weight:900;
+        }
+
+        .quotation-summary-card.pending .quotation-summary-value{ color:#fde68a; }
+        .quotation-summary-card.converted .quotation-summary-value{ color:#86efac; }
+        .quotation-summary-card.cancelled .quotation-summary-value{ color:#fca5a5; }
+
+        @media(max-width:600px){
+            .quotation-summary{ grid-template-columns:repeat(3, 1fr); gap:7px; }
+            .quotation-summary-card{ padding:10px 8px; }
+            .quotation-summary-value{ font-size:21px; }
+        }
+    </style>
+</head>
+<body>
+
+<h2 id="report_title">Sales Report</h2>
+
+<div class="whatsapp-mode-bar">
+    <span class="whatsapp-mode-label">Send with:</span>
+    <div class="whatsapp-mode-switch" role="group" aria-label="WhatsApp sending method">
+        <button type="button" data-whatsapp-mode="web" aria-pressed="false">WhatsApp Web</button>
+        <button type="button" data-whatsapp-mode="desktop" aria-pressed="true">WhatsApp Desktop</button>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <label>Report Type:</label>
+    <select id="report_type">
+        <option value="sales">Sales</option>
+        <option value="quotation">Quotation</option>
+        <option value="sales_order">Sales Order</option>
+    </select>
+
+    <label>From:</label>
+    <input type="date" id="from_date">
+
+    <label>To:</label>
+    <input type="date" id="to_date">
+
+    <label>Bill No:</label>
+    <input type="search" id="bill_filter" placeholder="Search bill number" autocomplete="off">
+
+    <label>Value From:</label>
+    <input type="number" id="amount_from" placeholder="Minimum value" min="0" step="0.01">
+
+    <label>Value To:</label>
+    <input type="number" id="amount_to" placeholder="Maximum value" min="0" step="0.01">
+
+    <label>Quick Filter:</label>
+    <select id="quick_date_filter">
+        <option value="">Custom / All dates</option>
+        <option value="today">Today</option>
+        <option value="7days">Last 7 days</option>
+        <option value="30days">Last 30 days</option>
+        <option value="month">This month</option>
+    </select>
+
+    <label>Series:</label>
+    <select id="series_filter">
+        <option value="">All</option>
+    </select>
+
+    <label>Customer Name:</label>
+    <input type="text" id="customer_filter" placeholder="Search name">
+
+    <label>Mobile:</label>
+    <input type="text" id="mobile_filter" placeholder="Search mobile">
+
+    <label id="gst_filter_label">GST No:</label>
+    <input type="text" id="gst_filter" placeholder="Search GST number">
+    <button type="button" id="whatsapp_customer_bills" class="customer-bills-whatsapp" hidden>WhatsApp Customer Bills (Multi-page PDF)</button>
+    <button type="button" id="copy_customer_bills_image" class="customer-bills-image" title="One tall image; bills may appear small in WhatsApp when there are many" hidden>Copy All Bills Image (Ctrl+V)</button>
+
+    <label>Salesman:</label>
+    <input type="text" id="salesman_filter" placeholder="Search salesman">
+
+    <label>Created By:</label>
+    <input type="text" id="created_by_filter" placeholder="Search created user">
+</div>
+
+<div id="quotation_summary" class="quotation-summary" hidden aria-label="Quotation status totals">
+    <div class="quotation-summary-card pending">
+        <span class="quotation-summary-label">Pending</span>
+        <span id="quotation_pending_count" class="quotation-summary-value">0</span>
+    </div>
+    <div class="quotation-summary-card converted">
+        <span class="quotation-summary-label">Converted</span>
+        <span id="quotation_converted_count" class="quotation-summary-value">0</span>
+    </div>
+    <div class="quotation-summary-card cancelled">
+        <span class="quotation-summary-label">Cancelled</span>
+        <span id="quotation_cancelled_count" class="quotation-summary-value">0</span>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Series</th>
+            <th>Bill No</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Mobile</th>
+            <th id="gst_or_advance_header">GST No</th>
+            <th>Salesman</th>
+            <th>Created By</th>
+            <th>Total</th>
+            <th id="remark_header" style="display:none;">Remark</th>
+            <th id="followup_header" style="display:none;">Follow Up</th>
+            <th>WhatsApp</th>
+            <th>Print</th>
+            <th>Edit / Cancel</th>
+        </tr>
+    </thead>
+    <tbody id="report_body"></tbody>
+</table>
+
+<script>
+    const sb = window.neonClient;
+    let canEditBills = false;
+    let canViewSalesProfit = false;
+    let currentRows = [];
+    let reportRequestId = 0;
+    let customerBillsShareInProgress = false;
+    let packingUnlocked = false;
+    let isVajraAccount = String(localStorage.getItem("username") || "").trim().toUpperCase() === "VAJRA";
+    let mobileUnlockTimer = null;
+    let html2CanvasLoader = null;
+
+    function getWhatsAppMode(){
+        try {
+            return localStorage.getItem('report_whatsapp_mode') === 'web' ? 'web' : 'desktop';
+        } catch(e) {
+            return 'desktop';
+        }
+    }
+
+    function setWhatsAppMode(mode){
+        const selectedMode = mode === 'desktop' ? 'desktop' : 'web';
+        try {
+            localStorage.setItem('report_whatsapp_mode', selectedMode);
+        } catch(e) {}
+
+        document.querySelectorAll('[data-whatsapp-mode]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.whatsappMode === selectedMode));
+        });
+    }
+
+    function getWhatsAppDesktopUrl(mobile, text){
+        const phone = getCleanIndianMobile(mobile);
+        const query = new URLSearchParams({ text: text || '' });
+        if(phone) query.set('phone', `91${phone}`);
+        return `whatsapp://send?${query.toString()}`;
+    }
+
+    function openWhatsAppDesktop(mobile, text){
+        window.location.href = getWhatsAppDesktopUrl(mobile, text);
+    }
+
+    function openWhatsAppMessage(mobile, text){
+        const phone = getCleanIndianMobile(mobile);
+        if(getWhatsAppMode() === 'desktop'){
+            openWhatsAppDesktop(phone, text);
+            return;
+        }
+
+        const encodedText = encodeURIComponent(text || '');
+        const url = phone
+            ? `https://wa.me/91${phone}?text=${encodedText}`
+            : `https://wa.me/?text=${encodedText}`;
+        window.open(url, '_blank');
+    }
+
+    function ensureHtml2Canvas(){
+        if(typeof window.html2canvas === "function"){
+            return Promise.resolve(window.html2canvas);
+        }
+
+        if(html2CanvasLoader) return html2CanvasLoader;
+
+        html2CanvasLoader = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+            script.async = true;
+            script.onload = () => resolve(window.html2canvas);
+            script.onerror = () => {
+                html2CanvasLoader = null;
+                reject(new Error("Could not load the bill image tool"));
+            };
+            document.head.appendChild(script);
+        });
+
+        return html2CanvasLoader;
+    }
+
+    function normalizeText(v){
+        return String(v || "").trim().toLowerCase();
+    }
+
+    function isFullyConvertedSalesOrder(row){
+        const status = normalizeText(row?.status);
+        return row?.converted === true || status === "converted" || status === "closed";
+    }
+
+    function shouldHideClosedSalesOrder(row){
+        const status = normalizeText(row?.status);
+        const advance = Math.max(0, Number(row?.advance_amount) || 0);
+
+        // Also hides legacy partial conversions that were left open after their
+        // advance was completely consumed.
+        return status === "closed" ||
+            (advance <= 0.005 && (row?.converted === true || status === "converted" || status === "partially converted"));
+    }
+
+    function getBillNumberSearchValue(filter){
+        const value = normalizeText(filter);
+        if(/^\d+$/.test(value)) return value;
+
+        // Also support values entered as "A-123", "A/123", "A 123", or "A123".
+        const match = value.match(/(\d+)$/);
+        return match ? match[1] : "";
+    }
+
+    function escapeHTML(v){
+        return String(v || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function getCreatedByValue(row){
+        return row.created_by || row.created_user || row.created_by_user || row.user_name || row.username || "";
+    }
+
+    const REPORT_ACTION_ICONS = {
+        phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"/></svg>`,
+        message: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg>`,
+        image: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`,
+        truck: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 17h4V5H2v12h3"/><path d="M14 9h4l4 4v4h-3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg>`,
+        document: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>`,
+        print: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>`,
+        packing: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21 8-9 5-9-5"/><path d="M3 8 12 3l9 5v10l-9 5-9-5Z"/><path d="M12 13v10"/></svg>`,
+        copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+        edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+        delete: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6M10 11v6M14 11v6"/></svg>`,
+        convert: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`
+    };
+
+    function reportIconButton(icon, title, handler, options = {}){
+        const disabled = !!options.disabled;
+        const cssClass = options.cssClass || "";
+        const safeTitle = escapeHTML(title);
+        const clickAttribute = disabled ? "" : `onclick="event.stopPropagation(); ${handler}"`;
+        return `<button type="button" class="icon-action ${cssClass}" title="${safeTitle}" aria-label="${safeTitle}" ${disabled ? "disabled" : ""} ${clickAttribute}>${REPORT_ACTION_ICONS[icon]}</button>`;
+    }
+
+    function getReportPaymentType(row, type){
+        if(type === "quotation") return "";
+        if(type === "sales_order") return "CREDIT";
+
+        const savedType = row.report_payment_type || row.payment_type;
+        return String(savedType || "CASH").trim().toUpperCase();
+    }
+
+    function getPaymentBadge(row, type){
+        if(type === "sales_order" && String(row.status || "").trim().toLowerCase() === "partially converted") {
+            return `<span class="payment-badge payment-advance-credit">PARTIAL DELIVERY</span>`;
+        }
+
+        const paymentType = getReportPaymentType(row, type);
+        if(!paymentType) return "";
+
+        const badgeClass = paymentType === "ADVANCE CREDIT"
+            ? "payment-advance-credit"
+            : (paymentType === "CREDIT" ? "payment-credit" : "payment-cash");
+
+        return `<span class="payment-badge ${badgeClass}">${escapeHTML(paymentType)}</span>`;
+    }
+
+    function getCurrentTypeConfig() {
+        let type = document.getElementById("report_type").value;
+
+        if(type === "sales_pack" && (isVajraAccount || !packingUnlocked)){
+            if(!isVajraAccount) alert("Access Denied");
+            type = "sales";
+            document.getElementById("report_type").value = "sales";
+        }
+
+        let table = "sales_details";
+        let numberField = "sales_number";
+        let dateField = "bill_date";
+        let amountField = "invoice_amount";
+        let label = "Sales Bill";
+
+        if(type === "sales_pack"){
+            table = "sales_packing_details";
+            numberField = "packing_number";
+            dateField = "packing_date";
+            amountField = "packing_amount";
+            label = "Sales + Packing";
+        }
+
+        if(type === "quotation"){
+            table = "quotation_details";
+            numberField = "quotation_number";
+            dateField = "quotation_date";
+            amountField = "total_amount";
+            label = "Quotation";
+        }
+
+        if(type === "sales_order"){
+            table = "sales_order_details";
+            numberField = "order_number";
+            dateField = "order_date";
+            amountField = "total_amount";
+            label = "Sales Order";
+        }
+
+        return { type, table, numberField, dateField, amountField, label };
+    }
+
+    function findReportRow(id){
+        return currentRows.find(r => Number(r.id) === Number(id));
+    }
+
+    async function getBillIssueMap(type, billIds){
+        const result = new Map();
+        if(!billIds || !billIds.length) return result;
+
+        let table = "sales_item_details";
+        let idField = "sales_id";
+
+        if(type === "sales_pack"){
+            table = "sales_packing_item_details";
+            idField = "packing_id";
+        }
+
+        if(type === "quotation"){
+            table = "quotation_item_details";
+            idField = "quotation_id";
+        }
+
+        if(type === "sales_order"){
+            table = "sales_order_item_details";
+            idField = "sales_order_id";
+        }
+
+        const normalizedBillIds = [...new Set((billIds || []).map(v => Number(v)).filter(Boolean))];
+        const allItems = [];
+        const chunkSize = 50;
+
+        for(let i = 0; i < normalizedBillIds.length; i += chunkSize){
+            const chunk = normalizedBillIds.slice(i, i + chunkSize);
+            let from = 0;
+            const pageSize = 1000;
+
+            while(true){
+                const { data, error } = await sb
+                    .from(table)
+                    .select(`${idField}, item_code, item_name`)
+                    .in(idField, chunk)
+                    .order("id", { ascending: true })
+                    .range(from, from + pageSize - 1);
+
+                if(error){
+                    console.error("Bill issue check failed:", error);
+                    return result;
+                }
+
+                const rows = data || [];
+                allItems.push(...rows);
+
+                if(rows.length < pageSize) break;
+                from += pageSize;
+            }
+        }
+
+        const foundBillIds = new Set();
+
+        allItems.forEach((item) => {
+            const parentId = Number(item[idField]);
+            foundBillIds.add(parentId);
+
+            if(!result.has(parentId)){
+                result.set(parentId, []);
+            }
+
+            const reasons = result.get(parentId);
+            const codeMissing = !String(item.item_code || "").trim();
+            const nameMissing = !String(item.item_name || "").trim();
+
+            if(codeMissing){
+                reasons.push(`Missing item code`);
+            }
+
+            if(nameMissing){
+                reasons.push(`Missing item name`);
+            }
+        });
+
+        normalizedBillIds.forEach(id => {
+            if(!foundBillIds.has(id)){
+                result.set(id, ["No item rows found"]);
+            }
+        });
+
+        for(const [id, reasons] of result.entries()){
+            const uniqueReasons = [...new Set(reasons)];
+            result.set(id, uniqueReasons);
+        }
+
+        return result;
+    }
+
+    function formatMoney(v){
+        return `₹${Number(v || 0).toFixed(2)}`;
+    }
+
+    function roundInvoiceTotal(v){
+        return Math.round(Number(v || 0));
+    }
+
+    async function getBillAmountMap(type, billIds){
+        const result = new Map();
+        const normalizedBillIds = [...new Set((billIds || []).map(v => Number(v)).filter(Boolean))];
+        if(!normalizedBillIds.length) return result;
+
+        let table = "sales_item_details";
+        let idField = "sales_id";
+
+        if(type === "sales_pack"){
+            table = "sales_packing_item_details";
+            idField = "packing_id";
+        }
+
+        if(type === "quotation"){
+            table = "quotation_item_details";
+            idField = "quotation_id";
+        }
+
+        if(type === "sales_order"){
+            table = "sales_order_item_details";
+            idField = "sales_order_id";
+        }
+
+        for(let i = 0; i < normalizedBillIds.length; i += 50){
+            const chunk = normalizedBillIds.slice(i, i + 50);
+            let from = 0;
+            const pageSize = 1000;
+
+            while(true){
+                const { data, error } = await sb
+                    .from(table)
+                    .select(`${idField},quantity,sales_price_gst,price,sales_price`)
+                    .in(idField, chunk)
+                    .order("id", { ascending: true })
+                    .range(from, from + pageSize - 1);
+
+                if(error){
+                    console.error("Bill amount recalculation failed:", error);
+                    return result;
+                }
+
+                (data || []).forEach(item => {
+                    const parentId = Number(item[idField]);
+                    const qty = parseFloat(item.quantity || 0) || 0;
+                    const priceWithGst = parseFloat(item.sales_price_gst || item.price || item.sales_price || 0) || 0;
+                    result.set(parentId, (result.get(parentId) || 0) + (qty * priceWithGst));
+                });
+
+                if(!data || data.length < pageSize) break;
+                from += pageSize;
+            }
+        }
+
+        for(const [id, amount] of result.entries()){
+            result.set(id, roundInvoiceTotal(amount));
+        }
+
+        return result;
+    }
+
+    async function getBillProfitMap(type, billRows){
+        const result = new Map();
+        if(!canViewSalesProfit) return result;
+
+        const itemSourceByType = {
+            sales: { table:"sales_item_details", idField:"sales_id" },
+            sales_pack: { table:"sales_packing_item_details", idField:"packing_id" },
+            quotation: { table:"quotation_item_details", idField:"quotation_id" },
+            sales_order: { table:"sales_order_item_details", idField:"sales_order_id" }
+        };
+        const itemSource = itemSourceByType[type];
+        if(!itemSource) return result;
+
+        const rows = Array.isArray(billRows) ? billRows : [];
+        const sourceIdToReportIds = new Map();
+        rows.forEach(row => {
+            const reportId = Number(row?.id);
+            const sourceId = Number(row?.id);
+            if(!reportId || !sourceId) return;
+            if(!sourceIdToReportIds.has(sourceId)) sourceIdToReportIds.set(sourceId, []);
+            sourceIdToReportIds.get(sourceId).push(reportId);
+        });
+
+        const sourceIds = [...sourceIdToReportIds.keys()];
+        if(!sourceIds.length) return result;
+
+        const items = [];
+        for(let i = 0; i < sourceIds.length; i += 50){
+            const chunk = sourceIds.slice(i, i + 50);
+            let from = 0;
+            const pageSize = 1000;
+
+            while(true){
+                const { data, error } = await sb
+                    .from(itemSource.table)
+                    // price and sales_price_gst exist on every report item table;
+                    // sales_packing_item_details intentionally has no sales_price.
+                    .select(`${itemSource.idField},item_code,quantity,sales_price_gst,price`)
+                    .in(itemSource.idField, chunk)
+                    .order("id", { ascending: true })
+                    .range(from, from + pageSize - 1);
+
+                if(error){
+                    console.error("Bill profit item lookup failed:", error);
+                    return result;
+                }
+
+                items.push(...(data || []));
+                if(!data || data.length < pageSize) break;
+                from += pageSize;
+            }
+        }
+
+        const itemCodes = [...new Set(items.map(item => String(item.item_code || "").trim()).filter(Boolean))];
+        const landingByCode = new Map();
+
+        function addLandingRows(rows){
+            (rows || []).forEach(item => {
+                const landing = parseFloat(item.landing || 0) || 0;
+                const stockCode = String(item.item_code || "").trim().toUpperCase();
+                const barcode = String(item.barcode || "").trim().toUpperCase();
+                if(stockCode) landingByCode.set(stockCode, landing);
+                if(barcode) landingByCode.set(barcode, landing);
+            });
+        }
+
+        for(let i = 0; i < itemCodes.length; i += 100){
+            const chunk = itemCodes.slice(i, i + 100);
+            const { data, error } = await sb
+                .from("stock_balance_view")
+                .select("item_code,barcode,landing")
+                .in("item_code", chunk);
+
+            if(error){
+                console.error("Bill profit landing lookup failed:", error);
+                return new Map();
+            }
+
+            addLandingRows(data);
+
+            // Some legacy stock codes contain leading/trailing spaces while bill
+            // rows contain the cleaned code. Their barcode normally keeps the
+            // cleaned value, so use it as a fallback instead of treating landing
+            // as zero and showing the full bill amount as profit.
+            const missingCodes = chunk.filter(code => !landingByCode.has(code.toUpperCase()));
+            if(missingCodes.length){
+                const { data: barcodeRows, error: barcodeError } = await sb
+                    .from("stock_balance_view")
+                    .select("item_code,barcode,landing")
+                    .in("barcode", missingCodes);
+
+                if(barcodeError){
+                    console.error("Bill profit barcode landing lookup failed:", barcodeError);
+                    return new Map();
+                }
+
+                addLandingRows(barcodeRows);
+            }
+        }
+
+        items.forEach(item => {
+            const billId = Number(item[itemSource.idField]);
+            const qty = parseFloat(item.quantity || 0) || 0;
+            const sellPrice = parseFloat(item.sales_price_gst || item.price || item.sales_price || 0) || 0;
+            const landing = landingByCode.get(String(item.item_code || "").trim().toUpperCase()) || 0;
+            result.set(billId, (result.get(billId) || 0) + ((sellPrice - landing) * qty));
+        });
+
+        return result;
+    }
+
+    function toggleProfitTooltip(event, element){
+        event.stopPropagation();
+        const shouldOpen = !element.classList.contains("profit-open");
+        document.querySelectorAll(".bill-profit-trigger.profit-open").forEach(el => el.classList.remove("profit-open"));
+        if(shouldOpen) element.classList.add("profit-open");
+    }
+
+    function getBaseUrl(){
+        const here = window.location.href;
+        return here.substring(0, here.lastIndexOf('/') + 1);
+    }
+
+    function getPrintUrl(id){
+        const { type } = getCurrentTypeConfig();
+        return `${getBaseUrl()}print.html?id=${id}&type=${type}`;
+    }
+
+    function buildWhatsAppMessage(row){
+        const { numberField, dateField, amountField, label, type } = getCurrentTypeConfig();
+        const billNo = `${row.series_code || ''}${row.series_code ? '-' : ''}${row[numberField] || ''}`;
+
+        if(type === "quotation"){
+            return [
+                '*VAJRA LIGHTS & ELECTRICALS*',
+                'QUOTATION',
+                `Quotation No: ${billNo}`,
+                `Date: ${row[dateField] || ''}`,
+                `Customer: ${row.customer_name || ''}`,
+                `Mobile: ${row.customer_mobile || ''}`,
+                '',
+                `TOTAL Item Amount : ₹  ${Number(row[amountField] || 0).toFixed(0)}`,
+                '',
+                '✨ Special Price Prepared Just For You!',
+                '💡 Quality Products • Best Value • Trusted Service',
+                '✨Prices quoted on ex-gst basis.',
+                '👉 Confirm your order to lock this price.',
+                '📞 For orders and inquiries, contact us at 9495160771 or 8606808063.',
+                'We accepts cash, gpay, phonepe, google pay, paytm and all upi apps, net banking, credit and debit cards, and also offer easy EMI options, making it convenient for you to shop with us. We look forward to serving you with the best quality products and services. Thank you for considering VAJRA LIGHTS & ELECTRICALS for your needs.',
+            ].join('\n');
+        }
+
+        return [
+            '*VAJRA LIGHTS & ELECTRICALS*',
+            `${label}`,
+            `Bill No: ${billNo}`,
+            `Date: ${row[dateField] || ''}`,
+            `Customer: ${row.customer_name || ''}`,
+            `Mobile: ${row.customer_mobile || ''}`,
+            `Amount: ${formatMoney(row[amountField] || 0)}`,
+            '',
+            'THANK YOU FOR YOUR BUSINESS!',
+            'CONTACT FOR ANY INFO: 9495160771, 8606808063',
+        ].join('\n');
+    }
+
+    function shareWhatsAppText(id){
+        const row = findReportRow(id);
+        if(!row){
+            alert("Bill not found.");
+            return;
+        }
+
+        if(row.status === "CANCELLED"){
+            alert("Cancelled bill cannot be shared.");
+            return;
+        }
+
+        const message = buildWhatsAppMessage(row);
+        openWhatsAppMessage(row.customer_mobile, message);
+    }
+
+    function updateCustomerBillsWhatsAppButton(){
+        const type = document.getElementById('report_type')?.value;
+        const hasCustomerIdentifier =
+            !!document.getElementById('mobile_filter')?.value.trim() ||
+            !!document.getElementById('gst_filter')?.value.trim();
+        ['whatsapp_customer_bills', 'copy_customer_bills_image'].forEach(id => {
+            const button = document.getElementById(id);
+            if(button) button.hidden = type !== 'sales' || !hasCustomerIdentifier;
+        });
+    }
+
+    function normalizeGSTNumber(value){
+        return String(value || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+    }
+
+    async function getCustomerSalesBillsShareData(){
+        if(document.getElementById('report_type').value !== 'sales'){
+            alert('Customer bill sharing is available only in Sales mode.');
+            return null;
+        }
+
+        const mobileInput = document.getElementById('mobile_filter').value.trim();
+        const gstInput = document.getElementById('gst_filter').value.trim();
+        if(mobileInput && gstInput){
+            alert('Enter either a mobile number or a GST number, not both, to identify one customer.');
+            return null;
+        }
+
+        const identifierType = gstInput ? 'gst' : 'mobile';
+        const customerGST = normalizeGSTNumber(gstInput);
+        const customerMobile = getCleanIndianMobile(mobileInput);
+        if(identifierType === 'gst' && customerGST.length !== 15){
+            alert('Enter the complete 15-character GST number.');
+            return null;
+        }
+        if(identifierType === 'mobile' && customerMobile.length !== 10){
+            alert('Enter a valid 10-digit mobile number.');
+            return null;
+        }
+
+        const pageSize = 1000;
+        const bills = [];
+        let query = sb.from('sales_details')
+            .select('*')
+            .order('bill_date', { ascending:false })
+            .order('id', { ascending:false });
+        query = identifierType === 'gst'
+            ? query.ilike('gst_number', `%${customerGST}%`)
+            : query.ilike('customer_mobile', `%${customerMobile}%`);
+
+        for(let from = 0; ; from += pageSize){
+            const { data, error } = await query.range(from, from + pageSize - 1);
+            if(error) throw error;
+            bills.push(...(data || []));
+            if(!data || data.length < pageSize) break;
+        }
+
+        const customerBills = bills.filter(bill => {
+            const matchesCustomer = identifierType === 'gst'
+                ? normalizeGSTNumber(bill.gst_number) === customerGST
+                : getCleanIndianMobile(bill.customer_mobile) === customerMobile;
+            return matchesCustomer &&
+                String(bill.status || '').trim().toUpperCase() !== 'CANCELLED' &&
+                String(bill.salesman || '').trim().toUpperCase() !== 'VAJRA';
+        });
+
+        if(!customerBills.length){
+            alert('No eligible Sales bills found for this customer.');
+            return null;
+        }
+
+        const billTotal = customerBills.reduce((sum, bill) => sum + Number(bill.invoice_amount || 0), 0);
+        const firstBill = customerBills.find(bill => bill.customer_name || bill.gst_number || bill.customer_mobile) || customerBills[0];
+        const destinationMobile = customerMobile || customerBills
+            .map(bill => getCleanIndianMobile(bill.customer_mobile))
+            .find(Boolean) || '';
+        const billLines = customerBills.map((bill, index) => {
+            const billNo = `${bill.series_code ? `${bill.series_code}-` : ''}${bill.sales_number || bill.id}`;
+            return `${index + 1}. ${billNo} | ${bill.bill_date || '-'} | ${formatMoney(bill.invoice_amount || 0)}`;
+        });
+        const message = [
+            '*VAJRA LIGHTS & ELECTRICALS*',
+            '*SALES BILLS*',
+            `Customer: ${firstBill.customer_name || '-'}`,
+            `Mobile: ${destinationMobile || mobileInput || '-'}`,
+            firstBill.gst_number ? `GST No: ${firstBill.gst_number}` : '',
+            `Number of bills: ${customerBills.length}`,
+            '',
+            ...billLines,
+            '',
+            `Total: ${formatMoney(billTotal)}`,
+            '',
+            'Please find the attached file containing all eligible Sales bills.'
+        ].filter(Boolean).join('\n');
+
+        return { customerBills, destinationMobile, identifierType, customerGST, customerMobile, message };
+    }
+
+    async function runCustomerSalesBillsShare(buttonId, preparingText, shareAction){
+        if(customerBillsShareInProgress) return;
+        customerBillsShareInProgress = true;
+        const buttons = ['whatsapp_customer_bills', 'copy_customer_bills_image']
+            .map(id => document.getElementById(id))
+            .filter(Boolean);
+        const button = document.getElementById(buttonId);
+        buttons.forEach(item => { item.disabled = true; });
+        if(button) button.textContent = preparingText;
+
+        try{
+            const shareData = await getCustomerSalesBillsShareData();
+            if(shareData) await shareAction(shareData);
+        }catch(error){
+            if(error?.name === 'AbortError') return;
+            console.error('Could not prepare customer Sales bills for WhatsApp:', error);
+            alert(`Could not prepare customer Sales bills: ${error.message || error}`);
+        }finally{
+            customerBillsShareInProgress = false;
+            buttons.forEach(item => { item.disabled = false; });
+            const pdfButton = document.getElementById('whatsapp_customer_bills');
+            const imageButton = document.getElementById('copy_customer_bills_image');
+            if(pdfButton) pdfButton.textContent = 'WhatsApp Customer Bills (Multi-page PDF)';
+            if(imageButton) imageButton.textContent = 'Copy All Bills Image (Ctrl+V)';
+        }
+    }
+
+    function whatsappCustomerSalesBills(){
+        return runCustomerSalesBillsShare('whatsapp_customer_bills', 'Preparing PDF...', async ({ customerBills, destinationMobile, identifierType, customerGST, customerMobile, message }) => {
+            const pdfBlob = await generateCustomerSalesBillsPdf(customerBills);
+            const fileName = `customer_sales_bills_${identifierType === 'gst' ? customerGST : customerMobile}.pdf`;
+            const file = new File([pdfBlob], fileName, { type:'application/pdf' });
+            const desktop = getWhatsAppMode() === 'desktop';
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+            if(!desktop && isMobile && navigator.canShare && navigator.canShare({ files:[file] }) && navigator.share){
+                await navigator.share({ title:'Customer Sales bills', text:message, files:[file] });
+                return;
+            }
+
+            downloadBlob(pdfBlob, fileName);
+            openWhatsAppMessage(destinationMobile, message);
+            showWhatsAppGodModeHelper({
+                copied:false,
+                downloaded:true,
+                mobile:destinationMobile,
+                text:message,
+                desktop,
+                fileLabel:'Customer Sales bills PDF'
+            });
+        });
+    }
+
+    function copyCustomerSalesBillsImage(){
+        return runCustomerSalesBillsShare('copy_customer_bills_image', 'Preparing image...', async ({ customerBills, destinationMobile, identifierType, customerGST, customerMobile, message }) => {
+            const imageBlob = await generateCustomerSalesBillsImageBlob(customerBills);
+            const fileName = `customer_sales_bills_${identifierType === 'gst' ? customerGST : customerMobile}.png`;
+            let copied = false;
+            let downloaded = false;
+
+            try{
+                if(navigator.clipboard && window.ClipboardItem){
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png':imageBlob })]);
+                    copied = true;
+                }
+            }catch(error){
+                console.warn('All-bills image clipboard copy failed:', error);
+            }
+
+            if(!copied){
+                downloadBlob(imageBlob, fileName);
+                downloaded = true;
+            }
+
+            const desktop = getWhatsAppMode() === 'desktop';
+            openWhatsAppMessage(destinationMobile, message);
+            showWhatsAppGodModeHelper({
+                copied,
+                downloaded,
+                mobile:destinationMobile,
+                text:message,
+                desktop,
+                fileLabel:'All customer bills image'
+            });
+        });
+    }
+
+    function whatsappQuotationFollowUp(id){
+        const row = findReportRow(id);
+        if(!row){
+            alert('Quotation not found.');
+            return;
+        }
+        if(getCurrentTypeConfig().type !== 'quotation'){
+            alert('Quotation follow-up is available only in Quotation mode.');
+            return;
+        }
+
+        const billNo = `${row.series_code ? `${row.series_code}-` : ''}${row.quotation_number || row.id}`;
+        const message = [
+            `നമസ്കാരം${row.customer_name ? ` ${row.customer_name}` : ''},`,
+            `ഞങ്ങൾ തയ്യാറാക്കി നൽകിയ ക്വട്ടേഷൻ നമ്പർ ${billNo} സംബന്ധിച്ച് അന്വേഷിക്കാനാണ് ബന്ധപ്പെടുന്നത്.`,
+            'ക്വട്ടേഷനിലുള്ള സാധനങ്ങൾ വാങ്ങാൻ താൽപര്യമുണ്ടോ? വാങ്ങാൻ തീരുമാനിച്ചാൽ ദയവായി അറിയിക്കാമോ?',
+            'എന്തെങ്കിലും സംശയങ്ങളോ മാറ്റങ്ങളോ ആവശ്യമുണ്ടെങ്കിൽ ഞങ്ങളെ അറിയിക്കുക.',
+            '',
+            'നന്ദി,',
+            'VAJRA LIGHTS & ELECTRICALS'
+        ].join('\n');
+
+        openWhatsAppMessage(row.customer_mobile, message);
+    }
+
+    async function generateBillImageBlob(id, typeOverride = null, scale = 2){
+        await ensureHtml2Canvas();
+        const type = typeOverride || getCurrentTypeConfig().type;
+        const copyOnly = type === "sales_pack" ? "packing" : (type === "sales" ? "invoice" : "");
+
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.left = '-99999px';
+        iframe.style.top = '0';
+        iframe.style.width = '1000px';
+        iframe.style.height = '1400px';
+        iframe.style.border = '0';
+        const printParams = new URLSearchParams({ id, type, capture: '1' });
+        if(copyOnly) printParams.set('copy', copyOnly);
+        iframe.src = `print.html?${printParams.toString()}`;
+        document.body.appendChild(iframe);
+
+        try {
+            await new Promise((resolve, reject) => {
+                const timeoutId = setTimeout(() => reject(new Error('Bill image render timeout')), 20000);
+                iframe.onload = () => {
+                    const checkRenderStatus = () => {
+                        const frameWindow = iframe.contentWindow;
+                        const status = frameWindow && frameWindow.__billRenderStatus;
+                        if(status === 'ready'){
+                            clearTimeout(timeoutId);
+                            resolve();
+                        } else if(status === 'error'){
+                            clearTimeout(timeoutId);
+                            reject(new Error(frameWindow.__billRenderError || 'Could not render bill'));
+                        } else {
+                            setTimeout(checkRenderStatus, 100);
+                        }
+                    };
+                    checkRenderStatus();
+                };
+            });
+
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            doc.querySelectorAll('#pages > .page').forEach(page => {
+                page.style.setProperty('height', 'auto', 'important');
+                page.style.setProperty('min-height', '0', 'important');
+                page.style.setProperty('overflow', 'visible', 'important');
+                page.style.setProperty('margin-bottom', '24px', 'important');
+            });
+            const target = doc.body;
+
+            const canvas = await html2canvas(target, {
+                scale,
+                backgroundColor: '#ffffff',
+                useCORS: true
+            });
+
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1));
+            if(!blob) throw new Error('Could not create image blob');
+
+            return blob;
+        } finally {
+            iframe.remove();
+        }
+    }
+
+    async function generateCustomerSalesBillsPdf(bills){
+        // Keep each bill on its own A4 page without adding a PDF library dependency.
+        const pages = [];
+        for(const bill of bills){
+            const pngBlob = await generateBillImageBlob(bill.id, "sales");
+            const image = await createImageBitmap(pngBlob);
+            const canvas = document.createElement('canvas');
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext('2d');
+            if(!context) throw new Error('Could not prepare a bill page for the PDF.');
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0);
+            image.close();
+
+            const jpegBlob = await new Promise((resolve, reject) => {
+                canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not encode a bill page.')), 'image/jpeg', 0.92);
+            });
+            pages.push({
+                width:canvas.width,
+                height:canvas.height,
+                bytes:new Uint8Array(await jpegBlob.arrayBuffer())
+            });
+        }
+
+        const encoder = new TextEncoder();
+        const parts = [];
+        const offsets = [];
+        let byteLength = 0;
+        const append = part => {
+            parts.push(part);
+            byteLength += part.length;
+        };
+        const appendText = text => append(encoder.encode(text));
+        const addObject = (id, objectParts) => {
+            offsets[id] = byteLength;
+            appendText(`${id} 0 obj\n`);
+            objectParts.forEach(part => typeof part === 'string' ? appendText(part) : append(part));
+            appendText('\nendobj\n');
+        };
+        const pageWidth = 595.28;
+        const pageHeight = 841.89;
+        const pageObjectIds = pages.map((_, index) => 3 + index * 3);
+
+        appendText('%PDF-1.4\n');
+        addObject(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+        addObject(2, [`<< /Type /Pages /Kids [${pageObjectIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`]);
+
+        pages.forEach((page, index) => {
+            const pageObjectId = 3 + index * 3;
+            const contentObjectId = pageObjectId + 1;
+            const imageObjectId = pageObjectId + 2;
+            const scale = Math.min((pageWidth - 36) / page.width, (pageHeight - 36) / page.height);
+            const imageWidth = page.width * scale;
+            const imageHeight = page.height * scale;
+            const x = (pageWidth - imageWidth) / 2;
+            const y = (pageHeight - imageHeight) / 2;
+            const content = encoder.encode(`q\n${imageWidth} 0 0 ${imageHeight} ${x} ${y} cm\n/Im0 Do\nQ`);
+
+            addObject(pageObjectId, [
+                `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 ${imageObjectId} 0 R >> >> /Contents ${contentObjectId} 0 R >>`
+            ]);
+            addObject(contentObjectId, [`<< /Length ${content.length} >>\nstream\n`, content, '\nendstream']);
+            addObject(imageObjectId, [
+                `<< /Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.bytes.length} >>\nstream\n`,
+                page.bytes,
+                '\nendstream'
+            ]);
+        });
+
+        const objectCount = 2 + pages.length * 3;
+        const xrefOffset = byteLength;
+        appendText(`xref\n0 ${objectCount + 1}\n0000000000 65535 f \n`);
+        for(let id = 1; id <= objectCount; id++){
+            appendText(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+        }
+        appendText(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+        return new Blob(parts, { type:'application/pdf' });
+    }
+
+    async function generateCustomerSalesBillsImageBlob(bills){
+        const pages = [];
+        for(const bill of bills){
+            const blob = await generateBillImageBlob(bill.id, "sales", 1);
+            const image = await createImageBitmap(blob);
+            pages.push({ blob, width:image.width, height:image.height });
+            image.close();
+        }
+
+        if(!pages.length) throw new Error('No bill images were created.');
+        const gap = 24;
+        const width = pages.reduce((max, page) => Math.max(max, page.width), 0);
+        const height = pages.reduce((sum, page) => sum + page.height, 0) + gap * (pages.length - 1);
+        if(width > 32767 || height > 32767 || width * height > 30000000){
+            throw new Error('The combined image is too large to copy. Use the multi-page PDF option instead.');
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if(!context) throw new Error('Could not prepare the combined bills image.');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+
+        let top = 0;
+        for(const page of pages){
+            const image = await createImageBitmap(page.blob);
+            context.drawImage(image, (width - page.width) / 2, top);
+            image.close();
+            top += page.height + gap;
+        }
+
+        return await new Promise((resolve, reject) => {
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not create the combined bills image.')), 'image/png');
+        });
+    }
+
+
+    async function generateSimpleQuotationImageBlob(id){
+        await ensureHtml2Canvas();
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.left = '-99999px';
+        iframe.style.top = '0';
+        iframe.style.width = '900px';
+        iframe.style.height = '1200px';
+        iframe.style.border = '0';
+        iframe.src = `quotation_print.html?id=${id}&type=quotation&mode=image`;
+        document.body.appendChild(iframe);
+
+        try {
+            await new Promise((resolve, reject) => {
+                iframe.onload = () => setTimeout(resolve, 1400);
+                setTimeout(() => reject(new Error('Simple quotation page load timeout')), 12000);
+            });
+
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const target = doc.body;
+
+            const canvas = await html2canvas(target, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true
+            });
+
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1));
+            if(!blob) throw new Error('Could not create simple quotation image blob');
+
+            return blob;
+        } finally {
+            iframe.remove();
+        }
+    }
+
+    function getCleanIndianMobile(mobile){
+        let m = String(mobile || '').replace(/\D/g, '');
+        if(m.length > 10 && m.startsWith('91')) m = m.slice(-10);
+        if(m.length > 10) m = m.slice(-10);
+        return m;
+    }
+
+    function downloadBlob(blob, fileName){
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function showWhatsAppGodModeHelper({ copied, downloaded, mobile, text, desktop = false, fileLabel = 'Bill image' }){
+        const old = document.getElementById('waGodModeOverlay');
+        if(old) old.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'waGodModeOverlay';
+        overlay.style.cssText = `
+            position:fixed; inset:0; z-index:999999;
+            background:rgba(0,0,0,.72); backdrop-filter:blur(6px);
+            display:flex; align-items:center; justify-content:center; padding:18px;
+        `;
+
+        overlay.innerHTML = `
+            <div style="width:min(520px,96vw); background:linear-gradient(135deg,#092018,#064e3b); color:white; border:1px solid rgba(255,255,255,.18); border-radius:22px; box-shadow:0 28px 80px rgba(0,0,0,.5); overflow:hidden; font-family:Arial,sans-serif;">
+                <div style="padding:18px 20px; background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                    <div style="font-size:20px; font-weight:900;">🚀 WhatsApp Share Ready</div>
+                    <button type="button" id="waGodClose" style="background:#ef4444;color:white;border:0;border-radius:999px;padding:8px 12px;font-weight:900;cursor:pointer;">✕</button>
+                </div>
+                <div style="padding:22px; line-height:1.55;">
+                    <div style="font-size:17px;font-weight:800;margin-bottom:12px;">${desktop ? 'WhatsApp Desktop opened' : 'WhatsApp Web opened'} ${mobile ? 'for +' + '91' + mobile : ''}</div>
+                    ${copied ? `
+                        <div style="background:rgba(34,197,94,.20); border:1px solid rgba(34,197,94,.45); padding:14px; border-radius:16px; margin-bottom:12px;">
+                            ✅ ${fileLabel} copied to clipboard.<br>
+                            <b>Go to the WhatsApp chat and press CTRL + V</b>, then review and send.
+                        </div>
+                    ` : `
+                        <div style="background:rgba(245,158,11,.20); border:1px solid rgba(245,158,11,.50); padding:14px; border-radius:16px; margin-bottom:12px;">
+                            ⚠ Browser blocked image clipboard copy.
+                            ${downloaded ? `<br>✅ ${fileLabel} downloaded. Attach it in WhatsApp ${desktop ? 'Desktop' : 'Web'}.` : ''}
+                        </div>
+                    `}
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+                        <button type="button" id="waCopyTextBtn" style="flex:1;min-width:150px;background:#22c55e;color:#052e1a;border:0;border-radius:14px;padding:12px;font-weight:900;cursor:pointer;">Copy Text</button>
+                        <button type="button" id="waOpenAgainBtn" style="flex:1;min-width:150px;background:#facc15;color:#3b2500;border:0;border-radius:14px;padding:12px;font-weight:900;cursor:pointer;">Open Again</button>
+                    </div>
+                    <div style="font-size:12px;opacity:.8;margin-top:14px;">The browser cannot send files automatically. Review the chat, attach or paste the file, and send it yourself.</div>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        document.getElementById('waGodClose').onclick = () => overlay.remove();
+        overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
+
+        document.getElementById('waCopyTextBtn').onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(text || '');
+                alert('✅ WhatsApp text copied.');
+            } catch(e) {
+                alert('Could not copy text.');
+            }
+        };
+
+        document.getElementById('waOpenAgainBtn').onclick = () => {
+            if(desktop){
+                openWhatsAppDesktop(mobile, text);
+            } else {
+                const encodedText = encodeURIComponent(text || '');
+                const waUrl = mobile
+                    ? `https://web.whatsapp.com/send?phone=91${mobile}&text=${encodedText}`
+                    : `https://web.whatsapp.com/?text=${encodedText}`;
+                window.open(waUrl, '_blank');
+            }
+        };
+    }
+
+    async function shareWhatsAppImage(id){
+        const row = findReportRow(id);
+        if(!row){
+            alert("Bill not found.");
+            return;
+        }
+
+        if(row.status === "CANCELLED"){
+            alert("Cancelled bill cannot be shared.");
+            return;
+        }
+
+        try {
+            const cfg = getCurrentTypeConfig();
+            const blob = cfg.type === "quotation"
+                ? await generateSimpleQuotationImageBlob(id)
+                : await generateBillImageBlob(id);
+            const { numberField } = cfg;
+            const filePrefix = cfg.type === "quotation" ? "simple_quote" : "bill";
+            const fileName = `${filePrefix}_${row.series_code || ''}_${row[numberField] || id}.png`.replace(/\s+/g, '_');
+            const file = new File([blob], fileName, { type: 'image/png' });
+            const text = buildWhatsAppMessage(row);
+            const encodedText = encodeURIComponent(text);
+            const mobile = getCleanIndianMobile(row.customer_mobile);
+            const desktop = getWhatsAppMode() === 'desktop';
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+            if (!desktop && isMobile && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                await navigator.share({
+                    title: 'VAJRA Bill',
+                    text,
+                    files: [file]
+                });
+                return;
+            }
+
+            let copied = false;
+            let downloaded = false;
+
+            try {
+                if(navigator.clipboard && window.ClipboardItem){
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]);
+                    copied = true;
+                }
+            } catch(clipErr){
+                console.warn('Image clipboard copy failed:', clipErr);
+            }
+
+            if(!copied){
+                downloadBlob(blob, fileName);
+                downloaded = true;
+            }
+
+            if(desktop){
+                openWhatsAppDesktop(mobile, text);
+            } else {
+                const waUrl = mobile
+                    ? `https://web.whatsapp.com/send?phone=91${mobile}&text=${encodedText}`
+                    : `https://web.whatsapp.com/?text=${encodedText}`;
+                window.open(waUrl, '_blank');
+            }
+
+            showWhatsAppGodModeHelper({ copied, downloaded, mobile, text, desktop });
+
+        } catch (err) {
+            console.error(err);
+            shareWhatsAppText(id);
+            alert('Could not generate bill image. Opened WhatsApp text share instead.');
+        }
+    }
+
+    function toggleRemarkColumn(){
+        const type = document.getElementById("report_type").value;
+        const remarkHeader = document.getElementById("remark_header");
+        const followupHeader = document.getElementById("followup_header");
+        const gstOrAdvanceHeader = document.getElementById("gst_or_advance_header");
+        const gstFilterLabel = document.getElementById("gst_filter_label");
+        const gstFilter = document.getElementById("gst_filter");
+        const showQuotationExtra = (type === "quotation");
+        const showAdvance = (type === "sales_order");
+
+        if(remarkHeader){
+            remarkHeader.style.display = showQuotationExtra ? "" : "none";
+        }
+
+        if(followupHeader){
+            followupHeader.style.display = showQuotationExtra ? "" : "none";
+        }
+
+        if(gstOrAdvanceHeader){
+            gstOrAdvanceHeader.textContent = showAdvance ? "Advance Amount" : "GST No";
+        }
+
+        if(gstFilterLabel){
+            gstFilterLabel.style.display = showAdvance ? "none" : "";
+        }
+
+        if(gstFilter){
+            gstFilter.style.display = showAdvance ? "none" : "";
+            if(showAdvance) gstFilter.value = "";
+        }
+
+        updateCustomerBillsWhatsAppButton();
+    }
+
+    async function saveFollowUp(id){
+        const row = findReportRow(id);
+
+        if(!row){
+            alert("Quotation not found.");
+            return;
+        }
+
+        const oldMsg = row.follow_up || "";
+        const msg = prompt("Enter follow-up note:", oldMsg);
+
+        if(msg === null) return;
+
+        const cleanMsg = msg.trim();
+
+        const { error } = await sb
+            .from("quotation_details")
+            .update({ follow_up: cleanMsg })
+            .eq("id", id);
+
+        if(error){
+            alert("Follow up save failed: " + error.message);
+            console.error(error);
+            return;
+        }
+
+        row.follow_up = cleanMsg;
+
+        const box = document.getElementById(`followup-text-${id}`);
+        if(box){
+            box.className = cleanMsg ? "followup-text" : "followup-empty";
+            box.innerText = cleanMsg || "No follow up";
+        }
+
+        alert("✅ Follow up saved.");
+    }
+
+    function toLocalISODate(date){
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    function addDaysToISODate(isoDate, days){
+        const [year, month, day] = String(isoDate).split("-").map(Number);
+        const date = new Date(year, month - 1, day);
+        date.setDate(date.getDate() + days);
+        return toLocalISODate(date);
+    }
+
+    function applyQuickDateFilter(){
+        const mode = document.getElementById("quick_date_filter").value;
+        const fromInput = document.getElementById("from_date");
+        const toInput = document.getElementById("to_date");
+        if(!mode) return;
+
+        const today = new Date();
+        const from = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        if(mode === "7days") from.setDate(from.getDate() - 6);
+        if(mode === "30days") from.setDate(from.getDate() - 29);
+        if(mode === "month") from.setDate(1);
+
+        fromInput.value = toLocalISODate(from);
+        toInput.value = toLocalISODate(today);
+        loadReport();
+    }
+
+    function applyCustomDateFilter(){
+        document.getElementById("quick_date_filter").value = "";
+        loadReport();
+    }
+
+    async function loadReport() {
+        const requestId = ++reportRequestId;
+        const cfg = getCurrentTypeConfig();
+        const type = cfg.type;
+        toggleRemarkColumn();
+        document.getElementById("quotation_summary").hidden = type !== "quotation";
+
+        const from = document.getElementById('from_date').value;
+        const to = document.getElementById('to_date').value;
+        const billFilter = normalizeText(document.getElementById('bill_filter').value);
+        const amountFromValue = document.getElementById('amount_from').value;
+        const amountToValue = document.getElementById('amount_to').value;
+        const amountFrom = amountFromValue === "" ? null : Number(amountFromValue);
+        const amountTo = amountToValue === "" ? null : Number(amountToValue);
+        const series = document.getElementById('series_filter').value;
+        const customer = document.getElementById('customer_filter').value.trim();
+        const mobile = document.getElementById('mobile_filter').value.trim();
+        const gst = type === "sales_order"
+            ? ""
+            : document.getElementById('gst_filter').value.trim();
+        const salesmanFilter = document.getElementById('salesman_filter').value.trim();
+        const createdByFilter = document.getElementById('created_by_filter').value.trim();
+
+        document.getElementById("report_title").innerText =
+            type === "sales_pack" ? "Sales + Packing Report" :
+            type === "quotation" ? "Quotation Report" :
+            type === "sales_order" ? "Sales Order Report" :
+            "Sales Report";
+
+        let query = sb
+            .from(cfg.table)
+            .select('*')
+            .order(cfg.numberField, { ascending:false });
+
+        const billNumberSearch = getBillNumberSearchValue(billFilter);
+        if(billFilter || mobile){
+            // Direct bill and customer-mobile lookups are intentionally independent
+            // of the report date window, so all matching bills can be found.
+            if(billNumberSearch) query = query.eq(cfg.numberField, billNumberSearch);
+        }else{
+            if(from) query = query.gte(cfg.dateField, from);
+            // Use the start of the following day as an exclusive boundary. This works
+            // for both DATE and TIMESTAMP columns and includes every bill on "To".
+            if(to) query = query.lt(cfg.dateField, addDaysToISODate(to, 1));
+        }
+        if(series) query = query.eq('series_code', series);
+        if(customer) query = query.ilike('customer_name', `%${customer}%`);
+        if(mobile) query = query.ilike('customer_mobile', `%${mobile}%`);
+        if(gst) query = query.ilike('gst_number', `%${gst}%`);
+
+        const { data, error } = await query;
+
+        if(requestId !== reportRequestId) return;
+
+        if(error){
+            alert(error.message);
+            console.error(error);
+            return;
+        }
+
+        let rows = data || [];
+
+        if(type === "sales_order"){
+            rows = rows.filter(row => !shouldHideClosedSalesOrder(row));
+        }
+
+        if(billFilter){
+            rows = rows.filter(r => {
+                const number = normalizeText(r[cfg.numberField]);
+                const series = normalizeText(r.series_code);
+                const compactFilter = billFilter.replace(/[\s\-/]/g, "");
+                return number.includes(billFilter) ||
+                    `${series}${number}`.replace(/[\s\-/]/g, "").includes(compactFilter) ||
+                    `${series}-${number}`.includes(billFilter);
+            });
+        }
+
+        // Packing headers do not store payment_type; read it from their linked Sales bill.
+        if(type === "sales_pack"){
+            const linkedSalesIds = [...new Set(rows.map(r => Number(r.sales_id)).filter(Boolean))];
+            if(linkedSalesIds.length){
+                const { data: linkedSales, error: linkedPaymentError } = await sb
+                    .from("sales_details")
+                    .select("id,payment_type")
+                    .in("id", linkedSalesIds);
+
+                if(linkedPaymentError){
+                    console.warn("Could not load packing payment types:", linkedPaymentError);
+                }else{
+                    const paymentBySalesId = new Map((linkedSales || []).map(s => [Number(s.id), s.payment_type]));
+                    rows = rows.map(r => ({
+                        ...r,
+                        report_payment_type: paymentBySalesId.get(Number(r.sales_id)) || "CASH"
+                    }));
+                }
+            }
+        }
+
+        if(salesmanFilter){
+            rows = rows.filter(r =>
+                normalizeText(r.salesman).includes(normalizeText(salesmanFilter))
+            );
+        }
+
+        if(createdByFilter){
+            rows = rows.filter(r =>
+                normalizeText(getCreatedByValue(r)).includes(normalizeText(createdByFilter))
+            );
+        }
+
+        const billIds = rows.map(r => Number(r.id)).filter(Boolean);
+        // These are independent item-table reads. Running them together avoids
+        // paying two full network round trips one after the other.
+        const [billIssueMap, billAmountMap, billProfitMap] = await Promise.all([
+            getBillIssueMap(type, billIds),
+            getBillAmountMap(type, billIds),
+            getBillProfitMap(type, rows)
+        ]);
+        if(requestId !== reportRequestId) return;
+        if(billIds.length && billAmountMap.size === 0){
+            console.warn("Report is using saved header totals because item-row amount recalculation returned no rows.");
+        }
+
+        rows = rows.map(r => ({
+            ...r,
+            [cfg.amountField]: billAmountMap.has(Number(r.id)) ? billAmountMap.get(Number(r.id)) : r[cfg.amountField],
+            reportProfit: billProfitMap.get(Number(r.id)),
+            issueReasons: billIssueMap.get(Number(r.id)) || [],
+            hasMissingItem: (billIssueMap.get(Number(r.id)) || []).length > 0
+        }));
+
+
+        rows = rows.filter(r => {
+            const value = Number(r[cfg.amountField] || 0);
+            if(amountFrom !== null && Number.isFinite(amountFrom) && value < amountFrom) return false;
+            if(amountTo !== null && Number.isFinite(amountTo) && value > amountTo) return false;
+            return true;
+        });
+
+        // Permanent editors can edit every bill. Other users may edit only rows
+        // covered by an unused one-time bill grant.
+        if (!canEditBills && type === "sales" && typeof getBillEditAccess === "function") {
+            const accessResults = await Promise.all(rows.map(r => getBillEditAccess(r.id)));
+            if(requestId !== reportRequestId) return;
+            rows = rows.map((r, index) => ({ ...r, hasTemporaryEditAccess: !!accessResults[index]?.allowed }));
+        }
+
+        currentRows = rows;
+
+        if(type === "quotation"){
+            const quotationCounts = rows.reduce((counts, row) => {
+                const status = normalizeText(row.status);
+                if(status === "cancelled") counts.cancelled++;
+                else if(row.converted === true || status === "converted") counts.converted++;
+                else counts.pending++;
+                return counts;
+            }, { pending:0, converted:0, cancelled:0 });
+
+            document.getElementById("quotation_pending_count").textContent = quotationCounts.pending;
+            document.getElementById("quotation_converted_count").textContent = quotationCounts.converted;
+            document.getElementById("quotation_cancelled_count").textContent = quotationCounts.cancelled;
+        }
+
+        const body = document.getElementById('report_body');
+        body.innerHTML = '';
+
+        let totalSum = 0;
+
+        for(let s of rows){
+            const salesOrderFullyConverted = type === "sales_order" && isFullyConvertedSalesOrder(s);
+            const amount = parseFloat(s[cfg.amountField] || 0);
+            if(s.status !== "CANCELLED") totalSum += amount;
+
+            const cancelInfo = s.status === "CANCELLED"
+                ? `<div class="cancel-info">
+                        Cancelled By: ${s.cancelled_by || ''}<br>
+                        Reason: ${s.cancel_reason || ''}
+                   </div>`
+                : '';
+
+            body.innerHTML += `
+            <tr class="${
+                s.status === "CANCELLED" ? 'cancelled-row' : ''
+            } ${
+                s.hasMissingItem ? 'missing-item-row' : ''
+            } ${
+                ((type === 'quotation' && s.converted) || salesOrderFullyConverted)
+                ? 'converted-row' : ''
+            }" onclick="toggleDetails(${s.id})">
+
+                <td>${s.series_code || ''}</td>
+
+                <td>
+                    ${canViewSalesProfit ? `
+                        <span class="bill-profit-trigger" tabindex="0" role="button" aria-label="Bill ${escapeHTML(s[cfg.numberField] || '')}, show profit" onclick="toggleProfitTooltip(event, this)">
+                            ${escapeHTML(s[cfg.numberField] || '')}
+                            <span class="bill-profit-tooltip" role="tooltip">Profit: &#8377;${Number(s.reportProfit || 0).toFixed(2)}</span>
+                        </span>
+                    ` : escapeHTML(s[cfg.numberField] || '')}
+                    ${s.hasMissingItem ? '<span class="warn-badge">⚠</span>' : ''}
+                    ${s.status === "CANCELLED" ? '<span class="cancelled-badge">CANCELLED</span>' : ''}
+                    ${getPaymentBadge(s, type)}
+                    ${cancelInfo}
+                </td>
+
+                <td>${s[cfg.dateField] || ''}</td>
+                <td title="${(s.issueReasons || []).join(', ')}">${s.customer_name || ''}${s.hasMissingItem ? `<div style="font-size:11px;color:#ffd6df;margin-top:4px;">${(s.issueReasons || []).join(', ')}</div>` : ''}</td>
+                <td>${s.customer_mobile || ''}</td>
+                <td>${type === "sales_order"
+                    ? `&#8377;${(parseFloat(s.advance_amount || 0) || 0).toFixed(2)}`
+                    : (s.gst_number || '')}</td>
+                <td>${s.salesman || ''}</td>
+                <td>${getCreatedByValue(s) || ''}</td>
+                <td>₹${amount.toFixed(2)}</td>
+
+                ${type === "quotation" ? `
+                    <td class="remark-report-cell">${escapeHTML(s.remark || '')}</td>
+                    <td class="followup-report-cell">
+                        <div class="followup-wrap">
+                            <div class="row-actions">
+                                ${reportIconButton("phone", "Add follow-up", `saveFollowUp(${s.id})`, { cssClass:"icon-convert" })}
+                                ${reportIconButton("message", "WhatsApp quotation follow-up", `whatsappQuotationFollowUp(${s.id})`, { cssClass:"icon-whatsapp" })}
+                            </div>
+                            <div id="followup-text-${s.id}" class="${s.follow_up ? 'followup-text' : 'followup-empty'}">
+                                ${s.follow_up ? escapeHTML(s.follow_up) : 'No follow up'}
+                            </div>
+                        </div>
+                    </td>
+                ` : ''}
+
+                <td class="wa-col"><div class="row-actions">
+                    ${reportIconButton("message", s.status === "CANCELLED" ? "Cancelled bill" : "WhatsApp text", `shareWhatsAppText(${s.id})`, { disabled:s.status === "CANCELLED", cssClass:"icon-whatsapp" })}
+                    ${reportIconButton("image", s.status === "CANCELLED" ? "Cancelled bill" : "WhatsApp image", `shareWhatsAppImage(${s.id})`, { disabled:s.status === "CANCELLED", cssClass:"icon-whatsapp" })}
+                </div></td>
+
+                <td><div class="row-actions">
+                    ${
+                        type === "sales"
+                        ? reportIconButton("truck", s.status === "CANCELLED" ? "Cancelled bill" : "Open E-Way Bill", `openEWayBill(${s.id})`, { disabled:s.status === "CANCELLED", cssClass:"icon-eway" })
+                        : ""
+                    }
+
+                    ${
+                        type === "quotation"
+                        ? reportIconButton("document", s.status === "CANCELLED" ? "Cancelled quotation" : "Print simple quotation", `printQuotationSimple(${s.id})`, { disabled:s.status === "CANCELLED", cssClass:"icon-print" })
+                        : ""
+                    }
+
+                    ${
+                        type === "sales_pack"
+                        ? reportIconButton("packing", s.status === "CANCELLED" ? "Cancelled bill" : "Print sales and packing", `printSalesPacking(${s.id})`, { disabled:s.status === "CANCELLED", cssClass:"icon-packing" })
+                        : reportIconButton("print", s.status === "CANCELLED" ? "Cancelled bill" : "Print invoice", `printDoc(${s.id})`, { disabled:s.status === "CANCELLED", cssClass:"icon-print" })
+                    }
+
+                    ${type === "sales"
+                        ? reportIconButton("packing", s.status === "CANCELLED" ? "Cancelled bill" : "Print packing list", `printPacking(${s.id})`, { disabled:s.status === "CANCELLED", cssClass:"icon-packing" })
+                        : ""}
+                </div></td>
+
+                <td><div class="row-actions">
+                    ${type === "sales"
+                        ? reportIconButton("copy", s.status === "CANCELLED" ? "Cancelled bill" : "Make bill again", `makeBillAgain(${s.id})`, { disabled:s.status === "CANCELLED", cssClass:"icon-convert" })
+                        : ""}
+
+                    ${
+                        (canEditBills || s.hasTemporaryEditAccess) && s.status !== "CANCELLED"
+                        ? reportIconButton("edit", "Edit bill", `editDoc(${s.id})`, { cssClass:"icon-edit" })
+                        : s.status === "CANCELLED"
+                            ? reportIconButton("edit", "Cancelled bill", "", { disabled:true, cssClass:"icon-edit" })
+                            : reportIconButton("edit", "No edit permission", "", { disabled:true, cssClass:"icon-edit" })
+                    }
+
+                    ${
+                        canEditBills && s.status !== "CANCELLED"
+                        ? reportIconButton("delete", "Cancel bill", `cancelDoc(${s.id})`, { cssClass:"icon-delete" })
+                        : s.status === "CANCELLED"
+                            ? `<span class="cancelled-badge">CANCELLED</span>`
+                            : ""
+                    }
+
+                    ${((type === "quotation" && !s.converted) || (type === "sales_order" && !salesOrderFullyConverted)) && s.status !== "CANCELLED" ? `
+                        ${reportIconButton("convert", "Convert to sales", `convertToSales(${s.id})`, { cssClass:"icon-convert" })}
+                    ` : ""}
+                </div></td>
+            </tr>
+
+            <tr id="details-${s.id}" style="display:none;">
+                <td colspan="${type === 'quotation' ? 14 : 12}">
+                    <div id="items-${s.id}">Loading...</div>
+                </td>
+            </tr>
+            `;
+        }
+
+        body.innerHTML += `
+        <tr class="total-row">
+            <td colspan="8">TOTAL ACTIVE BILLS ONLY</td>
+            <td>₹${totalSum.toFixed(2)}</td>
+            ${type === "quotation" ? `<td></td><td></td>` : ''}
+            <td colspan="3"></td>
+        </tr>
+        `;
+    }
+
+    async function toggleDetails(id){
+        const type = document.getElementById("report_type").value;
+        const cfg = getCurrentTypeConfig();
+        const headerRow = findReportRow(id);
+        const headerTotal = parseFloat(headerRow?.[cfg.amountField] || 0) || 0;
+
+        let table = "sales_item_details";
+        let idField = "sales_id";
+
+        if(type === "sales_pack"){
+            table = "sales_packing_item_details";
+            idField = "packing_id";
+        }
+
+        if(type === "quotation"){
+            table = "quotation_item_details";
+            idField = "quotation_id";
+        }
+
+        if(type === "sales_order"){
+            table = "sales_order_item_details";
+            idField = "sales_order_id";
+        }
+
+        const row = document.getElementById(`details-${id}`);
+        const container = document.getElementById(`items-${id}`);
+
+        if(row.style.display === "table-row"){
+            row.style.display = "none";
+            return;
+        }
+
+        row.style.display = "table-row";
+
+        const { data, error } = await sb
+            .from(table)
+            .select('*')
+            .eq(idField, id);
+
+        if(error){
+            container.innerHTML = "Error loading items";
+            console.error(error);
+            return;
+        }
+
+        if(!data || data.length === 0){
+            container.innerHTML = `
+                <div class="dropdown-wood">
+                    <div class="missing-item-cell" style="padding:12px; border-radius:8px;">
+                        ⚠ No item rows found in this bill.
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        let html = `
+        <div class="dropdown-wood">
+        <table>
+        <tr>
+            <th>Item Code</th>
+            <th>Item Name</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+        `;
+
+        let itemSubtotal = 0;
+
+        data.forEach(i => {
+            const isMissing =
+                !String(i.item_code || '').trim() ||
+                !String(i.item_name || '').trim();
+
+            const qty = parseFloat(i.quantity || 0);
+            const basePrice = parseFloat(i.price || 0);
+            const disc = parseFloat(i.discount_percent || 0);
+            const price = basePrice - (basePrice * disc / 100);
+            const priceWithGst = parseFloat(i.sales_price_gst || i.price_gst || i.price || i.sales_price || 0);
+            const total = priceWithGst * qty;
+            itemSubtotal += total;
+
+            html += `
+            <tr class="${isMissing ? 'missing-item-cell' : ''}">
+                <td>${i.item_code || '❌ MISSING CODE'}</td>
+                <td>${i.item_name || '❌ MISSING NAME'}</td>
+                <td>${qty}</td>
+                <td>₹${price.toFixed(2)}</td>
+                <td>₹${total.toFixed(2)}</td>
+            </tr>
+            `;
+        });
+
+        const roundOff = headerTotal - itemSubtotal;
+        html += `
+            <tr class="total-row">
+                <td colspan="4">ITEM SUBTOTAL</td>
+                <td>â‚¹${itemSubtotal.toFixed(2)}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="4">ROUND OFF / HEADER ADJUSTMENT</td>
+                <td>â‚¹${roundOff.toFixed(2)}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="4">BILL TOTAL</td>
+                <td>â‚¹${headerTotal.toFixed(2)}</td>
+            </tr>
+        `;
+
+        html += "</table></div>";
+        container.innerHTML = html;
+    }
+
+
+    function openEWayBill(id){
+        const row = findReportRow(id);
+        if(row && row.status === "CANCELLED"){
+            alert("Cancelled bill cannot be used for E-Way Bill.");
+            return;
+        }
+
+        const type = document.getElementById("report_type").value;
+        if(type !== "sales"){
+            alert("E-Way Bill is available only for Sales bills.");
+            return;
+        }
+
+        if(row && String(row.salesman || "").trim().toUpperCase() === "VAJRA"){
+            alert("Item Mismatch");
+            return;
+        }
+
+        window.open(`eway_bill.html?id=${id}&type=${type}`, "_blank");
+    }
+
+    function printDoc(id){
+        const row = findReportRow(id);
+        if(row && row.status === "CANCELLED"){
+            alert("Cancelled bill cannot be printed.");
+            return;
+        }
+
+        const type = document.getElementById("report_type").value;
+
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'absolute';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.src = `print.html?id=${id}&type=${type}`;
+
+        document.body.appendChild(iframe);
+
+        setTimeout(() => {
+            document.body.removeChild(iframe);
+        }, 5000);
+    }
+
+    function printQuotationSimple(id){
+        const row = findReportRow(id);
+
+        if(row && row.status === "CANCELLED"){
+            alert("Cancelled quotation cannot be printed.");
+            return;
+        }
+
+        window.open(`quotation_print.html?id=${id}&type=quotation`, '_blank');
+    }
+
+    function printPacking(id){
+        const row = findReportRow(id);
+        if(row && row.status === "CANCELLED"){
+            alert("Cancelled bill cannot be printed.");
+            return;
+        }
+
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'absolute';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.src = `print.html?id=${id}&type=packing`;
+
+        document.body.appendChild(iframe);
+
+        setTimeout(() => {
+            document.body.removeChild(iframe);
+        }, 5000);
+    }
+
+    function printSalesPacking(id){
+        const row = findReportRow(id);
+        if(row && row.status === "CANCELLED"){
+            alert("Cancelled bill cannot be printed.");
+            return;
+        }
+
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'absolute';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.src = `print.html?id=${id}&type=sales_pack`;
+
+        document.body.appendChild(iframe);
+
+        setTimeout(() => {
+            document.body.removeChild(iframe);
+        }, 5000);
+    }
+
+    function viewBill(id) {
+        window.open(`sales_details.html?id=${id}`, '_blank');
+    }
+
+    function debounce(func, delay) {
+        let timeout;
+        return function() {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func(), delay);
+        };
+    }
+
+    async function loadSeries() {
+        const { data, error } = await sb
+            .from('bill_series')
+            .select('series_code');
+
+        if (error) {
+            console.error(error);
+            return;
+        }
+
+        const select = document.getElementById('series_filter');
+        select.innerHTML = `<option value="">All</option>`;
+
+        (data || []).forEach(s => {
+            select.innerHTML += `<option value="${s.series_code}">${s.series_code}</option>`;
+        });
+    }
+
+    async function getCancelAllowedProfile(){
+        const profile = typeof getLoggedInProfile === "function" ? await getLoggedInProfile() : null;
+        const role = String(profile?.role || "").toUpperCase();
+
+        if(role !== "OWNER" && role !== "ADMIN"){
+            return { allowed:false, profile, reason:"Only OWNER / ADMIN can cancel bills." };
+        }
+
+        return { allowed:true, profile, reason:"" };
+    }
+
+    function getProfileName(profile){
+        return profile?.username || profile?.name || profile?.email || profile?.id || "UNKNOWN";
+    }
+
+    async function hasPaymentForBill(id, cfg, linkedSalesId){
+        const idsToCheck = [...new Set([id, linkedSalesId].map(v => Number(v)).filter(Boolean))];
+
+        for(const checkId of idsToCheck){
+            const possibleQueries = [
+                { reference_id: checkId },
+                { sales_id: checkId },
+                { bill_id: checkId }
+            ];
+
+            for(const filter of possibleQueries){
+                try {
+                    let q = sb.from("cash_transactions").select("id").limit(1);
+                    Object.entries(filter).forEach(([key, value]) => {
+                        q = q.eq(key, value);
+                    });
+
+                    const { data, error } = await q;
+                    if(!error && data && data.length > 0){
+                        return true;
+                    }
+                } catch(e){
+                    console.warn("Payment check skipped for filter", filter, e);
+                }
+            }
+        }
+
+        return false;
+    }
+
+    async function reverseStockForCancel(id, cfg, reason){
+        if(cfg.type !== "sales" && cfg.type !== "sales_pack"){
+            return { ok:true, message:"No stock reversal needed." };
+        }
+
+        let itemTable = "sales_item_details";
+        let idField = "sales_id";
+        let refType = "SALES_CANCEL";
+
+        if(cfg.type === "sales_pack"){
+            itemTable = "sales_packing_item_details";
+            idField = "packing_id";
+            refType = "SALES_PACK_CANCEL";
+        }
+
+        const { data: alreadyReversed, error: alreadyErr } = await sb
+            .from("stock_ledger")
+            .select("id")
+            .eq("reference_id", id)
+            .eq("txn_type", refType)
+            .limit(1);
+
+        if(alreadyErr){
+            console.warn("Stock duplicate reverse check failed:", alreadyErr);
+        }
+
+        if(alreadyReversed && alreadyReversed.length > 0){
+            return { ok:true, message:"Stock reversal was already done earlier." };
+        }
+
+        const { data: items, error: itemErr } = await sb
+            .from(itemTable)
+            .select("*")
+            .eq(idField, id);
+
+        if(itemErr){
+            console.error(itemErr);
+            return { ok:false, message:"Could not read bill items for stock reversal." };
+        }
+
+        const ledgerRows = (items || [])
+            .filter(item => String(item.item_code || "").trim() && Number(item.quantity || 0) > 0)
+            .map(item => ({
+                item_code: item.item_code,
+                qty_in: Number(item.quantity || 0),
+                qty_out: 0,
+                reference_id: id,
+                txn_type: refType,
+                remarks: `Cancelled ${cfg.label}: ${reason}`
+            }));
+
+        if(!ledgerRows.length){
+            return { ok:true, message:"No valid stock items found to reverse." };
+        }
+
+        const { error: ledgerErr } = await sb
+            .from("stock_ledger")
+            .insert(ledgerRows);
+
+        if(ledgerErr){
+            console.error(ledgerErr);
+            return { ok:false, message:"Stock reverse failed: " + ledgerErr.message };
+        }
+
+        return { ok:true, message:"Stock reversed successfully." };
+    }
+
+    async function cancelLinkedSalesFromPacking(packingRow, reason, profileName){
+        const linkedSalesId = Number(packingRow.sales_id || 0);
+
+        if(!linkedSalesId){
+            return {
+                ok: true,
+                message: "No linked Sales bill ID found in this packing bill. Only packing bill was cancelled."
+            };
+        }
+
+        const { data: salesRows, error: readSalesErr } = await sb
+            .from("sales_details")
+            .select("id, status")
+            .eq("id", linkedSalesId)
+            .limit(1);
+
+        if(readSalesErr){
+            console.error(readSalesErr);
+            return { ok:false, message:"Could not read linked Sales bill." };
+        }
+
+        if(!salesRows || salesRows.length === 0){
+            return { ok:false, message:"Linked Sales bill not found." };
+        }
+
+        const salesWasAlreadyCancelled = salesRows[0].status === "CANCELLED";
+
+        if(!salesWasAlreadyCancelled){
+            const { error: cancelSalesErr } = await sb
+                .from("sales_details")
+                .update({
+                    status: "CANCELLED",
+                    cancelled_at: new Date().toISOString(),
+                    cancelled_by: profileName,
+                    cancel_reason: `Cancelled from Sales + Packing: ${reason}`
+                })
+                .eq("id", linkedSalesId)
+                .neq("status", "CANCELLED");
+
+            if(cancelSalesErr){
+                console.error(cancelSalesErr);
+                return { ok:false, message:"Packing cancelled, but linked Sales bill cancel failed: " + cancelSalesErr.message };
+            }
+        }
+
+        const stockResult = await reverseStockForCancel(
+            linkedSalesId,
+            {
+                type: "sales",
+                table: "sales_details",
+                numberField: "sales_number",
+                dateField: "bill_date",
+                amountField: "invoice_amount",
+                label: "Linked Sales Bill"
+            },
+            reason
+        );
+
+        if(!stockResult.ok){
+            return { ok:false, message:"Linked Sales bill cancelled, but stock reverse failed: " + stockResult.message };
+        }
+
+        return {
+            ok: true,
+            message: salesWasAlreadyCancelled
+                ? "Linked Sales bill was already cancelled. " + stockResult.message
+                : "Linked Sales bill also cancelled. " + stockResult.message
+        };
+    }
+
+    async function cancelDoc(id){
+        const cfg = getCurrentTypeConfig();
+        const row = findReportRow(id);
+
+        if(!row){
+            alert("Bill not found.");
+            return;
+        }
+
+        if(row.status === "CANCELLED"){
+            alert("This bill is already cancelled.");
+            return;
+        }
+
+        const access = await getCancelAllowedProfile();
+        if(!access.allowed){
+            alert("❌ " + access.reason);
+            return;
+        }
+
+        const linkedSalesIdForPaymentCheck = cfg.type === "sales_pack" ? Number(row.sales_id || 0) : 0;
+        const hasPayment = await hasPaymentForBill(id, cfg, linkedSalesIdForPaymentCheck);
+        if(hasPayment){
+            alert("❌ Cannot cancel. Payment / cash transaction already exists for this bill or its linked Sales bill.");
+            return;
+        }
+
+        const billNo = `${row.series_code || ''}${row.series_code ? '-' : ''}${row[cfg.numberField] || id}`;
+        const reason = prompt(`Enter cancel reason for ${cfg.label} ${billNo}:`);
+
+        if(!reason || !reason.trim()){
+            alert("Cancel reason is required.");
+            return;
+        }
+
+        const impactMsg = `⚠ Cancel Impact:\n\n` +
+            `Document: ${cfg.label}\n` +
+            `Bill No: ${billNo}\n` +
+            `Amount: ${formatMoney(row[cfg.amountField] || 0)}\n\n` +
+            `• Bill will be marked as CANCELLED\n` +
+            `${cfg.type === "sales_pack" ? "• Linked Sales bill will also be cancelled\n• Stock will be returned from linked Sales bill automatically\n" : (cfg.type === "sales" ? "• Stock will be returned automatically\n" : "• No stock reversal needed\n")}` +
+            `• Edit / Print / WhatsApp will be disabled\n` +
+            `• Cancel reason, user and time will be saved\n\n` +
+            `Continue?`;
+
+        if(!confirm(impactMsg)) return;
+
+        try {
+            const profileName = getProfileName(access.profile);
+
+            const { data: updatedRows, error } = await sb
+                .from(cfg.table)
+                .update({
+                    status: "CANCELLED",
+                    cancelled_at: new Date().toISOString(),
+                    cancelled_by: profileName,
+                    cancel_reason: reason.trim()
+                })
+                .eq("id", id)
+                .neq("status", "CANCELLED")
+                .select("id");
+
+            if(error){
+                alert("Cancel failed: " + error.message);
+                console.error(error);
+                return;
+            }
+
+            if(!updatedRows || updatedRows.length === 0){
+                alert("This bill may already be cancelled or could not be updated.");
+                loadReport();
+                return;
+            }
+
+            let stockResult;
+
+            if(cfg.type === "sales_pack"){
+                stockResult = await cancelLinkedSalesFromPacking(row, reason.trim(), profileName);
+
+                if(!stockResult.ok){
+                    alert("Packing bill cancelled, but linked Sales cancel / stock reverse failed.\n\n" + stockResult.message);
+                    loadReport();
+                    return;
+                }
+            } else {
+                stockResult = await reverseStockForCancel(id, cfg, reason.trim());
+
+                if(!stockResult.ok){
+                    alert("Bill cancelled, but stock reverse failed.\n\n" + stockResult.message);
+                    loadReport();
+                    return;
+                }
+            }
+
+            alert("✅ Cancelled successfully.\n" + stockResult.message);
+            loadReport();
+
+        } catch(err){
+            console.error(err);
+            alert("Something went wrong while cancelling.");
+        }
+    }
+
+    async function editDoc(id){
+        let allowed = false;
+
+        if (typeof hasActionAccess === "function") {
+            allowed = await hasActionAccess("sales_edit");
+        } else {
+            const profile = await getLoggedInProfile();
+            if (profile) {
+                const role = String(profile.role || "").toUpperCase();
+                if (role === "OWNER" || role === "ADMIN") {
+                    allowed = true;
+                } else {
+                    const { data, error } = await sb
+                        .from("user_page_access")
+                        .select("allowed")
+                        .eq("user_id", profile.id)
+                        .eq("page_key", "sales_edit")
+                        .maybeSingle();
+
+                    if (!error && data && data.allowed === true) {
+                        allowed = true;
+                    }
+                }
+            }
+        }
+
+        const type = document.getElementById("report_type").value;
+        if (!allowed && type === "sales" && typeof getBillEditAccess === "function") {
+            const temporaryAccess = await getBillEditAccess(id);
+            allowed = !!temporaryAccess.allowed;
+        }
+
+        if(!allowed){
+            alert("You do not have permission to edit this bill, or its one-time permission has already been used.");
+            return;
+        }
+
+        const row = findReportRow(id);
+        if(row && row.status === "CANCELLED"){
+            alert("Cancelled bill cannot be edited.");
+            return;
+        }
+
+        const pageVersion = Date.now();
+
+        if(type === "sales"){
+            window.location = `newsoq.html?edit=${id}&type=sales&v=${pageVersion}`;
+        }
+
+        if(type === "sales_pack"){
+            window.location = `newsoq.html?edit=${id}&type=sales_pack&v=${pageVersion}`;
+        }
+
+        if(type === "quotation"){
+            window.location = `newsoq.html?edit=${id}&type=quotation&v=${pageVersion}`;
+        }
+
+        if(type === "sales_order"){
+            window.location = `newsoq.html?edit=${id}&type=sales_order&v=${pageVersion}`;
+        }
+    }
+
+    function makeBillAgain(id){
+        const row = findReportRow(id);
+        if(!row || row.status === "CANCELLED"){
+            alert("Cancelled bill cannot be made again.");
+            return;
+        }
+
+        window.location = `newsoq.html?copy=${id}&type=sales&v=${Date.now()}`;
+    }
+
+    function convertToSales(id){
+        const type = document.getElementById("report_type").value;
+        const row = findReportRow(id);
+
+        if(row && row.status === "CANCELLED"){
+            alert("Cancelled document cannot be converted.");
+            return;
+        }
+
+        if(!confirm("Convert this document to Sales?")) return;
+
+        if(type === "quotation"){
+            window.open(`newsoq.html?convert=${id}`, "_blank");
+        }
+
+        if(type === "sales_order"){
+            window.open(`newsoq.html?convert_so=${id}`, "_blank");
+        }
+    }
+
+    function unlockSalesPackingReport(){
+        if(isVajraAccount || packingUnlocked) return;
+
+        packingUnlocked = true;
+
+        const select = document.getElementById("report_type");
+        let option = select.querySelector('option[value="sales_pack"]');
+
+        if(!option){
+            option = document.createElement("option");
+            option.value = "sales_pack";
+            option.textContent = "Sales + Packing";
+
+            const quotationOption = select.querySelector('option[value="quotation"]');
+            if(quotationOption){
+                select.insertBefore(option, quotationOption);
+            } else {
+                select.appendChild(option);
+            }
+        }
+
+        select.value = "sales_pack";
+        loadReport();
+        alert("🔓 Sales + Packing Report Unlocked");
+    }
+
+    function setupSecretUnlocks(){
+        // Desktop secret shortcut: Shift + P
+        document.addEventListener("keydown", (e) => {
+            if(e.shiftKey && e.key.toLowerCase() === "p"){
+                e.preventDefault();
+                if(isVajraAccount){
+                    e.stopPropagation();
+                    return;
+                }
+                unlockSalesPackingReport();
+            }
+        });
+
+        // Mobile secret unlock: long press report title for 1.5 seconds
+        const unlockArea = document.getElementById("report_title");
+        if(!unlockArea || isVajraAccount) return;
+
+        unlockArea.addEventListener("touchstart", () => {
+            mobileUnlockTimer = setTimeout(() => {
+                unlockSalesPackingReport();
+
+                if(navigator.vibrate){
+                    navigator.vibrate(120);
+                }
+            }, 1500);
+        }, { passive:true });
+
+        unlockArea.addEventListener("touchend", () => {
+            clearTimeout(mobileUnlockTimer);
+        }, { passive:true });
+
+        unlockArea.addEventListener("touchmove", () => {
+            clearTimeout(mobileUnlockTimer);
+        }, { passive:true });
+
+        unlockArea.addEventListener("touchcancel", () => {
+            clearTimeout(mobileUnlockTimer);
+        }, { passive:true });
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        document.querySelectorAll('[data-whatsapp-mode]').forEach(button => {
+            button.addEventListener('click', () => setWhatsAppMode(button.dataset.whatsappMode));
+        });
+        setWhatsAppMode('desktop');
+
+        const ok = await requirePageAccess("sales");
+        if (!ok) return;
+
+        const loggedInProfile = await getLoggedInProfile();
+        isVajraAccount = String(loggedInProfile?.full_name || loggedInProfile?.email || "").trim().toUpperCase() === "VAJRA";
+        const loggedInRole = String(loggedInProfile?.role || "").toUpperCase();
+        canViewSalesProfit = loggedInRole === "OWNER" || loggedInRole === "ADMIN";
+
+        setupSecretUnlocks();
+
+        const today = new Date().toISOString().split("T")[0];
+        document.getElementById("from_date").value = today;
+        document.getElementById("to_date").value = today;
+
+        if (typeof hasActionAccess === "function") {
+            canEditBills = await hasActionAccess("sales_edit");
+        } else {
+            const profile = await getLoggedInProfile();
+            if (profile) {
+                const role = String(profile.role || "").toUpperCase();
+                if (role === "OWNER" || role === "ADMIN") {
+                    canEditBills = true;
+                } else {
+                    const { data, error } = await sb
+                        .from("user_page_access")
+                        .select("allowed")
+                        .eq("user_id", profile.id)
+                        .eq("page_key", "sales_edit")
+                        .maybeSingle();
+
+                    if (!error && data && data.allowed === true) {
+                        canEditBills = true;
+                    }
+                }
+            }
+        }
+
+        toggleRemarkColumn();
+        await loadSeries();
+        loadReport();
+
+        document.getElementById("from_date").addEventListener("change", applyCustomDateFilter);
+        document.getElementById("to_date").addEventListener("change", applyCustomDateFilter);
+        document.getElementById("bill_filter").addEventListener("input", debounce(loadReport, 180));
+        document.getElementById("amount_from").addEventListener("input", debounce(loadReport, 180));
+        document.getElementById("amount_to").addEventListener("input", debounce(loadReport, 180));
+        document.getElementById("quick_date_filter").addEventListener("change", applyQuickDateFilter);
+        document.getElementById("series_filter").addEventListener("change", loadReport);
+        document.getElementById("report_type").addEventListener("change", () => {
+            toggleRemarkColumn();
+            loadReport();
+        });
+
+        document.getElementById("customer_filter").addEventListener("input", debounce(loadReport, 400));
+        document.getElementById("mobile_filter").addEventListener("input", debounce(loadReport, 400));
+        document.getElementById("gst_filter").addEventListener("input", debounce(loadReport, 400));
+        document.getElementById("mobile_filter").addEventListener("input", updateCustomerBillsWhatsAppButton);
+        document.getElementById("gst_filter").addEventListener("input", updateCustomerBillsWhatsAppButton);
+        document.getElementById("salesman_filter").addEventListener("input", debounce(loadReport, 400));
+        document.getElementById("created_by_filter").addEventListener("input", debounce(loadReport, 400));
+        document.getElementById("whatsapp_customer_bills").addEventListener("click", whatsappCustomerSalesBills);
+        document.getElementById("copy_customer_bills_image").addEventListener("click", copyCustomerSalesBillsImage);
+
+        // Keep every text-based report search in capital letters as it is typed.
+        ["bill_filter", "customer_filter", "mobile_filter", "gst_filter", "salesman_filter", "created_by_filter"]
+            .forEach(id => {
+                const input = document.getElementById(id);
+                input.addEventListener("input", () => {
+                    const start = input.selectionStart;
+                    const end = input.selectionEnd;
+                    const upperValue = input.value.toUpperCase();
+                    if (input.value !== upperValue) {
+                        input.value = upperValue;
+                        input.setSelectionRange(start, end);
+                    }
+                });
+            });
+
+        // Conversion happens in a separate newsoq tab. Refresh this report as
+        // soon as that tab finishes updating the original Sales Order.
+        window.addEventListener("storage", event => {
+            if (event.key === "sales_order_report_changed" && document.getElementById("report_type").value === "sales_order") {
+                loadReport();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

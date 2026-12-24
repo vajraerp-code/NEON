@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<link rel="manifest" href="site.webmanifest">
+  <title>Customer Manager</title>
+    <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+  <script src="common-ui.js"></script>
+
+
+  <style>
+    :root{
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --success:#059669;
+      --success-dark:#047857;
+      --danger:#dc2626;
+      --danger-dark:#b91c1c;
+      --warning:#d97706;
+      --warning-dark:#b45309;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:#cbd5e1;
+      --shadow:0 10px 25px rgba(0,0,0,0.12);
+      --radius:16px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family:'Segoe UI', Roboto, Arial, sans-serif;
+      background:
+        linear-gradient(rgba(15,23,42,0.60), rgba(15,23,42,0.60)),
+        url("background.jpg") center/cover fixed no-repeat;
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .page{
+      max-width:1500px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    .topbar{
+      background:rgba(15,23,42,0.85);
+      color:white;
+      border-radius:20px;
+      padding:18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(8px);
+    }
+
+    .topbar-left{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .logo{
+      width:48px;
+      height:48px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg, var(--primary), #60a5fa);
+      font-size:24px;
+      flex-shrink:0;
+    }
+
+    .title-block h1{
+      margin:0;
+      font-size:24px;
+      line-height:1.1;
+    }
+
+    .title-block p{
+      margin:4px 0 0;
+      color:#cbd5e1;
+      font-size:13px;
+    }
+
+    .topbar-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      border:none;
+      border-radius:12px;
+      padding:11px 16px;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.2s ease;
+      min-height:44px;
+      font-size:14px;
+    }
+
+    .btn:hover{ transform:translateY(-1px); }
+    .btn:active{ transform:scale(0.98); }
+
+    .btn-primary{ background:var(--primary); color:white; }
+    .btn-primary:hover{ background:var(--primary-dark); }
+
+    .btn-success{ background:var(--success); color:white; }
+    .btn-success:hover{ background:var(--success-dark); }
+
+    .btn-danger{ background:var(--danger); color:white; }
+    .btn-danger:hover{ background:var(--danger-dark); }
+
+    .btn-warning{ background:var(--warning); color:white; }
+    .btn-warning:hover{ background:var(--warning-dark); }
+
+    .btn-light{ background:#e2e8f0; color:#0f172a; }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:14px;
+      margin-top:16px;
+    }
+
+    .stat-card{
+      background:rgba(255,255,255,0.92);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      text-align:center;
+      backdrop-filter:blur(8px);
+    }
+
+    .stat-title{
+      font-size:12px;
+      font-weight:800;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+    }
+
+    .stat-value{
+      margin-top:8px;
+      font-size:28px;
+      font-weight:800;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+      margin-top:16px;
+      align-items:start;
+    }
+
+    .left-stack{
+      display:grid;
+      gap:16px;
+    }
+
+    .workspace-switch{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:8px;
+      border-radius:16px;
+      background:rgba(255,255,255,.95);
+      box-shadow:var(--shadow);
+    }
+
+    .workspace-switch button{
+      flex:1;
+      border:0;
+      border-radius:11px;
+      padding:11px 14px;
+      background:transparent;
+      color:#475569;
+      font:inherit;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .workspace-switch button.is-active{
+      background:#dbeafe;
+      color:#1d4ed8;
+    }
+
+    .panel{
+      background:rgba(255,255,255,0.95);
+      border-radius:20px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      backdrop-filter:blur(10px);
+    }
+
+    .panel-header{
+      padding:18px;
+      border-bottom:1px solid #e2e8f0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .panel-header h2{
+      margin:0;
+      font-size:20px;
+    }
+
+    .panel-header p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .panel-body{ padding:18px; }
+
+    .mode-badge{
+      font-size:12px;
+      font-weight:800;
+      padding:8px 12px;
+      border-radius:999px;
+      background:#dbeafe;
+      color:#1d4ed8;
+    }
+
+    .status{
+      display:none;
+      margin-bottom:14px;
+      padding:12px 14px;
+      border-radius:12px;
+      font-size:14px;
+      font-weight:700;
+      white-space:pre-line;
+    }
+
+    .status.success{
+      display:block;
+      background:#dcfce7;
+      color:#166534;
+      border:1px solid #bbf7d0;
+    }
+
+    .status.error{
+      display:block;
+      background:#fee2e2;
+      color:#991b1b;
+      border:1px solid #fecaca;
+    }
+
+    .status.info{
+      display:block;
+      background:#dbeafe;
+      color:#1e40af;
+      border:1px solid #bfdbfe;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      position:relative;
+    }
+
+    .field.full{ grid-column:1 / -1; }
+
+    .field label{
+      font-size:13px;
+      font-weight:700;
+      color:#334155;
+    }
+
+    .field input,
+    .field textarea{
+      width:100%;
+      min-height:46px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      font-size:14px;
+      outline:none;
+      transition:0.18s ease;
+      background:#fff;
+      text-transform:uppercase;
+    }
+
+    .field textarea{
+      min-height:120px;
+      resize:vertical;
+      font-family:inherit;
+    }
+
+    .field input:focus,
+    .field textarea:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(37,99,235,0.14);
+    }
+
+    .helper{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .form-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:16px;
+    }
+
+    .toolbar{
+      display:grid;
+      grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .toolbar input{
+      width:100%;
+      min-height:46px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      font-size:14px;
+      outline:none;
+      background:white;
+      text-transform:uppercase;
+    }
+
+    .toolbar input:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(37,99,235,0.14);
+    }
+
+
+    .merge-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:14px;
+      padding:12px 14px;
+      margin-bottom:14px;
+    }
+
+    .merge-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      font-size:13px;
+      font-weight:800;
+      color:#334155;
+    }
+
+    .merge-left label{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+    }
+
+    .merge-note{
+      color:#64748b;
+      font-weight:600;
+      font-size:12px;
+    }
+
+    .merge-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .duplicate-section{
+      margin-bottom:18px;
+      border:1px solid #fed7aa;
+      border-radius:16px;
+      overflow:hidden;
+      background:#fffaf5;
+    }
+
+    .duplicate-section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:14px;
+      background:#fff7ed;
+      border-bottom:1px solid #fed7aa;
+    }
+
+    .duplicate-section-head strong{ color:#9a3412; }
+
+    .duplicate-section-head span{
+      color:#9a3412;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .duplicate-section-actions{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .duplicate-section-actions .btn{
+      margin:0;
+      white-space:nowrap;
+    }
+
+    .row-check{
+      width:18px;
+      height:18px;
+      cursor:pointer;
+    }
+
+    .select-col{
+      width:46px;
+      text-align:center;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      background:white;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:1120px;
+    }
+
+    th, td{
+      padding:12px 10px;
+      border-bottom:1px solid #e2e8f0;
+      text-align:left;
+      vertical-align:top;
+      font-size:14px;
+    }
+
+    thead th{
+      background:#eff6ff;
+      color:#1e3a8a;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:0.4px;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+
+    tbody tr:hover{ background:#f8fafc; }
+
+    .table-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .mini-btn{
+      border:none;
+      border-radius:10px;
+      padding:8px 10px;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+      min-height:36px;
+    }
+
+    .mini-edit{
+      background:#dbeafe;
+      color:#1d4ed8;
+    }
+
+    .mini-delete{
+      background:#fee2e2;
+      color:#b91c1c;
+    }
+
+    .empty{
+      text-align:center;
+      color:var(--muted);
+      padding:28px 10px;
+      font-weight:600;
+    }
+
+    .upload-box{
+      border:2px dashed #bfdbfe;
+      background:#f8fbff;
+      border-radius:16px;
+      padding:14px;
+    }
+
+    .upload-grid{
+      display:grid;
+      gap:12px;
+    }
+
+    .sample-box{
+      background:#0f172a;
+      color:#e2e8f0;
+      border-radius:14px;
+      padding:12px;
+      font-size:12px;
+      line-height:1.6;
+      overflow:auto;
+      white-space:pre;
+    }
+
+    .file-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .file-row input[type="file"]{
+      width:100%;
+      min-height:46px;
+      padding:10px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      text-transform:none;
+    }
+
+    .note-list{
+      margin:0;
+      padding-left:18px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.6;
+    }
+
+    .suggestions{
+      position:absolute;
+      top:100%;
+      left:0;
+      right:0;
+      margin-top:6px;
+      background:#fff;
+      border:1px solid #cbd5e1;
+      border-radius:14px;
+      box-shadow:0 12px 24px rgba(0,0,0,0.12);
+      overflow:hidden;
+      z-index:50;
+      display:none;
+      max-height:240px;
+      overflow-y:auto;
+    }
+
+    .suggestion-item{
+      padding:10px 12px;
+      cursor:pointer;
+      border-bottom:1px solid #e2e8f0;
+      font-size:13px;
+      line-height:1.4;
+      text-transform:none;
+    }
+
+    .suggestion-item:last-child{
+      border-bottom:none;
+    }
+
+    .suggestion-item:hover,
+    .suggestion-item.active{
+      background:#eff6ff;
+    }
+
+    .suggestion-main{
+      font-weight:700;
+      color:#0f172a;
+      text-transform:uppercase;
+    }
+
+    .suggestion-sub{
+      color:#64748b;
+      margin-top:2px;
+      font-size:12px;
+      text-transform:uppercase;
+    }
+
+    @media (max-width:1200px){
+      .layout{ grid-template-columns:1fr; }
+    }
+
+    @media (max-width:900px){
+      .stats{ grid-template-columns:1fr 1fr; }
+      .toolbar{ grid-template-columns:1fr 1fr; }
+    }
+
+    @media (max-width:768px){
+      .page{ padding:12px; }
+      .topbar{ padding:16px; }
+      .title-block h1{ font-size:20px; }
+      .stats{ grid-template-columns:1fr; }
+      .form-grid{ grid-template-columns:1fr; }
+      .toolbar{ grid-template-columns:1fr; }
+      .topbar-actions{ width:100%; }
+      .topbar-actions .btn{ flex:1; }
+      table{ min-width:980px; }
+      .stat-value{ font-size:24px; }
+    }
+
+    @media (max-width:480px){
+      .panel-header,
+      .panel-body{ padding:14px; }
+      .btn{ width:100%; }
+      .form-actions .btn{ width:100%; }
+      .file-row{ flex-direction:column; align-items:stretch; }
+    }
+  </style>
+
+
+
+<script src="page-loading.js"></script>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="logo">👥</div>
+        <div class="title-block">
+          <h1>Customer Manager</h1>
+          <p>Create, edit, search, remarks, merge duplicates, address suggestion, duplicate-mobile support, and bulk upload</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-light" id="backBtn">⬅ Back</button>
+        <button class="btn btn-primary" id="newCustomerBtn">＋ New Customer</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-title">Total Customers</div>
+        <div class="stat-value" id="totalCustomers">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">Filtered Results</div>
+        <div class="stat-value" id="filteredCustomers">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">Current Mode</div>
+        <div class="stat-value" style="font-size:20px" id="currentModeText">Create</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-title">Bulk Upload Preview</div>
+        <div class="stat-value" style="font-size:20px" id="bulkPreviewCount">0 Rows</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="left-stack">
+        <div class="workspace-switch" role="tablist" aria-label="Customer workspace">
+          <button type="button" id="createCustomerTab" class="is-active" role="tab" aria-selected="true">Create Customer</button>
+          <button type="button" id="bulkUploadTab" role="tab" aria-selected="false">Bulk Upload</button>
+        </div>
+
+        <section class="panel" id="createCustomerPanel">
+          <div class="panel-header">
+            <div>
+              <h2 id="formTitle">Create Customer</h2>
+              <p id="formSubtitle">Add a new customer record</p>
+            </div>
+            <div class="mode-badge" id="modeBadge">CREATE MODE</div>
+          </div>
+
+          <div class="panel-body">
+            <div id="statusBox" class="status"></div>
+
+            <form id="customerForm" novalidate>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="customerName">Customer Name</label>
+                  <input type="text" id="customerName" required placeholder="ENTER CUSTOMER NAME">
+                </div>
+
+                <div class="field">
+                  <label for="customerMobile">Mobile Number</label>
+                  <input type="tel" id="customerMobile" required placeholder="ENTER MOBILE NUMBER">
+                </div>
+
+                <div class="field">
+                  <label for="customerStateCode">State Code</label>
+                  <input type="text" id="customerStateCode" required placeholder="EXAMPLE: 32">
+                </div>
+
+                <div class="field full">
+                  <label for="customerAddress">Address</label>
+                  <input type="text" id="customerAddress" required placeholder="START TYPING PLACE / ADDRESS">
+                  <div id="addressSuggestions" class="suggestions"></div>
+                  <div class="helper">Suggestions come from OpenStreetMap. If nothing is found, continue typing manually.</div>
+                </div>
+
+                <div class="field full">
+                  <label for="customerGST">GST Number</label>
+                  <input type="text" id="customerGST" placeholder="ENTER GST NUMBER">
+                  <div class="helper">All typing is converted to uppercase automatically.</div>
+                </div>
+
+                <div class="field full">
+                  <label for="customerRemark">Customer Remark</label>
+                  <textarea id="customerRemark" placeholder="TYPE CUSTOMER REMARKS HERE..."></textarea>
+                  <div class="helper">Internal notes about customer. Example: VIP CUSTOMER, DO NOT GIVE CREDIT, DELIVERY AFTER 6 PM.</div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-success" id="saveBtn">Save Customer</button>
+                <button type="button" class="btn btn-light" id="resetBtn">Reset</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel" id="bulkUploadPanel" hidden>
+          <div class="panel-header">
+            <div>
+              <h2>Bulk Upload</h2>
+              <p>Upload customers from old software using CSV</p>
+            </div>
+            <div class="mode-badge" style="background:#fef3c7;color:#92400e;">CSV IMPORT</div>
+          </div>
+
+          <div class="panel-body">
+            <div class="upload-box">
+              <div class="upload-grid">
+                <div class="field">
+                  <label for="csvFile">Choose CSV File</label>
+                  <div class="file-row">
+                    <input type="file" id="csvFile" accept=".csv,text/csv">
+                    <button type="button" class="btn btn-warning" id="parseCsvBtn">Preview CSV</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="csvText">Or Paste CSV Data</label>
+                  <textarea id="csvText" placeholder="NAME,MOBILE,ADDRESS,GST_NUMBER,STATE_CODE,CUSTOMER_REMARK&#10;ARUN,9999999999,TRIVANDRUM,,32,VIP CUSTOMER"></textarea>
+                </div>
+
+                <div class="field">
+                  <label>Sample CSV Format</label>
+                  <div class="sample-box">NAME,MOBILE,ADDRESS,GST_NUMBER,STATE_CODE,CUSTOMER_REMARK
+ARUN,9999999999,TRIVANDRUM,,32,VIP CUSTOMER
+RAJESH,9999999999,KATTAKADA,32ABCDE1234F1Z5,32,OLD BALANCE CHECK
+MEERA,8888888888,NEDUMANGAD,,32,WHATSAPP ONLY</div>
+                </div>
+
+                <ul class="note-list">
+                  <li>Duplicate mobile numbers are allowed by this page.</li>
+                  <li>CSV header can be: NAME, MOBILE, ADDRESS, GST_NUMBER, STATE_CODE, CUSTOMER_REMARK</li>
+                  <li>All uploaded values are automatically converted to uppercase.</li>
+                  <li>If database still blocks duplicate mobile, run the SQL shown above once.</li>
+                </ul>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-primary" id="uploadCsvBtn">Upload Previewed Rows</button>
+                  <button type="button" class="btn btn-light" id="clearCsvBtn">Clear CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Customer List</h2>
+            <p>Search by name, mobile, GST, state code, or address</p>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="toolbar" aria-label="Customer list filters">
+            <input type="text" id="searchInput" placeholder="CUSTOMER NAME OR MOBILE NUMBER...">
+            <input type="text" id="gstSearchInput" placeholder="GST NUMBER...">
+            <input type="text" id="stateSearchInput" placeholder="STATE CODE...">
+            <input type="text" id="addressSearchInput" placeholder="PLACE OR ADDRESS...">
+            <input type="text" id="remarkSearchInput" placeholder="CUSTOMER REMARK...">
+          </div>
+
+          <section class="duplicate-section">
+            <div class="duplicate-section-head">
+              <div>
+                <strong>Duplicate Customers</strong>
+                <span id="duplicateCustomerCount">0 duplicate groups</span>
+              </div>
+              <div class="duplicate-section-actions">
+                <span>Duplicates are matched by mobile number. GST-free duplicate groups are shown here.</span>
+                <span id="duplicateNoGstTotal">Total groups without GST: 0</span>
+                <button type="button" class="btn btn-warning" id="selectGroupsWithoutGstBtn">Select Groups Without GST</button>
+                <button type="button" class="btn btn-light" id="showGroupsWithGstBtn" aria-pressed="false">Show Groups With GST</button>
+                <button type="button" class="btn btn-warning" id="mergeSelectedBtn">Merge Selected</button>
+              </div>
+            </div>
+            <div class="table-wrap" style="border:0;border-radius:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="select-col">Select</th>
+                    <th>Duplicate Mobile</th>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Address</th>
+                    <th>GST Number</th>
+                  </tr>
+                </thead>
+                <tbody id="duplicateCustomerTableBody">
+                  <tr><td colspan="6" class="empty">Checking duplicate customers...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="merge-bar">
+            <div class="merge-left">
+              <label><input type="checkbox" id="selectAllVisibleCustomers"> Select visible</label>
+              <span id="selectedCustomerCount">0 selected</span>
+              <span class="merge-note">Merge = keep one customer and delete selected duplicates only from customer master.</span>
+            </div>
+            <div class="merge-actions">
+              <button type="button" class="btn btn-light" id="clearSelectionBtn">Clear Selection</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="select-col">✓</th>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Mobile</th>
+                  <th>Address</th>
+                  <th>GST Number</th>
+                  <th>State Code</th>
+                  <th>Remark</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customerTableBody">
+                <tr>
+                  <td colspan="9" class="empty">Enter a search value to find customers</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+
+
+  const supabaseClient = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("customer_manager");
+  if (!ok) return;
+  });
+
+
+    let customers = [];
+    let duplicateCustomers = [];
+    let duplicateLookupUnavailable = false;
+    let selectedCustomerIds = new Set();
+    let editingCustomerId = null;
+    let bulkPreviewRows = [];
+    let addressDebounceTimer = null;
+    let suggestionIndex = -1;
+    let workspaceView = "create";
+    let customerLoadTimer = null;
+    let showDuplicateGroupsWithGst = false;
+    let duplicateNoGstTotal = 0;
+    const customerPageSize = 50;
+
+    const form = document.getElementById("customerForm");
+    const formTitle = document.getElementById("formTitle");
+    const formSubtitle = document.getElementById("formSubtitle");
+    const modeBadge = document.getElementById("modeBadge");
+    const currentModeText = document.getElementById("currentModeText");
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const newCustomerBtn = document.getElementById("newCustomerBtn");
+    const backBtn = document.getElementById("backBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    const customerName = document.getElementById("customerName");
+    const customerMobile = document.getElementById("customerMobile");
+    const customerAddress = document.getElementById("customerAddress");
+    const customerGST = document.getElementById("customerGST");
+    const customerRemark = document.getElementById("customerRemark");
+    const customerStateCode = document.getElementById("customerStateCode");
+    const addressSuggestions = document.getElementById("addressSuggestions");
+
+    const searchInput = document.getElementById("searchInput");
+    const gstSearchInput = document.getElementById("gstSearchInput");
+    const stateSearchInput = document.getElementById("stateSearchInput");
+    const addressSearchInput = document.getElementById("addressSearchInput");
+    const remarkSearchInput = document.getElementById("remarkSearchInput");
+    const customerTableBody = document.getElementById("customerTableBody");
+    const duplicateCustomerTableBody = document.getElementById("duplicateCustomerTableBody");
+    const duplicateCustomerCount = document.getElementById("duplicateCustomerCount");
+    const selectAllVisibleCustomers = document.getElementById("selectAllVisibleCustomers");
+    const selectedCustomerCount = document.getElementById("selectedCustomerCount");
+    const mergeSelectedBtn = document.getElementById("mergeSelectedBtn");
+    const clearSelectionBtn = document.getElementById("clearSelectionBtn");
+    const totalCustomers = document.getElementById("totalCustomers");
+    const filteredCustomers = document.getElementById("filteredCustomers");
+
+    const csvFile = document.getElementById("csvFile");
+    const csvText = document.getElementById("csvText");
+    const parseCsvBtn = document.getElementById("parseCsvBtn");
+    const uploadCsvBtn = document.getElementById("uploadCsvBtn");
+    const clearCsvBtn = document.getElementById("clearCsvBtn");
+    const bulkPreviewCount = document.getElementById("bulkPreviewCount");
+    const createCustomerTab = document.getElementById("createCustomerTab");
+    const bulkUploadTab = document.getElementById("bulkUploadTab");
+    const createCustomerPanel = document.getElementById("createCustomerPanel");
+    const bulkUploadPanel = document.getElementById("bulkUploadPanel");
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await pageLoading.run("Opening customer manager...", async () => {
+      bindEvents();
+      enableUppercaseEverywhere();
+      customers = [];
+      filteredCustomers.textContent = "0";
+      customerTableBody.innerHTML = `
+        <tr><td colspan="9" class="empty">Enter a search value to find customers</td></tr>
+      `;
+      await loadDuplicateGroupSummary();
+      renderDuplicateCustomers();
+
+      const params = new URLSearchParams(window.location.search);
+      const customerIdFromUrl = params.get("id");
+      if (customerIdFromUrl) {
+        await loadCustomerForEdit(customerIdFromUrl);
+      } else {
+        resetForm();
+      }
+
+      customerName.focus();
+      });
+    });
+
+    function bindEvents() {
+      form.addEventListener("submit", handleSubmit);
+      resetBtn.addEventListener("click", resetForm);
+
+      newCustomerBtn.addEventListener("click", () => {
+        showWorkspace("create");
+        resetForm();
+        customerName.focus();
+      });
+
+      createCustomerTab.addEventListener("click", () => showWorkspace("create"));
+      bulkUploadTab.addEventListener("click", () => showWorkspace("bulk"));
+
+      backBtn.addEventListener("click", () => {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.href = "dashboard.html";
+        }
+      });
+
+      [searchInput, gstSearchInput, stateSearchInput, addressSearchInput, remarkSearchInput]
+        .forEach(input => input.addEventListener("input", scheduleCustomerLoad));
+
+      selectAllVisibleCustomers.addEventListener("change", toggleSelectAllVisibleCustomers);
+      document.getElementById("selectGroupsWithoutGstBtn").addEventListener("click", selectAllGroupsWithoutGst);
+      document.getElementById("showGroupsWithGstBtn").addEventListener("click", toggleGroupsWithGst);
+      mergeSelectedBtn.addEventListener("click", mergeSelectedCustomers);
+      clearSelectionBtn.addEventListener("click", clearCustomerSelection);
+
+      parseCsvBtn.addEventListener("click", handleCsvPreview);
+      uploadCsvBtn.addEventListener("click", uploadCsvRows);
+      clearCsvBtn.addEventListener("click", clearCsvData);
+      csvFile.addEventListener("change", handleFileRead);
+
+      customerAddress.addEventListener("input", handleAddressInput);
+      customerAddress.addEventListener("keydown", handleAddressKeydown);
+      document.addEventListener("click", (e) => {
+        if (!addressSuggestions.contains(e.target) && e.target !== customerAddress) {
+          hideAddressSuggestions();
+        }
+      });
+    }
+
+    function enableUppercaseEverywhere() {
+      const upperInputs = document.querySelectorAll('input[type="text"], input[type="tel"], textarea');
+      upperInputs.forEach(el => {
+        el.setAttribute("autocapitalize", "characters");
+        el.addEventListener("input", () => {
+          const start = el.selectionStart;
+          const end = el.selectionEnd;
+          el.value = el.value.toUpperCase();
+          if (typeof start === "number" && typeof end === "number") {
+            try { el.setSelectionRange(start, end); } catch (_) {}
+          }
+        });
+      });
+    }
+
+    function showStatus(message, type = "success") {
+      statusBox.className = `status ${type}`;
+      statusBox.textContent = message;
+    }
+
+    function hideStatus() {
+      statusBox.className = "status";
+      statusBox.textContent = "";
+    }
+
+    function setMode(mode) {
+      const isEdit = mode === "edit";
+      formTitle.textContent = isEdit ? "Edit Customer" : "Create Customer";
+      formSubtitle.textContent = isEdit ? "Update selected customer record" : "Add a new customer record";
+      saveBtn.textContent = isEdit ? "Update Customer" : "Save Customer";
+      if (workspaceView === "create") currentModeText.textContent = isEdit ? "Edit" : "Create";
+      modeBadge.textContent = isEdit ? "EDIT MODE" : "CREATE MODE";
+      modeBadge.style.background = isEdit ? "#fef3c7" : "#dbeafe";
+      modeBadge.style.color = isEdit ? "#92400e" : "#1d4ed8";
+    }
+
+    function showWorkspace(view) {
+      workspaceView = view === "bulk" ? "bulk" : "create";
+      const showingBulk = workspaceView === "bulk";
+      createCustomerPanel.hidden = showingBulk;
+      bulkUploadPanel.hidden = !showingBulk;
+      createCustomerTab.classList.toggle("is-active", !showingBulk);
+      bulkUploadTab.classList.toggle("is-active", showingBulk);
+      createCustomerTab.setAttribute("aria-selected", String(!showingBulk));
+      bulkUploadTab.setAttribute("aria-selected", String(showingBulk));
+      currentModeText.textContent = showingBulk ? "Bulk Upload" : (editingCustomerId ? "Edit" : "Create");
+
+      if (!showingBulk) {
+        setTimeout(() => customerName.focus(), 0);
+      }
+    }
+
+    function resetForm() {
+      editingCustomerId = null;
+      form.reset();
+      hideStatus();
+      setMode("create");
+      hideAddressSuggestions();
+
+      const url = new URL(window.location.href);
+      url.searchParams.delete("id");
+      window.history.replaceState({}, "", url);
+
+      customerName.focus();
+    }
+
+    function normalizeValue(value) {
+      return String(value || "").trim().toUpperCase();
+    }
+
+    async function loadCustomerForEdit(customerId) {
+      const { data, error } = await supabaseClient
+        .from("customers")
+        .select("*")
+        .eq("customer_id", customerId)
+        .single();
+
+      if (error) {
+        showStatus("Error loading customer: " + error.message, "error");
+        return;
+      }
+
+      editingCustomerId = data.customer_id;
+      customerName.value = normalizeValue(data.name);
+      customerMobile.value = normalizeValue(data.mobile);
+      customerAddress.value = normalizeValue(data.address);
+      customerGST.value = normalizeValue(data.gst_number);
+      customerRemark.value = normalizeValue(data.customer_remark);
+      customerStateCode.value = normalizeValue(data.state_code);
+
+      setMode("edit");
+      showWorkspace("create");
+      showStatus(`Editing customer: ${data.name}`, "success");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadCustomers() {
+      const hasSearch = [searchInput, gstSearchInput, stateSearchInput, addressSearchInput, remarkSearchInput]
+        .some(input => normalizeValue(input.value).length > 0);
+
+      if (!hasSearch) {
+        customers = [];
+        filteredCustomers.textContent = "0";
+        customerTableBody.innerHTML = `
+          <tr><td colspan="9" class="empty">Enter a search value to find customers</td></tr>
+        `;
+        return;
+      }
+
+      customerTableBody.innerHTML = `
+        <tr><td colspan="9" class="empty">Searching customers...</td></tr>
+      `;
+
+      try {
+        let query = supabaseClient.from("customers").select("*", { count: "exact" })
+          .order("customer_id", { ascending: false }).range(0, customerPageSize - 1);
+        const term = normalizeValue(searchInput.value);
+        if (term) query = query.or(`name.ilike.%${term}%,mobile.ilike.%${term}%`);
+        if (normalizeValue(gstSearchInput.value)) query = query.ilike("gst_number", `%${normalizeValue(gstSearchInput.value)}%`);
+        if (normalizeValue(stateSearchInput.value)) query = query.ilike("state_code", `%${normalizeValue(stateSearchInput.value)}%`);
+        if (normalizeValue(addressSearchInput.value)) query = query.ilike("address", `%${normalizeValue(addressSearchInput.value)}%`);
+        if (normalizeValue(remarkSearchInput.value)) query = query.ilike("customer_remark", `%${normalizeValue(remarkSearchInput.value)}%`);
+        const { data, error, count } = await query;
+        if (error) throw error;
+        customers = data || [];
+        totalCustomers.textContent = count ?? 0;
+        filteredCustomers.textContent = count ?? 0;
+        await loadDuplicateGroupSummary();
+        renderCustomers();
+      } catch (error) {
+        showStatus("Error loading customers: " + (error.message || "Unknown error"), "error");
+        customerTableBody.innerHTML = `
+          <tr><td colspan="9" class="empty">Error loading customers</td></tr>
+        `;
+      }
+    }
+
+    function scheduleCustomerLoad() {
+      clearTimeout(customerLoadTimer);
+      const hasSearch = [searchInput, gstSearchInput, stateSearchInput, addressSearchInput, remarkSearchInput]
+        .some(input => normalizeValue(input.value).length > 0);
+
+      if (!hasSearch) {
+        customers = [];
+        filteredCustomers.textContent = "0";
+        customerTableBody.innerHTML = `
+          <tr><td colspan="9" class="empty">Enter a search value to find customers</td></tr>
+        `;
+        return;
+      }
+
+      customerLoadTimer = setTimeout(loadCustomers, 300);
+    }
+
+    async function loadDuplicateGroupSummary() {
+      const groups = new Map();
+      const allDuplicateCustomers = [];
+      const pageSize = 1000;
+      let from = 0;
+
+      try {
+        while (true) {
+          const { data, error } = await supabaseClient
+            .from("customers")
+            .select("*")
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+
+          (data || []).forEach(customer => {
+            allDuplicateCustomers.push(customer);
+            const mobile = duplicateMobileKey(customer);
+            if (!mobile) return;
+            if (!groups.has(mobile)) groups.set(mobile, []);
+            groups.get(mobile).push(customer);
+          });
+
+          if (!data || data.length < pageSize) break;
+          from += pageSize;
+        }
+
+        duplicateNoGstTotal = [...groups.values()]
+          .filter(group => group.length > 1 && !group.some(customer => normalizeValue(customer.gst_number)))
+          .length;
+        duplicateCustomers = allDuplicateCustomers;
+        duplicateLookupUnavailable = false;
+      } catch (error) {
+        console.warn("Duplicate group summary is unavailable:", error);
+        duplicateCustomers = [];
+        duplicateLookupUnavailable = true;
+        duplicateNoGstTotal = 0;
+      }
+
+      const totalEl = document.getElementById("duplicateNoGstTotal");
+      if (totalEl) totalEl.textContent = `Total groups without GST: ${duplicateNoGstTotal}`;
+    }
+
+    function getFilteredCustomers() {
+      const term = normalizeValue(searchInput.value);
+      const gstTerm = normalizeValue(gstSearchInput.value);
+      const stateTerm = normalizeValue(stateSearchInput.value);
+      const addressTerm = normalizeValue(addressSearchInput.value);
+      const remarkTerm = normalizeValue(remarkSearchInput.value);
+
+      return customers;
+    }
+
+    function updateSelectedCustomerCount() {
+      const count = selectedCustomerIds.size;
+      selectedCustomerCount.textContent = `${count} selected`;
+      mergeSelectedBtn.disabled = count < 2;
+
+      const visible = getFilteredCustomers();
+      const visibleIds = visible.map(c => Number(c.customer_id));
+      const selectedVisibleCount = visibleIds.filter(id => selectedCustomerIds.has(id)).length;
+      selectAllVisibleCustomers.checked = visible.length > 0 && selectedVisibleCount === visible.length;
+      selectAllVisibleCustomers.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < visible.length;
+    }
+
+    function renderCustomers() {
+      const filtered = getFilteredCustomers();
+      filteredCustomers.textContent = filtered.length;
+      renderDuplicateCustomers();
+
+      if (!filtered.length) {
+        customerTableBody.innerHTML = `
+          <tr><td colspan="9" class="empty">No customers found</td></tr>
+        `;
+        updateSelectedCustomerCount();
+        return;
+      }
+
+      customerTableBody.innerHTML = filtered.map(cust => {
+        const id = Number(cust.customer_id);
+        const checked = selectedCustomerIds.has(id) ? "checked" : "";
+        return `
+          <tr>
+            <td class="select-col"><input type="checkbox" class="row-check" ${checked} onchange="toggleCustomerSelection(${id}, this.checked)"></td>
+            <td>${cust.customer_id ?? ""}</td>
+            <td>${escapeHtml(normalizeValue(cust.name))}</td>
+            <td>${escapeHtml(normalizeValue(cust.mobile))}</td>
+            <td>${escapeHtml(normalizeValue(cust.address))}</td>
+            <td>${escapeHtml(normalizeValue(cust.gst_number))}</td>
+            <td>${escapeHtml(normalizeValue(cust.state_code))}</td>
+            <td>${escapeHtml(normalizeValue(cust.customer_remark))}</td>
+            <td>
+              <div class="table-actions">
+                <button class="mini-btn mini-edit" onclick="editCustomer(${id})">Edit</button>
+                <button class="mini-btn mini-delete" onclick="deleteCustomer(${id}, '${escapeJs(normalizeValue(cust.name))}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      updateSelectedCustomerCount();
+    }
+
+    function toggleCustomerSelection(customerId, checked) {
+      const id = Number(customerId);
+      if (checked) selectedCustomerIds.add(id);
+      else selectedCustomerIds.delete(id);
+      renderCustomers();
+    }
+
+    function duplicateMobileKey(customer) {
+      return normalizeValue(customer.mobile).replace(/\D/g, "");
+    }
+
+    function getDuplicateCustomerGroups() {
+      const firstCustomerByMobile = new Map();
+      const duplicateGroupsByMobile = new Map();
+      const duplicateGroups = [];
+
+      for (const customer of duplicateCustomers) {
+        const mobile = duplicateMobileKey(customer);
+        if (!mobile) continue;
+
+        const firstCustomer = firstCustomerByMobile.get(mobile);
+        if (!firstCustomer) {
+          firstCustomerByMobile.set(mobile, customer);
+          continue;
+        }
+
+        const existingGroup = duplicateGroupsByMobile.get(mobile);
+        if (!existingGroup) {
+          const group = [mobile, [firstCustomer, customer]];
+          duplicateGroups.push(group);
+          duplicateGroupsByMobile.set(mobile, group);
+        } else {
+          existingGroup[1].push(customer);
+        }
+      }
+
+      return duplicateGroups;
+    }
+
+    function renderDuplicateCustomers() {
+      if (duplicateLookupUnavailable) {
+        duplicateCustomerCount.textContent = "Duplicate lookup needs the performance SQL update";
+        duplicateCustomerTableBody.innerHTML = `<tr><td colspan="6" class="empty">Run supabase_customer_manager_performance.sql once to enable fast duplicate lookup.</td></tr>`;
+        return;
+      }
+      const groups = getDuplicateCustomerGroups()
+        .filter(([, group]) => showDuplicateGroupsWithGst || !group.some(customer => normalizeValue(customer.gst_number)));
+      const duplicateRows = groups.reduce((count, [, group]) => count + group.length, 0);
+      duplicateCustomerCount.textContent = `${groups.length} duplicate group${groups.length === 1 ? "" : "s"} shown - ${duplicateRows} customer${duplicateRows === 1 ? "" : "s"}`;
+
+      if (!groups.length) {
+        duplicateCustomerTableBody.innerHTML = `
+          <tr><td colspan="6" class="empty">No duplicate mobile numbers found.</td></tr>
+        `;
+        return;
+      }
+
+      duplicateCustomerTableBody.innerHTML = groups.map(([mobile, group]) => {
+        const groupRows = group.map((customer, index) => {
+          const id = Number(customer.customer_id);
+          const checked = selectedCustomerIds.has(id) ? "checked" : "";
+          return `
+            <tr>
+              <td class="select-col"><input type="checkbox" class="row-check" ${checked} onchange="toggleCustomerSelection(${id}, this.checked)"></td>
+              <td>${index === 0 ? `${escapeHtml(normalizeValue(customer.mobile))}<br><button type="button" class="mini-btn mini-edit" onclick="selectDuplicateGroup('${escapeJs(mobile)}', true)">Select group</button>` : ""}</td>
+              <td>${id}</td>
+              <td>${escapeHtml(normalizeValue(customer.name))}</td>
+              <td>${escapeHtml(normalizeValue(customer.address))}</td>
+              <td>${escapeHtml(normalizeValue(customer.gst_number))}</td>
+            </tr>
+          `;
+        }).join("");
+        return groupRows;
+      }).join("");
+    }
+
+    function toggleGroupsWithGst() {
+      showDuplicateGroupsWithGst = !showDuplicateGroupsWithGst;
+      const button = document.getElementById("showGroupsWithGstBtn");
+      if (button) {
+        button.textContent = showDuplicateGroupsWithGst ? "Hide Groups With GST" : "Show Groups With GST";
+        button.setAttribute("aria-pressed", String(showDuplicateGroupsWithGst));
+        button.classList.toggle("btn-warning", showDuplicateGroupsWithGst);
+        button.classList.toggle("btn-light", !showDuplicateGroupsWithGst);
+      }
+      renderDuplicateCustomers();
+    }
+
+    function selectDuplicateGroup(mobile, checked) {
+      duplicateCustomers
+        .filter(customer => duplicateMobileKey(customer) === mobile)
+        .forEach(customer => {
+          const id = Number(customer.customer_id);
+          if (checked) selectedCustomerIds.add(id);
+          else selectedCustomerIds.delete(id);
+        });
+      renderCustomers();
+    }
+
+    function selectAllGroupsWithoutGst() {
+      const groups = getDuplicateCustomerGroups();
+      let selectedGroups = 0;
+      let selectedCustomers = 0;
+
+      groups.forEach(([, group]) => {
+        const hasGst = group.some(customer => normalizeValue(customer.gst_number));
+        if (hasGst) return;
+
+        selectedGroups += 1;
+        group.forEach(customer => {
+          selectedCustomerIds.add(Number(customer.customer_id));
+          selectedCustomers += 1;
+        });
+      });
+
+      renderCustomers();
+      showStatus(
+        selectedGroups
+          ? `Selected ${selectedGroups} duplicate group(s) without GST (${selectedCustomers} customer(s)).`
+          : "No duplicate groups without GST found.",
+        selectedGroups ? "info" : "error"
+      );
+    }
+
+    function toggleSelectAllVisibleCustomers() {
+      const visible = getFilteredCustomers();
+      const shouldSelect = selectAllVisibleCustomers.checked;
+
+      visible.forEach(c => {
+        const id = Number(c.customer_id);
+        if (shouldSelect) selectedCustomerIds.add(id);
+        else selectedCustomerIds.delete(id);
+      });
+
+      renderCustomers();
+    }
+
+    function clearCustomerSelection() {
+      selectedCustomerIds.clear();
+      renderCustomers();
+      showStatus("Customer selection cleared.", "info");
+    }
+
+    function getSelectedCustomerGroups(selectedCustomers) {
+      const groups = new Map();
+      selectedCustomers.forEach(customer => {
+        const mobile = duplicateMobileKey(customer);
+        if (!mobile) return;
+        if (!groups.has(mobile)) groups.set(mobile, []);
+        groups.get(mobile).push(customer);
+      });
+      return groups;
+    }
+
+    function mergeCustomerFields(group) {
+      const ordered = [...group].sort((a, b) => Number(a.customer_id) - Number(b.customer_id));
+      const keeper = ordered[0];
+      const fields = ["name", "mobile", "address", "gst_number", "state_code", "customer_remark"];
+      const merged = {};
+
+      fields.forEach(field => {
+        const value = ordered.find(customer => String(customer[field] || "").trim());
+        merged[field] = String(value?.[field] || "").trim();
+      });
+
+      return {
+        keeper,
+        merged,
+        deleteIds: ordered.slice(1).map(customer => Number(customer.customer_id))
+      };
+    }
+
+    async function mergeCustomerGroupsWithoutPrompt(groups) {
+      const operations = [];
+      groups.forEach(group => {
+        if (group.length < 2) return;
+        const result = mergeCustomerFields(group);
+        operations.push(result);
+      });
+
+      if (!operations.length) {
+        showStatus("No duplicate mobile groups with at least 2 selected customers were found.", "error");
+        return;
+      }
+
+      const summary = operations.map(operation => {
+        const group = operation.keeper.mobile || "NO MOBILE";
+        return `${group}: keep ID ${operation.keeper.customer_id}, delete ${operation.deleteIds.length}`;
+      }).join("\n");
+
+      if (!confirm(
+        `MERGE SELECTED MOBILE GROUPS\n\n${summary}\n\n` +
+        "Each mobile group will be merged separately. Missing name, address, GST, state code, and remarks will be filled from that same group only. Continue?"
+      )) return;
+
+      mergeSelectedBtn.disabled = true;
+      mergeSelectedBtn.textContent = "Merging...";
+
+      try {
+        let deletedCount = 0;
+        for (const operation of operations) {
+          const { error: updateError } = await supabaseClient
+            .from("customers")
+            .update(operation.merged)
+            .eq("customer_id", operation.keeper.customer_id);
+          if (updateError) throw updateError;
+
+          if (operation.deleteIds.length) {
+            const { error: deleteError } = await supabaseClient
+              .from("customers")
+              .delete()
+              .in("customer_id", operation.deleteIds);
+            if (deleteError) throw deleteError;
+            deletedCount += operation.deleteIds.length;
+          }
+        }
+
+        selectedCustomerIds.clear();
+        showStatus(`Merge completed. ${operations.length} mobile groups kept separately and ${deletedCount} duplicate customer(s) deleted.`, "success");
+        await loadCustomers();
+      } catch (error) {
+        showStatus("Merge failed: " + (error.message || "Unknown error"), "error");
+      } finally {
+        mergeSelectedBtn.disabled = false;
+        mergeSelectedBtn.textContent = "Merge Selected";
+        updateSelectedCustomerCount();
+      }
+    }
+
+    async function mergeSelectedCustomers() {
+      hideStatus();
+
+      const selectedIds = [...selectedCustomerIds];
+      const { data: selectedCustomers, error: selectedCustomersError } = await supabaseClient
+        .from("customers")
+        .select("*")
+        .in("customer_id", selectedIds);
+      if (selectedCustomersError) {
+        showStatus("Could not load selected customers: " + selectedCustomersError.message, "error");
+        return;
+      }
+      if (selectedCustomers.length < 2) {
+        showStatus("Select at least 2 customers to merge.", "error");
+        return;
+      }
+
+      const selectedGroups = getSelectedCustomerGroups(selectedCustomers);
+      if (selectedGroups.size > 1) {
+        await mergeCustomerGroupsWithoutPrompt(selectedGroups);
+        return;
+      }
+
+      const listText = selectedCustomers.map(c =>
+        `${c.customer_id} - ${normalizeValue(c.name)} - ${normalizeValue(c.mobile)} - ${normalizeValue(c.gst_number)}`
+      ).join("\n");
+
+      const keepIdText = prompt(
+        "MERGE SELECTED CUSTOMERS\n\nEnter the CUSTOMER ID to KEEP.\nAll other selected customers will be DELETED from customer master only.\n\n" + listText
+      );
+
+      if (keepIdText === null) return;
+
+      const keepId = Number(String(keepIdText).trim());
+      if (!selectedCustomerIds.has(keepId)) {
+        showStatus("Invalid keep customer ID. Please enter one ID from the selected customers.", "error");
+        return;
+      }
+
+      const keepCustomer = selectedCustomers.find(c => Number(c.customer_id) === keepId);
+      if (!keepCustomer) {
+        showStatus("Selected keep customer could not be found. Please select the group again and retry.", "error");
+        return;
+      }
+      const deleteIds = selectedCustomers
+        .map(c => Number(c.customer_id))
+        .filter(id => id !== keepId);
+
+      const confirmText =
+        `KEEP CUSTOMER:\n${keepCustomer.customer_id} - ${normalizeValue(keepCustomer.name)} - ${normalizeValue(keepCustomer.mobile)}\n\n` +
+        `DELETE ${deleteIds.length} DUPLICATE CUSTOMER(S):\n` +
+        selectedCustomers
+          .filter(c => Number(c.customer_id) !== keepId)
+          .map(c => `${c.customer_id} - ${normalizeValue(c.name)} - ${normalizeValue(c.mobile)}`)
+          .join("\n") +
+        "\n\nOld bills/reports/ledger tables will NOT be changed. Continue?";
+
+      const ok = confirm(confirmText);
+      if (!ok) return;
+
+      mergeSelectedBtn.disabled = true;
+      mergeSelectedBtn.textContent = "Merging...";
+
+      try {
+        const { error } = await supabaseClient
+          .from("customers")
+          .delete()
+          .in("customer_id", deleteIds);
+
+        if (error) throw error;
+
+        selectedCustomerIds.clear();
+        showStatus(`Merge completed. Kept customer ID ${keepId}. Deleted ${deleteIds.length} duplicate customer(s).`, "success");
+        await loadCustomers();
+      } catch (error) {
+        showStatus("Merge failed: " + (error.message || "Unknown error"), "error");
+      } finally {
+        mergeSelectedBtn.disabled = false;
+        mergeSelectedBtn.textContent = "Merge Selected";
+        updateSelectedCustomerCount();
+      }
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      hideStatus();
+
+      const name = normalizeValue(customerName.value);
+      const mobile = normalizeValue(customerMobile.value);
+      const address = normalizeValue(customerAddress.value);
+      const gst = normalizeValue(customerGST.value);
+      const remark = normalizeValue(customerRemark.value);
+      const stateCode = normalizeValue(customerStateCode.value);
+
+      if (!name || !mobile || !address || !stateCode) {
+        showStatus("Please fill all required fields.", "error");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = editingCustomerId ? "Updating..." : "Saving...";
+
+      try {
+        if (editingCustomerId) {
+          const { error } = await supabaseClient
+            .from("customers")
+            .update({
+              name,
+              mobile,
+              address,
+              gst_number: gst,
+              customer_remark: remark,
+              state_code: stateCode
+            })
+            .eq("customer_id", editingCustomerId);
+
+          if (error) throw error;
+          showStatus("Customer updated successfully.", "success");
+        } else {
+          const { error } = await supabaseClient
+            .from("customers")
+            .insert([{
+              name,
+              mobile,
+              address,
+              gst_number: gst,
+              customer_remark: remark,
+              state_code: stateCode
+            }]);
+
+          if (error) throw error;
+          showStatus("Customer saved successfully.", "success");
+        }
+
+        await loadCustomers();
+        resetForm();
+      } catch (error) {
+        if (String(error.message || "").toLowerCase().includes("unique_mobile") ||
+            String(error.message || "").toLowerCase().includes("duplicate key")) {
+          showStatus(
+            "DATABASE STILL HAS UNIQUE MOBILE RESTRICTION.\n\nRUN THIS IN SUPABASE SQL EDITOR:\n" +
+            "alter table customers drop constraint if exists unique_mobile;\n" +
+            "alter table customers drop constraint if exists customers_mobile_key;",
+            "error"
+          );
+        } else if (String(error.message || "").toLowerCase().includes("customer_remark")) {
+          showStatus(
+            "DATABASE COLUMN MISSING. RUN THIS IN SUPABASE SQL EDITOR:\n\n" +
+            "alter table customers add column if not exists customer_remark text;",
+            "error"
+          );
+        } else {
+          showStatus(error.message || "Something went wrong.", "error");
+        }
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = editingCustomerId ? "Update Customer" : "Save Customer";
+      }
+    }
+
+    async function editCustomer(customerId) {
+      const customer = customers.find(c => Number(c.customer_id) === Number(customerId));
+      if (!customer) {
+        showStatus("Customer not found.", "error");
+        return;
+      }
+
+      editingCustomerId = customer.customer_id;
+      customerName.value = normalizeValue(customer.name);
+      customerMobile.value = normalizeValue(customer.mobile);
+      customerAddress.value = normalizeValue(customer.address);
+      customerGST.value = normalizeValue(customer.gst_number);
+      customerRemark.value = normalizeValue(customer.customer_remark);
+      customerStateCode.value = normalizeValue(customer.state_code);
+
+      setMode("edit");
+      showStatus(`Editing customer: ${normalizeValue(customer.name)}`, "success");
+
+      const url = new URL(window.location.href);
+      url.searchParams.set("id", customer.customer_id);
+      window.history.replaceState({}, "", url);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteCustomer(customerId, customerNameText) {
+      const ok = confirm(`Delete customer "${customerNameText}"?`);
+      if (!ok) return;
+
+      const { error } = await supabaseClient
+        .from("customers")
+        .delete()
+        .eq("customer_id", customerId);
+
+      if (error) {
+        showStatus("Error deleting customer: " + error.message, "error");
+        return;
+      }
+
+      selectedCustomerIds.delete(Number(customerId));
+      showStatus("Customer deleted successfully.", "success");
+
+      if (Number(editingCustomerId) === Number(customerId)) resetForm();
+      await loadCustomers();
+    }
+
+    async function handleFileRead() {
+      const file = csvFile.files && csvFile.files[0];
+      if (!file) return;
+
+      const text = await file.text();
+      csvText.value = text.toUpperCase();
+      showStatus("CSV file loaded. Click PREVIEW CSV.", "info");
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const nextChar = line[i + 1];
+
+        if (char === '"' && inQuotes && nextChar === '"') {
+          current += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      result.push(current.trim());
+      return result;
+    }
+
+    function handleCsvPreview() {
+      hideStatus();
+      bulkPreviewRows = [];
+
+      const raw = normalizeCsvText(csvText.value);
+      if (!raw) {
+        showStatus("Please choose a CSV file or paste CSV data first.", "error");
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      if (lines.length < 2) {
+        showStatus("CSV must contain header and at least one data row.", "error");
+        return;
+      }
+
+      const headers = parseCsvLine(lines[0]).map(h => normalizeValue(h));
+      const indexMap = {
+        name: headers.indexOf("NAME"),
+        mobile: headers.indexOf("MOBILE"),
+        address: headers.indexOf("ADDRESS"),
+        gst_number: headers.indexOf("GST_NUMBER"),
+        state_code: headers.indexOf("STATE_CODE"),
+        customer_remark: headers.indexOf("CUSTOMER_REMARK")
+      };
+
+      if (indexMap.name === -1 || indexMap.mobile === -1 || indexMap.address === -1 || indexMap.state_code === -1) {
+        showStatus("CSV header must include: NAME, MOBILE, ADDRESS, STATE_CODE. GST_NUMBER is optional.", "error");
+        return;
+      }
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        const row = {
+          name: normalizeValue(cols[indexMap.name]),
+          mobile: normalizeValue(cols[indexMap.mobile]),
+          address: normalizeValue(cols[indexMap.address]),
+          gst_number: indexMap.gst_number >= 0 ? normalizeValue(cols[indexMap.gst_number]) : "",
+          state_code: normalizeValue(cols[indexMap.state_code]),
+          customer_remark: indexMap.customer_remark >= 0 ? normalizeValue(cols[indexMap.customer_remark]) : ""
+        };
+
+        if (!row.name && !row.mobile && !row.address && !row.state_code) continue;
+        bulkPreviewRows.push(row);
+      }
+
+      bulkPreviewCount.textContent = `${bulkPreviewRows.length} Rows`;
+      showStatus(`Preview ready: ${bulkPreviewRows.length} rows prepared for upload.`, "info");
+    }
+
+    function normalizeCsvText(text) {
+      return String(text || "").trim().toUpperCase();
+    }
+
+    async function uploadCsvRows() {
+      if (!bulkPreviewRows.length) {
+        showStatus("No preview rows available. Click PREVIEW CSV first.", "error");
+        return;
+      }
+
+      uploadCsvBtn.disabled = true;
+      uploadCsvBtn.textContent = "Uploading...";
+
+      try {
+        const validRows = bulkPreviewRows.filter(row =>
+          row.name && row.mobile && row.address && row.state_code
+        );
+
+        if (!validRows.length) {
+          showStatus("No valid rows found to upload.", "error");
+          return;
+        }
+
+        const { error } = await supabaseClient
+          .from("customers")
+          .insert(validRows);
+
+        if (error) throw error;
+
+        showStatus(`Bulk upload successful. ${validRows.length} customers uploaded.`, "success");
+        clearCsvData();
+        await loadCustomers();
+      } catch (error) {
+        if (String(error.message || "").toLowerCase().includes("unique_mobile") ||
+            String(error.message || "").toLowerCase().includes("duplicate key")) {
+          showStatus(
+            "BULK UPLOAD FAILED BECAUSE DATABASE STILL HAS UNIQUE MOBILE RESTRICTION.\n\nRUN THIS IN SUPABASE SQL EDITOR:\n" +
+            "alter table customers drop constraint if exists unique_mobile;\n" +
+            "alter table customers drop constraint if exists customers_mobile_key;",
+            "error"
+          );
+        } else {
+          showStatus("Bulk upload failed.\n" + (error.message || "Unknown error"), "error");
+        }
+      } finally {
+        uploadCsvBtn.disabled = false;
+        uploadCsvBtn.textContent = "Upload Previewed Rows";
+      }
+    }
+
+    function clearCsvData() {
+      csvFile.value = "";
+      csvText.value = "";
+      bulkPreviewRows = [];
+      bulkPreviewCount.textContent = "0 Rows";
+    }
+
+    async function handleAddressInput() {
+      suggestionIndex = -1;
+      const query = customerAddress.value.trim();
+
+      if (addressDebounceTimer) clearTimeout(addressDebounceTimer);
+
+      if (query.length < 3) {
+        hideAddressSuggestions();
+        return;
+      }
+
+      addressDebounceTimer = setTimeout(async () => {
+        await fetchAddressSuggestions(query);
+      }, 350);
+    }
+
+    async function fetchAddressSuggestions(query) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q=${encodeURIComponent(query)}`;
+        const response = await fetch(url, {
+          headers: { "Accept-Language": "en" }
+        });
+
+        if (!response.ok) {
+          hideAddressSuggestions();
+          return;
+        }
+
+        const data = await response.json();
+        renderAddressSuggestions(data || []);
+      } catch (error) {
+        hideAddressSuggestions();
+      }
+    }
+
+    function renderAddressSuggestions(items) {
+      if (!items.length) {
+        hideAddressSuggestions();
+        return;
+      }
+
+      addressSuggestions.innerHTML = items.map((item, idx) => `
+        <div class="suggestion-item" data-index="${idx}" data-value="${escapeHtml(normalizeValue(item.display_name || ""))}">
+          <div class="suggestion-main">${escapeHtml(normalizeValue(item.name || item.display_name || ""))}</div>
+          <div class="suggestion-sub">${escapeHtml(normalizeValue(item.display_name || ""))}</div>
+        </div>
+      `).join("");
+
+      addressSuggestions.style.display = "block";
+
+      addressSuggestions.querySelectorAll(".suggestion-item").forEach(node => {
+        node.addEventListener("click", () => {
+          customerAddress.value = normalizeValue(node.dataset.value);
+          hideAddressSuggestions();
+          customerGST.focus();
+        });
+      });
+    }
+
+    function handleAddressKeydown(e) {
+      const items = Array.from(addressSuggestions.querySelectorAll(".suggestion-item"));
+      if (!items.length || addressSuggestions.style.display !== "block") return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        suggestionIndex = Math.min(suggestionIndex + 1, items.length - 1);
+        updateSuggestionHighlight(items);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        suggestionIndex = Math.max(suggestionIndex - 1, 0);
+        updateSuggestionHighlight(items);
+      } else if (e.key === "Enter") {
+        if (suggestionIndex >= 0 && items[suggestionIndex]) {
+          e.preventDefault();
+          customerAddress.value = normalizeValue(items[suggestionIndex].dataset.value);
+          hideAddressSuggestions();
+          customerGST.focus();
+        }
+      } else if (e.key === "Escape") {
+        hideAddressSuggestions();
+      }
+    }
+
+    function updateSuggestionHighlight(items) {
+      items.forEach((item, idx) => {
+        item.classList.toggle("active", idx === suggestionIndex);
+      });
+      if (suggestionIndex >= 0 && items[suggestionIndex]) {
+        items[suggestionIndex].scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function hideAddressSuggestions() {
+      addressSuggestions.style.display = "none";
+      addressSuggestions.innerHTML = "";
+      suggestionIndex = -1;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJs(value) {
+      return String(value)
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'");
+    }
+
+    window.editCustomer = editCustomer;
+    window.deleteCustomer = deleteCustomer;
+    window.toggleCustomerSelection = toggleCustomerSelection;
+    window.selectDuplicateGroup = selectDuplicateGroup;
+  </script>
+</body>
+</html>

@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAJRA | Stock Correction Ultra Pro + Reorder Levels</title>
+      <script src="neonClient.bundle.js"></script>
+          <script src="common-ui.js"></script>
+
+
+  <style>
+    :root {
+      --bg: #09111f;
+      --bg2: #0d1628;
+      --card: rgba(15, 23, 42, 0.86);
+      --card-2: rgba(17, 24, 39, 0.95);
+      --line: rgba(148, 163, 184, 0.18);
+      --line-strong: rgba(148, 163, 184, 0.32);
+      --text: #e5eefc;
+      --muted: #98a8c4;
+      --accent: #60a5fa;
+      --accent-2: #22c55e;
+      --danger: #fb7185;
+      --warn: #fbbf24;
+      --info: #38bdf8;
+      --chip: rgba(96, 165, 250, 0.14);
+      --glow: 0 10px 30px rgba(37, 99, 235, 0.18);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 18px 40px rgba(2, 6, 23, 0.38);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 20%), linear-gradient(180deg, #07101d 0%, #0a1322 100%); color: var(--text); font-family: Inter, Segoe UI, Arial, sans-serif; }
+    body { min-height: 100vh; }
+    button, input, select, textarea { font: inherit; }
+
+    .app {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 17, 32, 0.88));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 30px;
+      color: #fff;
+      background: radial-gradient(circle at 30% 30%, #ff6a88, #dc2626 55%, #7f1d1d);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.5);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.1;
+      letter-spacing: 0.4px;
+    }
+
+    .brand p { margin: 5px 0 0; color: var(--muted); }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.18s ease;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.18);
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: var(--line-strong); }
+    .btn.primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: rgba(96, 165, 250, 0.4); }
+    .btn.success { background: linear-gradient(135deg, #16a34a, #15803d); border-color: rgba(34, 197, 94, 0.4); }
+    .btn.warn { background: linear-gradient(135deg, #d97706, #b45309); border-color: rgba(251, 191, 36, 0.35); }
+    .btn.ghost { background: rgba(15, 23, 42, 0.35); }
+    .btn.danger { background: linear-gradient(135deg, #e11d48, #be123c); border-color: rgba(251, 113, 133, 0.35); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(8, 15, 29, 0.84));
+      box-shadow: var(--shadow);
+    }
+
+    .stat .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .stat .value { margin-top: 8px; font-size: 24px; font-weight: 900; }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(9, 16, 29, 0.88));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .panel-title { font-size: 18px; font-weight: 800; }
+    .panel-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .filters {
+      padding: 16px 18px 8px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      outline: none;
+      border-radius: 12px;
+      background: rgba(6, 11, 22, 0.72);
+      color: var(--text);
+      padding: 11px 12px;
+      min-height: 44px;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: rgba(96, 165, 250, 0.55);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.12);
+    }
+
+    .field input[type="number"] { text-align: right; }
+
+    .filter-actions {
+      padding: 8px 18px 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #bfdbfe;
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      border-top: 1px solid var(--line);
+      overflow: auto;
+      max-height: calc(100vh - 340px);
+      background: rgba(5, 10, 18, 0.45);
+    }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1900px; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(11, 19, 35, 0.98), rgba(8, 14, 27, 0.98));
+      color: #cfe2ff;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line-strong);
+      border-right: 1px solid rgba(148,163,184,0.08);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      border-right: 1px solid rgba(148,163,184,0.05);
+      vertical-align: top;
+      background: rgba(7, 13, 24, 0.4);
+    }
+
+    tbody tr:hover td { background: rgba(15, 23, 42, 0.72); }
+    tbody tr.dirty td { background: rgba(37, 99, 235, 0.12); }
+    tbody tr.saving td { opacity: 0.65; }
+    tbody tr.error-row td { background: rgba(225, 29, 72, 0.12); }
+
+    .cell-input,
+    .cell-select,
+    .cell-textarea {
+      width: 100%;
+      border: 1px solid transparent;
+      background: rgba(15, 23, 42, 0.48);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 10px;
+      min-height: 40px;
+    }
+
+    .cell-textarea { min-height: 82px; resize: vertical; }
+    .cell-input:focus,
+    .cell-select:focus,
+    .cell-textarea:focus {
+      outline: none;
+      border-color: rgba(96, 165, 250, 0.55);
+      background: rgba(15, 23, 42, 0.88);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+    }
+
+    .num { text-align: right; }
+    .small-col { width: 80px; }
+    .med-col { width: 130px; }
+    .wide-col { width: 200px; }
+    .xwide-col { width: 270px; }
+
+    .sort-btn {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      background: transparent;
+      color: inherit;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .sort-ind { opacity: 0.75; font-size: 11px; }
+
+    .row-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .badge.ok { color: #86efac; border-color: rgba(34,197,94,0.25); background: rgba(20, 83, 45, 0.26); }
+    .badge.warn { color: #fde68a; border-color: rgba(251,191,36,0.25); background: rgba(120, 53, 15, 0.22); }
+    .badge.err { color: #fda4af; border-color: rgba(251,113,133,0.25); background: rgba(127, 29, 29, 0.22); }
+    .badge.info { color: #bae6fd; border-color: rgba(56,189,248,0.25); background: rgba(12, 74, 110, 0.22); }
+
+    .footer-bar {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: rgba(9, 15, 26, 0.92);
+      position: sticky;
+      bottom: 0;
+      z-index: 25;
+    }
+
+    .pager {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .statusbar {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 460px;
+    }
+
+    .toast {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(8, 15, 29, 0.95);
+      box-shadow: var(--shadow);
+      animation: slideIn .18s ease;
+    }
+
+    .toast.success { border-color: rgba(34, 197, 94, 0.28); }
+    .toast.error { border-color: rgba(251, 113, 133, 0.28); }
+    .toast.info { border-color: rgba(56, 189, 248, 0.28); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 23, 0.45);
+      z-index: 300;
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay.show { display: flex; }
+    .loader {
+      width: min(90vw, 420px);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(8, 15, 29, 0.94);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      text-align: center;
+    }
+
+    .loader h3 { margin: 0 0 8px; }
+    .loader p { margin: 0; color: var(--muted); }
+    .spinner {
+      width: 64px;
+      height: 64px;
+      border: 5px solid #dbeafe;
+      border-top-color: #2563eb;
+      border-right-color: #10b981;
+      border-radius: 50%;
+      animation: spin 1.4s cubic-bezier(.55,.1,.35,.9) infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+    .muted { color: var(--muted); }
+    .right { text-align: right; }
+    .center { text-align: center; }
+
+
+    /* Bigger Excel editing mode */
+    body.top-collapsed .stats,
+    body.top-collapsed #filterDrawer {
+      display: none !important;
+    }
+    body.top-collapsed .brand {
+      padding: 10px 14px;
+      border-radius: 18px;
+    }
+    body.top-collapsed .brand-mark {
+      width: 40px;
+      height: 40px;
+      font-size: 22px;
+      border-radius: 12px;
+    }
+    body.top-collapsed .brand h1 {
+      font-size: 18px;
+    }
+    body.top-collapsed .brand p {
+      display: none;
+    }
+    body.top-collapsed .topbar {
+      margin-bottom: 8px;
+    }
+    body.top-collapsed .panel-head {
+      padding: 10px 14px;
+    }
+    body.top-collapsed .table-wrap {
+      max-height: calc(100vh - 190px);
+    }
+    .filter-drawer {
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .small-col { width: 125px; min-width: 125px; }
+    .med-col { width: 170px; min-width: 170px; }
+    .wide-col { width: 230px; min-width: 230px; }
+    .xwide-col { width: 420px; min-width: 420px; }
+    table { min-width: 2800px; }
+    .cell-input,
+    .cell-select {
+      min-width: 110px;
+      font-size: 15px;
+      padding: 11px 12px;
+      height: 44px;
+    }
+    [data-field="item_name"] { min-width: 390px; }
+    [data-field="item_code"],
+    [data-field="barcode"],
+    [data-field="hsn_code"],
+    [data-field="department"] { min-width: 150px; }
+    [data-field="purchase_price"],
+    [data-field="purchase_price_gst"],
+    [data-field="landing"],
+    [data-field="price1"],
+    [data-field="price1_gst"],
+    [data-field="price2"],
+    [data-field="price2_gst"],
+    [data-field="price3"],
+    [data-field="price3_gst"],
+    [data-field="gst_percent"],
+    [data-field="minimum_qty"],
+    [data-field="maximum_qty"] { min-width: 120px; }
+
+
+
+    /* ===== ULTRA FAST EXCEL EDITING ===== */
+    tbody td { padding: 4px 5px; vertical-align: middle; }
+    thead th { padding: 8px 8px; }
+    .cell-input,
+    .cell-select {
+      height: 32px !important;
+      min-height: 32px !important;
+      padding: 5px 8px !important;
+      border-radius: 8px !important;
+      font-size: 14px !important;
+    }
+    .cell-input.edited-cell,
+    .cell-select.edited-cell {
+      border-color: rgba(251, 191, 36, 0.85) !important;
+      background: rgba(120, 53, 15, 0.32) !important;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.22);
+    }
+    .cell-input.saved-flash,
+    .cell-select.saved-flash {
+      border-color: rgba(34, 197, 94, 0.85) !important;
+      background: rgba(20, 83, 45, 0.34) !important;
+    }
+    .row-actions-fast { display:flex; gap:5px; flex-wrap:nowrap; align-items:center; justify-content:center; min-width:78px; }
+    .action-btn { width:34px; height:28px; min-height:28px; padding:0; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; line-height:1; margin:0; }
+    .fast-help { color:#bfdbfe; font-size:12px; font-weight:700; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .fast-help span { border:1px solid rgba(96,165,250,.24); background:rgba(96,165,250,.10); padding:5px 8px; border-radius:999px; }
+    body.top-collapsed .table-wrap { max-height: calc(100vh - 165px) !important; }
+
+    @media (max-width: 1300px) {
+      .filters { grid-template-columns: repeat(4, minmax(160px, 1fr)); }
+      .stats { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
+    }
+
+    @media (max-width: 900px) {
+      .topbar { grid-template-columns: 1fr; }
+      .top-actions { justify-content: flex-start; }
+      .filters { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+      .stats { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+      .table-wrap { max-height: calc(100vh - 290px); }
+      body.top-collapsed .table-wrap { max-height: calc(100vh - 155px); }
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 10px; }
+      .brand { padding: 14px; }
+      .brand h1 { font-size: 20px; }
+      .filters { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .footer-bar { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    }
+  
+    .sql-note {
+      margin: 0 0 14px;
+      border: 1px solid rgba(251,191,36,.24);
+      background: rgba(120,53,15,.18);
+      color: #fde68a;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-weight: 800;
+    }
+  </style>
+
+
+
+<script src="page-loading.js"></script>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <div>
+          <h1>VAJRA Stock Correction Ultra Pro</h1>
+          <p>Fast paged editing • inline correction • min/max reorder levels • save only edited items</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn primary" id="toggleTopBtn" onclick="toggleTopSection()">Hide Top / Filters ▲</button>
+        <button class="btn ghost" onclick="goDashboard()">Dashboard</button>
+        <button class="btn" onclick="reloadPageData()">Reload</button>
+        <button class="btn warn" onclick="discardAllChanges()">Discard Changes</button>
+        <button class="btn success" id="saveAllBtn" onclick="saveAllChanges()">Save Edited Items</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Rows Loaded</div>
+        <div class="value" id="statRows">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Edited Rows</div>
+        <div class="value" id="statEdited">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Filtered Rows</div>
+        <div class="value" id="statFiltered">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Sort Mode</div>
+        <div class="value" id="statSort" style="font-size:18px">CREATED_AT ↓</div>
+      </div>
+      <div class="stat">
+        <div class="label">Quick Status</div>
+        <div class="value" id="statStatus" style="font-size:18px">READY</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Filter, Search & Correct Stock Master</div>
+          <div class="panel-sub">Search by HSN, item code, item name, barcode, department, missing values, and correct minimum / maximum reorder levels.</div>
+        </div>
+        <div class="chips">
+          <button class="btn primary" onclick="toggleTopSection()">Show / Hide Filters</button>
+          <div class="chip">Editable master grid</div>
+          <div class="chip">Fast 100-row pages</div>
+          <div class="chip">Only edited rows save</div>
+          <div class="chip">Qty hidden for safety</div>
+          <div class="chip">Reorder levels ready</div>
+        </div>
+      </div>
+
+      <div id="filterDrawer" class="filter-drawer">
+      <div class="filters">
+        <div class="field">
+          <label>Quick Search</label>
+          <input id="qSearch" placeholder="Item code / item name / barcode / hsn" />
+        </div>
+        <div class="field">
+          <label>Item Code</label>
+          <input id="fItemCode" placeholder="Enter item code" />
+        </div>
+        <div class="field">
+          <label>Item Name</label>
+          <input id="fItemName" placeholder="Enter item name" />
+        </div>
+        <div class="field">
+          <label>HSN Code</label>
+          <input id="fHsn" placeholder="Enter HSN code" />
+        </div>
+        <div class="field">
+          <label>Barcode</label>
+          <input id="fBarcode" placeholder="Enter barcode" />
+        </div>
+        <div class="field">
+          <label>Department</label>
+          <select id="fDepartment">
+            <option value="">ALL</option>
+            <option value="__NO_DEPARTMENT__">NO DEPARTMENT SELECTED</option>
+            <option value="ALL">ALL</option>
+            <option value="ELECTRICAL">ELECTRICAL</option>
+            <option value="PLUMBING">PLUMBING</option>
+            <option value="INTERLOCK">INTERLOCK</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Min GST %</label>
+          <input id="fMinGst" type="number" step="0.01" placeholder="0" />
+        </div>
+        <div class="field">
+          <label>Max GST %</label>
+          <input id="fMaxGst" type="number" step="0.01" placeholder="9999" />
+        </div>
+        <div class="field">
+          <label>Find Missing</label>
+          <select id="fMissing">
+            <option value="">NONE</option>
+            <option value="NO_HSN">NO HSN</option>
+            <option value="NO_PURCHASE_PRICE">NO PURCHASE PRICE</option>
+            <option value="NO_PURCHASE_PRICE_GST">NO PURCHASE+GST</option>
+            <option value="NO_LANDING">NO LANDING</option>
+            <option value="NO_SALES_PRICE">NO SALES PRICE</option>
+            <option value="NO_PRICE1">NO P1</option>
+            <option value="NO_PRICE1_GST">NO P1+GST</option>
+            <option value="NO_PRICE2">NO P2</option>
+            <option value="NO_PRICE2_GST">NO P2+GST</option>
+            <option value="NO_PRICE3">NO P3</option>
+            <option value="NO_PRICE3_GST">NO P3+GST</option>
+            <option value="NO_GST">NO GST %</option>
+            <option value="NO_MINIMUM_QTY">NO MINIMUM QTY</option>
+            <option value="NO_MAXIMUM_QTY">NO MAXIMUM QTY</option>
+            <option value="NO_REORDER_LEVELS">NO MIN / MAX QTY</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <div class="chips" id="activeFilterChips"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn primary" onclick="applyFilters(true)">Apply Filters</button>
+          <button class="btn" onclick="clearFilters()">Clear Filters</button>
+          <button class="btn" onclick="exportVisibleCsv()">Export Visible CSV</button>
+        </div>
+      </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('id')">ID <span class="sort-ind" id="sort_id">↕</span></button></th>
+              <th class="med-col"><button class="sort-btn" onclick="toggleSort('item_code')">Item Code <span class="sort-ind" id="sort_item_code">↕</span></button></th>
+              <th class="xwide-col"><button class="sort-btn" onclick="toggleSort('item_name')">Item Name <span class="sort-ind" id="sort_item_name">↕</span></button></th>
+              <th class="med-col"><button class="sort-btn" onclick="toggleSort('hsn_code')">HSN <span class="sort-ind" id="sort_hsn_code">↕</span></button></th>
+              <th class="med-col"><button class="sort-btn" onclick="toggleSort('barcode')">Barcode <span class="sort-ind" id="sort_barcode">↕</span></button></th>
+              <th class="med-col"><button class="sort-btn" onclick="toggleSort('department')">Department <span class="sort-ind" id="sort_department">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('minimum_qty')">Min Qty <span class="sort-ind" id="sort_minimum_qty">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('maximum_qty')">Max Qty <span class="sort-ind" id="sort_maximum_qty">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('purchase_price')">Purchase <span class="sort-ind" id="sort_purchase_price">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('purchase_price_gst')">Purchase+GST <span class="sort-ind" id="sort_purchase_price_gst">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('landing')">Landing <span class="sort-ind" id="sort_landing">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price1_percent')">P1 % <span class="sort-ind" id="sort_price1_percent">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price1')">P1 <span class="sort-ind" id="sort_price1">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price1_gst')">P1+GST <span class="sort-ind" id="sort_price1_gst">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price2_percent')">P2 % <span class="sort-ind" id="sort_price2_percent">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price2')">P2 <span class="sort-ind" id="sort_price2">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price2_gst')">P2+GST <span class="sort-ind" id="sort_price2_gst">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price3_percent')">P3 % <span class="sort-ind" id="sort_price3_percent">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price3')">P3 <span class="sort-ind" id="sort_price3">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('price3_gst')">P3+GST <span class="sort-ind" id="sort_price3_gst">↕</span></button></th>
+              <th class="small-col"><button class="sort-btn" onclick="toggleSort('gst_percent')">GST % <span class="sort-ind" id="sort_gst_percent">↕</span></button></th>
+              <th class="med-col"><button class="sort-btn" onclick="toggleSort('created_at')">Created At <span class="sort-ind" id="sort_created_at">↕</span></button></th>
+              <th class="med-col">Row Status</th>
+              <th class="med-col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="gridBody">
+            <tr><td colspan="24" class="center muted" style="padding:26px;">Type in any search box to load matched stock items...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-bar">
+        <div class="pager">
+          <span class="chip">Search Mode: no products load until you search</span>
+          <span class="chip">Single Page: all matched rows load together</span>
+          <span class="chip" id="visibleSummary">Visible Rows: 0</span>
+        </div>
+        <div class="pager">
+          <span class="chip" id="dirtySummary">Edited Rows: 0</span>
+          <button class="btn success" onclick="saveAllChanges()">Save Edited Items</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="statusbar" id="toastBox"></div>
+
+  <div class="overlay" id="overlay">
+    <div class="loader">
+      <div class="spinner"></div>
+      <h3 id="overlayTitle">Please wait</h3>
+      <p id="overlayText">Loading data...</p>
+    </div>
+  </div>
+
+  <script>
+    const sb = window.neonClient;
+
+    const textFields = new Set(['hsn_code','item_code','item_name','barcode','department']);
+    const numericFields = new Set([
+      'minimum_qty','maximum_qty','purchase_price','purchase_price_gst','landing',
+      'price1_percent','price1','price1_gst','price2_percent','price2','price2_gst','price3_percent','price3','price3_gst','gst_percent'
+    ]);
+    const editableFields = [
+      'item_code','item_name','hsn_code','barcode','department','minimum_qty','maximum_qty',
+      'purchase_price','purchase_price_gst','landing','price1_percent','price1','price1_gst','price2_percent','price2','price2_gst',
+      'price3_percent','price3','price3_gst','gst_percent'
+    ];
+
+    const state = {
+      page: 1,
+      totalRows: 0,
+      autoSearchTimer: null,
+      sortBy: 'created_at',
+      ascending: false,
+      loading: false,
+      rows: [],
+      originalMap: new Map(),
+      dirtyMap: new Map(),
+      rowErrorMap: new Map(),
+      saveInProgress: false,
+      lastFetchCount: 0
+    };
+
+    function showOverlay(title, text) {
+      document.getElementById('overlayTitle').textContent = title || 'Please wait';
+      document.getElementById('overlayText').textContent = text || '';
+      document.getElementById('overlay').classList.add('show');
+    }
+    function hideOverlay() { document.getElementById('overlay').classList.remove('show'); }
+
+    function toast(message, type = 'info', timeout = 3200) {
+      const box = document.getElementById('toastBox');
+      const div = document.createElement('div');
+      div.className = `toast ${type}`;
+      div.textContent = message;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), timeout);
+    }
+
+    function setStatus(text) {
+      document.getElementById('statStatus').textContent = text;
+    }
+
+    function toggleTopSection(forceOpen) {
+      const collapsed = typeof forceOpen === 'boolean' ? !forceOpen : !document.body.classList.contains('top-collapsed');
+      document.body.classList.toggle('top-collapsed', collapsed);
+      const btn = document.getElementById('toggleTopBtn');
+      if (btn) btn.textContent = collapsed ? 'Show Top / Filters ▼' : 'Hide Top / Filters ▲';
+      setTimeout(() => {
+        const wrap = document.querySelector('.table-wrap');
+        if (wrap) wrap.focus?.();
+      }, 50);
+    }
+
+    function goDashboard() {
+      const guessed = ['dashboard.html', '../dashboard.html', '/dashboard.html'];
+      window.location.href = guessed[0];
+    }
+
+    function upperValue(v) {
+      return typeof v === 'string' ? v.toUpperCase() : v;
+    }
+
+    function normalizeValue(field, value) {
+      if (textFields.has(field)) {
+        if (value === '' || value == null) return null;
+        if (field === 'department') return String(value).trim().toUpperCase();
+        return String(value).toUpperCase();
+      }
+      if (numericFields.has(field)) {
+        if (value === '' || value == null) return null;
+        const n = Number(value);
+        return Number.isFinite(n) ? n : null;
+      }
+      return value;
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function getFieldValue(id) {
+      return document.getElementById(id)?.value ?? '';
+    }
+
+    function getActiveFilters() {
+      return {
+        qSearch: getFieldValue('qSearch').trim().toUpperCase(),
+        item_code: getFieldValue('fItemCode').trim().toUpperCase(),
+        item_name: getFieldValue('fItemName').trim().toUpperCase(),
+        hsn_code: getFieldValue('fHsn').trim().toUpperCase(),
+        barcode: getFieldValue('fBarcode').trim().toUpperCase(),
+        department: getFieldValue('fDepartment').trim().toUpperCase(),
+        missing: getFieldValue('fMissing').trim().toUpperCase(),
+        min_gst: getFieldValue('fMinGst').trim(),
+        max_gst: getFieldValue('fMaxGst').trim(),
+      };
+    }
+
+    function renderFilterChips() {
+      const filters = getActiveFilters();
+      const box = document.getElementById('activeFilterChips');
+      box.innerHTML = '';
+      const entries = [
+        ['Search', filters.qSearch],
+        ['Item Code', filters.item_code],
+        ['Item Name', filters.item_name],
+        ['HSN', filters.hsn_code],
+        ['Barcode', filters.barcode],
+        ['Department', filters.department === '__NO_DEPARTMENT__' ? 'NO DEPARTMENT SELECTED' : filters.department],
+        ['Missing', filters.missing],
+        ['Min GST', filters.min_gst],
+        ['Max GST', filters.max_gst],
+      ].filter(([,v]) => v !== '');
+
+      if (!entries.length) {
+        box.innerHTML = '<div class="chip">No active filters</div>';
+        return;
+      }
+
+      for (const [k,v] of entries) {
+        const el = document.createElement('div');
+        el.className = 'chip';
+        el.textContent = `${k}: ${v}`;
+        box.appendChild(el);
+      }
+    }
+
+    function updateSortIndicators() {
+      document.querySelectorAll('.sort-ind').forEach(el => el.textContent = '↕');
+      const target = document.getElementById(`sort_${state.sortBy}`);
+      if (target) target.textContent = state.ascending ? '↑' : '↓';
+      document.getElementById('statSort').textContent = `${state.sortBy.toUpperCase()} ${state.ascending ? '↑' : '↓'}`;
+    }
+
+    function toggleSort(column) {
+      if (state.sortBy === column) state.ascending = !state.ascending;
+      else {
+        state.sortBy = column;
+        state.ascending = true;
+      }
+      state.page = 1;
+      updateSortIndicators();
+      loadRows();
+    }
+
+    function updateStats() {
+      document.getElementById('statRows').textContent = state.rows.length;
+      document.getElementById('statEdited').textContent = state.dirtyMap.size;
+      document.getElementById('dirtySummary').textContent = `Edited Rows: ${state.dirtyMap.size}`;
+      const sf = document.getElementById('statFiltered'); if (sf) sf.textContent = state.rows.length;
+      document.getElementById('visibleSummary').textContent = `Visible Rows: ${state.rows.length}`;
+      document.getElementById('saveAllBtn').disabled = state.dirtyMap.size === 0 || state.saveInProgress;
+    }
+
+    async function ensureSupabase() {
+      if (!sb) {
+        toast('Neon client not found. Reload the page and try again.', 'error', 6000);
+        throw new Error('Neon client not found');
+      }
+    }
+
+
+    function applyMissingFilter(query, missing) {
+      switch (missing) {
+        case 'NO_HSN':
+          return query.or('hsn_code.is.null,hsn_code.eq.');
+        case 'NO_PURCHASE_PRICE':
+          return query.or('purchase_price.is.null,purchase_price.eq.0');
+        case 'NO_PURCHASE_PRICE_GST':
+          return query.or('purchase_price_gst.is.null,purchase_price_gst.eq.0');
+        case 'NO_LANDING':
+          return query.or('landing.is.null,landing.eq.0');
+        case 'NO_SALES_PRICE':
+          return query.or('price1.is.null,price1.eq.0,price1_gst.is.null,price1_gst.eq.0,price2.is.null,price2.eq.0,price2_gst.is.null,price2_gst.eq.0,price3.is.null,price3.eq.0,price3_gst.is.null,price3_gst.eq.0');
+        case 'NO_PRICE1':
+          return query.or('price1.is.null,price1.eq.0');
+        case 'NO_PRICE1_GST':
+          return query.or('price1_gst.is.null,price1_gst.eq.0');
+        case 'NO_PRICE2':
+          return query.or('price2.is.null,price2.eq.0');
+        case 'NO_PRICE2_GST':
+          return query.or('price2_gst.is.null,price2_gst.eq.0');
+        case 'NO_PRICE3':
+          return query.or('price3.is.null,price3.eq.0');
+        case 'NO_PRICE3_GST':
+          return query.or('price3_gst.is.null,price3_gst.eq.0');
+        case 'NO_GST':
+          return query.or('gst_percent.is.null,gst_percent.eq.0');
+        case 'NO_MINIMUM_QTY':
+          return query.or('minimum_qty.is.null,minimum_qty.eq.0');
+        case 'NO_MAXIMUM_QTY':
+          return query.or('maximum_qty.is.null,maximum_qty.eq.0');
+        case 'NO_REORDER_LEVELS':
+          return query.or('minimum_qty.is.null,minimum_qty.eq.0,maximum_qty.is.null,maximum_qty.eq.0');
+        default:
+          return query;
+      }
+    }
+
+
+    function hasSearchFilters() {
+      const f = getActiveFilters();
+      return Boolean(
+        f.qSearch || f.item_code || f.item_name || f.hsn_code || f.barcode ||
+        f.department || f.missing || f.min_gst !== '' || f.max_gst !== ''
+      );
+    }
+
+    function normalizeSearchTerms(value) {
+      return String(value || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .split(' ')
+        .filter(Boolean);
+    }
+
+    function buildFilteredQuery() {
+      const f = getActiveFilters();
+      let query = sb.from('stock_items').select('*').order(state.sortBy, { ascending: state.ascending, nullsFirst: false });
+
+      if (f.item_code) query = query.ilike('item_code', `%${f.item_code}%`);
+      if (f.item_name) query = query.ilike('item_name', `%${f.item_name}%`);
+      if (f.hsn_code) query = query.ilike('hsn_code', `%${f.hsn_code}%`);
+      if (f.barcode) query = query.ilike('barcode', `%${f.barcode}%`);
+      if (f.department && f.department !== '__NO_DEPARTMENT__') query = query.eq('department', f.department);
+      if (f.department === '__NO_DEPARTMENT__') query = query.or('department.is.null,department.eq.');
+      if (f.min_gst !== '') query = query.gte('gst_percent', Number(f.min_gst));
+      if (f.max_gst !== '') query = query.lte('gst_percent', Number(f.max_gst));
+
+      if (f.qSearch) {
+        const searchFields = ['item_code', 'item_name', 'barcode', 'hsn_code'];
+        for (const term of normalizeSearchTerms(f.qSearch)) {
+          query = query.or(searchFields.map(field => `${field}.ilike.%${term}%`).join(','));
+        }
+      }
+
+      return applyMissingFilter(query, f.missing);
+    }
+
+    function showEmptySearchMessage() {
+      state.rows = [];
+      state.totalRows = 0;
+      state.originalMap = new Map();
+      state.rowErrorMap.clear();
+      document.getElementById('gridBody').innerHTML = '<tr><td colspan="24" class="center muted" style="padding:26px;">Type item code, item name, barcode, HSN, department, or choose a missing-value filter to load matched items.</td></tr>';
+      setStatus('SEARCH');
+      updateStats();
+    }
+
+    async function loadRows() {
+      await ensureSupabase();
+      if (state.saveInProgress) return;
+
+      renderFilterChips();
+      updateSortIndicators();
+
+      if (!hasSearchFilters()) {
+        showEmptySearchMessage();
+        return;
+      }
+
+      state.loading = true;
+      setStatus('LOADING');
+      showOverlay('Loading matched items', 'Fetching all matching rows into one editable page...');
+      try {
+        const allRows = [];
+        const chunkSize = 1000;
+        let from = 0;
+
+        while (true) {
+          document.getElementById('overlayText').textContent = `Loaded ${allRows.length} row(s)...`;
+          const { data, error } = await buildFilteredQuery().range(from, from + chunkSize - 1);
+          if (error) throw error;
+          const rows = Array.isArray(data) ? data : [];
+          allRows.push(...rows);
+          if (rows.length < chunkSize) break;
+          from += chunkSize;
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
+
+        state.rows = allRows;
+        state.totalRows = allRows.length;
+        state.lastFetchCount = state.rows.length;
+        state.originalMap = new Map(state.rows.map(r => [r.id, deepClone(r)]));
+
+        document.getElementById('overlayText').textContent = `Rendering ${state.rows.length} matched row(s)...`;
+        await new Promise(resolve => setTimeout(resolve, 0));
+        renderRows();
+        updateStats();
+        setStatus('READY');
+
+        if (state.rows.length >= 10000) {
+          toast(`${state.rows.length} rows loaded in one page. Browser may feel heavy while editing.`, 'info', 6000);
+        }
+      } catch (err) {
+        console.error(err);
+        setStatus('ERROR');
+        document.getElementById('gridBody').innerHTML = `<tr><td colspan="24" class="center" style="padding:26px;color:#fda4af;">${escapeHtml(err.message || 'Failed to load data')}</td></tr>`;
+        toast(`Load failed: ${err.message || err}`, 'error', 6000);
+      } finally {
+        state.loading = false;
+        hideOverlay();
+      }
+    }
+
+    function fieldCell(row, field) {
+      const value = row[field] ?? '';
+      if (field === 'department') {
+        return `<select class="cell-select" data-id="${row.id}" data-field="department">
+          <option value="" ${!value ? 'selected' : ''}>NO DEPARTMENT SELECTED</option>
+          <option value="ALL" ${value === 'ALL' ? 'selected' : ''}>ALL</option>
+          <option value="ELECTRICAL" ${value === 'ELECTRICAL' ? 'selected' : ''}>ELECTRICAL</option>
+          <option value="PLUMBING" ${value === 'PLUMBING' ? 'selected' : ''}>PLUMBING</option>
+          <option value="INTERLOCK" ${value === 'INTERLOCK' ? 'selected' : ''}>INTERLOCK</option>
+        </select>`;
+      }
+      const isNum = numericFields.has(field);
+      const editedClass = state.dirtyMap.get(row.id)?.[field] !== undefined ? ' edited-cell' : '';
+      const cls = `cell-input ${isNum ? 'num' : ''}${editedClass}`;
+      const inputType = isNum ? 'number' : 'text';
+      const step = isNum ? 'step="0.01"' : '';
+      return `<input ${step} type="${inputType}" class="${cls}" data-id="${row.id}" data-field="${field}" value="${escapeAttr(value)}" />`;
+    }
+
+    function renderRows() {
+      const body = document.getElementById('gridBody');
+      if (!state.rows.length) {
+        body.innerHTML = '<tr><td colspan="24" class="center muted" style="padding:26px;">No stock items found for this filter.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = state.rows.map(row => {
+        const dirty = state.dirtyMap.has(row.id);
+        const err = state.rowErrorMap.get(row.id);
+        const rowCls = [dirty ? 'dirty' : '', err ? 'error-row' : ''].filter(Boolean).join(' ');
+        return `
+          <tr class="${rowCls}" data-row-id="${row.id}">
+            <td>${row.id}</td>
+            <td>${fieldCell(row,'item_code')}</td>
+            <td>${fieldCell(row,'item_name')}</td>
+            <td>${fieldCell(row,'hsn_code')}</td>
+            <td>${fieldCell(row,'barcode')}</td>
+            <td>${fieldCell(row,'department')}</td>
+            <td>${fieldCell(row,'minimum_qty')}</td>
+            <td>${fieldCell(row,'maximum_qty')}</td>
+            <td>${fieldCell(row,'purchase_price')}</td>
+            <td>${fieldCell(row,'purchase_price_gst')}</td>
+            <td>${fieldCell(row,'landing')}</td>
+            <td>${fieldCell(row,'price1_percent')}</td>
+            <td>${fieldCell(row,'price1')}</td>
+            <td>${fieldCell(row,'price1_gst')}</td>
+            <td>${fieldCell(row,'price2_percent')}</td>
+            <td>${fieldCell(row,'price2')}</td>
+            <td>${fieldCell(row,'price2_gst')}</td>
+            <td>${fieldCell(row,'price3_percent')}</td>
+            <td>${fieldCell(row,'price3')}</td>
+            <td>${fieldCell(row,'price3_gst')}</td>
+            <td>${fieldCell(row,'gst_percent')}</td>
+            <td><div class="badge info">${formatDateTime(row.created_at)}</div></td>
+            <td>
+              <div class="row-meta">
+                ${dirty ? '<span class="badge warn">Edited</span>' : '<span class="badge ok">Saved</span>'}
+                ${err ? `<span class="badge err">${escapeHtml(err)}</span>` : ''}
+              </div>
+            </td>
+            <td>
+              <div class="row-actions-fast">
+                <button class="btn ghost action-btn" title="Reset row" onclick="resetRow(${row.id})">↺</button>
+                <button class="btn success action-btn" title="Save row" onclick="saveSingleRow(${row.id})" ${dirty ? '' : 'disabled'} id="saveRowBtn_${row.id}">✓</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      bindGridInputs();
+    }
+
+    function bindGridInputs() {
+      document.querySelectorAll('[data-id][data-field]').forEach(el => {
+        el.addEventListener('input', onGridInput);
+        el.addEventListener('change', onGridInput);
+        el.addEventListener('keydown', handleFastGridKeys);
+        el.addEventListener('focus', () => {
+          if (el.tagName === 'INPUT' && typeof el.select === 'function') el.select();
+        });
+        if (el.tagName === 'INPUT' && el.type === 'text') {
+          el.addEventListener('input', () => {
+            const start = el.selectionStart;
+            const end = el.selectionEnd;
+            el.value = upperValue(el.value);
+            if (typeof start === 'number' && typeof end === 'number') {
+              try { el.setSelectionRange(start, end); } catch {}
+            }
+          });
+        }
+      });
+    }
+
+    function focusFastCell(current, rowOffset, colOffset){
+      const tr = current.closest('tr');
+      const rows = Array.from(document.querySelectorAll('#gridBody tr[data-row-id]'));
+      const rowIndex = rows.indexOf(tr);
+      const rowInputs = Array.from(tr.querySelectorAll('[data-id][data-field]'));
+      const colIndex = rowInputs.indexOf(current);
+      if(rowIndex < 0 || colIndex < 0) return;
+      const targetRow = rows[rowIndex + rowOffset];
+      if(!targetRow) return;
+      const targetInputs = Array.from(targetRow.querySelectorAll('[data-id][data-field]'));
+      const target = targetInputs[Math.max(0, Math.min(targetInputs.length - 1, colIndex + colOffset))];
+      if(target){
+        target.focus();
+        if(target.tagName === 'INPUT' && typeof target.select === 'function') target.select();
+        target.scrollIntoView({ block:'nearest', inline:'nearest' });
+      }
+    }
+
+    async function handleFastGridKeys(e){
+      const el = e.target.closest('[data-id][data-field]');
+      if(!el) return;
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
+        e.preventDefault();
+        await saveAllChanges();
+        return;
+      }
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        const id = Number(el.dataset.id);
+        if(state.dirtyMap.has(id)){
+          await saveSingleRow(id);
+          flashSavedRow(id);
+        }
+        focusFastCell(el, e.shiftKey ? -1 : 1, 0);
+        return;
+      }
+      if(e.key === 'ArrowDown'){
+        e.preventDefault();
+        focusFastCell(el, 1, 0);
+      } else if(e.key === 'ArrowUp'){
+        e.preventDefault();
+        focusFastCell(el, -1, 0);
+      } else if(e.key === 'ArrowRight' && shouldMoveHorizontal(el, 'right')){
+        e.preventDefault();
+        focusFastCell(el, 0, 1);
+      } else if(e.key === 'ArrowLeft' && shouldMoveHorizontal(el, 'left')){
+        e.preventDefault();
+        focusFastCell(el, 0, -1);
+      }
+    }
+
+    function shouldMoveHorizontal(el, dir){
+      if(el.tagName !== 'INPUT') return true;
+      const start = el.selectionStart ?? 0;
+      const end = el.selectionEnd ?? 0;
+      const len = String(el.value || '').length;
+      if(dir === 'right') return start === end && end >= len;
+      return start === end && start <= 0;
+    }
+
+    function flashSavedRow(id){
+      document.querySelectorAll(`[data-id="${id}"][data-field]`).forEach(el => {
+        el.classList.add('saved-flash');
+        setTimeout(() => el.classList.remove('saved-flash'), 650);
+      });
+    }
+
+    function onGridInput(e) {
+      const id = Number(e.target.dataset.id);
+      const field = e.target.dataset.field;
+      const row = state.rows.find(r => r.id === id);
+      if (!row) return;
+
+      const newValue = normalizeValue(field, e.target.value);
+      row[field] = newValue;
+      syncPricePairForInput(row, field);
+      const original = state.originalMap.get(id);
+      if (!original) return;
+
+      const changes = {};
+      let hasChanges = false;
+      for (const key of editableFields) {
+        const cur = row[key] ?? null;
+        const old = original[key] ?? null;
+        if (!isSameValue(cur, old)) {
+          changes[key] = cur;
+          hasChanges = true;
+        }
+      }
+
+      if (hasChanges) state.dirtyMap.set(id, changes);
+      else state.dirtyMap.delete(id);
+      state.rowErrorMap.delete(id);
+      renderDirtyOnly(id);
+      updateStats();
+    }
+
+    function renderDirtyOnly(id) {
+      const tr = document.querySelector(`tr[data-row-id="${id}"]`);
+      if (!tr) return renderRows();
+      const dirty = state.dirtyMap.has(id);
+      const err = state.rowErrorMap.get(id);
+      tr.classList.toggle('dirty', dirty);
+      tr.classList.toggle('error-row', !!err);
+      const badgeCell = tr.children[23];
+      const btnCell = tr.children[24];
+      if (badgeCell) badgeCell.innerHTML = `<div class="row-meta">${dirty ? '<span class="badge warn">Edited</span>' : '<span class="badge ok">Saved</span>'}${err ? `<span class="badge err">${escapeHtml(err)}</span>` : ''}</div>`;
+      const btn = btnCell?.querySelector(`#saveRowBtn_${id}`);
+      if (btn) btn.disabled = !dirty;
+      document.querySelectorAll(`[data-id="${id}"][data-field]`).forEach(el => {
+        const field = el.dataset.field;
+        const edited = state.dirtyMap.get(id)?.[field] !== undefined;
+        el.classList.toggle('edited-cell', !!edited);
+      });
+    }
+
+    function isSameValue(a, b) {
+      if (a == null && b == null) return true;
+      if (a === '' && b == null) return true;
+      if (b === '' && a == null) return true;
+      return String(a) === String(b);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+    function escapeAttr(str) { return escapeHtml(str); }
+
+    function formatDateTime(value) {
+      if (!value) return '-';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return value;
+      return d.toLocaleString();
+    }
+
+
+    function round2(value) {
+      const n = Number(value);
+      return Number.isFinite(n) ? Number(n.toFixed(2)) : null;
+    }
+
+    function priceBaseFromGst(gstPrice, gstPercent) {
+      const value = Number(gstPrice || 0);
+      const gst = Number(gstPercent || 0);
+      if (!Number.isFinite(value) || !Number.isFinite(gst)) return null;
+      return round2(value / (1 + gst / 100));
+    }
+
+    function priceGstFromBase(basePrice, gstPercent) {
+      const value = Number(basePrice || 0);
+      const gst = Number(gstPercent || 0);
+      if (!Number.isFinite(value) || !Number.isFinite(gst)) return null;
+      return round2(value * (1 + gst / 100));
+    }
+
+    function setRowInputValue(rowId, field, value) {
+      const el = document.querySelector(`[data-id="${rowId}"][data-field="${field}"]`);
+      if (el && document.activeElement !== el) el.value = value ?? '';
+    }
+
+    function syncPricePairForInput(row, changedField) {
+      if (!row || !changedField) return;
+      const gst = Number(row.gst_percent || 0);
+      const pairs = [
+        ['price1', 'price1_gst'],
+        ['price2', 'price2_gst'],
+        ['price3', 'price3_gst']
+      ];
+
+      for (const [baseField, gstField] of pairs) {
+        if (changedField === gstField) {
+          row[baseField] = priceBaseFromGst(row[gstField], gst);
+          setRowInputValue(row.id, baseField, row[baseField]);
+        } else if (changedField === baseField) {
+          row[gstField] = priceGstFromBase(row[baseField], gst);
+          setRowInputValue(row.id, gstField, row[gstField]);
+        } else if (changedField === 'gst_percent') {
+          row[gstField] = priceGstFromBase(row[baseField], gst);
+          setRowInputValue(row.id, gstField, row[gstField]);
+        }
+      }
+    }
+
+    function syncPricePairPayload(id, payload) {
+      if (!payload) return payload;
+      const row = state.rows.find(r => Number(r.id) === Number(id));
+      if (!row) return payload;
+
+      const gst = Number(
+        Object.prototype.hasOwnProperty.call(payload, 'gst_percent')
+          ? payload.gst_percent
+          : row.gst_percent || 0
+      );
+
+      const pairs = [
+        ['price1', 'price1_gst'],
+        ['price2', 'price2_gst'],
+        ['price3', 'price3_gst']
+      ];
+
+      for (const [baseField, gstField] of pairs) {
+        if (Object.prototype.hasOwnProperty.call(payload, gstField)) {
+          payload[baseField] = priceBaseFromGst(payload[gstField], gst);
+          row[baseField] = payload[baseField];
+        } else if (Object.prototype.hasOwnProperty.call(payload, baseField) || Object.prototype.hasOwnProperty.call(payload, 'gst_percent')) {
+          payload[gstField] = priceGstFromBase(row[baseField], gst);
+          row[gstField] = payload[gstField];
+        }
+      }
+
+      return payload;
+    }
+
+
+    async function buildStockCorrectionLedgerPayload(id, payload) {
+      if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'quantity')) return null;
+
+      const row = state.rows.find(r => Number(r.id) === Number(id));
+      if (!row || !row.item_code) return null;
+
+      const itemCode = String(row.item_code || '').trim();
+      if (!itemCode) return null;
+
+      const targetQty = Number(payload.quantity || 0);
+      if (!Number.isFinite(targetQty)) throw new Error('Invalid target quantity for stock correction');
+
+      const { data: currentStock, error: stockErr } = await sb
+        .from('stock_balance_view')
+        .select('balance')
+        .eq('item_code', itemCode)
+        .maybeSingle();
+
+      if (stockErr) throw stockErr;
+
+      const currentQty = Number(currentStock?.balance || 0);
+      const diff = targetQty - currentQty;
+
+      if (!Number.isFinite(diff) || Math.abs(diff) < 0.000001) return null;
+
+      return {
+        item_code: itemCode,
+        item_name: row.item_name || '',
+        txn_type: 'STOCK_CORRECTION',
+        reference_id: id,
+        qty_in: diff > 0 ? diff : 0,
+        qty_out: diff < 0 ? Math.abs(diff) : 0,
+        txn_date: new Date().toISOString().slice(0, 10),
+        _audit_note: `SET STOCK FROM ${currentQty} TO ${targetQty}`
+      };
+    }
+
+    async function insertStockCorrectionLedger(ledgerPayload) {
+      if (!ledgerPayload) return;
+
+      const { _audit_note, ...basePayload } = ledgerPayload;
+      const variants = [
+        { ...basePayload, reference_type: 'STOCK_CORRECTION', remarks: _audit_note },
+        { ...basePayload, reference_type: 'STOCK_CORRECTION', note: _audit_note },
+        { ...basePayload, reference_type: 'STOCK_CORRECTION' },
+        { ...basePayload, remarks: _audit_note },
+        basePayload
+      ];
+
+      let lastError = null;
+      for (const attemptPayload of variants) {
+        const { error } = await sb.from('stock_ledger').insert([attemptPayload]);
+        if (!error) return;
+        lastError = error;
+
+        const msg = String(error.message || '').toLowerCase();
+        const canRetryWithoutColumn =
+          msg.includes('column') ||
+          msg.includes('schema cache') ||
+          msg.includes('could not find');
+
+        if (!canRetryWithoutColumn) break;
+      }
+
+      throw lastError || new Error('Stock ledger correction insert failed');
+    }
+
+    async function saveSingleRow(id) {
+      if (!state.dirtyMap.has(id)) return;
+      await ensureSupabase();
+      state.saveInProgress = true;
+      updateStats();
+      const tr = document.querySelector(`tr[data-row-id="${id}"]`);
+      tr?.classList.add('saving');
+      try {
+        const payload = { ...state.dirtyMap.get(id) };
+        syncPricePairPayload(id, payload);
+        validateRowPayload(payload);
+        const ledgerPayload = await buildStockCorrectionLedgerPayload(id, payload);
+        const { error } = await sb.from('stock_items').update(payload).eq('id', id);
+        if (error) throw error;
+        await insertStockCorrectionLedger(ledgerPayload);
+        const row = state.rows.find(r => r.id === id);
+        state.originalMap.set(id, deepClone(row));
+        state.dirtyMap.delete(id);
+        state.rowErrorMap.delete(id);
+        renderDirtyOnly(id);
+        updateStats();
+        toast(`Row ${id} saved successfully`, 'success');
+      } catch (err) {
+        console.error(err);
+        state.rowErrorMap.set(id, err.message || String(err));
+        renderDirtyOnly(id);
+        toast(`Save failed for row ${id}: ${err.message || err}`, 'error', 6000);
+      } finally {
+        tr?.classList.remove('saving');
+        state.saveInProgress = false;
+        updateStats();
+      }
+    }
+
+    async function saveAllChanges() {
+      if (!state.dirtyMap.size) {
+        toast('No edited rows to save', 'info');
+        return;
+      }
+      await ensureSupabase();
+      const ids = [...state.dirtyMap.keys()];
+      state.saveInProgress = true;
+      updateStats();
+      showOverlay('Saving edited items', `Saving ${ids.length} changed row(s)...`);
+      setStatus('SAVING');
+      let success = 0;
+      let failed = 0;
+      for (const id of ids) {
+        const tr = document.querySelector(`tr[data-row-id="${id}"]`);
+        tr?.classList.add('saving');
+        try {
+          const payload = { ...state.dirtyMap.get(id) };
+          syncPricePairPayload(id, payload);
+          validateRowPayload(payload);
+          const ledgerPayload = await buildStockCorrectionLedgerPayload(id, payload);
+          const { error } = await sb.from('stock_items').update(payload).eq('id', id);
+          if (error) throw error;
+          await insertStockCorrectionLedger(ledgerPayload);
+          const row = state.rows.find(r => r.id === id);
+          state.originalMap.set(id, deepClone(row));
+          state.dirtyMap.delete(id);
+          state.rowErrorMap.delete(id);
+          success++;
+          renderDirtyOnly(id);
+        } catch (err) {
+          console.error(err);
+          failed++;
+          state.rowErrorMap.set(id, err.message || String(err));
+          renderDirtyOnly(id);
+        } finally {
+          tr?.classList.remove('saving');
+        }
+      }
+      state.saveInProgress = false;
+      hideOverlay();
+      updateStats();
+      setStatus(failed ? 'PARTIAL SAVE' : 'READY');
+      if (success) toast(`${success} edited row(s) saved`, 'success');
+      if (failed) toast(`${failed} row(s) failed. Check Row Status column.`, 'error', 6000);
+    }
+
+    function validateRowPayload(payload) {
+      if ('department' in payload) {
+        const d = String(payload.department || '').trim().toUpperCase();
+        if (d && !['ALL','ELECTRICAL','PLUMBING','INTERLOCK'].includes(d)) {
+          throw new Error('Department must be blank, ALL, ELECTRICAL, PLUMBING, or INTERLOCK');
+        }
+        payload.department = d || null;
+      }
+      if ('item_code' in payload && payload.item_code != null && String(payload.item_code).trim() === '') {
+        throw new Error('Item code cannot be empty');
+      }
+      for (const key of Object.keys(payload)) {
+        if (numericFields.has(key) && payload[key] !== null && payload[key] !== '') {
+          const n = Number(payload[key]);
+          if (!Number.isFinite(n)) throw new Error(`Invalid number in ${key}`);
+          if ((key === 'minimum_qty' || key === 'maximum_qty') && n < 0) throw new Error(`${key} cannot be negative`);
+          payload[key] = n;
+        }
+      }
+      const minQty = Object.prototype.hasOwnProperty.call(payload, 'minimum_qty') ? Number(payload.minimum_qty || 0) : null;
+      const maxQty = Object.prototype.hasOwnProperty.call(payload, 'maximum_qty') ? Number(payload.maximum_qty || 0) : null;
+      if (minQty !== null && maxQty !== null && maxQty > 0 && minQty > maxQty) {
+        throw new Error('Minimum Qty cannot be greater than Maximum Qty');
+      }
+    }
+
+    function resetRow(id) {
+      const original = state.originalMap.get(id);
+      const row = state.rows.find(r => r.id === id);
+      if (!original || !row) return;
+      Object.assign(row, deepClone(original));
+      state.dirtyMap.delete(id);
+      state.rowErrorMap.delete(id);
+      renderRows();
+      updateStats();
+      toast(`Row ${id} reset`, 'info');
+    }
+
+    function discardAllChanges() {
+      if (!state.dirtyMap.size) {
+        toast('No unsaved changes to discard', 'info');
+        return;
+      }
+      for (const row of state.rows) {
+        const original = state.originalMap.get(row.id);
+        if (original) Object.assign(row, deepClone(original));
+      }
+      state.dirtyMap.clear();
+      state.rowErrorMap.clear();
+      renderRows();
+      updateStats();
+      toast('All unsaved changes discarded', 'info');
+    }
+
+    function goPage(page) {
+      toast('Pagination removed. All matched rows are shown in one page.', 'info');
+    }
+
+    function changePageSize(value) {
+      toast('Rows per page removed. Search results load in one page.', 'info');
+    }
+
+    function scheduleSearch(delay = 450) {
+      clearTimeout(state.autoSearchTimer);
+      state.autoSearchTimer = setTimeout(() => applyFilters(true), delay);
+    }
+
+    function applyFilters(resetPage = true) {
+      if (state.dirtyMap.size) {
+        const ok = confirm('You have unsaved changes. Search again without saving?');
+        if (!ok) return;
+      }
+      state.page = 1;
+      loadRows();
+    }
+
+    function clearFilters() {
+      ['qSearch','fItemCode','fItemName','fHsn','fBarcode','fDepartment','fMinGst','fMaxGst','fMissing'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.tagName === 'SELECT') el.selectedIndex = 0;
+        else el.value = '';
+      });
+      state.page = 1;
+      renderFilterChips();
+      showEmptySearchMessage();
+    }
+
+    function exportVisibleCsv() {
+      if (!state.rows.length) {
+        toast('No visible rows to export', 'info');
+        return;
+      }
+      const cols = ['id','item_code','item_name','hsn_code','barcode','department','minimum_qty','maximum_qty','purchase_price','purchase_price_gst','landing','price1_percent','price1','price1_gst','price2_percent','price2','price2_gst','price3_percent','price3','price3_gst','gst_percent','created_at'];
+      const lines = [cols.join(',')];
+      for (const row of state.rows) {
+        lines.push(cols.map(c => csvSafe(row[c])).join(','));
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `stock_correction_matched_rows.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Filtered rows exported to CSV', 'success');
+    }
+
+    function csvSafe(v) {
+      const s = String(v ?? '');
+      return '"' + s.replaceAll('"', '""') + '"';
+    }
+
+    function reloadPageData() {
+      if (hasSearchFilters()) loadRows();
+      else showEmptySearchMessage();
+    }
+
+    function bindTopEvents() {
+      ['qSearch','fItemCode','fItemName','fHsn','fBarcode'].forEach(id => {
+        const el = document.getElementById(id);
+        el?.addEventListener('input', () => {
+          el.value = upperValue(el.value);
+          scheduleSearch(450);
+        });
+        el?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') applyFilters(true);
+        });
+      });
+      ['fMinGst','fMaxGst'].forEach(id => {
+        const el = document.getElementById(id);
+        el?.addEventListener('input', () => scheduleSearch(550));
+        el?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') applyFilters(true);
+        });
+      });
+      document.getElementById('fDepartment')?.addEventListener('change', () => applyFilters(true));
+      document.getElementById('fMissing')?.addEventListener('change', () => applyFilters(true));
+      window.addEventListener('keydown', async (e) => {
+        if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
+          e.preventDefault();
+          await saveAllChanges();
+        }
+      });
+      window.addEventListener('beforeunload', (e) => {
+        if (!state.dirtyMap.size) return;
+        e.preventDefault();
+        e.returnValue = '';
+      });
+    }
+
+    async function init() {
+      bindTopEvents();
+      updateSortIndicators();
+      renderFilterChips();
+      showEmptySearchMessage();
+    }
+
+    pageLoading.run('Loading stock correction...', init);
+  </script>
+</body>
+</html>

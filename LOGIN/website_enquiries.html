@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Enquiries | Vajra</title>
+<script src="neonClient.bundle.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#131921;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:#febd69;text-decoration:none;font-weight:700}
+.wrap{max-width:1200px;margin:auto;padding:18px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.toolbar button{border:0;border-radius:9px;padding:10px 14px;background:#febd69;font-weight:800;cursor:pointer}
+.grid{display:grid;gap:12px}
+.card{background:#fff;border:1px solid #d8dee7;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.badge{background:#dcfce7;color:#166534;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;text-transform:uppercase}
+.meta{color:#475569;font-size:13px;line-height:1.6}
+.contact-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px}
+.contact-row a{color:#1d4ed8;text-decoration:none;font-weight:700}
+.wa-link{display:inline-flex;align-items:center;gap:5px;background:#dcfce7;color:#15803d !important;border:1px solid #86efac;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none}
+.wa-link:hover{background:#16a34a;color:#fff !important;border-color:#16a34a}
+.delivery-box{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;display:grid;gap:8px}
+.delivery-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.addr-text{font-size:13px;color:#0f172a;line-height:1.5}
+.map-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-btn{display:inline-flex;align-items:center;gap:6px;background:#16a34a;color:#fff;padding:7px 13px;border-radius:9px;font-size:12.5px;font-weight:800;text-decoration:none}
+.map-btn:hover{background:#15803d}
+.copy-btn{border:1px solid #cbd5e1;background:#fff;color:#334155;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.copy-btn:hover{background:#e2e8f0}
+.items{margin-top:12px;border-top:1px solid #e5e7eb;padding-top:9px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+.item-left{display:flex;align-items:center;gap:10px;min-width:0}
+.item-thumb{width:40px;height:40px;border-radius:7px;object-fit:contain;border:1px solid #e2e8f0;background:#fff;flex:0 0 auto}
+.total-row{border-top:1px dashed #cbd5e1;margin-top:6px;padding-top:8px;font-size:15px}
+.empty{text-align:center;background:#fff;padding:35px;border-radius:12px;color:#64748b}
+.error{color:#b91c1c;background:#fee2e2;padding:12px;border-radius:8px}
+@media(max-width:600px){.head,.item{flex-direction:column;align-items:flex-start;gap:4px}}
+</style>
+</head>
+<body>
+<header>
+  <div><b>Website Enquiries</b><br><small>Customer carts, delivery address &amp; Google Maps location</small></div>
+  <a href="dashboard.html">← Dashboard</a>
+</header>
+<main class="wrap">
+  <div class="toolbar">
+    <span id="summary">Loading…</span>
+    <button type="button" onclick="loadEnquiries()">↻ Refresh</button>
+  </div>
+  <div class="grid" id="list"></div>
+</main>
+<script>
+const sb = window.neonClient;
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
+const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', {maximumFractionDigits: 0});
+
+function parseEnquiryNote(rawNote){
+  const text = String(rawNote || '').trim();
+  if(!text) return { address: '', mapsUrl: '', note: '' };
+  let address = '';
+  let mapsUrl = '';
+  const extraLines = [];
+
+  text.split(/\r?\n/).forEach(line => {
+    const trimmed = line.trim();
+    if(!trimmed) return;
+    if(/^location\s*:/i.test(trimmed)){
+      const val = trimmed.replace(/^location\s*:/i, '').trim();
+      if(/^https?:\/\//i.test(val)) mapsUrl = val;
+      else extraLines.push(trimmed);
+    } else if(/^address\s*:/i.test(trimmed)){
+      address = trimmed.replace(/^address\s*:/i, '').trim();
+    } else if(/^note\s*:/i.test(trimmed)){
+      extraLines.push(trimmed.replace(/^note\s*:/i, '').trim());
+    } else {
+      extraLines.push(trimmed);
+    }
+  });
+
+  // Also detect any Google Maps link pasted directly inside the note
+  if(!mapsUrl){
+    const match = text.match(/https?:\/\/(?:www\.)?(?:maps\.google\.com|google\.com\/maps|goo\.gl\/maps|maps\.app\.goo\.gl)\S*/i);
+    if(match) mapsUrl = match[0];
+  }
+
+  return { address, mapsUrl, note: extraLines.filter(Boolean).join(' · ') };
+}
+
+async function copyText(text, btn){
+  try{
+    await navigator.clipboard.writeText(text);
+    const old = btn.textContent;
+    btn.textContent = '✓ Copied';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  }catch(_){
+    prompt('Copy text:', text);
+  }
+}
+
+async function loadEnquiries(){
+  const list = document.getElementById('list');
+  list.innerHTML = '<div class="empty">Loading enquiries…</div>';
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ location.href = 'index.html'; return; }
+  try{
+    const {data:enquiries, error} = await sb.from('website_enquiries').select('*').order('created_at', {ascending:false}).limit(200);
+    if(error) throw error;
+    document.getElementById('summary').textContent = `${enquiries.length} recent enquiries`;
+    if(!enquiries.length){ list.innerHTML = '<div class="empty">No website enquiries yet.</div>'; return; }
+    list.innerHTML = enquiries.map(row => {
+      const parsed = parseEnquiryNote(row.note);
+      const cleanMobile = String(row.mobile || '').replace(/\D/g, '');
+      const waText = encodeURIComponent(`Hi ${row.customer_name || ''}, thank you for your enquiry (#${row.id}) at VAJRA Lights & Electricals!`);
+      const hasDelivery = Boolean(parsed.address || parsed.mapsUrl);
+      return `<article class="card">
+        <div class="head">
+          <div>
+            <b>#${row.id} · ${esc(row.customer_name || 'Customer')}</b>
+            <div class="meta contact-row">
+              <a href="tel:+${esc(cleanMobile)}">📞 +${esc(cleanMobile)}</a>
+              ${cleanMobile ? `<a class="wa-link" href="https://wa.me/${esc(cleanMobile)}?text=${waText}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+              <span>· ${new Date(row.created_at).toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+          <span class="badge">${esc(row.status || 'new')}</span>
+        </div>
+        ${hasDelivery ? `<div class="delivery-box">
+          ${parsed.address ? `<div class="delivery-row">
+            <div class="addr-text"><b>📦 Delivery Address:</b> ${esc(parsed.address)}</div>
+            <button type="button" class="copy-btn" data-copy="${esc(parsed.address)}" onclick="copyText(this.dataset.copy, this)">Copy Address</button>
+          </div>` : ''}
+          ${parsed.mapsUrl ? `<div class="delivery-row">
+            <div class="map-actions">
+              <a class="map-btn" href="${esc(parsed.mapsUrl)}" target="_blank" rel="noopener">📍 Open in Google Maps ↗</a>
+              <button type="button" class="copy-btn" data-copy="${esc(parsed.mapsUrl)}" onclick="copyText(this.dataset.copy, this)">Copy Map Link</button>
+            </div>
+          </div>` : ''}
+        </div>` : ''}
+        ${parsed.note ? `<div class="meta" style="margin-top:8px"><b>Message:</b> ${esc(parsed.note)}</div>` : ''}
+        <div class="items">
+          ${(row.items || []).map(item => `<div class="item">
+            <div class="item-left">
+              ${item.image_url ? `<img class="item-thumb" src="${esc(item.image_url)}" alt="" loading="lazy">` : ''}
+              <span>${esc(item.item_name)}${item.item_code ? ` <small style="color:#64748b">(${esc(item.item_code)})</small>` : ''} × <b>${Number(item.quantity || 1)}</b></span>
+            </div>
+            <b>${money(Number(item.displayed_price || 0) * Number(item.quantity || 1))}</b>
+          </div>`).join('')}
+          <div class="item total-row"><b>Total estimate</b><b>${money(row.estimated_total)}</b></div>
+        </div>
+      </article>`;
+    }).join('');
+  }catch(error){
+    list.innerHTML = `<div class="error">${esc(error.message)}</div>`;
+  }
+}
+loadEnquiries();
+</script>
+</body>
+</html>

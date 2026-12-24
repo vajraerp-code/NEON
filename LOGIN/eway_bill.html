@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Way Bill - VAJRA LIGHTS</title>
+    <script src="neonClient.bundle.js"></script>
+    <script src="page_permissions.js"></script>
+    <script src="common-ui.js"></script>
+    <style>
+        *{box-sizing:border-box}
+        body{margin:0;font-family:Arial,sans-serif;background:#111827;color:#f9fafb;padding:14px}
+        .wrap{max-width:1180px;margin:auto}
+        .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+        h2{margin:0;color:#fde68a;font-size:24px} h3{margin:0 0 12px;color:#fde68a}
+        .card{background:#1f2937;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 14px 35px rgba(0,0,0,.25)}
+        .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+        label{font-size:12px;font-weight:800;color:#cbd5e1;display:block;margin-bottom:4px}
+        input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:white;font-size:14px;text-transform:uppercase}
+        textarea{text-transform:none;min-height:70px;resize:vertical}
+        .full{grid-column:1/-1}.two{grid-column:span 2}
+        .distance-control{display:flex;gap:6px}.distance-control input{min-width:0}.distance-control button{margin:0;white-space:nowrap}
+        button{border:0;border-radius:12px;padding:10px 13px;font-weight:900;cursor:pointer;background:#facc15;color:#261900;margin:2px}
+        button.secondary{background:#38bdf8;color:#062532}.danger{background:#ef4444;color:white}.good{background:#22c55e;color:#052e1a}.purple{background:#c084fc;color:#2e1065}
+        button:disabled{opacity:.55;cursor:not-allowed}
+        table{width:100%;border-collapse:collapse;margin-top:8px;background:#0f172a;border-radius:12px;overflow:hidden}
+        th,td{border:1px solid rgba(255,255,255,.12);padding:8px;text-align:left;font-size:13px;vertical-align:top}
+        th{background:#020617;color:#fde68a}.note{font-size:12px;color:#cbd5e1;line-height:1.45}.ok{color:#86efac;font-weight:900}.bad{color:#fca5a5;font-weight:900}.totalBox{font-size:18px;font-weight:900;color:#bbf7d0}
+        .printArea{background:white;color:#111827;border-radius:12px;padding:18px;display:none}.printArea table{background:white;color:#111827}.printArea th{background:#e5e7eb;color:#111827}.printArea th,.printArea td{border:1px solid #111827}
+        @media(max-width:800px){.grid{grid-template-columns:1fr}.two{grid-column:1}.top{align-items:stretch}.top button{width:100%}body{padding:8px}}
+        @media print{body{background:white;color:#111827;padding:0}.noPrint{display:none!important}.wrap{max-width:none;margin:0}.card{box-shadow:none;border:0;margin:0;padding:0}.printArea{display:block!important;border-radius:0;padding:10mm}}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top noPrint">
+        <h2>🚚 E-Way Bill Helper</h2>
+        <div>
+            <button class="purple" onclick="sendToBackend()">🚚 Generate JSON Server</button>
+            <button onclick="downloadJson()">⬇ Download JSON</button>
+            <button class="secondary" onclick="buildPrint(); window.print();">🖨 Print</button>
+            <button class="good" onclick="copyJson()">📋 Copy JSON</button>
+            <button class="danger" onclick="window.close()">Close</button>
+        </div>
+    </div>
+
+    <div class="card noPrint">
+        <div class="grid">
+            <div class="two"><label>Backend API URL</label><input id="backendUrl" value="http://localhost:3000" style="text-transform:none"></div>
+            <div><label>Backend Status</label><button class="secondary" onclick="checkBackend()">Check</button></div>
+            <div><label>Status</label><div id="backendStatus" class="note">Not checked</div></div>
+            <div class="full note">This page loads your sales bill from Supabase and sends the JSON to your backend. Your e-Way credentials must stay in the backend <b>.env</b>, not inside this HTML.</div>
+        </div>
+    </div>
+
+    <div class="card noPrint">
+        <h3>Bill Details</h3>
+        <div class="grid">
+            <div><label>Document Type</label><select id="docType"><option value="INV">Invoice</option><option value="CHL">Delivery Challan</option></select></div>
+            <div><label>Supply Type</label><select id="supplyType"><option value="O">Outward</option><option value="I">Inward</option></select></div>
+            <div><label>Sub Supply Type</label><select id="subSupplyType"><option value="1">Supply</option><option value="3">Export</option><option value="4">Job Work</option><option value="8">Others</option></select></div>
+            <div><label>Transaction Type</label><select id="transactionType"><option value="1">Regular</option><option value="2">Bill To - Ship To</option><option value="3">Bill From - Dispatch From</option><option value="4">Combination</option></select></div>
+            <div><label>Invoice No</label><input id="docNo"></div>
+            <div><label>Invoice Date</label><input id="docDate" type="date"></div>
+            <div><label>Bill Amount</label><input id="totalValue" readonly></div>
+            <div><label>Customer GSTIN</label><input id="toGstin" placeholder="URP IF NO GST"></div>
+            <div class="two"><label>Customer Name</label><input id="toTrdName"></div>
+            <div class="two"><label>Mobile</label><input id="customerMobile"></div>
+            <div class="full"><label>Customer Address</label><textarea id="toAddr1"></textarea></div>
+            <div><label>Place</label><input id="toPlace"></div>
+            <div><label>State Code</label><input id="toStateCode" value="32"></div>
+            <div><label>PIN Code</label><input id="toPincode"></div>
+            <div><label>Distance KM</label><div class="distance-control"><input id="distance" type="number" min="0" value="0"><button class="secondary" type="button" id="calculateDistanceButton" onclick="calculateDistance()">Auto</button></div><div id="distanceStatus" class="note" aria-live="polite">Road estimate between PIN-code areas; verify before use.</div></div>
+        </div>
+    </div>
+
+    <div class="card noPrint">
+        <h3>Consignor / Seller Details</h3>
+        <div class="grid">
+            <div class="two"><label>Seller GSTIN / Login GSTIN</label><input id="fromGstin" maxlength="15" value="32APBPN5593H1ZT" placeholder="15-character GSTIN"></div>
+            <div class="two"><label>Legal Name</label><input id="fromTrdName" value="VAJRA LIGHTS AND ELECTRICALS"></div>
+            <div class="two"><label>Address Line 1</label><input id="fromAddr1" value="KAITHAKONAM, KATTAKADA"></div>
+            <div class="two"><label>Address Line 2</label><input id="fromAddr2" value="S N TRADERS, KATTAKADA"></div>
+            <div><label>Place</label><input id="fromPlace" value="KATTAKADA"></div>
+            <div><label>PIN Code</label><input id="fromPincode" inputmode="numeric" maxlength="6" value="695572"></div>
+            <div><label>State Code</label><input id="fromStateCode" inputmode="numeric" value="32"></div>
+        </div>
+    </div>
+
+    <div class="card noPrint">
+        <h3>Transport Details</h3>
+        <div class="grid">
+            <div><label>Transport Mode</label><select id="transMode"><option value="1">Road</option><option value="2">Rail</option><option value="3">Air</option><option value="4">Ship</option></select></div>
+            <div><label>Vehicle Type</label><select id="vehicleType"><option value="R">Regular</option><option value="O">ODC</option></select></div>
+            <div><label>Vehicle Number</label><input id="vehicleNo" placeholder="KL01AB1234"></div>
+            <div><label>Transporter ID / GSTIN</label><input id="transporterId"></div>
+            <div class="two"><label>Transporter Name</label><input id="transporterName"></div>
+            <div><label>Transport Doc No</label><input id="transDocNo"></div>
+            <div><label>Transport Doc Date</label><input id="transDocDate" type="date"></div>
+        </div>
+    </div>
+
+    <div class="card noPrint">
+        <h3>Items</h3>
+        <table><thead><tr><th>Sl</th><th>Item</th><th>HSN</th><th>Qty</th><th>Taxable</th><th>GST%</th><th>Total</th></tr></thead><tbody id="itemBody"><tr><td colspan="7">Loading...</td></tr></tbody></table>
+        <div class="totalBox" id="grandTotal"></div>
+    </div>
+
+    <div class="card noPrint">
+        <h3>Generated JSON</h3>
+        <textarea id="jsonBox" style="min-height:240px;font-family:Consolas,monospace;text-transform:none" readonly></textarea>
+    </div>
+    <div id="printArea" class="printArea"></div>
+</div>
+
+<script>
+const sb = window.neonClient;
+let billRow = null;
+let billItems = [];
+
+function qs(name){ return new URLSearchParams(location.search).get(name); }
+function num(value){ return Number(value || 0); }
+function money(value){ return Number(value || 0).toFixed(2); }
+function clean(value){ return String(value || '').trim(); }
+function escapeHTML(value){ return String(value || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+const DEPLOYED_BACKEND_URL = 'https://nserp-vajra-voice-api.onrender.com';
+function apiBase(){ return clean(document.getElementById('backendUrl').value).replace(/\/$/, ''); }
+
+async function calculateDistance(){
+    const button = document.getElementById('calculateDistanceButton');
+    const status = document.getElementById('distanceStatus');
+    const fromPincode = clean(document.getElementById('fromPincode').value);
+    const toPincode = clean(document.getElementById('toPincode').value);
+    if(!/^\d{6}$/.test(fromPincode) || !/^\d{6}$/.test(toPincode)){
+        status.textContent = 'Enter valid seller and customer 6-digit PIN codes first.';
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = 'Calculating road distance...';
+    try{
+        const response = await fetch(apiBase() + '/eway-distance', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({ fromPincode, toPincode })
+        });
+        const data = await response.json();
+        if(!response.ok || !data.success) throw new Error(data.message || 'Distance lookup failed.');
+        document.getElementById('distance').value = data.distanceKm;
+        status.textContent = 'Estimated road distance: ' + data.distanceKm + ' km. Verify before generating the bill.';
+        generateJson();
+    }catch(error){
+        status.textContent = error.message + ' You can enter the distance manually.';
+    }finally{
+        button.disabled = false;
+    }
+}
+
+function setDefaultBackendUrl(){
+    if(location.hostname.endsWith('github.io')) document.getElementById('backendUrl').value = DEPLOYED_BACKEND_URL;
+}
+
+function getConfig(){
+    const type = qs('type') || 'sales';
+    if(type === 'sales_pack') return { type, table:'sales_packing_details', itemTable:'sales_packing_item_details', idField:'packing_id', noField:'packing_number', dateField:'packing_date', amountField:'packing_amount', label:'Sales + Packing' };
+    return { type:'sales', table:'sales_details', itemTable:'sales_item_details', idField:'sales_id', noField:'sales_number', dateField:'bill_date', amountField:'invoice_amount', label:'Sales' };
+}
+
+async function loadData(){
+    if(typeof requirePageAccess === 'function'){
+        const ok = await requirePageAccess('sales');
+        if(!ok) return;
+    }
+    const id = qs('id');
+    if(!id){ alert('Missing bill id. Open like: eway_bill.html?id=123&type=sales'); return; }
+    const cfg = getConfig();
+    const { data: bill, error: billErr } = await sb.from(cfg.table).select('*').eq('id', id).maybeSingle();
+    if(billErr || !bill){ alert('Bill load failed: ' + (billErr?.message || 'Not found')); return; }
+    if(bill.status === 'CANCELLED'){ alert('Cancelled bill cannot be used for E-Way Bill.'); return; }
+    const { data: items, error: itemErr } = await sb.from(cfg.itemTable).select('*').eq(cfg.idField, id).order('id', {ascending:true});
+    if(itemErr){ alert('Items load failed: ' + itemErr.message); return; }
+    billRow = bill;
+    billItems = items || [];
+    const invoiceNo = `${bill.series_code || ''}${bill.series_code ? '-' : ''}${bill[cfg.noField] || ''}`;
+    document.getElementById('docNo').value = invoiceNo;
+    document.getElementById('docDate').value = bill[cfg.dateField] || new Date().toISOString().split('T')[0];
+    document.getElementById('totalValue').value = money(bill[cfg.amountField]);
+    document.getElementById('toGstin').value = bill.gst_number || 'URP';
+    document.getElementById('toTrdName').value = bill.customer_name || '';
+    document.getElementById('customerMobile').value = bill.customer_mobile || '';
+    document.getElementById('toAddr1').value = bill.address || '';
+    guessPlacePinFromAddress(bill.address || '');
+    renderItems();
+    generateJson();
+}
+
+function guessPlacePinFromAddress(address){
+    const pin = String(address).match(/\b\d{6}\b/);
+    if(pin) document.getElementById('toPincode').value = pin[0];
+    const parts = String(address).split(',').map(value => value.trim()).filter(Boolean);
+    if(parts.length) document.getElementById('toPlace').value = parts[Math.max(0, parts.length - 2)] || parts[0];
+}
+
+function itemTaxable(item){
+    const qty = num(item.quantity || item.qty);
+    const price = num(item.price);
+    const discount = num(item.discount_percent);
+    return (price - price * discount / 100) * qty;
+}
+
+function itemTotal(item){
+    const qty = num(item.quantity || item.qty);
+    if(num(item.sales_price_gst)) return num(item.sales_price_gst) * qty;
+    const taxable = itemTaxable(item);
+    return taxable + taxable * num(item.gst_percent) / 100;
+}
+
+function renderItems(){
+    const body = document.getElementById('itemBody');
+    if(!billItems.length){ body.innerHTML = '<tr><td colspan="7">No item rows found.</td></tr>'; return; }
+    let total = 0;
+    body.innerHTML = billItems.map((item, index) => {
+        const taxable = itemTaxable(item), rowTotal = itemTotal(item);
+        total += rowTotal;
+        return `<tr><td>${index+1}</td><td>${escapeHTML(item.item_name || '')}<br><small>${escapeHTML(item.item_code || '')}</small></td><td>${escapeHTML(item.hsn_code || item.hsn || '')}</td><td>${num(item.quantity || item.qty)}</td><td>₹${money(taxable)}</td><td>${money(item.gst_percent)}</td><td>₹${money(rowTotal)}</td></tr>`;
+    }).join('');
+    document.getElementById('grandTotal').innerText = 'Items Total: ₹' + money(total);
+}
+
+function converterDate(value){
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean(value));
+    return match ? `${match[3]}/${match[2]}/${match[1]}` : clean(value);
+}
+
+function roundedMoney(value){ return Number(Number(value || 0).toFixed(2)); }
+
+function normalizeHsnCode(value){
+    return String(value || '').replace(/\s+/g, '').replace(/\.0+$/, '');
+}
+
+function getItemList(){
+    const sameState = num(document.getElementById('fromStateCode').value) === num(document.getElementById('toStateCode').value);
+    return billItems.map((item, index) => {
+        const gst = num(item.gst_percent);
+        return {
+            itemNo: index + 1,
+            productName: clean(item.item_name),
+            productDesc: clean(item.item_name),
+            hsnCode: normalizeHsnCode(item.hsn_code || item.hsn),
+            quantity: num(item.quantity || item.qty),
+            qtyUnit: 'NOS',
+            taxableAmount: roundedMoney(itemTaxable(item)),
+            sgstRate: sameState ? roundedMoney(gst / 2) : 0,
+            cgstRate: sameState ? roundedMoney(gst / 2) : 0,
+            igstRate: sameState ? 0 : gst,
+            cessRate: 0,
+            cessNonAdvol: 0
+        };
+    });
+}
+
+function buildPayload(){
+    const fromStateCode = num(document.getElementById('fromStateCode').value) || 32;
+    const toStateCode = num(document.getElementById('toStateCode').value) || 32;
+    const sameState = fromStateCode === toStateCode;
+    const taxable = billItems.reduce((sum, item) => sum + itemTaxable(item), 0);
+    const gstTotal = billItems.reduce((sum, item) => sum + itemTaxable(item) * num(item.gst_percent) / 100, 0);
+    const sellerGstin = clean(document.getElementById('fromGstin').value).toUpperCase();
+    const items = getItemList();
+    const bill = {
+        genMode: 'Excel',
+        userGstin: sellerGstin,
+        supplyType: document.getElementById('supplyType').value,
+        subSupplyType: document.getElementById('subSupplyType').value,
+        subSupplyDesc: '',
+        docType: document.getElementById('docType').value,
+        docNo: clean(document.getElementById('docNo').value),
+        docDate: converterDate(document.getElementById('docDate').value),
+        transType: Number(document.getElementById('transactionType').value),
+        fromGstin: sellerGstin,
+        fromTrdName: clean(document.getElementById('fromTrdName').value),
+        fromAddr1: clean(document.getElementById('fromAddr1').value),
+        fromAddr2: clean(document.getElementById('fromAddr2').value),
+        fromPlace: clean(document.getElementById('fromPlace').value),
+        fromPincode: Number(document.getElementById('fromPincode').value || 0),
+        fromStateCode,
+        actualFromStateCode: fromStateCode,
+        toGstin: clean(document.getElementById('toGstin').value) || 'URP',
+        toTrdName: clean(document.getElementById('toTrdName').value),
+        toAddr1: clean(document.getElementById('toAddr1').value),
+        toAddr2: '',
+        toPlace: clean(document.getElementById('toPlace').value),
+        toPincode: Number(document.getElementById('toPincode').value || 0),
+        toStateCode,
+        actualToStateCode: toStateCode,
+        totalValue: roundedMoney(taxable),
+        cgstValue: roundedMoney(sameState ? gstTotal / 2 : 0),
+        sgstValue: roundedMoney(sameState ? gstTotal / 2 : 0),
+        igstValue: roundedMoney(sameState ? 0 : gstTotal),
+        cessValue: 0,
+        cessNonAdvolValue: 0,
+        otherValue: 0,
+        totInvValue: roundedMoney(num(document.getElementById('totalValue').value) || taxable + gstTotal),
+        transMode: document.getElementById('transMode').value,
+        transDistance: Math.max(0, num(document.getElementById('distance').value)),
+        transporterName: clean(document.getElementById('transporterName').value),
+        transporterId: clean(document.getElementById('transporterId').value),
+        transDocNo: clean(document.getElementById('transDocNo').value),
+        transDocDate: converterDate(document.getElementById('transDocDate').value),
+        vehicleNo: clean(document.getElementById('vehicleNo').value),
+        vehicleType: document.getElementById('vehicleType').value,
+        mainHsnCode: items[0]?.hsnCode || '',
+        itemList: items
+    };
+    return { version: '1.0.0621', billLists: [bill] };
+}
+
+function validatePayload(payload){
+    const bill = payload.billLists?.[0];
+    if(!bill) return 'No bill details found.';
+    if(!/^[0-9A-Z]{15}$/.test(bill.userGstin || '')) return 'Enter a valid 15-character seller GSTIN / login GSTIN.';
+    if(!bill.docNo) return 'Invoice number missing.';
+    if(!bill.docDate) return 'Invoice date missing.';
+    if(!/^\d{6}$/.test(String(bill.fromPincode || ''))) return 'Enter a valid 6-digit seller PIN code.';
+    if(!bill.toTrdName) return 'Customer name missing.';
+    if(!bill.toAddr1) return 'Customer address missing.';
+    if(!bill.toPlace) return 'Customer place missing.';
+    if(!/^\d{6}$/.test(String(bill.toPincode || ''))) return 'Enter a valid 6-digit customer PIN code.';
+    if(!bill.itemList.length) return 'No items found.';
+    const invalidHsnItems = bill.itemList.filter(item => !/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(item.hsnCode || ''));
+    if(invalidHsnItems.length){
+        const details = invalidHsnItems.map(item => `${item.productName || `Item ${item.itemNo}`}: ${item.hsnCode || '(blank)'}`).join(', ');
+        return `HSN must be 4, 6, or 8 digits. Check: ${details}`;
+    }
+    if(bill.transMode === '1' && !bill.vehicleNo && !bill.transporterId) return 'For Road, enter Vehicle Number or Transporter ID.';
+    return '';
+}
+
+function generateJson(){
+    const payload = buildPayload();
+    document.getElementById('jsonBox').value = JSON.stringify(payload, null, 2);
+    buildPrint();
+    return payload;
+}
+
+async function checkBackend(){
+    const box = document.getElementById('backendStatus');
+    box.innerHTML = 'Checking...';
+    try{
+        const response = await fetch(apiBase() + '/eway-login-check');
+        const data = await response.json();
+        if(data.success) box.innerHTML = '<span class="ok">Connected: ' + escapeHTML(data.username || '') + '</span>';
+        else box.innerHTML = '<span class="bad">' + escapeHTML(data.message || 'Backend error') + '</span>';
+    }catch(error){
+        box.innerHTML = '<span class="bad">Backend not reachable. Start server.js first.</span>';
+    }
+}
+
+async function sendToBackend(){
+    const payload = generateJson();
+    const issue = validatePayload(payload);
+    if(issue){ alert(issue); return; }
+    const buttons = document.querySelectorAll('button');
+    buttons.forEach(button => button.disabled = true);
+    try{
+        const response = await fetch(apiBase() + '/generate-eway-json', {
+            method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if(!response.ok || !data.success) throw new Error(data.message || 'Server failed');
+        document.getElementById('jsonBox').value = JSON.stringify(data.jsonData || payload, null, 2);
+        alert('E-Way JSON generated on server. File: ' + (data.fileName || 'created'));
+    }catch(error){
+        alert('Server JSON generation failed: ' + error.message + '\n\nCheck server.js is running and CORS is enabled.');
+    }finally{
+        buttons.forEach(button => button.disabled = false);
+    }
+}
+
+async function copyJson(){
+    const payload = generateJson();
+    const issue = validatePayload(payload);
+    if(issue){ alert(issue); return; }
+    try{ await navigator.clipboard.writeText(document.getElementById('jsonBox').value); alert('E-Way Bill JSON copied.'); }
+    catch(error){ alert('Copy failed. Please select and copy manually.'); }
+}
+
+function downloadText(filename, text){
+    const blob = new Blob([text], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadJson(){
+    const payload = generateJson();
+    const issue = validatePayload(payload);
+    if(issue){ alert(issue); return; }
+    downloadText('E-WayBill_JSON.json', JSON.stringify(payload, null, 2));
+}
+
+function buildPrint(){
+    const bill = buildPayload().billLists[0];
+    const rows = billItems.map((item, index) => `<tr><td>${index+1}</td><td>${escapeHTML(item.item_name || '')}</td><td>${escapeHTML(item.hsn_code || item.hsn || '')}</td><td>${num(item.quantity || item.qty)}</td><td>${money(itemTaxable(item))}</td><td>${money(item.gst_percent)}</td><td>${money(itemTotal(item))}</td></tr>`).join('');
+    document.getElementById('printArea').innerHTML = `<h2 style="text-align:center;margin:0 0 6px">E-Way Bill Details</h2><h3 style="text-align:center;margin:0 0 16px">${escapeHTML(bill.fromTrdName)}</h3><table><tr><th>Invoice No</th><td>${escapeHTML(bill.docNo)}</td><th>Date</th><td>${escapeHTML(bill.docDate)}</td></tr><tr><th>Customer</th><td>${escapeHTML(bill.toTrdName)}</td><th>GSTIN</th><td>${escapeHTML(bill.toGstin)}</td></tr><tr><th>Address</th><td colspan="3">${escapeHTML(bill.toAddr1)}</td></tr><tr><th>Place</th><td>${escapeHTML(bill.toPlace)}</td><th>PIN / State</th><td>${bill.toPincode} / ${bill.toStateCode}</td></tr><tr><th>Transport</th><td>${escapeHTML(bill.transporterName)}</td><th>Vehicle</th><td>${escapeHTML(bill.vehicleNo)}</td></tr><tr><th>Distance</th><td>${bill.transDistance} KM</td><th>Total</th><td>₹${money(bill.totInvValue)}</td></tr></table><h3>Item Details</h3><table><thead><tr><th>Sl</th><th>Item</th><th>HSN</th><th>Qty</th><th>Taxable</th><th>GST%</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><p style="font-size:12px;margin-top:14px">Prepared from billing software. Verify all details on official e-Way Bill portal before final generation.</p>`;
+}
+
+['backendUrl','docType','supplyType','subSupplyType','transactionType','docNo','docDate','toGstin','toTrdName','toAddr1','toPlace','toStateCode','toPincode','distance','transMode','vehicleType','vehicleNo','transporterId','transporterName','transDocNo','transDocDate','fromGstin','fromTrdName','fromAddr1','fromAddr2','fromPlace','fromPincode','fromStateCode'].forEach(id => {
+    document.addEventListener('input', event => { if(event.target && event.target.id === id) generateJson(); });
+    document.addEventListener('change', event => { if(event.target && event.target.id === id) generateJson(); });
+});
+
+window.downloadJson = downloadJson;
+window.copyJson = copyJson;
+window.sendToBackend = sendToBackend;
+window.checkBackend = checkBackend;
+document.addEventListener('DOMContentLoaded', () => { setDefaultBackendUrl(); loadData(); });
+</script>
+</body>
+</html>

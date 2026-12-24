@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAJRA | Customer History Next Level</title>
+  <script src="neonClient.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <style>
+    :root {
+      --bg: #06101c;
+      --bg2: #0c1626;
+      --panel: rgba(12, 22, 37, .92);
+      --panel2: rgba(10, 18, 30, .96);
+      --line: rgba(255,255,255,.08);
+      --line2: rgba(255,255,255,.14);
+      --text: #edf3ff;
+      --muted: #94a6c7;
+      --blue: #72a3ff;
+      --blue2: #8b7dff;
+      --green: #2ed79e;
+      --red: #ff7088;
+      --yellow: #f4c86a;
+      --cyan: #53ddff;
+      --shadow: 0 18px 44px rgba(0,0,0,.34);
+      --r1: 26px;
+      --r2: 20px;
+      --r3: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top right, rgba(114,163,255,.16), transparent 24%),
+        radial-gradient(circle at top left, rgba(83,221,255,.12), transparent 21%),
+        linear-gradient(180deg, #08111d 0%, #06101a 100%);
+      color: var(--text);
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+    }
+    .app { width: min(1600px, calc(100vw - 20px)); margin: 10px auto 28px; }
+    .topbar {
+      position: sticky; top: 10px; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 16px 20px; margin-bottom: 16px;
+      border: 1px solid var(--line); border-radius: 26px;
+      background: linear-gradient(180deg, rgba(17,29,49,.95), rgba(8,14,25,.94));
+      backdrop-filter: blur(14px); box-shadow: var(--shadow);
+    }
+    .brand-box { display: grid; gap: 5px; }
+    .brand { display: flex; align-items: baseline; gap: 1px; line-height: 1; letter-spacing: .15em; font-weight: 900; }
+    .brand .v { font-size: 2.2rem; color: #ff4747; text-shadow: 0 0 8px rgba(255,71,71,.8), 0 0 22px rgba(255,71,71,.6), 0 0 38px rgba(255,71,71,.34); }
+    .brand .rest { font-size: 1.28rem; color: #f9fcff; text-shadow: 0 0 10px rgba(255,255,255,.42), 0 0 20px rgba(255,255,255,.18); }
+    .sub { color: var(--muted); font-size: .92rem; }
+    .actions, .stack-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      min-height: 44px; border: 1px solid var(--line2); border-radius: 14px; padding: 10px 14px;
+      background: rgba(255,255,255,.05); color: var(--text); font-weight: 800; cursor: pointer;
+      transition: .18s ease; text-decoration: none;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--blue), var(--blue2)); border-color: transparent; }
+    .btn.green { background: linear-gradient(135deg, #14bc83, #28dba2); border-color: transparent; }
+    .btn.red { background: linear-gradient(135deg, #ff6177, #ff8a65); border-color: transparent; }
+    .btn.yellow { background: linear-gradient(135deg, #e1a93a, #f1c55e); color: #142033; border-color: transparent; }
+
+    .layout { display: grid; grid-template-columns: 370px 1fr; gap: 16px; }
+    .panel {
+      background: linear-gradient(180deg, rgba(12,22,37,.92), rgba(8,14,24,.97));
+      border: 1px solid var(--line); border-radius: var(--r1); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .panel-head { padding: 18px 18px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-title { font-size: 1.05rem; font-weight: 900; }
+    .panel-sub { color: var(--muted); font-size: .87rem; }
+    .panel-body { padding: 18px; }
+    .filters { display: grid; gap: 12px; }
+    .field { display: grid; gap: 7px; position: relative; }
+    .field label { color: #bdcae2; font-size: .84rem; font-weight: 800; }
+    .input, .select {
+      width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.04); color: var(--text); padding: 12px 14px; outline: none; font-size: .97rem;
+    }
+    .input:focus, .select:focus { border-color: rgba(114,163,255,.7); box-shadow: 0 0 0 3px rgba(114,163,255,.12); }
+    .suggestions {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60;
+      max-height: 300px; overflow: auto; display: none;
+      background: rgba(6,12,21,.98); border: 1px solid var(--line2); border-radius: 16px; box-shadow: var(--shadow);
+    }
+    .suggestion { padding: 12px 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.05); display: grid; gap: 4px; }
+    .suggestion:last-child { border-bottom: 0; }
+    .suggestion:hover { background: rgba(114,163,255,.12); }
+    .s1 { font-weight: 800; }
+    .s2 { color: var(--muted); font-size: .88rem; }
+    .customer-card, .mini-card, .aging-card {
+      border: 1px solid var(--line); border-radius: var(--r2);
+      background: linear-gradient(135deg, rgba(114,163,255,.12), rgba(83,221,255,.04));
+      padding: 16px;
+    }
+    .customer-card { display: grid; gap: 8px; }
+    .customer-name { font-size: 1.08rem; font-weight: 900; }
+    .customer-meta { color: var(--muted); display: grid; gap: 4px; font-size: .92rem; }
+
+    .hero { padding: 18px; display: grid; gap: 16px; }
+    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .hero-top h1 { margin: 0; font-size: 1.5rem; }
+    .hero-top p { margin: 8px 0 0; color: var(--muted); }
+    .pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill { border: 1px solid var(--line); background: rgba(255,255,255,.04); border-radius: 999px; padding: 10px 14px; font-size: .9rem; font-weight: 800; }
+    .stats { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 14px; }
+    .stat {
+      min-height: 116px; display: grid; gap: 10px; align-content: space-between;
+      padding: 16px; border-radius: 20px; border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    }
+    .stat .k { color: var(--muted); font-size: .87rem; font-weight: 800; }
+    .stat .v { font-size: 1.62rem; font-weight: 900; }
+    .stat .f { color: #cbd7ec; font-size: .85rem; }
+
+    .chart-grid {
+      display:grid;
+      grid-template-columns:1.35fr .85fr;
+      gap:16px;
+      padding:0 18px 18px;
+    }
+    .chart-grid .card {
+      position: relative;
+      overflow: hidden;
+    }
+    .chart-grid .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at top right, rgba(114,163,255,.10), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(83,221,255,.08), transparent 28%);
+      pointer-events: none;
+    }
+    .chart-grid .panel-title {
+      text-shadow: 0 0 14px rgba(114,163,255,.18);
+    }
+
+    .subgrid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; padding: 0 18px 18px; }
+    .card {
+      border: 1px solid var(--line); border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); overflow: hidden;
+    }
+    .card-head { padding: 16px 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card-body { padding: 16px; }
+
+    .aging-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .aging-card { background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); }
+    .aging-card .k { color: var(--muted); font-size: .84rem; font-weight: 800; }
+    .aging-card .v { font-size: 1.28rem; font-weight: 900; margin-top: 8px; }
+
+    .ledger-table, .items-table { width: 100%; border-collapse: collapse; }
+    .ledger-table th, .ledger-table td, .items-table th, .items-table td {
+      padding: 11px 10px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: left; font-size: .91rem;
+    }
+    .ledger-table th, .items-table th {
+      color: #bfd0ee; font-size: .82rem; letter-spacing: .05em; text-transform: uppercase; background: rgba(255,255,255,.05);
+      position: sticky; top: 0;
+    }
+    .right { text-align: right !important; }
+    .ledger-wrap { max-height: 350px; overflow: auto; border-radius: 16px; border: 1px solid rgba(255,255,255,.05); }
+
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 0 18px 18px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab { border: 0; cursor: pointer; padding: 10px 13px; border-radius: 12px; background: rgba(255,255,255,.05); color: var(--text); font-weight: 800; }
+    .tab.active { background: linear-gradient(135deg, rgba(114,163,255,.26), rgba(139,125,255,.24)); }
+
+    .history-wrap { padding: 0 18px 18px; }
+    .history-list { display: grid; gap: 14px; max-height: calc(100vh - 290px); overflow: auto; padding-right: 4px; }
+    .entry {
+      border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+    }
+    .entry-main {
+      display: grid; grid-template-columns: 145px 1fr 190px; gap: 14px; align-items: center; padding: 15px 16px;
+    }
+    .entry-date { display: grid; gap: 6px; }
+    .entry-date .d { font-size: 1rem; font-weight: 900; }
+    .entry-date .t { color: var(--muted); font-size: .84rem; }
+    .chip { display: inline-flex; align-items: center; justify-content: center; width: max-content; padding: 6px 10px; border-radius: 999px; font-size: .76rem; font-weight: 900; letter-spacing: .06em; }
+    .chip-sale { background: rgba(114,163,255,.16); border: 1px solid rgba(114,163,255,.26); }
+    .chip-receipt { background: rgba(46,215,158,.16); border: 1px solid rgba(46,215,158,.26); }
+    .chip-return { background: rgba(255,112,136,.16); border: 1px solid rgba(255,112,136,.26); }
+    .chip-payment { background: rgba(244,200,106,.16); border: 1px solid rgba(244,200,106,.26); color: #f6e8c6; }
+    .entry-middle { display: grid; gap: 8px; }
+    .entry-title { font-size: 1.02rem; font-weight: 900; }
+    .entry-meta { color: var(--muted); font-size: .89rem; display: flex; gap: 14px; flex-wrap: wrap; }
+    .entry-note { color: #dce6f7; font-size: .92rem; }
+    .entry-amount { justify-self: end; text-align: right; display: grid; gap: 8px; }
+    .amount { font-size: 1.24rem; font-weight: 900; }
+    .positive { color: #7bf2bc; }
+    .negative { color: #ff90a0; }
+    .neutral { color: #eef4ff; }
+    .mini-btn { border: 0; border-radius: 10px; padding: 8px 10px; cursor: pointer; font-weight: 800; background: rgba(255,255,255,.06); color: var(--text); }
+    .entry-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .entry-details { display: none; padding: 0 16px 16px; border-top: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.02); }
+    .entry.open .entry-details { display: block; }
+
+    .empty {
+      border: 1px dashed rgba(255,255,255,.12); border-radius: 20px; padding: 28px 18px; text-align: center; color: var(--muted);
+      background: rgba(255,255,255,.03);
+    }
+    .muted { color: var(--muted); }
+    .toast {
+      position: fixed; right: 14px; bottom: 14px; z-index: 90; min-width: 260px; max-width: min(92vw, 420px);
+      padding: 14px 16px; border-radius: 16px; background: rgba(11,18,31,.97); border: 1px solid var(--line2);
+      box-shadow: var(--shadow); display: none; font-weight: 700;
+    }
+    .loading {
+      display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center;
+      background: rgba(3,7,13,.56); backdrop-filter: blur(6px);
+    }
+    .loading-box {
+      display: flex; align-items: center; gap: 14px; padding: 22px 26px;
+      background: rgba(8,14,24,.97); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+    }
+    .spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255,255,255,.18); border-top-color: #88abff; animation: spin .86s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1200px) {
+      .layout { grid-template-columns: 1fr; }
+      .stats, .aging-grid, .subgrid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .history-list { max-height: none; }
+    }
+    @media (max-width: 1100px) {
+      .chart-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    @media (max-width: 760px) {
+      .app { width: min(100vw - 10px, 100%); }
+      .topbar { padding: 14px; border-radius: 18px; top: 4px; }
+      .stats, .aging-grid, .subgrid { grid-template-columns: 1fr; }
+      .entry-main { grid-template-columns: 1fr; }
+      .entry-amount { justify-self: start; text-align: left; }
+      .actions { width: 100%; }
+      .btn { flex: 1 1 auto; }
+    }
+    @media print {
+      .topbar, .left-panel, .toolbar, .stack-actions, .entry-actions, .suggestions, .toast, .loading, .chart-grid { display: none !important; }
+      .app { width: 100%; margin: 0; }
+      body { background: #fff; color: #000; }
+      .panel, .card, .entry, .stat, .aging-card { box-shadow: none; background: #fff; color: #000; border-color: #d9d9d9; }
+      .history-list, .ledger-wrap { max-height: none; overflow: visible; }
+      .entry-details { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand-box">
+        <div class="brand"><span class="v">V</span><span class="rest">AJRA</span></div>
+        <div class="sub">Customer History · Next Level Ledger View</div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="window.location.href='dashboard.html'">Dashboard</button>
+        <button class="btn green" onclick="window.print()">Print</button>
+        <button class="btn primary" onclick="shareWhatsApp()">WhatsApp</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="left-panel panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Customer Finder</div>
+            <div class="panel-sub">Search fast and load complete history</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="filters">
+            <div class="field">
+              <label for="customerSearch">Customer Name / Mobile / ID</label>
+              <input id="customerSearch" class="input" autocomplete="off" placeholder="Type customer name, mobile, or ID" />
+              <div id="customerSuggestions" class="suggestions"></div>
+            </div>
+            <div class="field">
+              <label for="fromDate">From Date</label>
+              <input id="fromDate" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="toDate">To Date</label>
+              <input id="toDate" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label for="historyFilter">Quick Filter</label>
+              <select id="historyFilter" class="select">
+                <option value="all">All Transactions</option>
+                <option value="sale">Sales Only</option>
+                <option value="receipt">Receipts Only</option>
+                <option value="return">Sales Returns Only</option>
+                <option value="payment">Payments Only</option>
+              </select>
+            </div>
+            <div class="stack-actions">
+              <button id="loadBtn" class="btn primary">Load History</button>
+              <button id="clearBtn" class="btn red">Clear</button>
+            </div>
+          </div>
+
+          <div class="customer-card" id="customerCard">
+            <div class="customer-name">No customer selected</div>
+            <div class="customer-meta">
+              <div>Search and select a customer to begin.</div>
+            </div>
+          </div>
+
+          <div style="display:grid; gap:12px; margin-top:14px;">
+            <div class="mini-card">
+              <div class="panel-title" style="font-size:.94rem;">Quick Actions</div>
+              <div class="stack-actions" style="margin-top:12px;">
+                <button class="btn" onclick="expandAll()">Expand All Items</button>
+                <button class="btn" onclick="collapseAll()">Collapse All</button>
+                <button class="btn yellow" onclick="downloadSnapshot()">Export JSON</button>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="panel-title" style="font-size:.94rem;">Status</div>
+              <div class="customer-meta" style="margin-top:10px; gap:8px;">
+                <div id="statusPill">Status: Waiting</div>
+                <div id="countPill">Transactions: 0</div>
+                <div id="periodPill">Period: All dates</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1>Customer Timeline + Ledger + Aging</h1>
+              <p>Deep history view with summary cards, running balance, aging buckets, item drilldown, and share-ready output.</p>
+            </div>
+            <div class="pills">
+              <div class="pill" id="pillCustomer">Customer: —</div>
+              <div class="pill" id="pillMobile">Mobile: —</div>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><div class="k">Total Sales</div><div class="v" id="statSales">₹0.00</div><div class="f">All customer sales in selected range</div></div>
+            <div class="stat"><div class="k">Receipts</div><div class="v" id="statReceipts">₹0.00</div><div class="f">Cash / collection received</div></div>
+            <div class="stat"><div class="k">Sales Returns</div><div class="v" id="statReturns">₹0.00</div><div class="f">Returned value</div></div>
+            <div class="stat"><div class="k">Credit Sales</div><div class="v" id="statCredit">₹0.00</div><div class="f">Bills tagged as credit</div></div>
+            <div class="stat"><div class="k">Outstanding</div><div class="v" id="statBalance">₹0.00</div><div class="f">Net receivable after returns and receipts</div></div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="panel-title">Customer Trend Analytics</div>
+                <div class="panel-sub">Sales, receipts, and returns over time</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="trendChart" style="height:320px;"></div>
+            </div>
+          </div>
+
+          <div style="display:grid;gap:16px;">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="panel-title">Transaction Mix</div>
+                  <div class="panel-sub">Sales vs receipts vs returns</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="mixChart" style="height:230px;"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="panel-title">Aging View</div>
+                  <div class="panel-sub">Outstanding grouped by age bucket</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="agingChart" style="height:220px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subgrid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="panel-title">Running Ledger</div>
+                <div class="panel-sub">Every transaction with live running balance</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="ledger-wrap">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th style="width:110px;">Date</th>
+                      <th style="width:90px;">Type</th>
+                      <th>Reference</th>
+                      <th class="right" style="width:120px;">Debit</th>
+                      <th class="right" style="width:120px;">Credit</th>
+                      <th class="right" style="width:150px;">Running Bal.</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ledgerBody">
+                    <tr><td colspan="6" class="muted">No ledger loaded yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="panel-title">Outstanding Aging</div>
+                <div class="panel-sub">Open credit bills bucketed by bill age</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="aging-grid">
+                <div class="aging-card"><div class="k">0 - 30 Days</div><div class="v" id="age0">₹0.00</div></div>
+                <div class="aging-card"><div class="k">31 - 60 Days</div><div class="v" id="age30">₹0.00</div></div>
+                <div class="aging-card"><div class="k">61 - 90 Days</div><div class="v" id="age60">₹0.00</div></div>
+                <div class="aging-card"><div class="k">90+ Days</div><div class="v" id="age90">₹0.00</div></div>
+              </div>
+              <div class="mini-card" style="margin-top:14px; background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));">
+                <div class="panel-title" style="font-size:.94rem;">Customer Snapshot</div>
+                <div class="customer-meta" style="margin-top:10px; gap:8px;">
+                  <div id="snapshotLine1">Bills: 0</div>
+                  <div id="snapshotLine2">Average bill: ₹0.00</div>
+                  <div id="snapshotLine3">Last activity: —</div>
+                  <div id="snapshotLine4">Collection efficiency: 0%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="tabs">
+            <button class="tab active" data-tab="all">All</button>
+            <button class="tab" data-tab="sale">Sales</button>
+            <button class="tab" data-tab="receipt">Receipts</button>
+            <button class="tab" data-tab="return">Returns</button>
+            <button class="tab" data-tab="payment">Payments</button>
+          </div>
+          <div class="stack-actions">
+            <button class="btn" onclick="expandAll()">Expand All</button>
+            <button class="btn" onclick="collapseAll()">Collapse All</button>
+          </div>
+        </div>
+
+        <div class="history-wrap">
+          <div id="historyList" class="history-list">
+            <div class="empty">No customer history loaded yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="loading" class="loading">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div>Loading customer history...</div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      selectedCustomer: null,
+      activeTab: 'all',
+      history: [],
+      ledger: [],
+      raw: { sales: [], receipts: [], returns: [], payments: [] },
+      detailsCache: {}
+    };
+
+    let trendChart = null;
+    let mixChart = null;
+    let agingChart = null;
+
+    const sb = window.neonClient;
+
+    function showToast(msg, mode='ok') {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      el.style.borderColor = mode === 'err' ? 'rgba(255,112,136,.35)' : 'rgba(255,255,255,.12)';
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => el.style.display = 'none', 2800);
+    }
+
+    function setLoading(show) {
+      $('loading').style.display = show ? 'flex' : 'none';
+    }
+
+    function money(v) {
+      const n = Number(v || 0);
+      return `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function fmtDate(d) {
+      if (!d) return '—';
+      const dt = new Date(d);
+      if (Number.isNaN(dt.getTime())) return d;
+      return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function fmtDateTime(d) {
+      if (!d) return '—';
+      const dt = new Date(d);
+      if (Number.isNaN(dt.getTime())) return d;
+      return dt.toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function esc(text='') {
+      return String(text)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function daysBetween(dateStr) {
+      if (!dateStr) return 0;
+      const today = new Date();
+      const dt = new Date(dateStr + 'T00:00:00');
+      const diff = today.getTime() - dt.getTime();
+      return Math.max(0, Math.floor(diff / 86400000));
+    }
+
+    function defaultDates() {
+      const today = new Date();
+      const from = new Date();
+      from.setMonth(from.getMonth() - 6);
+      $('fromDate').value = from.toISOString().slice(0,10);
+      $('toDate').value = today.toISOString().slice(0,10);
+    }
+
+    function dedupeById(rows, keyField = 'id') {
+      const map = new Map();
+      (rows || []).forEach(r => {
+        if (r && r[keyField] != null) map.set(String(r[keyField]), r);
+      });
+      return [...map.values()];
+    }
+
+    function updateCustomerCard(cust) {
+      $('pillCustomer').textContent = `Customer: ${cust?.name || '—'}`;
+      $('pillMobile').textContent = `Mobile: ${cust?.mobile || '—'}`;
+
+      if (!cust) {
+        $('customerCard').innerHTML = `
+          <div class="customer-name">No customer selected</div>
+          <div class="customer-meta">
+            <div>Search and select a customer to begin.</div>
+          </div>`;
+        return;
+      }
+
+      $('customerCard').innerHTML = `
+        <div class="customer-name">${esc(cust.name || 'Unnamed Customer')}</div>
+        <div class="customer-meta">
+          <div><b>ID:</b> ${esc(cust.customer_id || '—')}</div>
+          <div><b>Mobile:</b> ${esc(cust.mobile || '—')}</div>
+          <div><b>Address:</b> ${esc(cust.address || '—')}</div>
+          <div><b>GST:</b> ${esc(cust.gst_number || '—')}</div>
+        </div>`;
+    }
+
+    async function searchCustomers(q) {
+      if (!sb) throw new Error('Neon client not found.');
+
+      const txt = String(q || '').trim();
+      if (!txt) return [];
+
+      let rows = [];
+
+      if (/^\d+$/.test(txt)) {
+        const [{ data: byMobile, error: e1 }, { data: byId, error: e2 }] = await Promise.all([
+          sb.from('customers')
+            .select('customer_id,name,mobile,address,gst_number')
+            .ilike('mobile', `%${txt}%`)
+            .order('name')
+            .limit(25),
+
+          sb.from('customers')
+            .select('customer_id,name,mobile,address,gst_number')
+            .eq('customer_id', Number(txt))
+            .limit(5)
+        ]);
+
+        if (e1) throw e1;
+        if (e2) throw e2;
+
+        const map = new Map();
+        [...(byMobile || []), ...(byId || [])].forEach(r => map.set(String(r.customer_id), r));
+        rows = [...map.values()].slice(0, 25);
+      } else {
+        const [r1, r2] = await Promise.all([
+          sb.from('customers')
+            .select('customer_id,name,mobile,address,gst_number')
+            .ilike('name', `%${txt}%`)
+            .order('name')
+            .limit(25),
+
+          sb.from('customers')
+            .select('customer_id,name,mobile,address,gst_number')
+            .ilike('mobile', `%${txt}%`)
+            .order('name')
+            .limit(25)
+        ]);
+
+        if (r1.error) throw r1.error;
+        if (r2.error) throw r2.error;
+
+        const map = new Map();
+        [...(r1.data || []), ...(r2.data || [])].forEach(r => map.set(String(r.customer_id), r));
+        rows = [...map.values()].slice(0, 25);
+      }
+
+      return rows;
+    }
+
+    function renderSuggestions(rows) {
+      const box = $('customerSuggestions');
+      if (!rows.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = rows.map((r, i) => `
+        <div class="suggestion" data-index="${i}">
+          <div class="s1">${esc(r.name || 'Unnamed Customer')}</div>
+          <div class="s2">ID: ${esc(r.customer_id || '—')} · Mobile: ${esc(r.mobile || '—')}</div>
+          <div class="s2">${esc(r.address || 'No address')}</div>
+        </div>`).join('');
+
+      box.style.display = 'block';
+
+      [...box.querySelectorAll('.suggestion')].forEach(el => {
+        el.onclick = () => {
+          const item = rows[Number(el.dataset.index)];
+          state.selectedCustomer = item;
+          $('customerSearch').value = `${item.name || ''} ${item.mobile || ''}`.trim();
+          box.style.display = 'none';
+          updateCustomerCard(item);
+        };
+      });
+    }
+
+    function customerClauses() {
+      const c = state.selectedCustomer;
+      if (!c) return { name: '', mobile: '' };
+
+      return {
+        name: String(c.name || '').trim(),
+        mobile: String(c.mobile || '').trim()
+      };
+    }
+
+    function groupHistoryByDate() {
+      const map = {};
+
+      state.raw.sales.forEach(s => {
+        const d = s.bill_date || (s.created_at ? String(s.created_at).slice(0, 10) : null);
+        if (!d) return;
+        if (!map[d]) map[d] = { sales: 0, receipts: 0, returns: 0 };
+        map[d].sales += Number(s.payable ?? s.invoice_amount ?? 0);
+      });
+
+      state.raw.receipts.forEach(r => {
+        const d = r.txn_date || (r.created_at ? String(r.created_at).slice(0, 10) : null);
+        if (!d) return;
+        if (!map[d]) map[d] = { sales: 0, receipts: 0, returns: 0 };
+        map[d].receipts += Number(r.amount || 0);
+      });
+
+      state.raw.returns.forEach(r => {
+        const d = r.return_date || (r.created_at ? String(r.created_at).slice(0, 10) : null);
+        if (!d) return;
+        if (!map[d]) map[d] = { sales: 0, receipts: 0, returns: 0 };
+        map[d].returns += Number(r.total_return_amount || 0);
+      });
+
+      const dates = Object.keys(map).sort();
+      return {
+        dates,
+        sales: dates.map(d => Number((map[d].sales || 0).toFixed(2))),
+        receipts: dates.map(d => Number((map[d].receipts || 0).toFixed(2))),
+        returns: dates.map(d => Number((map[d].returns || 0).toFixed(2)))
+      };
+    }
+
+    function getAgingValues() {
+      const buckets = { a0: 0, a30: 0, a60: 0, a90: 0 };
+
+      state.raw.sales
+        .filter(s => String(s.payment_type || '').toUpperCase().includes('CREDIT'))
+        .forEach(s => {
+          const amt = Number(s.payable ?? s.invoice_amount ?? 0);
+          const age = daysBetween(s.bill_date || (s.created_at ? String(s.created_at).slice(0, 10) : ''));
+          if (age <= 30) buckets.a0 += amt;
+          else if (age <= 60) buckets.a30 += amt;
+          else if (age <= 90) buckets.a60 += amt;
+          else buckets.a90 += amt;
+        });
+
+      return buckets;
+    }
+
+    function destroyCharts() {
+      if (trendChart) { trendChart.destroy(); trendChart = null; }
+      if (mixChart) { mixChart.destroy(); mixChart = null; }
+      if (agingChart) { agingChart.destroy(); agingChart = null; }
+    }
+
+    function renderCharts() {
+      if (!window.ApexCharts) return;
+
+      destroyCharts();
+
+      const trend = groupHistoryByDate();
+
+      trendChart = new ApexCharts(document.querySelector("#trendChart"), {
+        chart: {
+          type: 'area',
+          height: 320,
+          toolbar: { show: false },
+          background: 'transparent'
+        },
+        theme: { mode: 'dark' },
+        series: [
+          { name: 'Sales', data: trend.sales },
+          { name: 'Receipts', data: trend.receipts },
+          { name: 'Returns', data: trend.returns }
+        ],
+        stroke: { curve: 'smooth', width: 3 },
+        dataLabels: { enabled: false },
+        fill: {
+          type: 'gradient',
+          gradient: {
+            shadeIntensity: 1,
+            opacityFrom: 0.30,
+            opacityTo: 0.04
+          }
+        },
+        legend: { position: 'top', labels: { colors: '#cdd9ee' } },
+        xaxis: {
+          categories: trend.dates,
+          labels: { rotate: -45, style: { colors: '#9eb0ce' } }
+        },
+        yaxis: {
+          labels: {
+            style: { colors: '#9eb0ce' },
+            formatter: (v) => '₹' + Number(v || 0).toLocaleString('en-IN')
+          }
+        },
+        grid: { borderColor: 'rgba(255,255,255,.08)' },
+        tooltip: {
+          theme: 'dark',
+          y: { formatter: (v) => money(v) }
+        }
+      });
+
+      const totalSales = state.raw.sales.reduce((a,b) => a + Number(b.payable ?? b.invoice_amount ?? 0), 0);
+      const totalReceipts = state.raw.receipts.reduce((a,b) => a + Number(b.amount || 0), 0);
+      const totalReturns = state.raw.returns.reduce((a,b) => a + Number(b.total_return_amount || 0), 0);
+
+      mixChart = new ApexCharts(document.querySelector("#mixChart"), {
+        chart: {
+          type: 'donut',
+          height: 230,
+          background: 'transparent'
+        },
+        theme: { mode: 'dark' },
+        labels: ['Sales', 'Receipts', 'Returns'],
+        series: [totalSales, totalReceipts, totalReturns],
+        legend: {
+          position: 'bottom',
+          labels: { colors: '#cdd9ee' }
+        },
+        dataLabels: {
+          enabled: true,
+          formatter: (val) => `${val.toFixed(0)}%`
+        },
+        plotOptions: {
+          pie: {
+            donut: {
+              size: '62%',
+              labels: {
+                show: true,
+                total: {
+                  show: true,
+                  label: 'Total',
+                  color: '#cdd9ee',
+                  formatter: () => money(totalSales + totalReceipts + totalReturns)
+                }
+              }
+            }
+          }
+        },
+        tooltip: {
+          theme: 'dark',
+          y: { formatter: (v) => money(v) }
+        }
+      });
+
+      const aging = getAgingValues();
+
+      agingChart = new ApexCharts(document.querySelector("#agingChart"), {
+        chart: {
+          type: 'bar',
+          height: 220,
+          toolbar: { show: false },
+          background: 'transparent'
+        },
+        theme: { mode: 'dark' },
+        series: [{
+          name: 'Outstanding',
+          data: [aging.a0, aging.a30, aging.a60, aging.a90]
+        }],
+        plotOptions: {
+          bar: {
+            borderRadius: 10,
+            distributed: true,
+            columnWidth: '52%'
+          }
+        },
+        dataLabels: { enabled: false },
+        xaxis: {
+          categories: ['0-30', '31-60', '61-90', '90+'],
+          labels: { style: { colors: '#9eb0ce' } }
+        },
+        yaxis: {
+          labels: {
+            style: { colors: '#9eb0ce' },
+            formatter: (v) => '₹' + Number(v || 0).toLocaleString('en-IN')
+          }
+        },
+        legend: { show: false },
+        grid: { borderColor: 'rgba(255,255,255,.08)' },
+        tooltip: {
+          theme: 'dark',
+          y: { formatter: (v) => money(v) }
+        }
+      });
+
+      trendChart.render();
+      mixChart.render();
+      agingChart.render();
+    }
+
+    async function loadHistory() {
+      if (!state.selectedCustomer) return showToast('Please select a customer first.', 'err');
+      if (!sb) return showToast('Supabase client not configured.', 'err');
+
+      setLoading(true);
+
+      try {
+        const from = $('fromDate').value || null;
+        const to = $('toDate').value || null;
+        const { name, mobile } = customerClauses();
+
+        const applyDateRange = (q, col) => {
+          if (from) q = q.gte(col, from);
+          if (to) q = q.lte(col, to);
+          return q;
+        };
+
+        async function fetchSales() {
+          const queries = [];
+
+          if (mobile) {
+            let q = sb.from('sales_details')
+              .select('id,sales_number,bill_date,customer_name,customer_mobile,invoice_amount,payable,round_off,series_code,payment_type,created_at,address,salesman,created_by')
+              .eq('customer_mobile', mobile)
+              .order('bill_date', { ascending: false })
+              .order('id', { ascending: false });
+            queries.push(applyDateRange(q, 'bill_date'));
+          }
+
+          if (name) {
+            let q = sb.from('sales_details')
+              .select('id,sales_number,bill_date,customer_name,customer_mobile,invoice_amount,payable,round_off,series_code,payment_type,created_at,address,salesman,created_by')
+              .ilike('customer_name', `%${name}%`)
+              .order('bill_date', { ascending: false })
+              .order('id', { ascending: false });
+            queries.push(applyDateRange(q, 'bill_date'));
+          }
+
+          if (!queries.length) return [];
+
+          const results = await Promise.all(queries);
+          results.forEach(r => { if (r.error) throw r.error; });
+          return dedupeById(results.flatMap(r => r.data || []), 'id');
+        }
+
+        async function fetchReturns() {
+          const queries = [];
+
+          if (mobile) {
+            let q = sb.from('sales_return_details')
+              .select('id,return_number,return_date,original_sales_id,customer_name,customer_mobile,total_return_amount,created_at,approval_status,approved_by,approved_at,is_accepted,accepted_at,accepted_by,approval_note')
+              .eq('customer_mobile', mobile)
+              .order('return_date', { ascending: false })
+              .order('id', { ascending: false });
+            queries.push(applyDateRange(q, 'return_date'));
+          }
+
+          if (name) {
+            let q = sb.from('sales_return_details')
+              .select('id,return_number,return_date,original_sales_id,customer_name,customer_mobile,total_return_amount,created_at,approval_status,approved_by,approved_at,is_accepted,accepted_at,accepted_by,approval_note')
+              .ilike('customer_name', `%${name}%`)
+              .order('return_date', { ascending: false })
+              .order('id', { ascending: false });
+            queries.push(applyDateRange(q, 'return_date'));
+          }
+
+          if (!queries.length) return [];
+
+          const results = await Promise.all(queries);
+          results.forEach(r => { if (r.error) throw r.error; });
+          return dedupeById(results.flatMap(r => r.data || []), 'id');
+        }
+
+        async function fetchCash() {
+          const queries = [];
+
+          if (name) {
+            let q = sb.from('cash_transactions')
+              .select('*')
+              .ilike('party_name', `%${name}%`)
+              .order('txn_date', { ascending: false })
+              .order('id', { ascending: false });
+
+            queries.push(applyDateRange(q, 'txn_date'));
+          }
+
+          if (!queries.length) return [];
+
+          const results = await Promise.all(queries);
+          results.forEach(r => { if (r.error) throw r.error; });
+          return dedupeById(results.flatMap(r => r.data || []), 'id');
+        }
+
+        const [sales, returns, cash] = await Promise.all([
+          fetchSales(),
+          fetchReturns(),
+          fetchCash()
+        ]);
+
+        const receipts = [];
+        const payments = [];
+
+        (cash || []).forEach(r => {
+          const kind = String(r.txn_type || '').toLowerCase();
+          if (kind === 'receipt') receipts.push(r);
+          else if (kind === 'payment') payments.push(r);
+        });
+
+        state.raw = { sales: sales || [], receipts, returns: returns || [], payments };
+        state.detailsCache = {};
+
+        buildHistory();
+        buildLedger();
+        updateSummary();
+        renderHistory();
+        renderLedger();
+        renderAging();
+        renderCharts();
+
+        $('statusPill').textContent = 'Status: Loaded';
+        $('countPill').textContent = `Transactions: ${state.history.length}`;
+        $('periodPill').textContent = `Period: ${from || 'Start'} to ${to || 'Today'}`;
+
+        showToast('Customer history loaded.');
+      } catch (err) {
+        console.error('loadHistory failed:', err);
+        showToast(err.message || 'Failed to load history.', 'err');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function buildHistory() {
+      const sales = state.raw.sales.map(s => ({
+        type: 'sale',
+        id: s.id,
+        sortDate: s.bill_date || s.created_at,
+        amount: Number(s.payable ?? s.invoice_amount ?? 0),
+        title: `${s.series_code || ''}-${s.sales_number || s.id}`.replace(/^-/, ''),
+        subTitle: 'Sales Bill',
+        note: `${s.customer_name || ''}${s.address ? ` · ${s.address}` : ''}`,
+        raw: s
+      }));
+
+      const returns = state.raw.returns.map(r => ({
+        type: 'return',
+        id: r.id,
+        sortDate: r.return_date || r.created_at,
+        amount: -Math.abs(Number(r.total_return_amount || 0)),
+        title: `SR-${r.return_number || r.id}`,
+        subTitle: `Against Bill ${r.original_sales_id || '—'}`,
+        note: `${r.customer_name || ''}${r.approval_status ? ` · ${r.approval_status}` : ''}`,
+        raw: r
+      }));
+
+      const receipts = state.raw.receipts.map(r => ({
+        type: 'receipt',
+        id: r.id,
+        sortDate: r.txn_date || r.created_at,
+        amount: -Math.abs(Number(r.amount || 0)),
+        title: `Receipt ${r.voucher_no || r.id}`,
+        subTitle: `${r.party_name || ''}`,
+        note: `${r.remarks || 'Receipt entry'}`,
+        raw: r
+      }));
+
+      const payments = state.raw.payments.map(r => ({
+        type: 'payment',
+        id: r.id,
+        sortDate: r.txn_date || r.created_at,
+        amount: Number(r.amount || 0),
+        title: `Payment ${r.voucher_no || r.id}`,
+        subTitle: `${r.party_name || ''}`,
+        note: `${r.remarks || 'Payment entry'}`,
+        raw: r
+      }));
+
+      state.history = [...sales, ...returns, ...receipts, ...payments].sort((a, b) => {
+        const ad = new Date(a.sortDate || 0).getTime();
+        const bd = new Date(b.sortDate || 0).getTime();
+        if (ad !== bd) return bd - ad;
+        return b.id - a.id;
+      });
+    }
+
+    function buildLedger() {
+      const ledgerRows = [...state.history].sort((a, b) => {
+        const ad = new Date(a.sortDate || 0).getTime();
+        const bd = new Date(b.sortDate || 0).getTime();
+        if (ad !== bd) return ad - bd;
+        return a.id - b.id;
+      });
+
+      let running = 0;
+
+      state.ledger = ledgerRows.map(row => {
+        const debit = row.amount > 0 ? row.amount : 0;
+        const credit = row.amount < 0 ? Math.abs(row.amount) : 0;
+        running += debit - credit;
+        return { ...row, debit, credit, running };
+      });
+    }
+
+    function updateSummary() {
+      const sales = state.raw.sales.reduce((a,b) => a + Number(b.payable ?? b.invoice_amount ?? 0), 0);
+      const receipts = state.raw.receipts.reduce((a,b) => a + Number(b.amount || 0), 0);
+      const returns = state.raw.returns.reduce((a,b) => a + Number(b.total_return_amount || 0), 0);
+
+      const creditSales = state.raw.sales
+        .filter(s => String(s.payment_type || '').toUpperCase().includes('CREDIT'))
+        .reduce((a,b) => a + Number(b.payable ?? b.invoice_amount ?? 0), 0);
+
+      const outstanding = sales - receipts - returns;
+
+      $('statSales').textContent = money(sales);
+      $('statReceipts').textContent = money(receipts);
+      $('statReturns').textContent = money(returns);
+      $('statCredit').textContent = money(creditSales);
+      $('statBalance').textContent = money(outstanding);
+
+      const billCount = state.raw.sales.length;
+      const avgBill = billCount ? (sales / billCount) : 0;
+      const lastActivity = state.history[0]?.sortDate || null;
+      const efficiency = sales > 0 ? ((receipts / sales) * 100) : 0;
+
+      $('snapshotLine1').textContent = `Bills: ${billCount}`;
+      $('snapshotLine2').textContent = `Average bill: ${money(avgBill)}`;
+      $('snapshotLine3').textContent = `Last activity: ${lastActivity ? fmtDate(lastActivity) : '—'}`;
+      $('snapshotLine4').textContent = `Collection efficiency: ${efficiency.toFixed(1)}%`;
+    }
+
+    function renderAging() {
+      const buckets = { a0: 0, a30: 0, a60: 0, a90: 0 };
+
+      state.raw.sales
+        .filter(s => String(s.payment_type || '').toUpperCase().includes('CREDIT'))
+        .forEach(s => {
+          const amt = Number(s.payable ?? s.invoice_amount ?? 0);
+          const age = daysBetween(s.bill_date || (s.created_at ? String(s.created_at).slice(0,10) : ''));
+          if (age <= 30) buckets.a0 += amt;
+          else if (age <= 60) buckets.a30 += amt;
+          else if (age <= 90) buckets.a60 += amt;
+          else buckets.a90 += amt;
+        });
+
+      $('age0').textContent = money(buckets.a0);
+      $('age30').textContent = money(buckets.a30);
+      $('age60').textContent = money(buckets.a60);
+      $('age90').textContent = money(buckets.a90);
+    }
+
+    function renderLedger() {
+      const body = $('ledgerBody');
+
+      if (!state.ledger.length) {
+        body.innerHTML = '<tr><td colspan="6" class="muted">No ledger loaded yet.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = state.ledger.map(r => `
+        <tr>
+          <td>${fmtDate(r.sortDate)}</td>
+          <td>${esc(r.type.toUpperCase())}</td>
+          <td>${esc(r.title)}</td>
+          <td class="right">${r.debit ? money(r.debit) : '—'}</td>
+          <td class="right">${r.credit ? money(r.credit) : '—'}</td>
+          <td class="right">${money(r.running)}</td>
+        </tr>`).join('');
+    }
+
+    function visibleHistory() {
+      const quick = $('historyFilter').value;
+      const active = state.activeTab === 'all' ? quick : state.activeTab;
+      if (!state.history.length) return [];
+      if (!active || active === 'all') return state.history;
+      return state.history.filter(x => x.type === active);
+    }
+
+    function makeEntrySummary(row) {
+      return `${row.type.toUpperCase()} | ${row.title} | ${fmtDate(row.sortDate)} | ${money(Math.abs(row.amount))}`;
+    }
+
+    function renderHistory() {
+      const rows = visibleHistory();
+      const list = $('historyList');
+
+      if (!rows.length) {
+        list.innerHTML = '<div class="empty"><div style="font-size:1.08rem;font-weight:900;margin-bottom:8px;">No matching history</div><div>Try another filter or date range.</div></div>';
+        return;
+      }
+
+      list.innerHTML = rows.map(row => {
+        const map = {
+          sale: ['SALE', 'chip-sale'],
+          receipt: ['RECEIPT', 'chip-receipt'],
+          return: ['RETURN', 'chip-return'],
+          payment: ['PAYMENT', 'chip-payment']
+        };
+
+        const [label, cls] = map[row.type] || ['ENTRY', 'chip-sale'];
+        const amountClass = row.amount < 0 ? 'negative' : row.amount > 0 && row.type !== 'sale' ? 'positive' : 'neutral';
+
+        return `
+          <div class="entry" id="entry-${row.type}-${row.id}">
+            <div class="entry-main">
+              <div class="entry-date">
+                <span class="chip ${cls}">${label}</span>
+                <div class="d">${fmtDate(row.sortDate)}</div>
+                <div class="t">${fmtDateTime(row.raw.created_at || row.sortDate)}</div>
+              </div>
+              <div class="entry-middle">
+                <div class="entry-title">${esc(row.title)}</div>
+                <div class="entry-meta">
+                  <span>${esc(row.subTitle || '')}</span>
+                  ${row.raw.customer_mobile ? `<span>Mobile: ${esc(row.raw.customer_mobile)}</span>` : ''}
+                  ${row.raw.payment_type ? `<span>Type: ${esc(row.raw.payment_type)}</span>` : ''}
+                  ${row.raw.reference_id ? `<span>Ref ID: ${esc(row.raw.reference_id)}</span>` : ''}
+                </div>
+                <div class="entry-note">${esc(row.note || '')}</div>
+              </div>
+              <div class="entry-amount">
+                <div class="amount ${amountClass}">${row.amount < 0 ? '-' : ''}${money(Math.abs(row.amount))}</div>
+                <div class="entry-actions">
+                  ${(row.type === 'sale' || row.type === 'return') ? `<button class="mini-btn" onclick="toggleDetails('${row.type}', ${row.id})">Items</button>` : ''}
+                  ${row.type === 'sale' ? `<button class="mini-btn" onclick="openEditBill(${row.id})">Edit Bill</button>` : ''}
+                  <button class="mini-btn" onclick="copySummary('${encodeURIComponent(makeEntrySummary(row))}')">Copy</button>
+                </div>
+              </div>
+            </div>
+            <div class="entry-details" id="details-${row.type}-${row.id}"><div class="muted">Loading details only when opened.</div></div>
+          </div>`;
+      }).join('');
+    }
+
+    async function toggleDetails(type, id) {
+      const entry = document.getElementById(`entry-${type}-${id}`);
+      const details = document.getElementById(`details-${type}-${id}`);
+      if (!entry || !details) return;
+
+      if (entry.classList.contains('open')) {
+        entry.classList.remove('open');
+        return;
+      }
+
+      entry.classList.add('open');
+      const key = `${type}-${id}`;
+
+      if (state.detailsCache[key]) {
+        details.innerHTML = state.detailsCache[key];
+        return;
+      }
+
+      details.innerHTML = '<div class="muted">Loading item details...</div>';
+
+      try {
+        if (!sb) throw new Error('Supabase client not configured');
+
+        let data = [];
+
+        if (type === 'sale') {
+          const res = await sb.from('sales_item_details')
+            .select('item_code,item_name,quantity,price,gst_percent,hsn_code')
+            .eq('sales_id', id)
+            .order('id');
+
+          if (res.error) throw res.error;
+          data = res.data || [];
+        } else if (type === 'return') {
+          const res = await sb.from('sales_return_item_details')
+            .select('item_code,item_name,return_qty,price,gst_percent,hsn_code')
+            .eq('return_id', id)
+            .order('id');
+
+          if (res.error) throw res.error;
+          data = res.data || [];
+        }
+
+        const html = buildItemsTable(data, type);
+        state.detailsCache[key] = html;
+        details.innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        details.innerHTML = `<div class="empty">Could not load item details.<br><span class="muted">${esc(err.message || 'Unknown error')}</span></div>`;
+      }
+    }
+
+    function buildItemsTable(items, kind) {
+      if (!items.length) return `<div class="empty">No ${kind} items found.</div>`;
+
+      return `
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">#</th>
+              <th>Item Code</th>
+              <th>Item Name</th>
+              <th class="right">Qty</th>
+              <th class="right">Price</th>
+              <th class="right">GST%</th>
+              <th>HSN</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map((it, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${esc(it.item_code || '')}</td>
+                <td>${esc(it.item_name || '')}</td>
+                <td class="right">${Number(it.quantity ?? it.return_qty ?? 0)}</td>
+                <td class="right">${money(it.price || 0)}</td>
+                <td class="right">${Number(it.gst_percent || 0)}</td>
+                <td>${esc(it.hsn_code || '')}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function buildWhatsAppText() {
+      if (!state.selectedCustomer) return 'Customer history';
+
+      const lines = [
+        '*VAJRA LIGHTS & ELECTRICALS*',
+        'Customer History Summary',
+        `Customer: ${state.selectedCustomer.name || ''}`,
+        `Mobile: ${state.selectedCustomer.mobile || '-'}`,
+        '',
+        `Total Sales: ${$('statSales').textContent}`,
+        `Receipts: ${$('statReceipts').textContent}`,
+        `Sales Returns: ${$('statReturns').textContent}`,
+        `Credit Sales: ${$('statCredit').textContent}`,
+        `Outstanding: ${$('statBalance').textContent}`,
+        `Transactions: ${state.history.length}`,
+        `Period: ${$('periodPill').textContent.replace('Period: ', '')}`,
+      ];
+
+      return lines.join('\n');
+    }
+
+    window.shareWhatsApp = function shareWhatsApp() {
+      if (!state.selectedCustomer) return showToast('Select a customer first.', 'err');
+
+      const digits = String(state.selectedCustomer.mobile || '').replace(/\D/g, '');
+      const text = encodeURIComponent(buildWhatsAppText());
+      const target = digits ? `https://wa.me/91${digits}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(target, '_blank');
+    };
+
+    window.openEditBill = function openEditBill(id) {
+      window.open(`sales.html?edit_id=${id}`, '_blank');
+    };
+
+    window.copySummary = async function copySummary(encoded) {
+      try {
+        const text = decodeURIComponent(encoded);
+        await navigator.clipboard.writeText(text);
+        showToast('Copied to clipboard.');
+      } catch {
+        showToast('Copy failed.', 'err');
+      }
+    };
+
+    window.expandAll = async function expandAll() {
+      const buttons = [...document.querySelectorAll('.entry .mini-btn')].filter(btn => btn.textContent.trim() === 'Items');
+      for (const btn of buttons) {
+        btn.click();
+        await new Promise(r => setTimeout(r, 80));
+      }
+    };
+
+    window.collapseAll = function collapseAll() {
+      document.querySelectorAll('.entry.open').forEach(el => el.classList.remove('open'));
+    };
+
+    window.downloadSnapshot = function downloadSnapshot() {
+      const payload = {
+        customer: state.selectedCustomer,
+        filters: {
+          fromDate: $('fromDate').value,
+          toDate: $('toDate').value,
+          filter: $('historyFilter').value,
+          activeTab: state.activeTab
+        },
+        history: state.history,
+        ledger: state.ledger,
+        raw: state.raw,
+        exportedAt: new Date().toISOString()
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `customer_history_${(state.selectedCustomer?.mobile || state.selectedCustomer?.customer_id || 'snapshot')}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.activeTab = tab.dataset.tab;
+        renderHistory();
+      });
+    });
+
+    $('customerSearch').addEventListener('input', async (e) => {
+      const q = e.target.value.trim();
+      if (q.length < 2) return renderSuggestions([]);
+
+      try {
+        const rows = await searchCustomers(q);
+        renderSuggestions(rows);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Customer search failed.', 'err');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.field')) $('customerSuggestions').style.display = 'none';
+    });
+
+    $('loadBtn').onclick = loadHistory;
+
+    $('clearBtn').onclick = () => {
+      state.selectedCustomer = null;
+      state.activeTab = 'all';
+      state.history = [];
+      state.ledger = [];
+      state.raw = { sales: [], receipts: [], returns: [], payments: [] };
+      state.detailsCache = {};
+
+      destroyCharts();
+
+      $('customerSearch').value = '';
+      $('historyFilter').value = 'all';
+
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelector('[data-tab="all"]').classList.add('active');
+
+      updateCustomerCard(null);
+      updateSummary();
+      renderHistory();
+      renderLedger();
+      renderAging();
+
+      $('statusPill').textContent = 'Status: Waiting';
+      $('countPill').textContent = 'Transactions: 0';
+      $('periodPill').textContent = 'Period: All dates';
+
+      showToast('Cleared.');
+    };
+
+    $('historyFilter').addEventListener('change', renderHistory);
+
+    defaultDates();
+    updateCustomerCard(null);
+    updateSummary();
+    renderHistory();
+    renderLedger();
+    renderAging();
+  </script>
+</body>
+</html>

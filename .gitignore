@@ -1,0 +1,28 @@
+# Secrets & Environment
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+*.p12
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+release/
+build/
+.gradle/
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/
+*.apk
+*.aab
+*.tsbuildinfo
+
+# Runtime & Local Logs
+eway-json/
+*.log
+.DS_Store
+Thumbs.db

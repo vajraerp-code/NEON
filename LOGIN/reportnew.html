@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<link rel="manifest" href="site.webmanifest">
+<title>Sales Report - VAJRA LIGHTS</title>
+<script src="neonClient.bundle.js"></script>
+<script src="page_permissions.js"></script>
+<script src="common-ui.js"></script>
+<style>
+
+/* ===== PAGE BACKGROUND - DARK WOOD ===== */
+body {
+    font-family: Arial, sans-serif;
+    padding:20px;
+    background-image: url("https://www.transparenttextures.com/patterns/dark-wood.png");
+    background-color: #3b2a1e;
+    color: #fff;
+}
+
+/* ===== TOP FILTER AREA ===== */
+.filter-bar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+}
+
+.filter-bar label{
+    font-weight:bold;
+    margin-right:2px;
+}
+
+/* ===== TABLE MAIN STYLE ===== */
+table {
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    border-radius:8px;
+    overflow:hidden;
+}
+
+th, td {
+    border:1px solid rgba(255,255,255,0.15);
+    padding:10px;
+    text-align:left;
+    vertical-align:top;
+}
+
+th {
+    background: rgba(0,0,0,0.8);
+    color:#ffd700;
+    font-weight:bold;
+}
+
+tr:hover {
+    background: rgba(255,255,255,0.05);
+    cursor:pointer;
+}
+
+/* ===== TOTAL ROW ===== */
+.total-row {
+    font-weight:bold;
+    background: rgba(255,215,0,0.15);
+}
+.converted-row{
+    background: rgba(0,200,0,0.25);
+}
+
+/* ===== INPUTS & FILTERS ===== */
+input, select {
+    padding:6px;
+    border-radius:6px;
+    border:1px solid #aaa;
+    margin:5px;
+}
+
+/* ===== PRINT BUTTON ===== */
+button {
+    padding:6px 10px;
+    border:none;
+    border-radius:6px;
+    background:#ffd700;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover {
+    background:#ffcc00;
+}
+
+/* ===== DROPDOWN DETAILS - LIGHT WOOD ===== */
+.dropdown-wood {
+    background-image: url("https://www.transparenttextures.com/patterns/light-wood.png");
+    background-color: #e4c9a8;
+    color:#000;
+    padding:15px;
+    border-radius:6px;
+}
+
+/* Nested table inside dropdown */
+.dropdown-wood table {
+    background: rgba(255,255,255,0.85);
+    color:#000;
+}
+
+.dropdown-wood th {
+    background:#c89f6d;
+    color:#000;
+}
+
+/* ===== SMALL HELPER ===== */
+.small-note{
+    opacity:.85;
+    font-size:12px;
+    margin-top:6px;
+}
+
+</style>
+</head>
+<body>
+
+<h2 id="report_title">Sales Report</h2>
+
+<div class="filter-bar">
+    <label>Report Type:</label>
+    <select id="report_type">
+        <option value="sales">Sales</option>
+        <option value="sales_pack">Sales + Packing</option>
+        <option value="quotation">Quotation</option>
+        <option value="sales_order">Sales Order</option>
+    </select>
+
+    <label>From:</label>
+    <input type="date" id="from_date">
+
+    <label>To:</label>
+    <input type="date" id="to_date">
+
+    <label>Series:</label>
+    <select id="series_filter">
+        <option value="">All</option>
+    </select>
+
+    <label>Customer Name:</label>
+    <input type="text" id="customer_filter" placeholder="Search name">
+
+    <label>Mobile:</label>
+    <input type="text" id="mobile_filter" placeholder="Search mobile">
+
+    <label>Salesman:</label>
+    <input type="text" id="salesman_filter" placeholder="Search salesman">
+
+    <label>Created By:</label>
+    <input type="text" id="created_by_filter" placeholder="Search created user">
+</div>
+
+
+<table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Bill No</th>
+<th>Date</th>
+<th>Customer</th>
+<th>Mobile</th>
+<th>Salesman</th>
+<th>Created By</th>
+<th>Total</th>
+<th>Print</th>
+<th>WhatsApp</th>
+<th>Edit</th>
+</tr>
+</thead>
+<tbody id="report_body"></tbody>
+</table>
+
+<script>
+    const sb = window.neonClient; // supabase client from neonClient.bundle.js
+  document.addEventListener("DOMContentLoaded", async () => {
+  const ok = await requirePageAccess("sales");
+  if (!ok) return;
+  });
+
+function normalizeText(v){
+    return String(v || "").trim().toLowerCase();
+}
+
+function getCreatedByValue(row){
+    return row.created_by || row.created_user || row.created_by_user || row.user_name || row.username || "";
+}
+
+async function loadReport() {
+    const type = document.getElementById("report_type").value;
+
+    const from = document.getElementById('from_date').value;
+    const to = document.getElementById('to_date').value;
+    const series = document.getElementById('series_filter').value;
+    const customer = document.getElementById('customer_filter').value.trim();
+    const mobile = document.getElementById('mobile_filter').value.trim();
+    const salesmanFilter = document.getElementById('salesman_filter').value.trim();
+    const createdByFilter = document.getElementById('created_by_filter').value.trim();
+
+    document.getElementById("report_title").innerText =
+        type === "sales_pack" ? "Sales + Packing Report" :
+        type === "quotation" ? "Quotation Report" :
+        type === "sales_order" ? "Sales Order Report" :
+        "Sales Report";
+
+    let table = "sales_details";
+    let numberField = "sales_number";
+    let dateField = "bill_date";
+    let amountField = "invoice_amount";
+
+    if(type === "sales_pack"){
+        table = "sales_packing_details";
+        numberField = "packing_number";
+        dateField = "packing_date";
+        amountField = "packing_amount";
+    }
+
+    if(type === "quotation"){
+        table = "quotation_details";
+        numberField = "quotation_number";
+        dateField = "quotation_date";
+        amountField = "total_amount";
+    }
+
+    if(type === "sales_order"){
+        table = "sales_order_details";
+        numberField = "order_number";
+        dateField = "order_date";
+        amountField = "total_amount";
+    }
+
+    let query = sb
+        .from(table)
+        .select('*')
+        .order(numberField, { ascending:false });
+
+    if(from) query = query.gte(dateField, from);
+    if(to) query = query.lte(dateField, to);
+    if(series) query = query.eq('series_code', series);
+    if(customer) query = query.ilike('customer_name', `%${customer}%`);
+    if(mobile) query = query.ilike('customer_mobile', `%${mobile}%`);
+
+    const { data, error } = await query;
+
+    if(error){
+        alert(error.message);
+        console.error(error);
+        return;
+    }
+
+    let rows = data || [];
+
+    // client-side filtering for salesman and created_by
+    if(salesmanFilter){
+        rows = rows.filter(r =>
+            normalizeText(r.salesman).includes(normalizeText(salesmanFilter))
+        );
+    }
+
+    if(createdByFilter){
+        rows = rows.filter(r =>
+            normalizeText(getCreatedByValue(r)).includes(normalizeText(createdByFilter))
+        );
+    }
+
+    const body = document.getElementById('report_body');
+    body.innerHTML = '';
+
+    let totalSum = 0;
+
+    for(let s of rows){
+        const amount = parseFloat(s[amountField] || 0);
+        totalSum += amount;
+
+        body.innerHTML += `
+        <tr class="${
+            ((type === 'quotation' || type === 'sales_order') && s.converted)
+            ? 'converted-row' : ''
+        }" onclick="toggleDetails(${s.id})">
+
+            <td>${s.series_code || ''}</td>
+            <td>${s[numberField] || ''}</td>
+            <td>${s[dateField] || ''}</td>
+            <td>${s.customer_name || ''}</td>
+            <td>${s.customer_mobile || ''}</td>
+            <td>${s.salesman || ''}</td>
+            <td>${getCreatedByValue(s) || ''}</td>
+            <td>₹${amount.toFixed(2)}</td>
+
+            <td>
+                ${
+                    type === "sales_pack"
+                    ? `<button onclick="event.stopPropagation(); printSalesPacking(${s.id})">🧾📦 Sales + Packing</button>`
+                    : `<button onclick="event.stopPropagation(); printDoc(${s.id})">🖨 Invoice</button>`
+                }
+
+                ${type === "sales" ? `
+                    <button onclick="event.stopPropagation(); printPacking(${s.id})">📦 Packing</button>
+                    <button onclick="event.stopPropagation(); printSalesPacking(${s.id})">🧾📦 Sales + Packing</button>
+                ` : ""}
+            </td>
+
+            <td>
+    <button onclick="event.stopPropagation(); sendBillToWhatsApp(${s.id}, '${type}', '${s.customer_mobile || ""}')">
+        📲 Send PDF
+    </button>
+</td>
+
+            <td>
+                <button onclick="event.stopPropagation(); editDoc(${s.id})">✏ Edit</button>
+
+                ${(type === "quotation" || type === "sales_order") && !s.converted ? `
+                    <br>
+                    <button onclick="event.stopPropagation(); convertToSales(${s.id})">🔄 Convert</button>
+                ` : ""}
+            </td>
+        </tr>
+
+        <tr id="details-${s.id}" style="display:none;">
+            <td colspan="11">
+                <div id="items-${s.id}">Loading...</div>
+            </td>
+        </tr>
+        `;
+    }
+
+    body.innerHTML += `
+    <tr class="total-row">
+        <td colspan="7">TOTAL</td>
+        <td>₹${totalSum.toFixed(2)}</td>
+        <td colspan="3"></td>
+    </tr>
+    `;
+}
+
+async function toggleDetails(id){
+    const type = document.getElementById("report_type").value;
+
+    let table = "sales_item_details";
+    let idField = "sales_id";
+
+    if(type === "sales_pack"){
+        table = "sales_packing_item_details";
+        idField = "packing_id";
+    }
+
+    if(type === "quotation"){
+        table = "quotation_item_details";
+        idField = "quotation_id";
+    }
+
+    if(type === "sales_order"){
+        table = "sales_order_item_details";
+        idField = "sales_order_id";
+    }
+
+    const row = document.getElementById(`details-${id}`);
+    const container = document.getElementById(`items-${id}`);
+
+    if(row.style.display === "table-row"){
+        row.style.display = "none";
+        return;
+    }
+
+    row.style.display = "table-row";
+
+    const { data, error } = await sb
+        .from(table)
+        .select('*')
+        .eq(idField, id);
+
+    if(error){
+        container.innerHTML = "Error loading items";
+        console.error(error);
+        return;
+    }
+
+    if(!data || data.length === 0){
+        container.innerHTML = "No items found.";
+        return;
+    }
+
+    let html = `
+    <div class="dropdown-wood">
+    <table>
+    <tr>
+        <th>Item Code</th>
+        <th>Item Name</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Total</th>
+    </tr>
+    `;
+
+    data.forEach(i => {
+        const qty = parseFloat(i.quantity || 0);
+        const price = parseFloat(i.price || 0);
+        const priceWithGst = parseFloat(i.sales_price_gst || i.price_gst || i.price || i.sales_price || 0);
+        const total = priceWithGst * qty;
+
+        html += `
+        <tr>
+            <td>${i.item_code || ''}</td>
+            <td>${i.item_name || ''}</td>
+            <td>${qty}</td>
+            <td>₹${price.toFixed(2)}</td>
+            <td>₹${total.toFixed(2)}</td>
+        </tr>
+        `;
+    });
+
+    html += "</table></div>";
+    container.innerHTML = html;
+}
+
+function printDoc(id){
+    const type = document.getElementById("report_type").value;
+
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'absolute';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.src = `print.html?id=${id}&type=${type}`;
+
+    document.body.appendChild(iframe);
+
+    setTimeout(() => {
+        document.body.removeChild(iframe);
+    }, 5000);
+}
+
+function printPacking(id){
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'absolute';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.src = `print.html?id=${id}&type=packing`;
+
+    document.body.appendChild(iframe);
+
+    setTimeout(() => {
+        document.body.removeChild(iframe);
+    }, 5000);
+}
+
+function printSalesPacking(id){
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'absolute';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.src = `print.html?id=${id}&type=sales_pack`;
+
+    document.body.appendChild(iframe);
+
+    setTimeout(() => {
+        document.body.removeChild(iframe);
+    }, 5000);
+}
+
+function viewBill(id) {
+    window.open(`sales_details.html?id=${id}`, '_blank');
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const today = new Date().toISOString().split("T")[0];
+
+    document.getElementById("from_date").value = today;
+    document.getElementById("to_date").value = today;
+
+    await loadSeries();
+    loadReport();
+
+    document.getElementById("from_date").addEventListener("change", loadReport);
+    document.getElementById("to_date").addEventListener("change", loadReport);
+    document.getElementById("series_filter").addEventListener("change", loadReport);
+    document.getElementById("report_type").addEventListener("change", loadReport);
+
+    document.getElementById("customer_filter").addEventListener("input", debounce(loadReport, 400));
+    document.getElementById("mobile_filter").addEventListener("input", debounce(loadReport, 400));
+    document.getElementById("salesman_filter").addEventListener("input", debounce(loadReport, 400));
+    document.getElementById("created_by_filter").addEventListener("input", debounce(loadReport, 400));
+});
+
+function debounce(func, delay) {
+    let timeout;
+    return function() {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func(), delay);
+    };
+}
+
+async function loadSeries() {
+    const { data, error } = await sb
+        .from('bill_series')
+        .select('series_code');
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const select = document.getElementById('series_filter');
+    select.innerHTML = `<option value="">All</option>`;
+
+    (data || []).forEach(s => {
+        select.innerHTML += `<option value="${s.series_code}">${s.series_code}</option>`;
+    });
+}
+
+function editDoc(id){
+    const type = document.getElementById("report_type").value;
+
+    if(type === "sales"){
+        window.location = `salesmod.html?edit=${id}&type=sales`;
+    }
+
+    if(type === "sales_pack"){
+        window.location = `soq.html?edit=${id}&type=sales_pack`;
+    }
+
+    if(type === "quotation"){
+        window.location = `soq.html?edit=${id}&type=quotation`;
+    }
+
+    if(type === "sales_order"){
+        window.location = `soq.html?edit=${id}&type=sales_order`;
+    }
+}
+
+function convertToSales(id){
+    const type = document.getElementById("report_type").value;
+
+    if(!confirm("Convert this document to Sales?")) return;
+
+    if(type === "quotation"){
+        window.open(`soq.html?convert=${id}`, "_blank");
+    }
+
+    if(type === "sales_order"){
+        window.open(`soq.html?convert_so=${id}`, "_blank");
+    }
+}
+
+async function sendBillToWhatsApp(id, type, mobile) {
+    try {
+        if (!mobile) {
+            alert("Customer mobile not available");
+            return;
+        }
+
+        const res = await fetch("http://localhost:3000/api/send-whatsapp-bill", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ id, type, mobile })
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            throw new Error(result.error || "Failed");
+        }
+
+        alert("✅ Bill sent to WhatsApp");
+    } catch (err) {
+        console.error(err);
+        alert("❌ " + err.message);
+    }
+}
+
+</script>
+
+</body>
+</html>

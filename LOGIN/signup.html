@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <title>Signup - Billing Software</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: url("background.jpg") no-repeat center center fixed; background-size: cover; height: 100vh; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; }
+    body::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+    .shape { position: absolute; border-radius: 50%; opacity: 0.6; filter: blur(40px); animation: float 12s infinite ease-in-out; }
+    .shape:nth-child(1) { width: 200px; height: 200px; background: #00c6ff; top: 10%; left: 15%; animation-delay: 0s; }
+    .shape:nth-child(2) { width: 150px; height: 150px; background: #ff6b6b; bottom: 15%; right: 20%; animation-delay: 4s; }
+    .shape:nth-child(3) { width: 250px; height: 250px; background: #7d5fff; top: 60%; left: 5%; animation-delay: 8s; }
+    @keyframes float { 0%, 100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-40px) translateX(30px); } }
+    .login-container { position: relative; z-index: 2; background: rgba(255, 255, 255, 0.15); border-radius: 20px; padding: 40px 35px; width: 380px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); animation: fadeInUp 0.8s ease; }
+    .login-container h2 { margin-bottom: 25px; font-size: 26px; font-weight: 600; color: #fff; text-align: center; letter-spacing: 0.5px; }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #f1f1f1; font-size: 14px; }
+    .input-group input { width: 100%; padding: 12px 14px; border: none; border-radius: 10px; font-size: 15px; background: rgba(255, 255, 255, 0.25); color: #fff; transition: all 0.3s ease; }
+    .input-group input::placeholder { color: #e0e0e0; }
+    .input-group input:focus { background: rgba(255, 255, 255, 0.35); outline: none; box-shadow: 0 0 0 3px rgba(0, 120, 215, 0.4); }
+    .uppercase-input { text-transform: uppercase; }
+    button { width: 100%; padding: 14px; background: linear-gradient(135deg, #00c6ff, #0078d7); border: none; border-radius: 10px; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 120, 215, 0.5); }
+    button:disabled { opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; }
+    #error-message { color: #ff6b6b; margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
+    #success-message { color: #7CFC98; margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
+    .login-container p { margin-top: 20px; font-size: 14px; color: #f1f1f1; text-align: center; }
+    .login-container a { color: #00c6ff; font-weight: 500; text-decoration: none; }
+    .login-container a:hover { text-decoration: underline; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="shape"></div><div class="shape"></div><div class="shape"></div>
+  <div class="login-container">
+    <h2>Create an Account</h2>
+    <form id="signupForm" autocomplete="off">
+      <div class="input-group"><label for="full_name">Full Name</label><input type="text" id="full_name" name="full_name" class="uppercase-input" placeholder="Enter full name" required autofocus /></div>
+      <div class="input-group"><label for="email">Email</label><input type="email" id="email" name="email" placeholder="Enter email" required /></div>
+      <div class="input-group"><label for="password">Password</label><input type="password" id="password" name="password" placeholder="At least 8 characters" minlength="8" required /></div>
+      <button type="submit" id="signupBtn">Sign Up</button>
+      <p id="error-message"></p>
+      <p id="success-message"></p>
+    </form>
+    <p>Already have an account? <a href="index.html">Login here</a></p>
+  </div>
+  <script src="neonClient.bundle.js"></script>
+  <script>
+    const signupClient = window.neonClient;
+    let isSigningUp = false;
+    const fullNameInput = document.getElementById("full_name");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const errorMessage = document.getElementById("error-message");
+    const successMessage = document.getElementById("success-message");
+    const signupBtn = document.getElementById("signupBtn");
+    function forceUppercase(el) {
+      el.addEventListener("input", () => {
+        const start = el.selectionStart, end = el.selectionEnd;
+        el.value = el.value.toUpperCase();
+        try { el.setSelectionRange(start, end); } catch (_) {}
+      });
+    }
+    forceUppercase(fullNameInput);
+    window.addEventListener("load", () => {
+      if (location.protocol === "file:") {
+        errorMessage.textContent = "Open this page through http://localhost:5500/signup.html or the deployed website (not file://) to sign up.";
+      }
+      fullNameInput.focus();
+    });
+    document.getElementById("signupForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+      if (isSigningUp) return;
+      const full_name = fullNameInput.value.trim().toUpperCase();
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+      errorMessage.textContent = "";
+      successMessage.textContent = "";
+      if (!full_name || !email || !password) { errorMessage.textContent = "All fields are required."; return; }
+      if (password.length < 8) { errorMessage.textContent = "Use a password with at least 8 characters."; passwordInput.focus(); return; }
+      try {
+        isSigningUp = true; signupBtn.disabled = true; signupBtn.textContent = "Signing Up...";
+        const { data, error } = await signupClient.auth.signUp({ email, password });
+        if (error) {
+          if (/missing or null origin/i.test(String(error.message || ""))) {
+            errorMessage.textContent = "Open this page through http://localhost:5500 or the deployed website—not as a file—to sign up.";
+          } else {
+            errorMessage.textContent = "Signup failed: " + error.message;
+          }
+          return;
+        }
+        if (!data?.user) { errorMessage.textContent = "Signup failed: user details not returned."; return; }
+        try { await signupClient.rpc("get_or_link_my_profile", { p_full_name: full_name }); } catch (_) {}
+        successMessage.textContent = "Account created in Neon! Now go to Login and sign in with just your Full Name and Password.";
+        document.getElementById("signupForm").reset();
+        fullNameInput.focus();
+      } catch (err) {
+        errorMessage.textContent = "Unexpected error: " + (err.message || err);
+      } finally {
+        isSigningUp = false; signupBtn.disabled = false; signupBtn.textContent = "Sign Up";
+      }
+    });
+  </script>
+</body>
+</html>
