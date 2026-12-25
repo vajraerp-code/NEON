@@ -12,6 +12,35 @@ if (!permClient) {
   console.error("Neon client is not initialized. Make sure neonClient.bundle.js is loaded before page_permissions.js");
 }
 
+// Auto keep-alive for Neon Auth on Web ERP pages (renews session every 6 min & on tab focus so user stays signed in)
+if (typeof window !== "undefined" && permClient && !window.__vajraNeonKeepAliveInstalled) {
+  window.__vajraNeonKeepAliveInstalled = true;
+  const keepWebSessionFresh = async () => {
+    try {
+      if (localStorage.getItem("vajra_web_remember_me") === "false") return;
+      const { data } = await permClient.auth.getSession();
+      const sess = data?.session;
+      const expMs = (sess?.expires_at || 0) * 1000;
+      if (sess && expMs > Date.now() + 240000) return;
+      const ref = await permClient.auth.refreshSession().catch(() => null);
+      if (ref?.data?.session) return;
+      const raw = localStorage.getItem("vajra_web_saved_creds_v1");
+      if (!raw) return;
+      const creds = JSON.parse(atob(raw));
+      if (!creds?.email || !creds?.password) return;
+      const pwd = String(creds.password).length >= 8 ? creds.password : (creds.password + "#Vajra88");
+      await permClient.auth.signInWithPassword({
+        email: String(creds.email).trim().toLowerCase(),
+        password: pwd
+      });
+    } catch (_) {}
+  };
+  setInterval(keepWebSessionFresh, 6 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") keepWebSessionFresh();
+  });
+}
+
 async function getLoggedInProfile() {
   if (!permClient) {
     alert("Neon client not initialized.");

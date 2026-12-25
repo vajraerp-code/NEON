@@ -2,7 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, Lock, User, ArrowRight, ShieldCheck, Loader2, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
-import { getRememberMe, getSavedAutoLoginCreds, getSavedFullName, setRememberMe } from '../lib/supabase';
+import {
+  getRememberMe,
+  getSavedAutoLoginCreds,
+  getSavedFullName,
+  hydrateSavedCredsFromIDB,
+  setRememberMe,
+  setSavedAutoLoginCreds,
+} from '../lib/supabase';
 import { InstallBanner } from './InstallBanner';
 
 export const LoginScreen: React.FC = () => {
@@ -17,9 +24,16 @@ export const LoginScreen: React.FC = () => {
 
   useEffect(() => {
     if (!getRememberMe()) return;
-    const saved = getSavedAutoLoginCreds();
-    if (saved?.fullName && !fullName) setFullName(saved.fullName);
-    if (saved?.password && !password) setPassword(saved.password);
+    let alive = true;
+    (async () => {
+      const saved = getSavedAutoLoginCreds() || (await hydrateSavedCredsFromIDB());
+      if (!alive || !saved) return;
+      if (saved.fullName) setFullName((prev) => prev || saved.fullName);
+      if (saved.password) setPassword((prev) => prev || saved.password);
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -143,6 +157,9 @@ export const LoginScreen: React.FC = () => {
                   setRemember((v) => {
                     const next = !v;
                     setRememberMe(next);
+                    if (!next) {
+                      setSavedAutoLoginCreds(null);
+                    }
                     return next;
                   })
                 }

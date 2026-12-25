@@ -2026,7 +2026,7 @@
       } catch (err) {
         console.error("Logout error:", err);
       }
-      localStorage.clear();
+      ["user_id", "email", "username", "full_name", "role", "approved"].forEach(k => localStorage.removeItem(k));
       window.location.href = "index.html";
     });
 

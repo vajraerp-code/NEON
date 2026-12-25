@@ -4,6 +4,7 @@ import {
   getRememberMe,
   getSavedAutoLoginCreds,
   getSavedFullName,
+  hydrateSavedCredsFromIDB,
   saveNeonAccessToken,
   sb,
   setCachedAuthState,
@@ -75,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     session?: { user?: { id?: string }; access_token?: string; expires_at?: number } | null;
   }> => {
     if (explicitLogoutRef.current || !getRememberMe()) return { ok: false };
-    const creds = getSavedAutoLoginCreds();
+    const creds = getSavedAutoLoginCreds() || (await hydrateSavedCredsFromIDB());
     if (!creds?.email || !creds?.password) return { ok: false };
 
     if (autoReloginInFlightRef.current) {
@@ -84,24 +85,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const promise = (async () => {
       try {
-        const { data, error } = await sb.auth.signInWithPassword({
-          email: creds.email.trim().toLowerCase(),
-          password: normalizeNeonPassword(creds.password),
-        });
-        if (error) {
-          const msg = (error.message || '').toLowerCase();
-          // Only erase saved credentials if server explicitly says password changed / invalid credentials!
-          if (msg.includes('invalid login credentials') || msg.includes('invalid email or password') || msg.includes('invalid password')) {
-            setSavedAutoLoginCreds(null);
-            setCachedAuthState(null);
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const { data, error } = await sb.auth.signInWithPassword({
+            email: creds.email.trim().toLowerCase(),
+            password: normalizeNeonPassword(creds.password),
+          });
+          if (!error && (data?.session?.user?.id || data?.user?.id)) {
+            const sess = data?.session || null;
+            if (sess?.access_token) {
+              saveNeonAccessToken(sess.access_token);
+            }
+            return { ok: true, session: sess };
           }
-          return { ok: false };
+          // NEVER erase saved credentials on transient/auth glitches — keep Remember Me credentials intact!
+          if (attempt < 2) {
+            await new Promise((r) => setTimeout(r, 900));
+          }
         }
-        const sess = data?.session || null;
-        if (sess?.access_token) {
-          saveNeonAccessToken(sess.access_token);
-        }
-        return { ok: Boolean(sess?.user?.id || data?.user?.id), session: sess };
+        return { ok: false };
       } catch {
         // Offline / network drop — keep saved creds intact for next retry!
         return { ok: false };
@@ -164,16 +165,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (!session) {
         if (!sessErr) {
-          // If still offline but Remember Me has cached profile + saved creds, keep user in app until online!
+          // If Remember Me is ON and we have cached profile + saved creds, keep user signed in while offline/waking up!
           const fallback = !explicitLogoutRef.current && getRememberMe() ? getCachedAuthState<CachedAuthPayload>() : null;
-          const hasCreds = Boolean(getSavedAutoLoginCreds());
-          if (fallback?.profile && hasCreds && typeof navigator !== 'undefined' && navigator.onLine === false) {
+          const hasCreds = Boolean(getSavedAutoLoginCreds() || (await hydrateSavedCredsFromIDB()));
+          if (fallback?.profile && hasCreds) {
             setProfile(fallback.profile);
             setPermissions(fallback.permissions || {});
             return fallback.profile;
           }
           // Keep saved creds intact so LoginScreen pre-fills Name & Password for 1-tap login!
-          setCachedAuthState(null);
           setProfile(null);
           setPermissions({});
         }
@@ -258,7 +258,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       if (!prof.approved) {
-        setSavedAutoLoginCreds(null);
         await sb.auth.signOut().catch(() => {});
         setCachedAuthState(null);
         setProfile(null);
@@ -366,10 +365,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       keepSessionFresh();
     };
 
+    const onFocus = () => {
+      keepSessionFresh();
+    };
+
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('online', onOnline);
     window.addEventListener('pageshow', onPageShow);
-    const keepAliveTimer = window.setInterval(keepSessionFresh, 8 * 60 * 1000);
+    window.addEventListener('focus', onFocus);
+    // Neon Auth JWTs expire every 15 minutes — proactively renew every 5 minutes so user NEVER gets logged out!
+    const keepAliveTimer = window.setInterval(keepSessionFresh, 5 * 60 * 1000);
 
     return () => {
       active = false;
@@ -377,6 +382,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('focus', onFocus);
       window.clearInterval(keepAliveTimer);
     };
   }, [attemptSilentAutoRelogin, loadUserAndPermissions, safeRefreshSession]);
@@ -399,11 +405,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       try {
-        // Clear any stale expired token cleanly (mark explicit briefly so onAuthStateChange doesn't race)
-        explicitLogoutRef.current = true;
-        await sb.auth.signOut().catch(() => {});
-        explicitLogoutRef.current = false;
-
         // Look up email by Full Name securely via Neon's lookup_login_email RPC
         const { data: rpcLookup, error: lookupErr } = await sb.rpc('lookup_login_email', {
           p_full_name: fullName,
@@ -498,7 +499,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = useCallback(async () => {
     explicitLogoutRef.current = true;
     saveNeonAccessToken(null);
-    setSavedAutoLoginCreds(null);
+    // Keep saved Remember Me credentials intact if Remember Me is ON so password stays pre-filled!
+    if (!getRememberMe()) {
+      setSavedAutoLoginCreds(null);
+    }
     setCachedAuthState(null);
     await sb.auth.signOut().catch(() => {});
     setProfile(null);

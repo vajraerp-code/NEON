@@ -58,6 +58,75 @@ function persistentGet(key: string): string | null {
   return null;
 }
 
+const IDB_AUTH_DB = 'vajra_neon_auth_backup_v1';
+const IDB_AUTH_STORE = 'kv';
+
+function openAuthIDB(): Promise<IDBDatabase | null> {
+  return new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined') {
+        resolve(null);
+        return;
+      }
+      const req = indexedDB.open(IDB_AUTH_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_AUTH_STORE)) {
+          db.createObjectStore(IDB_AUTH_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function idbSet(key: string, value: string): void {
+  openAuthIDB().then((db) => {
+    if (!db) return;
+    try {
+      const tx = db.transaction(IDB_AUTH_STORE, 'readwrite');
+      tx.objectStore(IDB_AUTH_STORE).put(value, key);
+    } catch {
+      // ignore
+    }
+  });
+}
+
+function idbRemove(key: string): void {
+  openAuthIDB().then((db) => {
+    if (!db) return;
+    try {
+      const tx = db.transaction(IDB_AUTH_STORE, 'readwrite');
+      tx.objectStore(IDB_AUTH_STORE).delete(key);
+    } catch {
+      // ignore
+    }
+  });
+}
+
+function idbGet(key: string): Promise<string | null> {
+  return openAuthIDB().then(
+    (db) =>
+      new Promise((resolve) => {
+        if (!db) {
+          resolve(null);
+          return;
+        }
+        try {
+          const tx = db.transaction(IDB_AUTH_STORE, 'readonly');
+          const req = tx.objectStore(IDB_AUTH_STORE).get(key);
+          req.onsuccess = () => resolve(typeof req.result === 'string' ? req.result : null);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      })
+  );
+}
+
 function persistentSet(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
@@ -69,6 +138,7 @@ function persistentSet(key: string, value: string): void {
   } catch {
     // ignore
   }
+  idbSet(key, value);
 }
 
 function persistentRemove(key: string): void {
@@ -82,6 +152,29 @@ function persistentRemove(key: string): void {
   } catch {
     // ignore
   }
+  idbRemove(key);
+}
+
+export async function hydrateSavedCredsFromIDB(): Promise<SavedAutoLoginCreds | null> {
+  const existing = getSavedAutoLoginCreds();
+  if (existing) return existing;
+  try {
+    const rem = await idbGet(REMEMBER_KEY);
+    if (rem === 'false') return null;
+    const raw = await idbGet(SAVED_CREDS_KEY);
+    if (!raw) return null;
+    try {
+      localStorage.setItem(SAVED_CREDS_KEY, raw);
+      if (rem) localStorage.setItem(REMEMBER_KEY, rem);
+    } catch {
+      // ignore
+    }
+    const parsed = JSON.parse(decodeUTF8Base64(raw)) as SavedAutoLoginCreds;
+    if (parsed?.email && parsed?.password) return parsed;
+  } catch {
+    // ignore
+  }
+  return null;
 }
 
 export function saveNeonAccessToken(token: string | null): void {
