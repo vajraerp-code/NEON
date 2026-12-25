@@ -2957,15 +2957,21 @@
     let belowLandingUnlocked = false;
     let belowLandingUnlockTimer = null;
 
-    // --- GEOAPIFY ADDRESS AUTOCOMPLETE ---
+    // --- HYBRID KERALA ADDRESS AUTOCOMPLETE (Shop Saved Places + Photon OSM + Geoapify + Nominatim) ---
     const GEOAPIFY_API_KEY = "990205e0a84c4f7ea549a0485e60ceab";
-    const ADDRESS_SEARCH_CENTER = { lon: 76.9366, lat: 8.5241 }; // Thiruvananthapuram / Trivandrum
-    const ADDRESS_SEARCH_LIMIT = 12;
+    const ADDRESS_SEARCH_CENTER = { lon: 77.0839, lat: 8.5042 }; // Kattakada, Thiruvananthapuram
+    const ADDRESS_SEARCH_LIMIT = 15;
     const TRIVANDRUM_PLACE_TERMS = [
+        "kattakada", "kattakkada", "poovachal", "kuttichal", "killy", "vellanad", "vellanadu",
+        "konniyoor", "vilappilsala", "vilappil", "aryanad", "aryanadu", "uriyakode", "uriyacode",
+        "thoongampara", "chamavila", "anthiyoorkonam", "pezhummoodu", "amachal", "malayinkeezhu",
+        "ooruttambalam", "ottasekharamangalam", "mandapathinkadavu", "kallikkad", "plavoor",
+        "kunnathukal", "machel", "kulathummal", "veeranakavu", "paliyodu", "peyad", "maranalloor",
+        "kandala", "poovar", "vellarada", "perumkadavila", "mylakkara", "kottoor", "neyyar dam",
         "thiruvananthapuram", "trivandrum", "tvm", "neyyattinkara", "attingal", "kazhakkoottam",
-        "kattakada", "nedumangad", "varkala", "kovalam", "balaramapuram", "vizhinjam",
+        "nedumangad", "varkala", "kovalam", "balaramapuram", "vizhinjam", "pravachambalam",
         "peroorkada", "pattom", "kesavadasapuram", "sreekaryam", "technopark", "venjaramoodu",
-        "poojappura", "vellayambalam", "palayam", "east fort", "kollam", "parassala"
+        "poojappura", "vellayambalam", "palayam", "east fort", "kollam", "parassala", "pothencode"
     ];
     let geoapifyAddressTimer = null;
 
@@ -4682,6 +4688,7 @@ const stockSelect = 'item_code,item_name,barcode,price1,price2,price3,landing,ba
         let selectedIndex = -1;
         let places = [];
         let addressSearchRequestId = 0;
+        const addressQueryCache = new Map();
 
         function closeList(){
             addressSearchRequestId++;
@@ -4736,32 +4743,48 @@ const stockSelect = 'item_code,item_name,barcode,price1,price2,price3,landing,ba
 
         function scorePlaceForAddressSearch(feature, rawQuery){
             const p = feature?.properties || {};
+            const mainText = normalizePlaceText(p.name || p.address_line1 || p.formatted);
             const searchText = getPlaceSearchText(feature);
             const query = normalizePlaceText(rawQuery);
             const queryTokens = query.split(" ").filter(Boolean);
             let score = 0;
 
-            if(searchText === query) score += 1200;
-            if(searchText.startsWith(query)) score += 900;
-            if(searchText.includes(query)) score += 650;
+            if(mainText === query) score += 1600;
+            else if(mainText.startsWith(query)) score += 1150;
+            else if(searchText === query) score += 1200;
+            else if(searchText.startsWith(query)) score += 900;
+            else if(searchText.includes(query)) score += 620;
 
+            const words = searchText.split(" ");
             queryTokens.forEach(token => {
                 if(!token) return;
-                if(searchText.split(" ").some(word => word.startsWith(token))) score += 80;
+                if(words.some(word => word === token)) score += 140;
+                else if(words.some(word => word.startsWith(token))) score += 90;
                 else if(searchText.includes(token)) score += 35;
             });
+
+            if(p._source === "saved"){
+                score += 420 + Math.min(350, Number(p._freq || 1) * 18);
+            } else if(p._source === "photon"){
+                score += 140;
+                if(["village", "hamlet", "town", "suburb", "locality", "city", "quarter", "neighbourhood"].includes(String(p._osmValue || "").toLowerCase())){
+                    score += 220;
+                }
+            } else if(p._source === "nominatim"){
+                score += 110;
+            }
 
             const state = normalizePlaceText(p.state);
             const city = normalizePlaceText([p.city, p.county, p.address_line2, p.formatted].filter(Boolean).join(" "));
 
-            if(TRIVANDRUM_PLACE_TERMS.some(term => city.includes(term))) score += 400;
-            if(city.includes("thiruvananthapuram") || city.includes("trivandrum")) score += 350;
-            if(state.includes("kerala")) score += 180;
+            if(TRIVANDRUM_PLACE_TERMS.some(term => city.includes(term) || mainText.includes(term))) score += 450;
+            if(city.includes("thiruvananthapuram") || city.includes("trivandrum") || city.includes("kattakada") || city.includes("kattakkada")) score += 380;
+            if(state.includes("kerala") || city.includes("kerala") || /\bkl\b/.test(city)) score += 260;
 
             const lon = Number(feature?.geometry?.coordinates?.[0]);
             const lat = Number(feature?.geometry?.coordinates?.[1]);
             if(Number.isFinite(lon) && Number.isFinite(lat)){
-                const distanceScore = Math.max(0, 180 - (Math.abs(lat - ADDRESS_SEARCH_CENTER.lat) + Math.abs(lon - ADDRESS_SEARCH_CENTER.lon)) * 80);
+                const distanceScore = Math.max(0, 220 - (Math.abs(lat - ADDRESS_SEARCH_CENTER.lat) + Math.abs(lon - ADDRESS_SEARCH_CENTER.lon)) * 90);
                 score += distanceScore;
             }
 
@@ -4769,72 +4792,246 @@ const stockSelect = 'item_code,item_name,barcode,price1,price2,price3,landing,ba
             return score;
         }
 
-        function sortAddressPlaces(features, rawQuery){
-            return [...features].sort((a, b) => {
+        function sortAndDedupePlaces(features, rawQuery){
+            const sorted = [...features].sort((a, b) => {
                 const scoreDiff = scorePlaceForAddressSearch(b, rawQuery) - scorePlaceForAddressSearch(a, rawQuery);
                 if(scoreDiff) return scoreDiff;
                 return getPlaceSearchText(a).localeCompare(getPlaceSearchText(b));
             });
+
+            const seen = new Set();
+            const unique = [];
+            for(const feat of sorted){
+                const p = feat?.properties || {};
+                const dedupeKey = normalizePlaceText(p.formatted || p.name || "");
+                if(!dedupeKey || seen.has(dedupeKey)) continue;
+                seen.add(dedupeKey);
+                unique.push(feat);
+                if(unique.length >= ADDRESS_SEARCH_LIMIT) break;
+            }
+            return unique;
+        }
+
+        async function fetchSavedShopPlaces(value){
+            try{
+                const { data, error } = await sb
+                    .from("customers")
+                    .select("address")
+                    .ilike("address", `%${value}%`)
+                    .limit(120);
+                if(error || !Array.isArray(data)) return [];
+                const freqMap = new Map();
+                data.forEach(row => {
+                    const clean = String(row?.address || "").replace(/\s+/g, " ").trim();
+                    if(!clean || clean.length < 2) return;
+                    const key = clean.toUpperCase();
+                    freqMap.set(key, (freqMap.get(key) || 0) + 1);
+                });
+                return [...freqMap.entries()]
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 12)
+                    .map(([addr, count]) => ({
+                        properties: {
+                            name: addr,
+                            formatted: addr,
+                            address_line2: count > 1 ? `Saved shop place (${count} customers)` : "Saved shop place",
+                            state: "Kerala",
+                            _source: "saved",
+                            _freq: count
+                        }
+                    }));
+            }catch(_){
+                return [];
+            }
+        }
+
+        async function fetchPhotonPlaces(value){
+            try{
+                const pParams = new URLSearchParams({
+                    q: value,
+                    lat: String(ADDRESS_SEARCH_CENTER.lat),
+                    lon: String(ADDRESS_SEARCH_CENTER.lon),
+                    limit: "14",
+                    lang: "en"
+                });
+                const res = await fetch(`https://photon.komoot.io/api/?${pParams.toString()}`);
+                if(!res.ok) return [];
+                const json = await res.json();
+                const features = Array.isArray(json?.features) ? json.features : [];
+                return features
+                    .filter(f => {
+                        const country = String(f?.properties?.country || "").toLowerCase();
+                        const state = String(f?.properties?.state || "").toLowerCase();
+                        return !country || country === "india" || state === "kerala";
+                    })
+                    .map(f => {
+                        const p = f.properties || {};
+                        const main = p.name || p.street || p.locality || p.city || "";
+                        const parts = [main, p.locality && p.locality !== main ? p.locality : "", p.county || p.city, p.state, p.postcode]
+                            .map(v => String(v || "").trim())
+                            .filter(Boolean);
+                        const dedupParts = parts.filter((part, idx) => parts.findIndex(x => x.toLowerCase() === part.toLowerCase()) === idx);
+                        const formatted = dedupParts.join(", ");
+                        if(!formatted) return null;
+                        return {
+                            geometry: f.geometry,
+                            properties: {
+                                name: main || dedupParts[0],
+                                formatted,
+                                address_line1: main || dedupParts[0],
+                                address_line2: dedupParts.slice(1).join(", ") || formatted,
+                                city: p.city || p.locality || "",
+                                county: p.county || "",
+                                state: p.state || "",
+                                postcode: p.postcode || "",
+                                _source: "photon",
+                                _osmValue: p.osm_value || ""
+                            }
+                        };
+                    })
+                    .filter(Boolean);
+            }catch(_){
+                return [];
+            }
+        }
+
+        async function fetchGeoapifyPlaces(value){
+            if(!GEOAPIFY_API_KEY || GEOAPIFY_API_KEY === "YOUR_API_KEY") return [];
+            try{
+                const params = new URLSearchParams({
+                    text: value,
+                    filter: "countrycode:in",
+                    bias: `proximity:${ADDRESS_SEARCH_CENTER.lon},${ADDRESS_SEARCH_CENTER.lat}`,
+                    limit: String(ADDRESS_SEARCH_LIMIT),
+                    format: "geojson",
+                    apiKey: GEOAPIFY_API_KEY
+                });
+                const response = await fetch(`https://api.geoapify.com/v1/geocode/autocomplete?${params.toString()}`);
+                if(!response.ok) return [];
+                const data = await response.json();
+                return (Array.isArray(data?.features) ? data.features : []).map(f => ({
+                    ...f,
+                    properties: { ...(f.properties || {}), _source: "geoapify" }
+                }));
+            }catch(_){
+                return [];
+            }
+        }
+
+        async function fetchNominatimFallback(value){
+            try{
+                const q = /kerala|india/i.test(value) ? value : `${value}, Kerala`;
+                const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=in&q=${encodeURIComponent(q)}`;
+                const res = await fetch(url, { headers: { "Accept-Language": "en" } });
+                if(!res.ok) return [];
+                const rows = await res.json();
+                return (Array.isArray(rows) ? rows : []).map(r => {
+                    const addr = r.address || {};
+                    const main = r.name || addr.village || addr.town || addr.suburb || addr.city || (r.display_name || "").split(",")[0];
+                    const cleanFormatted = [main, addr.county || addr.state_district || addr.city, addr.state, addr.postcode]
+                        .map(v => String(v || "").trim())
+                        .filter(Boolean)
+                        .filter((v, idx, arr) => arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === idx)
+                        .join(", ") || r.display_name;
+                    return {
+                        geometry: (r.lon && r.lat) ? { coordinates: [Number(r.lon), Number(r.lat)] } : null,
+                        properties: {
+                            name: main,
+                            formatted: cleanFormatted,
+                            address_line2: r.display_name || cleanFormatted,
+                            city: addr.city || addr.town || addr.village || "",
+                            county: addr.county || addr.state_district || "",
+                            state: addr.state || "Kerala",
+                            postcode: addr.postcode || "",
+                            _source: "nominatim"
+                        }
+                    };
+                });
+            }catch(_){
+                return [];
+            }
+        }
+
+        function renderPlaces(sortedPlaces){
+            places = sortedPlaces;
+            selectedIndex = places.length ? 0 : -1;
+
+            if(!places.length){
+                closeList();
+                return;
+            }
+
+            list.innerHTML = places.map((feature, index) => {
+                const p = feature.properties || {};
+                const main = p.name || p.address_line1 || p.formatted || "Address";
+                const sub = p._source === "saved" ? (p.address_line2 || "Saved shop place") : (p.formatted || p.address_line2 || "");
+                return `
+                    <div class="autocomplete-item ${index === 0 ? 'selected' : ''}" data-index="${index}">
+                        <span class="address-main">${escapeHtml(main)}</span>
+                        <span class="address-sub">${escapeHtml(sub)}</span>
+                    </div>
+                `;
+            }).join("");
+
+            list.style.display = "block";
+            list.setAttribute("data-open", "true");
+            adjustDropdownPosition(input, list);
+
+            list.querySelectorAll(".autocomplete-item").forEach(item => {
+                item.addEventListener("mousedown", (e) => {
+                    e.preventDefault();
+                    const index = parseInt(item.dataset.index, 10);
+                    selectPlace(index);
+                });
+            });
         }
 
         async function searchAddress(value){
-            if(!GEOAPIFY_API_KEY || GEOAPIFY_API_KEY === "YOUR_API_KEY") return;
+            const cacheKey = normalizePlaceText(value);
+            if(addressQueryCache.has(cacheKey)){
+                renderPlaces(addressQueryCache.get(cacheKey));
+                return;
+            }
+
             const requestId = ++addressSearchRequestId;
 
-            const params = new URLSearchParams({
-                text: value,
-                filter: "countrycode:in",
-                bias: `proximity:${ADDRESS_SEARCH_CENTER.lon},${ADDRESS_SEARCH_CENTER.lat}`,
-                limit: String(ADDRESS_SEARCH_LIMIT),
-                format: "geojson",
-                apiKey: GEOAPIFY_API_KEY
-            });
-            const url = `https://api.geoapify.com/v1/geocode/autocomplete?${params.toString()}`;
-
             try{
-                list.innerHTML = `<div class="autocomplete-item">Searching address...</div>`;
+                list.innerHTML = `<div class="autocomplete-item">Searching places...</div>`;
                 list.style.display = "block";
                 list.setAttribute("data-open", "true");
                 adjustDropdownPosition(input, list);
 
-                const response = await fetch(url);
-                if(!response.ok) throw new Error(`Geoapify HTTP ${response.status}`);
-
-                const data = await response.json();
+                const [savedRes, photonRes, geoRes] = await Promise.all([
+                    fetchSavedShopPlaces(value),
+                    value.length >= 3 ? fetchPhotonPlaces(value) : Promise.resolve([]),
+                    value.length >= 3 ? fetchGeoapifyPlaces(value) : Promise.resolve([])
+                ]);
                 if(requestId !== addressSearchRequestId) return;
-                places = Array.isArray(data.features) ? sortAddressPlaces(data.features, value) : [];
-                selectedIndex = places.length ? 0 : -1;
 
-                if(!places.length){
-                    closeList();
-                    return;
+                let combined = [...savedRes, ...photonRes, ...geoRes];
+
+                // If combined results are still sparse for 3+ char search, also query Nominatim OSM Kerala fallback
+                const keralaHits = combined.filter(f => {
+                    const t = getPlaceSearchText(f);
+                    return t.includes("kerala") || f?.properties?._source === "saved" || TRIVANDRUM_PLACE_TERMS.some(term => t.includes(term));
+                });
+                if(value.length >= 3 && keralaHits.length < 3){
+                    const nomRes = await fetchNominatimFallback(value);
+                    if(requestId !== addressSearchRequestId) return;
+                    combined = [...combined, ...nomRes];
                 }
 
-                list.innerHTML = places.map((feature, index) => {
-                    const p = feature.properties || {};
-                    const main = p.name || p.address_line1 || p.formatted || "Address";
-                    const sub = p.formatted || p.address_line2 || "";
-                    return `
-                        <div class="autocomplete-item ${index === 0 ? 'selected' : ''}" data-index="${index}">
-                            <span class="address-main">${escapeHtml(main)}</span>
-                            <span class="address-sub">${escapeHtml(sub)}</span>
-                        </div>
-                    `;
-                }).join("");
-
-                list.style.display = "block";
-                list.setAttribute("data-open", "true");
-                adjustDropdownPosition(input, list);
-
-                list.querySelectorAll(".autocomplete-item").forEach(item => {
-                    item.addEventListener("mousedown", (e) => {
-                        e.preventDefault();
-                        const index = parseInt(item.dataset.index, 10);
-                        selectPlace(index);
-                    });
-                });
+                const sorted = sortAndDedupePlaces(combined, value);
+                if(sorted.length){
+                    addressQueryCache.set(cacheKey, sorted);
+                    if(addressQueryCache.size > 80){
+                        const firstKey = addressQueryCache.keys().next().value;
+                        addressQueryCache.delete(firstKey);
+                    }
+                }
+                renderPlaces(sorted);
             }catch(err){
-                console.error("Geoapify address autocomplete error:", err);
+                console.error("Address autocomplete error:", err);
                 closeList();
             }
         }
@@ -4843,14 +5040,14 @@ const stockSelect = 'item_code,item_name,barcode,price1,price2,price3,landing,ba
             clearTimeout(geoapifyAddressTimer);
             const value = cleanCustomerSearch(input.value);
 
-            if(value.length < 3){
+            if(value.length < 2){
                 closeList();
                 return;
             }
 
             geoapifyAddressTimer = setTimeout(() => {
                 searchAddress(value);
-            }, 450);
+            }, 260);
         });
 
         input.addEventListener("keydown", (e) => {
