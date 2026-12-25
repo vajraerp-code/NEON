@@ -1060,9 +1060,36 @@ let showAllProducts = false;
 let cart = readStoredJson('vajra_cart', []);
 let customerMobile = localStorage.getItem('vajra_customer_mobile') || '';
 
-async function loadProducts(){
+let isLoadingProducts = false;
+
+async function reloadWebsiteProducts(){
+  activeCategory = '';
+  const searchEl = document.getElementById('search');
+  if(searchEl) searchEl.value = '';
+  if(!allProducts.length){
+    await loadProducts();
+  } else {
+    if(!showAllProducts) showAllProducts = true;
+    buildCategoryStrip();
+    renderProducts();
+  }
+}
+
+async function loadProducts(attempt = 1){
+  const maxAttempts = 3;
+  isLoadingProducts = true;
+  const statusEl = document.getElementById('statusText');
+  const box = document.getElementById('products');
+  if(attempt === 1){
+    if(statusEl) statusEl.textContent = 'Loading live showroom products...';
+    if(box && !allProducts.length){
+      box.innerHTML = `<div class="empty"><h3>Loading Showroom Products...</h3><p>Connecting to VAJRA live catalogue, please wait a moment.</p></div>`;
+    }
+  } else {
+    if(statusEl) statusEl.textContent = `Waking up showroom catalogue (attempt ${attempt}/${maxAttempts})...`;
+  }
+
   try{
-    document.getElementById('statusText').textContent = 'Loading live showroom products...';
     let rows = [];
     let from = 0;
     const batchSize = 500;
@@ -1083,14 +1110,26 @@ async function loadProducts(){
       from += batchSize;
       if(from > 10000) break;
     }
+    if(!rows.length && attempt < maxAttempts){
+      await new Promise(r => setTimeout(r, 2000));
+      return loadProducts(attempt + 1);
+    }
     allProducts = rows.map(normalizeProduct);
     await attachStockBalance();
     buildCategoryStrip();
+    isLoadingProducts = false;
+    renderProducts();
   }catch(err){
-    console.error(err);
-    document.getElementById('statusText').textContent = 'Could not load products right now. Please refresh.';
+    console.error('loadProducts attempt ' + attempt + ' failed:', err);
+    if(attempt < maxAttempts){
+      if(statusEl) statusEl.textContent = 'Waking up showroom catalogue...';
+      await new Promise(r => setTimeout(r, 2000));
+      return loadProducts(attempt + 1);
+    }
+    isLoadingProducts = false;
+    if(statusEl) statusEl.textContent = 'Tap "Show Products" to load the showroom catalogue.';
+    renderProducts();
   }
-  renderProducts();
 }
 
 function normalizeProduct(row){
@@ -1281,10 +1320,25 @@ function renderProducts(){
 
   const box = document.getElementById('products');
   if(!list.length){
+    if(isLoadingProducts){
+      box.innerHTML = `<div class="empty">
+        <h3>Loading Showroom Products...</h3>
+        <p>Connecting to VAJRA live catalogue, please wait a moment.</p>
+      </div>`;
+      return;
+    }
+    if(!allProducts.length){
+      box.innerHTML = `<div class="empty">
+        <h3>VAJRA Showroom Catalogue</h3>
+        <p>Tap below to load live showroom products.</p>
+        <button type="button" onclick="reloadWebsiteProducts()">Show Products</button>
+      </div>`;
+      return;
+    }
     box.innerHTML = `<div class="empty">
       <h3>No matching products found</h3>
-      <p>${showAllProducts ? 'Try another search word or clear the category filter.' : 'Try “Show all products” or clear your filter to see more items.'}</p>
-      <button type="button" onclick="activeCategory='';clearSearch();if(!showAllProducts) toggleStockFilter();">Show All Catalogue</button>
+      <p>${showAllProducts ? 'Try another search word or clear the category filter.' : 'Tap "Show Products" to view all catalogue items.'}</p>
+      <button type="button" onclick="reloadWebsiteProducts()">Show Products</button>
     </div>`;
     return;
   }
