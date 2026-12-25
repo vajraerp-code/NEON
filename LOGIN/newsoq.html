@@ -2794,6 +2794,7 @@
         const params = new URLSearchParams(window.location.search);
         const convertId = params.get("convert");
         const convertSO = params.get("convert_so");
+        const convertEnquiryId = params.get("convert_enquiry");
         const copyId = params.get("copy");
         const editId = params.get("edit");
         const editType = params.get("type");
@@ -2828,13 +2829,17 @@
             window.loadedSalesOrderId = convertSO;
             await loadSalesOrder(convertSO);
         }
+        else if(convertEnquiryId){
+            isSalesOrderConversionMode = false;
+            await loadWebsiteEnquiry(convertEnquiryId);
+        }
         else{
             isSalesOrderConversionMode = false;
             addNewRow();
         }
 
         initAutoBackupDraftMode();
-        if(!copyId && !editId && !convertId && !convertSO){
+        if(!copyId && !editId && !convertId && !convertSO && !convertEnquiryId){
             showRestoreDraftPromptIfNeeded();
         }
 
@@ -7520,6 +7525,30 @@ function calcTotal() {
                 window.loadedQuotationId = null;
             }
 
+            if (["sales", "sales_pack", "sales_order"].includes(docType) && window.loadedWebsiteEnquiryId) {
+                const convertedEnquiryId = window.loadedWebsiteEnquiryId;
+                const { error: enquiryUpdateError } = await sb
+                    .from("website_enquiries")
+                    .update({ status: "converted" })
+                    .eq("id", convertedEnquiryId);
+
+                if (enquiryUpdateError) {
+                    console.error("Website enquiry converted status update failed:", enquiryUpdateError);
+                } else {
+                    try {
+                        localStorage.setItem("website_enquiries_changed", JSON.stringify({
+                            enquiryId: convertedEnquiryId,
+                            status: "converted",
+                            changedAt: Date.now()
+                        }));
+                    } catch (notifyErr) {
+                        console.warn("Could not notify Website Enquiries tab:", notifyErr);
+                    }
+                }
+
+                window.loadedWebsiteEnquiryId = null;
+            }
+
             // ✅ SALES ORDER CONVERSION FIX
             // Reduce only the quantities delivered on this bill. Keep untaken
             // quantities active so the same Sales Order can be converted again.
@@ -7886,6 +7915,123 @@ function calcTotal() {
         document.getElementById("paid_amount").value = "0.00";
         syncPaymentUI();
         alert("Quotation loaded. You can modify items and save as Sales.");
+    }
+
+    async function loadWebsiteEnquiry(eid){
+        window.loadedWebsiteEnquiryId = eid;
+        document.getElementById("doc_type").value = "sales";
+        await fetchNextBillNumber();
+
+        document.getElementById("bill_body").innerHTML = "";
+        currentRowId = 0;
+
+        const { data: enquiry, error } = await sb
+            .from("website_enquiries")
+            .select("*")
+            .eq("id", eid)
+            .maybeSingle();
+
+        if (error || !enquiry) {
+            window.loadedWebsiteEnquiryId = null;
+            alert("Error loading website enquiry: " + (error?.message || "Enquiry not found"));
+            addNewRow();
+            return;
+        }
+
+        if (String(enquiry.status || "").trim().toLowerCase() === "converted") {
+            window.loadedWebsiteEnquiryId = null;
+            alert("This website enquiry has already been converted to a bill.");
+            addNewRow();
+            return;
+        }
+
+        const rawDigits = String(enquiry.mobile || "").replace(/\D/g, "");
+        const cleanMobile = rawDigits.length > 10 && rawDigits.startsWith("91") ? rawDigits.slice(-10) : rawDigits;
+
+        let parsedAddress = "";
+        String(enquiry.note || "").split(/\r?\n/).forEach(line => {
+            const trimmed = line.trim();
+            if (/^address\s*:/i.test(trimmed)) {
+                parsedAddress = trimmed.replace(/^address\s*:/i, "").trim();
+            }
+        });
+
+        document.getElementById("cust_name").value = enquiry.customer_name || "";
+        document.getElementById("cust_mobile").value = cleanMobile;
+        document.getElementById("cust_address").value = parsedAddress;
+
+        if (!parsedAddress && cleanMobile) {
+            try {
+                const { data: customer } = await sb
+                    .from("customers")
+                    .select("address, gst_number")
+                    .eq("mobile", cleanMobile)
+                    .limit(1)
+                    .maybeSingle();
+                if (customer?.address) document.getElementById("cust_address").value = customer.address;
+                if (customer?.gst_number) document.getElementById("cust_gst").value = customer.gst_number;
+            } catch (_) {}
+        }
+
+        let items = enquiry.items;
+        if (typeof items === "string") {
+            try { items = JSON.parse(items); } catch (_) { items = []; }
+        }
+        if (!Array.isArray(items) || !items.length) {
+            addNewRow();
+            alert("Website enquiry loaded, but it contains no items.");
+            return;
+        }
+
+        items.forEach(item => {
+            addNewRow(false);
+            const rowIdx = currentRowId - 1;
+            const row = document.getElementById(`row_${rowIdx}`);
+
+            const codeUpper = String(item.item_code || "").trim().toUpperCase();
+            const stockRow = stockData.find(x =>
+                (codeUpper && String(x.item_code || "").trim().toUpperCase() === codeUpper) ||
+                (item.product_id && String(x.id || "") === String(item.product_id))
+            );
+
+            row.querySelector(".code-inp").value = stockRow?.item_code || item.item_code || "";
+            row.querySelector(".name-inp").value = stockRow?.item_name || item.item_name || "";
+            row.querySelector(".qty-inp").value = Number(item.quantity || 1) || 1;
+            row.querySelector(".disc-inp").value = 0;
+
+            if (stockRow) {
+                const basePrice = (stockRow.price1 !== undefined && stockRow.price1 !== null && stockRow.price1 !== "")
+                    ? Number(stockRow.price1)
+                    : (Number(item.displayed_price || 0) || 0);
+                row.querySelector(".price-inp").value = basePrice;
+                row.querySelector(".gst-inp").value = Number(stockRow.gst_percent || 0);
+                row.querySelector(".hsn-store").value = stockRow.hsn_code || "";
+                row.querySelector(".raw-data").value = JSON.stringify(stockRow);
+                row.querySelector(".landing-inp").value = parseFloat(stockRow.landing || 0).toFixed(2);
+                row.querySelector(".type-inp").value = "1";
+
+                const qtyBox = row.querySelector(".qty-inp");
+                qtyBox.title = `Available Stock: ${parseFloat(stockRow.balance || 0)}`;
+                updateLandingCostHint(row);
+            } else {
+                row.querySelector(".price-inp").value = Number(item.displayed_price || 0) || 0;
+                row.querySelector(".gst-inp").value = 0;
+                row.querySelector(".hsn-store").value = "";
+                row.querySelector(".raw-data").value = "";
+                row.querySelector(".landing-inp").value = "0.00";
+                row.querySelector(".type-inp").value = "1";
+            }
+
+            calcForward(rowIdx);
+            applyItemRestriction(row);
+            updateBalanceQtyDisplayForRow(row);
+        });
+
+        calcTotal();
+        document.getElementById("payment_type").value = "CASH";
+        document.getElementById("paid_amount").value = "0.00";
+        syncPaymentUI();
+        alert(`Website Enquiry #${enquiry.id} loaded. You can edit prices, quantities, or discounts and save as Sales.`);
     }
 
 

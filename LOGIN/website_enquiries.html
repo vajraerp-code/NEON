@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Website Enquiries | Vajra</title>
 <script src="neonClient.bundle.js"></script>
+<script src="page_permissions.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
@@ -14,8 +15,15 @@ header a{color:#febd69;text-decoration:none;font-weight:700}
 .toolbar button{border:0;border-radius:9px;padding:10px 14px;background:#febd69;font-weight:800;cursor:pointer}
 .grid{display:grid;gap:12px}
 .card{background:#fff;border:1px solid #d8dee7;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.06)}
-.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .badge{background:#dcfce7;color:#166534;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;text-transform:uppercase}
+.card-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0}
+.convert-btn{border:0;border-radius:9px;padding:9px 15px;background:#d97706;color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+.convert-btn:hover{background:#b45309}
+.delete-btn{border:1px solid #fecaca;border-radius:9px;padding:9px 14px;background:#fee2e2;color:#b91c1c;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.delete-btn:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+.delete-btn:disabled,.convert-btn:disabled{opacity:.6;cursor:not-allowed}
 .meta{color:#475569;font-size:13px;line-height:1.6}
 .contact-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px}
 .contact-row a{color:#1d4ed8;text-decoration:none;font-weight:700}
@@ -36,7 +44,7 @@ header a{color:#febd69;text-decoration:none;font-weight:700}
 .total-row{border-top:1px dashed #cbd5e1;margin-top:6px;padding-top:8px;font-size:15px}
 .empty{text-align:center;background:#fff;padding:35px;border-radius:12px;color:#64748b}
 .error{color:#b91c1c;background:#fee2e2;padding:12px;border-radius:8px}
-@media(max-width:600px){.head,.item{flex-direction:column;align-items:flex-start;gap:4px}}
+@media(max-width:600px){.head,.item{flex-direction:column;align-items:flex-start;gap:4px}.card-actions{justify-content:stretch}.convert-btn,.delete-btn{flex:1;justify-content:center}}
 </style>
 </head>
 <body>
@@ -99,32 +107,84 @@ async function copyText(text, btn){
   }
 }
 
+let pendingConversionRefresh = false;
+
+function convertEnquiryToSale(id){
+  if(!confirm(`Convert Enquiry #${id} to Sales? It will open in the Sales page where you can edit prices or items and save the bill.`)) return;
+  pendingConversionRefresh = true;
+  const targetUrl = `newsoq.html?convert_enquiry=${encodeURIComponent(id)}`;
+  const win = window.open(targetUrl, '_blank');
+  if(!win){
+    window.location.href = targetUrl;
+  }
+}
+
+async function deleteEnquiry(id, customerName, btn){
+  const label = customerName ? `#${id} (${customerName})` : `#${id}`;
+  if(!confirm(`Delete Enquiry ${label} permanently?`)) return;
+  if(btn){
+    btn.disabled = true;
+    btn.textContent = 'Deleting…';
+  }
+  try{
+    const { error } = await sb.from('website_enquiries').delete().eq('id', id);
+    if(error) throw error;
+    const card = document.querySelector(`.card[data-enquiry-id="${CSS.escape(String(id))}"]`);
+    if(card) card.remove();
+    const remaining = document.querySelectorAll('#list .card').length;
+    document.getElementById('summary').textContent = `${remaining} pending enquir${remaining === 1 ? 'y' : 'ies'}`;
+    if(remaining === 0){
+      document.getElementById('list').innerHTML = '<div class="empty">No pending website enquiries.</div>';
+    }
+  }catch(error){
+    alert('Failed to delete enquiry: ' + (error?.message || error));
+    if(btn){
+      btn.disabled = false;
+      btn.textContent = '🗑️ Delete';
+    }
+  }
+}
+
 async function loadEnquiries(){
   const list = document.getElementById('list');
   list.innerHTML = '<div class="empty">Loading enquiries…</div>';
-  const {data:{session}} = await sb.auth.getSession();
-  if(!session){ location.href = 'index.html'; return; }
+  if(typeof getLoggedInProfile === 'function'){
+    const profile = await getLoggedInProfile();
+    if(!profile) return;
+  } else {
+    const {data:{session}} = await sb.auth.getSession();
+    if(!session){ location.href = 'index.html'; return; }
+  }
   try{
-    const {data:enquiries, error} = await sb.from('website_enquiries').select('*').order('created_at', {ascending:false}).limit(200);
+    const {data:rows, error} = await sb
+      .from('website_enquiries')
+      .select('*')
+      .or('status.is.null,status.neq.converted')
+      .order('created_at', {ascending:false})
+      .limit(200);
     if(error) throw error;
-    document.getElementById('summary').textContent = `${enquiries.length} recent enquiries`;
-    if(!enquiries.length){ list.innerHTML = '<div class="empty">No website enquiries yet.</div>'; return; }
+    const enquiries = (rows || []).filter(r => String(r.status || '').trim().toLowerCase() !== 'converted');
+    document.getElementById('summary').textContent = `${enquiries.length} pending enquir${enquiries.length === 1 ? 'y' : 'ies'}`;
+    if(!enquiries.length){ list.innerHTML = '<div class="empty">No pending website enquiries.</div>'; return; }
     list.innerHTML = enquiries.map(row => {
       const parsed = parseEnquiryNote(row.note);
       const cleanMobile = String(row.mobile || '').replace(/\D/g, '');
       const waText = encodeURIComponent(`Hi ${row.customer_name || ''}, thank you for your enquiry (#${row.id}) at VAJRA Lights & Electricals!`);
       const hasDelivery = Boolean(parsed.address || parsed.mapsUrl);
-      return `<article class="card">
+      const custDisplay = row.customer_name || 'Customer';
+      return `<article class="card" data-enquiry-id="${esc(row.id)}">
         <div class="head">
           <div>
-            <b>#${row.id} · ${esc(row.customer_name || 'Customer')}</b>
+            <b>#${row.id} · ${esc(custDisplay)}</b>
             <div class="meta contact-row">
               <a href="tel:+${esc(cleanMobile)}">📞 +${esc(cleanMobile)}</a>
               ${cleanMobile ? `<a class="wa-link" href="https://wa.me/${esc(cleanMobile)}?text=${waText}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
               <span>· ${new Date(row.created_at).toLocaleString('en-IN')}</span>
             </div>
           </div>
-          <span class="badge">${esc(row.status || 'new')}</span>
+          <div class="head-right">
+            <span class="badge">${esc(row.status || 'new')}</span>
+          </div>
         </div>
         ${hasDelivery ? `<div class="delivery-box">
           ${parsed.address ? `<div class="delivery-row">
@@ -149,12 +209,36 @@ async function loadEnquiries(){
           </div>`).join('')}
           <div class="item total-row"><b>Total estimate</b><b>${money(row.estimated_total)}</b></div>
         </div>
+        <div class="card-actions">
+          <button type="button" class="convert-btn" onclick="convertEnquiryToSale(${Number(row.id)})">🧾 Convert to Sale</button>
+          <button type="button" class="delete-btn" data-name="${esc(custDisplay)}" onclick="deleteEnquiry(${Number(row.id)}, this.dataset.name, this)">🗑️ Delete</button>
+        </div>
       </article>`;
     }).join('');
   }catch(error){
     list.innerHTML = `<div class="error">${esc(error.message)}</div>`;
   }
 }
+
+window.addEventListener('storage', e => {
+  if(e.key === 'website_enquiries_changed'){
+    pendingConversionRefresh = false;
+    loadEnquiries();
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && pendingConversionRefresh){
+    pendingConversionRefresh = false;
+    loadEnquiries();
+  }
+});
+window.addEventListener('focus', () => {
+  if(pendingConversionRefresh){
+    pendingConversionRefresh = false;
+    loadEnquiries();
+  }
+});
+
 loadEnquiries();
 </script>
 </body>

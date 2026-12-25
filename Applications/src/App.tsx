@@ -9,6 +9,7 @@ import { LoginScreen } from './components/LoginScreen';
 import { AppShell } from './components/AppShell';
 import { SplashScreen } from './components/SplashScreen';
 import { GlobalPOSKeyboard } from './components/GlobalPOSKeyboard';
+import { AppUpdateBanner } from './components/AppUpdateBanner';
 import { AppRoute, BillingConversionIntent, BillingEditIntent } from './lib/types';
 import { DashboardPage } from './pages/DashboardPage';
 import { BillingPage } from './pages/BillingPage';
@@ -289,6 +290,7 @@ export function App() {
       <ToastProvider>
         <AuthProvider>
           <MainApp />
+          <AppUpdateBanner />
           <GlobalPOSKeyboard />
         </AuthProvider>
       </ToastProvider>

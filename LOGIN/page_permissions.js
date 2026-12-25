@@ -35,7 +35,7 @@ if (typeof window !== "undefined" && permClient && !window.__vajraNeonKeepAliveI
       });
     } catch (_) {}
   };
-  setInterval(keepWebSessionFresh, 6 * 60 * 1000);
+  // On-demand session check ONLY when user returns to the tab (no idle background timer, so Neon sleeps cleanly!)
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") keepWebSessionFresh();
   });

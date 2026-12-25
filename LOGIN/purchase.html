@@ -549,7 +549,7 @@
 
     .dropdown .opt.item-opt{
       display:grid;
-      grid-template-columns:140px 1fr 140px 100px 120px;
+      grid-template-columns:130px 1fr 115px 130px 95px 120px;
       gap:10px;
     }
 
@@ -1710,9 +1710,11 @@
             <div class="muted">${it.address ?? ""}</div>
           `;
         } else {
+          const hsnVal = it.hsn_code || it.hsn || "";
           opt.innerHTML = `
             <div class="muted">${it.item_code ?? ""}</div>
             <div>${it.item_name ?? ""}</div>
+            <div class="muted" style="color:#93c5fd;">${hsnVal ? `HSN: ${hsnVal}` : "HSN: -"}</div>
             <div class="muted">${it.department || ""}</div>
             <div class="muted">Stock: ${fmt2(it.balance ?? 0)}</div>
             <div class="muted">${fmt2(it.price1 ?? 0)} / ${fmt2(it.landing ?? 0)}</div>
@@ -1739,7 +1741,7 @@
         top = window.scrollY + rect.bottom + 4;
       }
 
-      let minWidth = Math.max(rect.width, 820);
+      let minWidth = Math.max(rect.width, 920);
       let left = window.scrollX + rect.left;
 
       if(left + minWidth > window.innerWidth - 10){

@@ -373,9 +373,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     window.addEventListener('online', onOnline);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener('focus', onFocus);
-    // Neon Auth JWTs expire every 15 minutes — proactively renew every 5 minutes so user NEVER gets logged out!
-    const keepAliveTimer = window.setInterval(keepSessionFresh, 5 * 60 * 1000);
 
+    // On-demand session renewal ONLY (no idle background timer) so Neon enters Sleep Mode cleanly when idle!
     return () => {
       active = false;
       sub.subscription.unsubscribe();
@@ -383,7 +382,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       window.removeEventListener('online', onOnline);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener('focus', onFocus);
-      window.clearInterval(keepAliveTimer);
     };
   }, [attemptSilentAutoRelogin, loadUserAndPermissions, safeRefreshSession]);
 

@@ -15,12 +15,14 @@ import {
   Sparkles,
   Sun,
   Moon,
+  Download,
 } from 'lucide-react';
 import { AppRoute } from '../lib/types';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
 import { sb } from '../lib/supabase';
 import { useToast } from '../components/Toast';
+import { getInstalledAppVersion, triggerManualUpdateCheck } from '../components/AppUpdateBanner';
 
 interface Props {
   onNavigate: (r: AppRoute) => void;
@@ -235,6 +237,22 @@ export const MorePage: React.FC<Props> = ({ onNavigate }) => {
           <div className="flex-1">
             <div className="text-sm font-extrabold text-slate-900">Change Password</div>
             <div className="text-[11px] text-slate-500">Update your login security</div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400" />
+        </button>
+        <button
+          type="button"
+          onClick={() => triggerManualUpdateCheck()}
+          className="w-full px-4 py-3.5 flex items-center gap-3.5 hover:bg-slate-50 text-left"
+        >
+          <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+            <Download className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <div className="text-sm font-extrabold text-slate-900">Check for App Update</div>
+            <div className="text-[11px] text-slate-500">
+              Current: {getInstalledAppVersion().isNativeApk ? `v${getInstalledAppVersion().versionName} (Android APK)` : 'Live Web App'}
+            </div>
           </div>
           <ChevronRight className="w-4 h-4 text-slate-400" />
         </button>
