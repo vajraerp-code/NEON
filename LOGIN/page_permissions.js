@@ -19,10 +19,43 @@ async function getLoggedInProfile() {
     return null;
   }
 
-  const { data, error } = await permClient.auth.getUser();
+  let { data, error } = await permClient.auth.getUser();
 
   if (error || !data?.user) {
-    localStorage.clear();
+    // Try silent session refresh or Remember-Me auto-relogin before bouncing to Login
+    try {
+      const ref = await permClient.auth.refreshSession();
+      if (ref?.data?.session?.user) {
+        data = { user: ref.data.session.user };
+        error = null;
+      }
+    } catch (_) {}
+
+    if (error || !data?.user) {
+      try {
+        if (localStorage.getItem("vajra_web_remember_me") !== "false") {
+          const raw = localStorage.getItem("vajra_web_saved_creds_v1");
+          if (raw) {
+            const creds = JSON.parse(atob(raw));
+            if (creds?.email && creds?.password) {
+              const pwd = String(creds.password).length >= 8 ? creds.password : (creds.password + "#Vajra88");
+              const res = await permClient.auth.signInWithPassword({
+                email: String(creds.email).trim().toLowerCase(),
+                password: pwd
+              });
+              if (!res?.error && res?.data?.user) {
+                data = { user: res.data.user };
+                error = null;
+              }
+            }
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  if (error || !data?.user) {
+    ["user_id", "email", "username", "full_name", "role", "approved"].forEach(k => localStorage.removeItem(k));
     window.location.href = "index.html";
     return null;
   }

@@ -58,7 +58,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const verifyingRef = useRef(false);
   const explicitLogoutRef = useRef(false);
-  const autoReloginInFlightRef = useRef<Promise<boolean> | null>(null);
+  const autoReloginInFlightRef = useRef<Promise<{
+    ok: boolean;
+    session?: { user?: { id?: string }; access_token?: string; expires_at?: number } | null;
+  }> | null>(null);
   const refreshInFlightRef = useRef<Promise<boolean> | null>(null);
 
   /**
@@ -67,10 +70,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    * seamlessly re-sign in using the saved Remember Me credentials (backed by localStorage + Native Android
    * SharedPreferences) so the user NEVER randomly gets kicked back to the Login screen!
    */
-  const attemptSilentAutoRelogin = useCallback(async (): Promise<boolean> => {
-    if (explicitLogoutRef.current || !getRememberMe()) return false;
+  const attemptSilentAutoRelogin = useCallback(async (): Promise<{
+    ok: boolean;
+    session?: { user?: { id?: string }; access_token?: string; expires_at?: number } | null;
+  }> => {
+    if (explicitLogoutRef.current || !getRememberMe()) return { ok: false };
     const creds = getSavedAutoLoginCreds();
-    if (!creds?.email || !creds?.password) return false;
+    if (!creds?.email || !creds?.password) return { ok: false };
 
     if (autoReloginInFlightRef.current) {
       return autoReloginInFlightRef.current;
@@ -89,15 +95,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setSavedAutoLoginCreds(null);
             setCachedAuthState(null);
           }
-          return false;
+          return { ok: false };
         }
-        if (data?.session?.access_token) {
-          saveNeonAccessToken(data.session.access_token);
+        const sess = data?.session || null;
+        if (sess?.access_token) {
+          saveNeonAccessToken(sess.access_token);
         }
-        return Boolean(data?.session?.user?.id);
+        return { ok: Boolean(sess?.user?.id || data?.user?.id), session: sess };
       } catch {
         // Offline / network drop — keep saved creds intact for next retry!
-        return false;
+        return { ok: false };
       } finally {
         autoReloginInFlightRef.current = null;
       }
@@ -112,13 +119,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const p = (async () => {
       try {
         const { data, error } = await sb.auth.refreshSession();
-        if (data?.session) return true;
-        if (isHardAuthInvalidError(error)) {
-          return await attemptSilentAutoRelogin();
+        if (data?.session) {
+          if (data.session.access_token) saveNeonAccessToken(data.session.access_token);
+          return true;
+        }
+        // On iOS Safari / cross-site Neon Auth, refreshSession may return { session: null, error: null }
+        // when third-party cookies expire — always recover seamlessly via silent auto-relogin!
+        if (!error || isHardAuthInvalidError(error) || getRememberMe()) {
+          const rec = await attemptSilentAutoRelogin();
+          return rec.ok;
         }
         return false;
       } catch {
-        return false;
+        const rec = await attemptSilentAutoRelogin();
+        return rec.ok;
       } finally {
         refreshInFlightRef.current = null;
       }
@@ -132,14 +146,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     verifyingRef.current = true;
     try {
       const { data: sessionRes, error: sessErr } = await sb.auth.getSession();
-      let session = sessionRes?.session || null;
+      let session: { user?: { id?: string }; access_token?: string; expires_at?: number } | null =
+        sessionRes?.session || null;
 
-      // If no active session exists (expired / wiped by OS) and Remember Me is ON -> silently auto-relogin!
+      // If no active session exists (expired / wiped by iOS Safari or OS) and Remember Me is ON -> silently auto-relogin!
       if (!session && !explicitLogoutRef.current && getRememberMe()) {
         const recovered = await attemptSilentAutoRelogin();
-        if (recovered) {
-          const { data: retrySess } = await sb.auth.getSession();
-          session = retrySess?.session || null;
+        if (recovered.ok) {
+          if (recovered.session) {
+            session = recovered.session;
+          } else {
+            const { data: retrySess } = await sb.auth.getSession();
+            session = retrySess?.session || null;
+          }
         }
       }
 
@@ -153,6 +172,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setPermissions(fallback.permissions || {});
             return fallback.profile;
           }
+          // Keep saved creds intact so LoginScreen pre-fills Name & Password for 1-tap login!
           setCachedAuthState(null);
           setProfile(null);
           setPermissions({});
@@ -160,9 +180,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return null;
       }
 
-      // If access token is expired or expiring within 60 seconds, safely refresh (or auto-relogin on invalid_grant)
+      // If access token is expired or expiring within 2 minutes, safely refresh or auto-relogin
       const expiresAtMs = (session.expires_at || 0) * 1000;
-      if (expiresAtMs > 0 && expiresAtMs < Date.now() + 60_000) {
+      if (expiresAtMs > 0 && expiresAtMs < Date.now() + 120_000) {
         const refreshed = await safeRefreshSession();
         if (refreshed) {
           const { data: latest } = await sb.auth.getSession();
@@ -205,7 +225,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (profErr) {
         if (isHardAuthInvalidError(profErr as unknown as { message?: string; status?: number })) {
           const recovered = await attemptSilentAutoRelogin();
-          if (recovered) {
+          if (recovered.ok) {
             verifyingRef.current = false;
             return await loadUserAndPermissions();
           }
@@ -224,7 +244,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return null;
       }
 
-      if (!prof || !prof.approved) {
+      if (!prof) {
+        // Transient profile fetch miss — keep cached profile if available and DO NOT erase saved password!
+        const fallback = getRememberMe() ? getCachedAuthState<CachedAuthPayload>() : null;
+        if (fallback?.profile) {
+          setProfile(fallback.profile);
+          setPermissions(fallback.permissions || {});
+          return fallback.profile;
+        }
+        setProfile(null);
+        setPermissions({});
+        return null;
+      }
+
+      if (!prof.approved) {
         setSavedAutoLoginCreds(null);
         await sb.auth.signOut().catch(() => {});
         setCachedAuthState(null);
@@ -285,8 +318,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setPermissions({});
         } else {
           // Unexpected token expiry / rotation SIGNED_OUT while Remember Me is ON -> silently recover!
-          attemptSilentAutoRelogin().then((ok) => {
-            if (ok) {
+          attemptSilentAutoRelogin().then((rec) => {
+            if (rec.ok) {
               loadUserAndPermissions();
             } else if (typeof navigator === 'undefined' || navigator.onLine !== false) {
               setCachedAuthState(null);
@@ -307,8 +340,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const sess = data?.session;
         if (!sess) {
           if (getRememberMe() && getSavedAutoLoginCreds()) {
-            const ok = await attemptSilentAutoRelogin();
-            if (ok) await loadUserAndPermissions();
+            const rec = await attemptSilentAutoRelogin();
+            if (rec.ok) await loadUserAndPermissions();
           }
           return;
         }
@@ -329,16 +362,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const onOnline = () => {
       keepSessionFresh().then(() => loadUserAndPermissions());
     };
+    const onPageShow = () => {
+      keepSessionFresh();
+    };
 
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('online', onOnline);
-    const keepAliveTimer = window.setInterval(keepSessionFresh, 20 * 60 * 1000);
+    window.addEventListener('pageshow', onPageShow);
+    const keepAliveTimer = window.setInterval(keepSessionFresh, 8 * 60 * 1000);
 
     return () => {
       active = false;
       sub.subscription.unsubscribe();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('pageshow', onPageShow);
       window.clearInterval(keepAliveTimer);
     };
   }, [attemptSilentAutoRelogin, loadUserAndPermissions, safeRefreshSession]);

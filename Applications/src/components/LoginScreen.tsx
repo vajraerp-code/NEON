@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, Lock, User, ArrowRight, ShieldCheck, Loader2, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
@@ -14,6 +14,13 @@ export const LoginScreen: React.FC = () => {
   const [showPwd, setShowPwd] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!getRememberMe()) return;
+    const saved = getSavedAutoLoginCreds();
+    if (saved?.fullName && !fullName) setFullName(saved.fullName);
+    if (saved?.password && !password) setPassword(saved.password);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,13 +89,15 @@ export const LoginScreen: React.FC = () => {
               <p className="text-xs text-slate-500 mt-1">Enter your approved staff name and password to continue.</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} autoComplete="on" className="space-y-4">
               {/* Full Name */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700">Full Name</label>
+                <label htmlFor="vajra-username" className="block text-xs font-bold text-slate-700">Full Name</label>
                 <div className="relative">
                   <User className="w-4.5 h-4.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="vajra-username"
+                    name="username"
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value.toUpperCase())}
@@ -102,10 +111,12 @@ export const LoginScreen: React.FC = () => {
 
               {/* Password */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700">Password</label>
+                <label htmlFor="vajra-password" className="block text-xs font-bold text-slate-700">Password</label>
                 <div className="relative">
                   <Lock className="w-4.5 h-4.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="vajra-password"
+                    name="password"
                     type={showPwd ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

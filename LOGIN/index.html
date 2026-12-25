@@ -649,14 +649,15 @@
         <h2>Welcome back</h2>
         <p class="help">Enter your approved name and password to open the dashboard.</p>
 
-        <form id="loginForm" autocomplete="off">
+        <form id="loginForm" autocomplete="on">
           <div class="input-group">
             <label for="full_name">Full Name</label>
             <div class="field-wrap">
               <input
                 type="text"
                 id="full_name"
-                name="full_name"
+                name="username"
+                autocomplete="username"
                 class="uppercase-input"
                 placeholder="ENTER FULL NAME"
                 required
@@ -673,12 +674,18 @@
                 type="password"
                 id="password"
                 name="password"
+                autocomplete="current-password"
                 placeholder="Enter password"
                 required
               />
               <button type="button" class="eye-btn" id="togglePassword" aria-label="Show password">👁</button>
             </div>
           </div>
+
+          <label style="display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:13px;font-weight:700;color:#dbeafe;cursor:pointer;user-select:none;">
+            <input type="checkbox" id="rememberMe" checked style="width:18px;height:18px;accent-color:#38bdf8;cursor:pointer;" />
+            <span>Keep me signed in &amp; remember password</span>
+          </label>
 
           <button type="submit" id="loginBtn" class="login-button">Login to Dashboard</button>
           <p id="error-message"></p>
@@ -896,11 +903,55 @@
       }
     });
 
+    const WEB_CREDS_KEY = "vajra_web_saved_creds_v1";
+    const WEB_REMEMBER_KEY = "vajra_web_remember_me";
+    const rememberCheckbox = document.getElementById("rememberMe");
+
+    function loadSavedWebCreds() {
+      try {
+        const rem = localStorage.getItem(WEB_REMEMBER_KEY);
+        if (rem === "false") {
+          if (rememberCheckbox) rememberCheckbox.checked = false;
+          return;
+        }
+        if (rememberCheckbox) rememberCheckbox.checked = true;
+        const raw = localStorage.getItem(WEB_CREDS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(atob(raw));
+        if (parsed?.fullName && !fullNameInput.value) fullNameInput.value = parsed.fullName;
+        if (parsed?.password && !passwordInput.value) passwordInput.value = parsed.password;
+      } catch (_) {}
+    }
+
+    function saveWebCreds(fullName, email, password, remember) {
+      try {
+        localStorage.setItem(WEB_REMEMBER_KEY, remember ? "true" : "false");
+        if (remember && fullName && password) {
+          localStorage.setItem(WEB_CREDS_KEY, btoa(JSON.stringify({ fullName, email, password })));
+        } else {
+          localStorage.removeItem(WEB_CREDS_KEY);
+        }
+      } catch (_) {}
+    }
+
+    rememberCheckbox?.addEventListener("change", () => {
+      if (!rememberCheckbox.checked) {
+        saveWebCreds("", "", "", false);
+      } else {
+        localStorage.setItem(WEB_REMEMBER_KEY, "true");
+      }
+    });
+
     window.addEventListener("load", async () => {
       if (location.protocol === "file:") {
         showError("Do not open index.html directly as a file. Double-click OPEN_NANO_LOGIN.bat or open http://localhost:5500/index.html");
       }
-      fullNameInput.focus();
+      loadSavedWebCreds();
+      if (!fullNameInput.value) {
+        fullNameInput.focus();
+      } else {
+        loginBtn.focus();
+      }
       await clearExpiredSessionOnly();
     });
 
@@ -983,6 +1034,8 @@
           clearSavedLoginData();
           return;
         }
+
+        saveWebCreds(full_name, resolvedEmail, password, !rememberCheckbox || rememberCheckbox.checked);
 
         localStorage.setItem("user_id", profile.id || "");
         localStorage.setItem("email", profile.email || "");
