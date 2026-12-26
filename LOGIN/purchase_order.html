@@ -527,14 +527,26 @@ async function loadPendingData(){
 
 async function loadNextPONumber(){
   try{
-    const { data, error } = await sb.rpc("generate_po_number");
+    // Peek next PO number without consuming sequence on page open/refresh
+    const { data, error } = await sb
+      .from("purchase_order_details")
+      .select("po_number")
+      .order("id", { ascending: false })
+      .limit(25);
 
     if(error) throw error;
 
-    byId("poNumber").value = data;
+    let maxNum = 0;
+    (data || []).forEach(row => {
+      const digits = String(row?.po_number || "").replace(/\D/g, "");
+      const n = digits ? parseInt(digits, 10) : 0;
+      if(Number.isFinite(n) && n > maxNum) maxNum = n;
+    });
+
+    byId("poNumber").value = "PO-" + String(maxNum + 1).padStart(6, "0");
   }catch(err){
     console.error(err);
-    setStatus("PO number generation failed: " + err.message, true);
+    setStatus("PO number preview failed: " + err.message, true);
   }
 }
 
@@ -1085,7 +1097,7 @@ async function savePO(options = {}){
 
 async function savePOCore({ resetAfter = true } = {}){
   hideDropdown();
-  const po_number = clean(byId("poNumber").value);
+  const updateExisting = !!(loadedPOId || (currentMode === "edit" && loadedPOId));
   const order_date = byId("orderDate").value;
   const supplier_gst = clean(byId("supplierGst").value);
   const supplier_name = clean(byId("supplierName").value);
@@ -1103,6 +1115,14 @@ async function savePOCore({ resetAfter = true } = {}){
     throw new Error("At least one item is required.");
   }
 
+  let po_number = clean(byId("poNumber").value);
+  if(!updateExisting){
+    const { data: reservedPoNo, error: poGenErr } = await sb.rpc("generate_po_number");
+    if(poGenErr) throw new Error("PO number generation failed: " + poGenErr.message);
+    po_number = clean(reservedPoNo) || po_number;
+    byId("poNumber").value = po_number;
+  }
+
   const {data: authData} = await sb.auth.getUser();
   const created_by = authData?.user?.email || "";
   const totalOrderedQty = items.reduce((sum,item) => sum + Number(item.quantity || 0), 0);
@@ -1110,7 +1130,6 @@ async function savePOCore({ resetAfter = true } = {}){
   const orderStatus = totalReceivedQty <= 0 ? "PENDING" : totalReceivedQty >= totalOrderedQty ? "COMPLETED" : "PARTIAL";
   const headerBase = {po_number, order_date, supplier_name, supplier_gst, supplier_mobile, supplier_address, remark, status:orderStatus, created_by};
   let header, headErr;
-  const updateExisting = !!(loadedPOId || (currentMode === "edit" && loadedPOId));
 
   if(updateExisting){
     ({data: header, error: headErr} = await sb.from("purchase_order_details").update(headerBase).eq("id", loadedPOId).select().single());
