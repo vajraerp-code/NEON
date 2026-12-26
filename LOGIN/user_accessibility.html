@@ -199,6 +199,7 @@
     ];
 
     let selectedUser = null;
+    let currentAdminProfile = null;
 
     function setStatus(message, type = "") {
       const el = document.getElementById("status");
@@ -209,6 +210,7 @@
     async function checkAdminAccess() {
       const profile = await getLoggedInProfile();
       if (!profile) return false;
+      currentAdminProfile = profile;
 
       const role = (profile.role || "").toUpperCase();
       if (role !== "OWNER" && role !== "ADMIN") {
@@ -392,8 +394,10 @@
       if (["single","bill_range"].includes(type) && (!fromBill || !toBill)) return alert("Enter the bill number(s).");
       if (type === "date_range" && !fromDate) return alert("Select a bill date.");
       if (type === "month" && !month) return alert("Select a month.");
+      const granterProfile = currentAdminProfile || await getLoggedInProfile();
+      if (!granterProfile?.id) return alert("Could not verify your profile.");
       const { error } = await accessClient.from("bill_edit_grants").insert({
-        user_id:selectedUser.id, granted_by:(await accessClient.auth.getUser()).data.user.id,
+        user_id:selectedUser.id, granted_by:granterProfile.id,
         grant_type:type, series_code:document.getElementById("grantSeries").value.trim() || null,
         bill_from:fromBill, bill_to:toBill, date_from:fromDate, date_to:toDate, month_value:month
       });

@@ -428,13 +428,14 @@
 
         const { data: profile, error: profileError } = await sb
           .from("user_profiles")
-          .select("name")
-          .eq("id", user.id)
+          .select("full_name")
+          .or(`id.eq.${user.id},auth_user_id.eq.${user.id}`)
+          .limit(1)
           .maybeSingle();
 
         if(profileError) throw profileError;
 
-        CURRENT_USER_NAME = String(profile?.name || "").trim().toUpperCase();
+        CURRENT_USER_NAME = String(profile?.full_name || "").trim().toUpperCase();
         CAN_BOOK_CHECK = CURRENT_USER_NAME === "SN";
 
         console.log("Book check user:", CURRENT_USER_NAME, "Allowed:", CAN_BOOK_CHECK);

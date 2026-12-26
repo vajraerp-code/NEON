@@ -2617,7 +2617,8 @@
             const { data: profile, error: profileError } = await sb
                 .from("user_profiles")
                 .select("role, full_name, email")
-                .eq("id", authData.user.id)
+                .or(`id.eq.${authData.user.id},auth_user_id.eq.${authData.user.id}`)
+                .limit(1)
                 .maybeSingle();
 
             if (profileError || !profile) {

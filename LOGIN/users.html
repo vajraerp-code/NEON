@@ -216,12 +216,6 @@
 
   <script>
     const supabaseClient = window.neonClient; // supabase client from neonClient.bundle.js
-document.addEventListener("DOMContentLoaded", async () => {
-  const ok = await requirePageAccess("users");
-  if (!ok) return;
-
-  await loadUsers();
-});
     const ROLE_OPTIONS = [
       "OWNER",
       "ADMIN",
@@ -241,37 +235,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function checkAccess() {
-      const { data: authData } = await supabaseClient.auth.getUser();
-      const authUser = authData?.user;
+      const profile = await getLoggedInProfile();
+      if (!profile) return false;
 
-      if (!authUser) {
-        alert("Please login first.");
-        window.location.href = "index.html";
-        return false;
-      }
-
-      const { data: profile, error } = await supabaseClient
-        .from("user_profiles")
-        .select("role, approved")
-        .eq("id", authUser.id)
-        .maybeSingle();
-
-      if (error || !profile) {
-        alert("User profile not found.");
-        window.location.href = "index.html";
-        return false;
-      }
-
-      if (!profile.approved) {
-        alert("Your account is not approved.");
-        window.location.href = "index.html";
-        return false;
-      }
-
-      if (profile.role !== "OWNER" && profile.role !== "ADMIN") {
-        alert("Only OWNER or ADMIN can open this page.");
-        window.location.href = "dashboard.html";
-        return false;
+      const role = String(profile.role || "").trim().toUpperCase();
+      if (role !== "OWNER" && role !== "ADMIN") {
+        const hasUsersAccess = await hasPageAccess("users");
+        if (!hasUsersAccess) {
+          alert("Only OWNER or ADMIN can open this page.");
+          window.location.href = "dashboard.html";
+          return false;
+        }
       }
 
       return true;
@@ -375,20 +349,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function logout() {
-      await supabaseClient.auth.signOut();
-      localStorage.clear();
-      window.location.href = "index.html";
+      await logoutPermissionUser();
     }
 
     document.getElementById("searchInput").addEventListener("input", renderUsers);
     document.getElementById("roleFilter").addEventListener("change", renderUsers);
     document.getElementById("approvalFilter").addEventListener("change", renderUsers);
 
-    (async function init() {
+    document.addEventListener("DOMContentLoaded", async () => {
       const ok = await checkAccess();
       if (!ok) return;
       await loadUsers();
-    })();
+    });
   </script>
 </body>
 </html>
