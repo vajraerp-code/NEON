@@ -78,6 +78,8 @@
     .btn-secondary { background: #475569; color: white; }
     .btn-success { background: var(--accent); color: white; }
     .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:disabled, .btn-success:disabled { opacity: 0.45; cursor: not-allowed; }
+    .row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
 
     .filters {
       display: grid;
@@ -206,7 +208,7 @@
             <th>Created At</th>
             <th>Change Role</th>
             <th>Approve</th>
-            <th>Save</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody id="usersTableBody"></tbody>
@@ -227,6 +229,13 @@
     ];
 
     let allUsers = [];
+    let currentLoggedInProfileId = null;
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[ch]));
+    }
 
     function setStatus(message, type = "") {
       const el = document.getElementById("status");
@@ -237,6 +246,7 @@
     async function checkAccess() {
       const profile = await getLoggedInProfile();
       if (!profile) return false;
+      currentLoggedInProfileId = profile.id || null;
 
       const role = String(profile.role || "").trim().toUpperCase();
       if (role !== "OWNER" && role !== "ADMIN") {
@@ -297,24 +307,29 @@
           return `<option value="${role}" ${user.role === role ? "selected" : ""}>${role}</option>`;
         }).join("");
 
+        const isSelf = currentLoggedInProfileId && user.id === currentLoggedInProfileId;
+
         tr.innerHTML = `
-          <td>${user.id || ""}</td>
-          <td>${user.full_name || ""}</td>
-          <td>${user.email || ""}</td>
-          <td>${user.role || ""}</td>
+          <td>${esc(user.id || "")}</td>
+          <td>${esc(user.full_name || "")}</td>
+          <td>${esc(user.email || "")}</td>
+          <td>${esc(user.role || "")}</td>
           <td class="${user.approved ? "approved-yes" : "approved-no"}">${user.approved ? "YES" : "NO"}</td>
-          <td>${user.created_at ? new Date(user.created_at).toLocaleString() : ""}</td>
+          <td>${user.created_at ? esc(new Date(user.created_at).toLocaleString()) : ""}</td>
           <td>
-            <select class="role-select" id="role_${user.id}">
+            <select class="role-select" id="role_${esc(user.id)}">
               <option value="">Select Role</option>
               ${roleOptionsHtml}
             </select>
           </td>
           <td style="text-align:center;">
-            <input type="checkbox" id="approved_${user.id}" ${user.approved ? "checked" : ""}>
+            <input type="checkbox" id="approved_${esc(user.id)}" ${user.approved ? "checked" : ""}>
           </td>
           <td>
-            <button class="btn-success" onclick="saveUser('${user.id}')">Save</button>
+            <div class="row-actions">
+              <button class="btn-success" onclick="saveUser('${esc(user.id)}')">Save</button>
+              <button class="btn-danger" data-name="${esc(user.full_name || "User")}" data-email="${esc(user.email || "")}" ${isSelf ? 'disabled title="Cannot delete your own logged-in account"' : ''} onclick="deleteUser('${esc(user.id)}', this.dataset.name, this.dataset.email, this)">Delete</button>
+            </div>
           </td>
         `;
 
@@ -346,6 +361,54 @@
 
       alert("User updated successfully.");
       await loadUsers();
+    }
+
+    async function deleteUser(userId, fullName, email, btn) {
+      if (currentLoggedInProfileId && userId === currentLoggedInProfileId) {
+        alert("You cannot delete your own logged-in account.");
+        return;
+      }
+
+      const label = email ? `${fullName} (${email})` : fullName;
+      if (!confirm(`Delete user "${label}" permanently?\n\nThis will remove their profile, page permissions, and ERP access.`)) {
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Deleting...";
+      }
+      setStatus(`Deleting ${label}...`, "");
+
+      try {
+        const { error: permErr } = await supabaseClient
+          .from("user_page_access")
+          .delete()
+          .eq("user_id", userId);
+        if (permErr) throw permErr;
+
+        const { error: grantErr } = await supabaseClient
+          .from("bill_edit_grants")
+          .delete()
+          .or(`user_id.eq.${userId},granted_by.eq.${userId}`);
+        if (grantErr) throw grantErr;
+
+        const { error: profErr } = await supabaseClient
+          .from("user_profiles")
+          .delete()
+          .eq("id", userId);
+        if (profErr) throw profErr;
+
+        setStatus(`User "${label}" deleted successfully.`, "ok");
+        await loadUsers();
+      } catch (err) {
+        setStatus("Failed to delete user: " + (err?.message || err), "err");
+        alert("Failed to delete user: " + (err?.message || err));
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Delete";
+        }
+      }
     }
 
     async function logout() {
