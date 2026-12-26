@@ -2876,8 +2876,7 @@ if (baseLanding > 0) {
           round_off: inv.round_off,
           payable: inv.payable
         }, { onConflict: "purchase_number" })
-        .select("id, purchase_number")
-        .limit(1);
+        .select("id, purchase_number");
 
       if(e1){
         status.innerHTML = `<span class="err">Failed: ${e1.message}</span>`;
@@ -2903,7 +2902,7 @@ if (baseLanding > 0) {
           .from("stock_items")
           .select("quantity")
           .eq("item_code", it.item_code)
-          .single();
+          .maybeSingle();
 
         const currentQty = existing?.quantity || 0;
         const newQty = currentQty + it.quantity;
