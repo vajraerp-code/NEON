@@ -3,7 +3,6 @@ import {
   FolderOpen,
   Plus,
   Search,
-  Save,
   Trash2,
   RefreshCw,
   Share2,
@@ -17,6 +16,8 @@ import {
   Minus,
   ArrowUp,
   ArrowDown,
+  Pencil,
+  Lock,
 } from 'lucide-react';
 import { sb } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
@@ -116,12 +117,7 @@ function makeTableBlock(colCount = 4, rowCount = 8): PageBlock {
     label: '',
     width: i === 0 ? 165 : 115,
   }));
-  return {
-    id: uid('b'),
-    type: 'table',
-    columns,
-    rows: makeTableRows(columns, rowCount),
-  };
+  return { id: uid('b'), type: 'table', columns, rows: makeTableRows(columns, rowCount) };
 }
 
 function makeBlankPage(pageNum = 1, mode: 'plain' | 'columns' = 'plain', colCount = 4): A4Page {
@@ -212,6 +208,17 @@ function normalizeFile(parsed: any, fallbackTitle: string, fallbackDate?: string
   };
 }
 
+function pageHasContent(page: A4Page): boolean {
+  return (page.blocks || []).some((blk) => {
+    if (blk.type === 'table') {
+      const hasHeaders = (blk.columns || []).some((c) => String(c.label || '').trim() !== '');
+      const hasRows = (blk.rows || []).some((r) => Object.values(r.cells || {}).some((v) => String(v || '').trim() !== ''));
+      return hasHeaders || hasRows;
+    }
+    return String(blk.text || '').trim() !== '';
+  });
+}
+
 export const DigitalFilePage: React.FC = () => {
   const { profile } = useAuth();
   const { toast } = useToast();
@@ -220,6 +227,7 @@ export const DigitalFilePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [activeFileId, setActiveFileId] = useState<number | null>(null);
   const [activePageIdx, setActivePageIdx] = useState(0);
+  const [isEditMode, setIsEditMode] = useState(false); // ALWAYS opens in locked Photo/PDF View Mode!
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -333,6 +341,18 @@ export const DigitalFilePage: React.FC = () => {
     [profile, toast]
   );
 
+  const toggleEditMode = async () => {
+    if (isEditMode) {
+      if (dirty && activeFileId) await persistFile(activeFileId, true);
+      setIsEditMode(false);
+      setSelectedBlockId(null);
+      setSelectedRowId(null);
+      setShowColPicker(false);
+    } else {
+      setIsEditMode(true);
+    }
+  };
+
   const mutateFile = (updater: (d: DigitalFileData) => DigitalFileData) => {
     const id = activeFileIdRef.current;
     if (!id) return;
@@ -374,10 +394,11 @@ export const DigitalFilePage: React.FC = () => {
       setFiles((prev) => [rec, ...prev]);
       setActiveFileId(rec.dbId);
       setActivePageIdx(0);
+      setIsEditMode(true);
       setSelectedBlockId(null);
       setSelectedRowId(null);
       setDirty(false);
-      toast('Blank A4 file opened!', 'success');
+      toast('Blank A4 file opened for editing!', 'success');
     } catch (err: any) {
       toast(`Create failed: ${err?.message || err}`, 'error');
     }
@@ -401,7 +422,7 @@ export const DigitalFilePage: React.FC = () => {
   };
 
   const addNewPage = (mode: 'plain' | 'columns' = 'plain', colCount = 4) => {
-    if (!activeFile) return;
+    if (!activeFile || !isEditMode) return;
     const nextIdx = activeFile.data.pages.length;
     const pg = makeBlankPage(nextIdx + 1, mode, colCount);
     mutateFile((d) => ({ ...d, pages: [...d.pages, pg] }));
@@ -427,6 +448,7 @@ export const DigitalFilePage: React.FC = () => {
       setFiles(rest);
       setActiveFileId(rest.length ? rest[0].dbId : null);
       setActivePageIdx(0);
+      setIsEditMode(false);
       setDirty(false);
       toast('File deleted.', 'success');
     } catch (err: any) {
@@ -480,10 +502,7 @@ export const DigitalFilePage: React.FC = () => {
         if (b.id !== targetBlkId) return b;
         if (b.type === 'table') {
           const targetRow = selectedRowId || b.rows[0]?.id;
-          return {
-            ...b,
-            rows: b.rows.map((r) => (r.id === targetRow ? { ...r, ...patch } : r)),
-          };
+          return { ...b, rows: b.rows.map((r) => (r.id === targetRow ? { ...r, ...patch } : r)) };
         }
         return { ...b, ...patch };
       }),
@@ -493,9 +512,7 @@ export const DigitalFilePage: React.FC = () => {
   const selectedStyle = useMemo(() => {
     if (!activePage || !activePage.blocks.length) return {};
     const blk = activePage.blocks.find((b) => b.id === selectedBlockId) || activePage.blocks[0];
-    if (blk.type === 'table') {
-      return blk.rows.find((r) => r.id === selectedRowId) || blk.rows[0] || {};
-    }
+    if (blk.type === 'table') return blk.rows.find((r) => r.id === selectedRowId) || blk.rows[0] || {};
     return blk;
   }, [activePage, selectedBlockId, selectedRowId]);
 
@@ -504,9 +521,8 @@ export const DigitalFilePage: React.FC = () => {
     const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [csvCell(`${activeFile.data.title} - ${activePage.name}`)];
     activePage.blocks.forEach((blk) => {
-      if (blk.type === 'heading' && blk.text.trim()) {
-        lines.push('', csvCell(blk.text.trim()));
-      } else if (blk.type === 'text' && blk.text.trim()) {
+      if (blk.type === 'heading' && blk.text.trim()) lines.push('', csvCell(blk.text.trim()));
+      else if (blk.type === 'text' && blk.text.trim()) {
         lines.push('');
         blk.text.split(/\r?\n/).forEach((l) => lines.push(csvCell(l)));
       } else if (blk.type === 'table') {
@@ -534,11 +550,9 @@ export const DigitalFilePage: React.FC = () => {
     if (!activeFile || !activePage) return;
     const lines = [`*${activeFile.data.title}* — ${activePage.name}`];
     activePage.blocks.forEach((blk) => {
-      if (blk.type === 'heading' && blk.text.trim()) {
-        lines.push('', `*— ${blk.text.trim()} —*`);
-      } else if (blk.type === 'text' && blk.text.trim()) {
-        lines.push('', blk.text.trim());
-      } else if (blk.type === 'table') {
+      if (blk.type === 'heading' && blk.text.trim()) lines.push('', `*— ${blk.text.trim()} —*`);
+      else if (blk.type === 'text' && blk.text.trim()) lines.push('', blk.text.trim());
+      else if (blk.type === 'table') {
         let sn = 0;
         lines.push('');
         blk.rows.forEach((r) => {
@@ -603,7 +617,7 @@ export const DigitalFilePage: React.FC = () => {
 
   return (
     <div className="space-y-3 pb-8 animate-in">
-      {/* Top Binder Shelf & Search */}
+      {/* Top Binder Shelf, Search & Lock/Edit Toggle */}
       <div className="bg-slate-900 text-white rounded-2xl p-3 space-y-2.5 shadow-sm">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
@@ -612,7 +626,7 @@ export const DigitalFilePage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search any note/rate across all A4 pages..."
+              placeholder="Search item, rate, note..."
               className="w-full h-9 pl-9 pr-8 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-slate-400 focus:bg-white focus:text-slate-900 outline-none"
             />
             {searchQuery && (
@@ -625,13 +639,25 @@ export const DigitalFilePage: React.FC = () => {
               </button>
             )}
           </div>
+
           <button
             type="button"
-            onClick={() => createNewFile('plain')}
-            className="h-9 px-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1 shrink-0"
+            onClick={toggleEditMode}
+            className={`h-9 px-3 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 transition ${
+              isEditMode ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-slate-950'
+            }`}
           >
-            <Plus className="w-4 h-4" /> New File
+            {isEditMode ? (
+              <>
+                <Lock className="w-3.5 h-3.5" /> Lock
+              </>
+            ) : (
+              <>
+                <Pencil className="w-3.5 h-3.5" /> Edit
+              </>
+            )}
           </button>
+
           <button
             type="button"
             onClick={() => loadFiles()}
@@ -665,8 +691,9 @@ export const DigitalFilePage: React.FC = () => {
           </div>
         )}
 
+        {/* File Binder Tabs */}
         {files.length > 0 && (
-          <div className="flex gap-2 overflow-x-auto pb-0.5">
+          <div className="flex gap-2 overflow-x-auto pb-0.5 items-center">
             {files.map((f) => {
               const act = f.dbId === activeFileId;
               return (
@@ -686,11 +713,20 @@ export const DigitalFilePage: React.FC = () => {
                 </button>
               );
             })}
+            {isEditMode && (
+              <button
+                type="button"
+                onClick={() => createNewFile('plain')}
+                className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black shrink-0"
+              >
+                ＋ New File
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      {/* Main A4 Workspace */}
+      {/* Main Content */}
       {loading && files.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
           Loading Digital File...
@@ -701,9 +737,9 @@ export const DigitalFilePage: React.FC = () => {
             <FolderOpen className="w-7 h-7" />
           </div>
           <div>
-            <h2 className="text-base font-black text-slate-900">Blank A4 Paper Digital File</h2>
+            <h2 className="text-base font-black text-slate-900">VAJRA Digital File</h2>
             <p className="text-xs text-slate-500 mt-1">
-              പ്ലെയിൻ A4 ഷീറ്റിൽ കോളം വരച്ചും വരയ്ക്കാതെയും സ്വതന്ത്രമായി എഴുതാം; ഓരോ പേജും മറിച്ചുനോക്കാം.
+              ഫയലിൽ ഇതുവരെ A4 പേജുകളൊന്നും ചേർത്തിട്ടില്ല. ആദ്യത്തെ A4 ഷീറ്റ് തുടങ്ങാൻ താഴെ ടാപ്പ് ചെയ്യൂ.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-2">
@@ -712,23 +748,212 @@ export const DigitalFilePage: React.FC = () => {
               onClick={() => createNewFile('plain')}
               className="py-3 rounded-xl bg-blue-600 text-white text-xs font-extrabold"
             >
-              📝 Open Plain Blank A4 Sheet
+              ✏️ Create First Blank A4 File
             </button>
             <button
               type="button"
               onClick={() => createNewFile('columns', 4)}
               className="py-3 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 text-xs font-extrabold"
             >
-              📏 Open A4 Sheet with 4 Columns
+              📏 Create 4-Column A4 File
+            </button>
+          </div>
+        </div>
+      ) : !isEditMode ? (
+        /* ==================== VIEW-ONLY PHOTO / PDF MODE (DEFAULT!) ==================== */
+        <div className="space-y-2.5">
+          {/* Clean Minimal PDF/Photo Viewer Bar */}
+          <div className="bg-slate-800 text-white rounded-2xl px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                disabled={activePageIdx <= 0}
+                onClick={() => flipPage(-1)}
+                className="px-2 py-1 rounded-lg bg-white/15 disabled:opacity-35 text-xs font-extrabold flex items-center"
+              >
+                <ChevronLeft className="w-4 h-4" /> Prev
+              </button>
+              <span className="px-2 text-xs font-black">
+                Page {activePageIdx + 1} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={activePageIdx >= totalPages - 1}
+                onClick={() => flipPage(1)}
+                className="px-2 py-1 rounded-lg bg-white/15 disabled:opacity-35 text-xs font-extrabold flex items-center"
+              >
+                Next <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button type="button" onClick={handleExportCSV} className="p-1.5 rounded-lg bg-white/10 text-white">
+                <Download className="w-3.5 h-3.5" />
+              </button>
+              <button type="button" onClick={handleShareWhatsApp} className="p-1.5 rounded-lg bg-emerald-500/25 text-emerald-300">
+                <Share2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleEditMode}
+                className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-black flex items-center gap-1"
+              >
+                <Pencil className="w-3 h-3" /> Edit
+              </button>
+            </div>
+          </div>
+
+          {/* CRISP LAMINATED A4 PHOTO / PDF SHEET (Swipe Left/Right to flip pages!) */}
+          <div
+            onTouchStart={(e) => {
+              swipeStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (swipeStartX.current === null) return;
+              const dx = (e.changedTouches[0]?.clientX ?? swipeStartX.current) - swipeStartX.current;
+              swipeStartX.current = null;
+              if (dx < -70 && activePageIdx < totalPages - 1) flipPage(1);
+              else if (dx > 70 && activePageIdx > 0) flipPage(-1);
+            }}
+            className="bg-white border border-slate-400 rounded-md shadow-xl relative pl-7 pr-3.5 py-4 min-h-[540px] flex flex-col gap-3 select-text"
+          >
+            <div className="absolute left-5 top-0 bottom-0 w-[1.5px] bg-red-400/45 pointer-events-none" />
+
+            <div className="flex items-end justify-between gap-2 border-b-2 border-slate-900 pb-2">
+              <div className="min-w-0">
+                <div className="text-base font-black text-slate-900 leading-tight">{activeFile.data.title}</div>
+                {activePage.name && <div className="text-xs font-bold text-slate-500 mt-0.5">{activePage.name}</div>}
+              </div>
+              <div className="text-right shrink-0 text-[10px] font-extrabold text-slate-600">
+                <div>{activePage.date}</div>
+                <div className="text-slate-400 mt-0.5">
+                  PAGE {activePageIdx + 1} / {totalPages}
+                </div>
+              </div>
+            </div>
+
+            {pageHasContent(activePage) ? (
+              <div className="space-y-3 flex-1">
+                {activePage.blocks.map((blk) => {
+                  if (blk.type === 'heading') {
+                    if (!blk.text.trim()) return null;
+                    return (
+                      <div
+                        key={blk.id}
+                        className={`text-sm font-black uppercase border-b-2 border-slate-800 bg-slate-50 px-2 py-1 ${inkCls(
+                          blk.ink
+                        )}`}
+                      >
+                        {blk.text}
+                      </div>
+                    );
+                  }
+                  if (blk.type === 'table') {
+                    let lastFilled = -1;
+                    blk.rows.forEach((r, idx) => {
+                      if (blk.columns.some((c) => String(r.cells?.[c.id] || '').trim() !== '')) lastFilled = idx;
+                    });
+                    const hasHeaders = blk.columns.some((c) => String(c.label || '').trim() !== '');
+                    if (!hasHeaders && lastFilled < 0) return null;
+                    const visibleRows = lastFilled >= 0 ? blk.rows.slice(0, lastFilled + 1) : [];
+                    return (
+                      <div key={blk.id} className="overflow-x-auto">
+                        <table className="w-full border-collapse border-[1.5px] border-slate-900 bg-white">
+                          {hasHeaders && (
+                            <thead>
+                              <tr className="bg-slate-100 border-b-2 border-slate-900">
+                                <th className="border border-slate-600 w-7 py-1.5 text-center text-[10px] font-black">#</th>
+                                {blk.columns.map((c) => (
+                                  <th
+                                    key={c.id}
+                                    style={{ minWidth: `${Math.min(180, c.width || 110)}px` }}
+                                    className="border border-slate-600 px-2 py-1.5 text-left text-xs font-black text-slate-900"
+                                  >
+                                    {c.label}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                          )}
+                          <tbody>
+                            {visibleRows.map((r, rIdx) => (
+                              <tr key={r.id} className={hlCls(r.hl)}>
+                                <td className="border border-slate-500 text-center text-[10px] font-bold text-slate-500 bg-slate-50 py-1.5">
+                                  {rIdx + 1}
+                                </td>
+                                {blk.columns.map((c) => (
+                                  <td
+                                    key={c.id}
+                                    className={`border border-slate-500 px-2 py-1.5 text-xs break-words ${inkCls(
+                                      r.ink
+                                    )} ${r.bold ? 'font-extrabold' : ''} ${r.strike ? 'line-through opacity-60' : ''}`}
+                                  >
+                                    {r.cells?.[c.id] || ''}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    );
+                  }
+                  if (!blk.text.trim()) return null;
+                  return (
+                    <div
+                      key={blk.id}
+                      style={{
+                        backgroundImage:
+                          blk.ruled === false
+                            ? 'none'
+                            : 'repeating-linear-gradient(transparent, transparent 25px, #e2e8f0 26px)',
+                        lineHeight: '26px',
+                      }}
+                      className={`px-1.5 py-0.5 text-sm whitespace-pre-wrap break-words rounded ${inkCls(
+                        blk.ink
+                      )} ${blk.bold ? 'font-extrabold' : ''} ${hlCls(blk.hl)}`}
+                    >
+                      {blk.text}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-400 py-14 gap-2">
+                <div className="text-3xl">📄</div>
+                <div className="text-xs font-bold">Blank A4 Page</div>
+                <div className="text-[11px]">Tap <b>✏️ Edit</b> above to write or draw columns.</div>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Page Flipper */}
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              disabled={activePageIdx <= 0}
+              onClick={() => flipPage(-1)}
+              className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-extrabold disabled:opacity-40 flex items-center gap-1"
+            >
+              <ChevronLeft className="w-4 h-4" /> Prev Page
+            </button>
+            <span className="text-xs font-black text-slate-600">
+              Page {activePageIdx + 1} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={activePageIdx >= totalPages - 1}
+              onClick={() => flipPage(1)}
+              className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-extrabold disabled:opacity-40 flex items-center gap-1"
+            >
+              Next Page <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
       ) : (
+        /* ==================== UNLOCKED EDIT MODE ==================== */
         <div className="space-y-2.5">
-          {/* Page-Flip Bar + Free Write / Draw Columns Controls */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-2.5 space-y-2 shadow-2xs">
+          <div className="bg-white rounded-2xl border-2 border-amber-400 p-2.5 space-y-2 shadow-sm">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              {/* Flipper */}
               <div className="inline-flex items-center gap-1 bg-slate-900 text-white p-1 rounded-xl">
                 <button
                   type="button"
@@ -773,7 +998,6 @@ export const DigitalFilePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Insert Plain Writing / Draw Columns + Pen Tools */}
             <div className="flex items-center justify-between gap-1.5 flex-wrap pt-1.5 border-t border-slate-100">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
@@ -793,16 +1017,16 @@ export const DigitalFilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => addBlock('heading')}
-                  className="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold flex items-center gap-1"
                 >
                   <Heading className="w-3.5 h-3.5" /> H
                 </button>
                 <button
                   type="button"
-                  onClick={() => persistFile(activeFile.dbId, false)}
+                  onClick={toggleEditMode}
                   className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold flex items-center gap-1"
                 >
-                  <Save className="w-3.5 h-3.5" /> Save
+                  <Lock className="w-3.5 h-3.5" /> Save &amp; Lock
                 </button>
               </div>
 
@@ -836,12 +1060,6 @@ export const DigitalFilePage: React.FC = () => {
                 >
                   HL
                 </button>
-                <button type="button" onClick={handleExportCSV} className="p-1.5 rounded-lg bg-slate-100 text-slate-700">
-                  <Download className="w-3.5 h-3.5" />
-                </button>
-                <button type="button" onClick={handleShareWhatsApp} className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700">
-                  <Share2 className="w-3.5 h-3.5" />
-                </button>
                 <button type="button" onClick={deleteActiveFile} className="p-1.5 rounded-lg bg-rose-50 text-rose-600">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -865,24 +1083,10 @@ export const DigitalFilePage: React.FC = () => {
             )}
           </div>
 
-          {/* ACTUAL WHITE A4 PAPER SHEET (Swipe Left/Right to flip pages!) */}
-          <div
-            onTouchStart={(e) => {
-              swipeStartX.current = e.touches[0]?.clientX ?? null;
-            }}
-            onTouchEnd={(e) => {
-              if (swipeStartX.current === null) return;
-              const dx = (e.changedTouches[0]?.clientX ?? swipeStartX.current) - swipeStartX.current;
-              swipeStartX.current = null;
-              if (dx < -90 && activePageIdx < totalPages - 1) flipPage(1);
-              else if (dx > 90 && activePageIdx > 0) flipPage(-1);
-            }}
-            className="bg-white border border-slate-400 rounded-md shadow-md relative pl-7 pr-3 py-4 min-h-[540px] flex flex-col gap-3"
-          >
-            {/* Red Vertical Margin Rule */}
+          {/* EDITABLE WHITE A4 SHEET */}
+          <div className="bg-white border border-slate-400 rounded-md shadow-md relative pl-7 pr-3 py-4 min-h-[540px] flex flex-col gap-3">
             <div className="absolute left-5 top-0 bottom-0 w-[1.5px] bg-red-400/50 pointer-events-none" />
 
-            {/* Top Page Header */}
             <div className="flex items-end justify-between gap-2 border-b-2 border-slate-900 pb-2">
               <div className="flex-1 min-w-0">
                 <input
@@ -913,44 +1117,25 @@ export const DigitalFilePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Free Mixed Blocks on this A4 Sheet */}
             <div className="space-y-3 flex-1">
               {activePage.blocks.map((blk, bIdx) => (
                 <div
                   key={blk.id}
                   onClick={() => setSelectedBlockId(blk.id)}
-                  className={`relative rounded-lg ${
-                    selectedBlockId === blk.id ? 'ring-1 ring-blue-300' : ''
-                  }`}
+                  className={`relative rounded-lg ${selectedBlockId === blk.id ? 'ring-1 ring-blue-300' : ''}`}
                 >
-                  {/* Mini Block Controls */}
                   <div className="flex justify-end gap-1 mb-0.5">
                     {bIdx > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => moveBlock(blk.id, -1)}
-                        className="p-0.5 text-slate-400"
-                        title="Move Up"
-                      >
+                      <button type="button" onClick={() => moveBlock(blk.id, -1)} className="p-0.5 text-slate-400">
                         <ArrowUp className="w-3 h-3" />
                       </button>
                     )}
                     {bIdx < activePage.blocks.length - 1 && (
-                      <button
-                        type="button"
-                        onClick={() => moveBlock(blk.id, 1)}
-                        className="p-0.5 text-slate-400"
-                        title="Move Down"
-                      >
+                      <button type="button" onClick={() => moveBlock(blk.id, 1)} className="p-0.5 text-slate-400">
                         <ArrowDown className="w-3 h-3" />
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => deleteBlock(blk.id)}
-                      className="p-0.5 text-rose-400"
-                      title="Delete Section"
-                    >
+                    <button type="button" onClick={() => deleteBlock(blk.id)} className="p-0.5 text-rose-400">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -984,11 +1169,7 @@ export const DigitalFilePage: React.FC = () => {
                             <tr className="bg-slate-50 border-b-2 border-slate-900">
                               <th className="border border-slate-500 w-7 text-center text-[10px] text-slate-500">#</th>
                               {blk.columns.map((c, ci) => (
-                                <th
-                                  key={c.id}
-                                  style={{ minWidth: `${c.width || 120}px` }}
-                                  className="border border-slate-500 p-0"
-                                >
+                                <th key={c.id} style={{ minWidth: `${c.width || 120}px` }} className="border border-slate-500 p-0">
                                   <div className="flex items-center">
                                     <input
                                       type="text"
@@ -1021,9 +1202,7 @@ export const DigitalFilePage: React.FC = () => {
                                               ? {
                                                   ...b,
                                                   columns: b.columns.map((col) =>
-                                                    col.id === c.id
-                                                      ? { ...col, width: Math.max(75, (col.width || 120) - 25) }
-                                                      : col
+                                                    col.id === c.id ? { ...col, width: Math.max(75, (col.width || 120) - 25) } : col
                                                   ),
                                                 }
                                               : b
@@ -1044,9 +1223,7 @@ export const DigitalFilePage: React.FC = () => {
                                               ? {
                                                   ...b,
                                                   columns: b.columns.map((col) =>
-                                                    col.id === c.id
-                                                      ? { ...col, width: Math.min(340, (col.width || 120) + 25) }
-                                                      : col
+                                                    col.id === c.id ? { ...col, width: Math.min(340, (col.width || 120) + 25) } : col
                                                   ),
                                                 }
                                               : b
@@ -1065,10 +1242,7 @@ export const DigitalFilePage: React.FC = () => {
                                             ...pg,
                                             blocks: pg.blocks.map((b) =>
                                               b.id === blk.id && b.type === 'table'
-                                                ? {
-                                                    ...b,
-                                                    columns: b.columns.filter((col) => col.id !== c.id),
-                                                  }
+                                                ? { ...b, columns: b.columns.filter((col) => col.id !== c.id) }
                                                 : b
                                             ),
                                           }))
@@ -1126,9 +1300,7 @@ export const DigitalFilePage: React.FC = () => {
                                               ? {
                                                   ...b,
                                                   rows: b.rows.map((row) =>
-                                                    row.id === r.id
-                                                      ? { ...row, cells: { ...row.cells, [c.id]: e.target.value } }
-                                                      : row
+                                                    row.id === r.id ? { ...row, cells: { ...row.cells, [c.id]: e.target.value } } : row
                                                   ),
                                                 }
                                               : b
@@ -1190,7 +1362,6 @@ export const DigitalFilePage: React.FC = () => {
                       </div>
                     </div>
                   ) : (
-                    /* Plain free-writing notebook block (NO columns!) */
                     <textarea
                       value={blk.text}
                       rows={5}
@@ -1206,12 +1377,10 @@ export const DigitalFilePage: React.FC = () => {
                           ),
                         }))
                       }
-                      placeholder="ഇവിടെ കോളം ഇല്ലാതെ സ്വതന്ത്രമായി എഴുതാം... (Write freely on plain A4 sheet)"
+                      placeholder="ഇവിടെ കോളം ഇല്ലാതെ സ്വതന്ത്രമായി എഴുതാം..."
                       style={{
                         backgroundImage:
-                          blk.ruled === false
-                            ? 'none'
-                            : 'repeating-linear-gradient(transparent, transparent 25px, #e2e8f0 26px)',
+                          blk.ruled === false ? 'none' : 'repeating-linear-gradient(transparent, transparent 25px, #e2e8f0 26px)',
                         lineHeight: '26px',
                       }}
                       className={`w-full px-2 py-1 text-sm outline-none resize-y rounded ${inkCls(blk.ink)} ${
@@ -1223,7 +1392,6 @@ export const DigitalFilePage: React.FC = () => {
               ))}
             </div>
 
-            {/* Bottom On-Paper Quick Actions */}
             <div className="pt-2 border-t border-dashed border-slate-300 flex items-center justify-between gap-2 flex-wrap">
               <div className="flex gap-1.5">
                 <button
@@ -1242,18 +1410,13 @@ export const DigitalFilePage: React.FC = () => {
                 </button>
               </div>
               {totalPages > 1 && (
-                <button
-                  type="button"
-                  onClick={deleteCurrentPage}
-                  className="text-[11px] font-bold text-rose-500"
-                >
+                <button type="button" onClick={deleteCurrentPage} className="text-[11px] font-bold text-rose-500">
                   Delete Page
                 </button>
               )}
             </div>
           </div>
 
-          {/* Bottom Page Flipper */}
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
@@ -1263,9 +1426,13 @@ export const DigitalFilePage: React.FC = () => {
             >
               <ChevronLeft className="w-4 h-4" /> Prev Page
             </button>
-            <span className="text-xs font-black text-slate-600">
-              Page {activePageIdx + 1} / {totalPages}
-            </span>
+            <button
+              type="button"
+              onClick={toggleEditMode}
+              className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black flex items-center gap-1"
+            >
+              <Lock className="w-3.5 h-3.5" /> Save &amp; Lock
+            </button>
             {activePageIdx < totalPages - 1 ? (
               <button
                 type="button"
@@ -1280,7 +1447,7 @@ export const DigitalFilePage: React.FC = () => {
                 onClick={() => addNewPage('plain')}
                 className="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black flex items-center gap-1"
               >
-                ＋ New Blank A4 <ChevronRight className="w-4 h-4" />
+                ＋ Blank A4 <ChevronRight className="w-4 h-4" />
               </button>
             )}
           </div>

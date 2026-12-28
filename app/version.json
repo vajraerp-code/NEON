@@ -1,6 +1,6 @@
 {
-  "versionCode": 56,
-  "versionName": "6.5",
+  "versionCode": 57,
+  "versionName": "6.6",
   "apkUrl": "https://vajraerp-code.github.io/NEON/app/VAJRA-Neon-ERP.apk",
-  "notes": "Redesigned Digital File as realistic Blank A4 Paper Sheets with resizable columns, multi-page binders, pen colors & highlighter."
+  "notes": "Digital File now opens in clean locked PDF/Photo view mode; tap Edit pen button to unlock editing, add pages, or draw columns."
 }
