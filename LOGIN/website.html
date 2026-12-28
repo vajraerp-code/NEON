@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020617">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VAJRA Lights">
+<link rel="manifest" href="website.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>VAJRA LIGHTS &amp; ELECTRICALS — Online Showroom</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -832,6 +837,92 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .image-lightbox.show .image-lightbox-img{transform:scale(1)}
 .image-lightbox-close{position:fixed;top:16px;right:16px;width:44px;height:44px;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;display:grid;place-items:center;backdrop-filter:blur(6px)}
 .image-lightbox-close:hover{background:rgba(255,255,255,.3)}
+
+/* Product Photo Protection & Subtle Brand Watermark */
+.img-wrap, .image-lightbox {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+.img-wrap img, .image-lightbox-img {
+  pointer-events:none;
+  -webkit-user-drag:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+.img-wm-overlay {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  z-index:2;
+}
+.img-wm-overlay span {
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:3px;
+  color:rgba(15,23,42,0.13);
+  text-shadow:0 1px 2px rgba(255,255,255,0.45);
+  transform:rotate(-24deg);
+  white-space:nowrap;
+  text-transform:uppercase;
+}
+.lightbox-stage {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  max-width:92vw;
+  max-height:86vh;
+}
+.lightbox-stage .img-wm-overlay span {
+  font-size:26px;
+  letter-spacing:5px;
+  color:rgba(15,23,42,0.16);
+}
+
+/* Floating 1-Tap PWA Install Pill (shown after QR scan on mobile) */
+.pwa-install-pill {
+  position:fixed;
+  left:50%;
+  bottom:16px;
+  transform:translateX(-50%);
+  z-index:1800;
+  display:none;
+  align-items:center;
+  gap:10px;
+  background:#0f172a;
+  color:#fff;
+  border:1.5px solid #f59e0b;
+  border-radius:999px;
+  padding:8px 10px 8px 16px;
+  box-shadow:0 12px 32px rgba(2,6,23,.42);
+  font-size:12.5px;
+  font-weight:700;
+  max-width:92vw;
+}
+.pwa-install-pill.show { display:inline-flex; }
+.pwa-install-btn {
+  border:0;
+  border-radius:999px;
+  background:#f59e0b;
+  color:#0f172a;
+  font-weight:900;
+  font-size:12px;
+  padding:6px 13px;
+  white-space:nowrap;
+}
+.pwa-install-close {
+  border:0;
+  background:transparent;
+  color:#94a3b8;
+  font-size:16px;
+  line-height:1;
+  padding:2px 6px;
+}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:3000;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:calc(100% - 24px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -1043,9 +1134,17 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   <div class="error" id="checkoutError"></div>
 </section>
 
-<div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Product image preview" onclick="if(event.target===this) closeImageLightbox()">
+<div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Product image preview" oncontextmenu="return false" onclick="if(event.target===this) closeImageLightbox()">
   <button class="image-lightbox-close" type="button" onclick="closeImageLightbox()" aria-label="Close image">&times;</button>
-  <img class="image-lightbox-img" id="imageLightboxImg" src="" alt="Product image">
+  <div class="lightbox-stage">
+    <img class="image-lightbox-img" id="imageLightboxImg" src="" alt="Product image" draggable="false">
+    <div class="img-wm-overlay" aria-hidden="true"><span>VAJRA LIGHTS</span></div>
+  </div>
+</div>
+<div class="pwa-install-pill" id="pwaInstallPill" role="region" aria-label="Install VAJRA App">
+  <span>📲 Install VAJRA App on Home Screen</span>
+  <button type="button" class="pwa-install-btn" id="pwaInstallBtn">Install</button>
+  <button type="button" class="pwa-install-close" id="pwaInstallClose" aria-label="Dismiss">&times;</button>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1350,11 +1449,12 @@ function productCard(p){
   const displayCat = p.category || p.department;
   return `
     <article class="card">
-      <div class="img-wrap" data-full-src="${escapeAttr(p.product_image_url)}" data-alt="${escapeAttr(p.item_name)}" onclick="openImageLightbox(this.dataset.fullSrc, this.dataset.alt)">
+      <div class="img-wrap" data-full-src="${escapeAttr(p.product_image_url)}" data-alt="${escapeAttr(p.item_name)}" oncontextmenu="return false" onclick="openImageLightbox(this.dataset.fullSrc, this.dataset.alt)">
         <span class="stock-badge ${p.balance>0?'':'out'}">${p.balance>0?'In Stock':'Ask Stock'}</span>
         ${off ? `<span class="off-badge">${off}% OFF</span>` : ''}
         ${displayCat ? `<span class="cat-tag">${escapeHtml(displayCat)}</span>` : ''}
-        <img src="${optimizeImage(p.product_image_url)}" alt="${escapeAttr(p.item_name)}" loading="lazy" onerror="this.closest('.card').style.display='none'">
+        <img src="${optimizeImage(p.product_image_url)}" alt="${escapeAttr(p.item_name)}" loading="lazy" draggable="false" onerror="this.closest('.card').style.display='none'">
+        <div class="img-wm-overlay" aria-hidden="true"><span>VAJRA LIGHTS</span></div>
       </div>
       <div class="card-body">
         <div class="name">${escapeHtml(p.item_name)}</div>
@@ -1786,6 +1886,48 @@ renderCart();
 if(!validMobile(customerMobile)) setTimeout(()=>showModal('mobileModal'),350);
 else triggerWelcomeVoiceOnVisit();
 loadProducts();
+
+// Block right-click / drag image save on product photos
+document.addEventListener('contextmenu', (e) => {
+  if(e.target && (e.target.tagName === 'IMG' || e.target.closest('.img-wrap, .image-lightbox'))) {
+    e.preventDefault();
+  }
+});
+document.addEventListener('dragstart', (e) => {
+  if(e.target && e.target.tagName === 'IMG') e.preventDefault();
+});
+
+// 1-Tap PWA Install Prompt (so scanning QR lets customers add VAJRA Showroom to Home Screen)
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./website-sw.js').catch(()=>{});
+}
+let deferredPwaPrompt = null;
+const pwaPill = document.getElementById('pwaInstallPill');
+const pwaBtn = document.getElementById('pwaInstallBtn');
+const pwaClose = document.getElementById('pwaInstallClose');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  if(pwaPill && !sessionStorage.getItem('vajra_pwa_dismissed')){
+    pwaPill.classList.add('show');
+  }
+});
+pwaBtn?.addEventListener('click', async () => {
+  if(!deferredPwaPrompt) return;
+  deferredPwaPrompt.prompt();
+  try { await deferredPwaPrompt.userChoice; } catch(_) {}
+  deferredPwaPrompt = null;
+  pwaPill?.classList.remove('show');
+});
+pwaClose?.addEventListener('click', () => {
+  sessionStorage.setItem('vajra_pwa_dismissed', '1');
+  pwaPill?.classList.remove('show');
+});
+window.addEventListener('appinstalled', () => {
+  deferredPwaPrompt = null;
+  pwaPill?.classList.remove('show');
+  showToast('VAJRA App installed on your Home Screen!');
+});
 </script>
 </body>
 </html>

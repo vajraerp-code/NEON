@@ -154,9 +154,9 @@
 <body>
   <div class="actions">
     <button class="btn btn-amber" onclick="window.print()">🖨️ Print Poster</button>
-    <a class="btn btn-blue" href="website-qr.png" download="VAJRA-Website-QR.png">⬇️ Download QR</a>
-    <button class="btn btn-green" onclick="shareWhatsApp()">📲 Share on WhatsApp</button>
-    <a class="btn btn-ghost" href="website.html" target="_blank">🌐 Open Website</a>
+    <a class="btn btn-blue" href="website-qr-poster.png" download="VAJRA-Website-QR-Poster.png">⬇️ Download Poster</a>
+    <a class="btn btn-blue" href="website-qr.png" download="VAJRA-Website-QR.png">⬇️ QR Only</a>
+    <button class="btn btn-green" onclick="shareQrImageOnly()">📲 Share QR Image</button>
     <a class="btn btn-ghost" href="dashboard.html">← Dashboard</a>
   </div>
 
@@ -175,14 +175,37 @@
     </div>
     <div class="poster-foot">
       Kaithakonam, Kattakada, Trivandrum · Ph: 8606808063, 9495160771
-      <div class="url-line">https://vajraerp-code.github.io/NEON/LOGIN/website.html</div>
     </div>
   </div>
 
   <script>
-    function shareWhatsApp() {
-      const msg = "✨ *VAJRA LIGHTS & ELECTRICALS* ✨\n\nഞങ്ങളുടെ ഉൽപ്പന്നങ്ങളും വിലയും കാണാനും ഓൺലൈനായി ഓർഡർ ചെയ്യാനും താഴെ കാണുന്ന വെബ്സൈറ്റ് ലിങ്ക് തുറക്കൂ:\nhttps://vajraerp-code.github.io/NEON/LOGIN/website.html\n\n📞 Contact: 8606808063, 9495160771";
-      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    async function shareQrImageOnly() {
+      const caption = "✨ VAJRA LIGHTS & ELECTRICALS ✨\nഈ QR കോഡ് സ്കാൻ ചെയ്ത് ഞങ്ങളുടെ ഉൽപ്പന്നങ്ങളും വിലയും കാണാനും ഓർഡർ ചെയ്യാനും സാധിക്കും.\n📞 Contact: 8606808063, 9495160771";
+      try {
+        const res = await fetch("website-qr-poster.png");
+        const blob = await res.blob();
+        const file = new File([blob], "VAJRA-Website-QR-Poster.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: "VAJRA Lights & Electricals", text: caption, files: [file] });
+          return;
+        }
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            alert("QR Poster image copied! Open WhatsApp and paste (Ctrl+V) to send without any link.");
+            return;
+          } catch (_) {}
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "VAJRA-Website-QR-Poster.png";
+        a.click();
+        alert("QR Poster downloaded! Attach the image in WhatsApp to send without any link.");
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          alert("Tap 'Download Poster' to save the QR image and share on WhatsApp.");
+        }
+      }
     }
   </script>
 </body>
