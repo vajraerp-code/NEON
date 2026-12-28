@@ -5041,6 +5041,7 @@ async function reloadStockData() {
     let customerSearchRequestId = 0;
     let selectedCustomerFromDropdown = false;
     const customerNetPurchaseCache = new Map();
+    const customerSearchCache = new Map();
     const customerCreditBalanceCache = new Map();
     let customerCreditBalancesPromise = null;
     const customerNetPurchaseFormatter = new Intl.NumberFormat('en-IN', {
@@ -5251,7 +5252,7 @@ async function reloadStockData() {
         }));
     }
 
-    function renderCustomerSuggestions(input, list, data, onSelect = selectCustomer){
+    function renderCustomerSuggestions(input, list, data, onSelect = selectCustomer, preserveSelectedIdx = 0){
         if(!list) return;
 
         list.innerHTML = '';
@@ -5274,11 +5275,12 @@ ${data.map((c, idx) => {
     const hasRemark = hasCustomerRemark(c.customer_remark);
     const rowClass = `${hasGst ? 'customer-has-gst' : ''} ${hasRemark ? 'customer-has-remark' : ''}`.trim();
     const rowTitle = hasRemark ? `CUSTOMER REMARK: ${c.customer_remark}` : (hasGst ? 'GST CUSTOMER' : '');
+    const netDisplay = c._netLoading ? '...' : customerNetPurchaseFormatter.format(Number(c.net_purchase_amount) || 0);
     return `
 <tr class="autocomplete-row ${rowClass}" data-idx="${idx}" title="${escapeHtml(rowTitle)}">
 ${showBalanceColumn ? `<td class="customer-balance-pending">${Number(c.balance_pending) > 0 ? customerNetPurchaseFormatter.format(Number(c.balance_pending)) : ''}</td>` : ''}
 <td>${escapeHtml(c.mobile || '')}</td>
-<td><span class="customer-net-purchase ${Number(c.net_purchase_amount || 0) < 0 ? 'negative' : ''}">${customerNetPurchaseFormatter.format(Number(c.net_purchase_amount) || 0)}</span></td>
+<td><span class="customer-net-purchase ${!c._netLoading && Number(c.net_purchase_amount || 0) < 0 ? 'negative' : ''}">${netDisplay}</span></td>
 <td>${escapeHtml(c.name || '')}</td>
 <td>${escapeHtml(c.address || '')}</td>
 <td>${escapeHtml(c.gst_number || '')}${hasGst ? '<span class="gst-badge">GST</span>' : ''}</td>
@@ -5293,12 +5295,13 @@ ${showBalanceColumn ? `<td class="customer-balance-pending">${Number(c.balance_p
             list.setAttribute("data-open","true");
             adjustDropdownPosition(input, list);
 
-            list.querySelectorAll(".autocomplete-row").forEach((tr, i) => {
+            const rows = list.querySelectorAll(".autocomplete-row");
+            rows.forEach((tr, i) => {
                 tr.onclick = () => onSelect(data[i]);
             });
 
-            const first = list.querySelector(".autocomplete-row");
-            if (first) first.classList.add("selected");
+            const safeIdx = Math.max(0, Math.min(preserveSelectedIdx, rows.length - 1));
+            if (rows[safeIdx]) rows[safeIdx].classList.add("selected");
         } else {
             list.style.display = 'none';
             list.removeAttribute("data-open");
@@ -5364,13 +5367,14 @@ ${showBalanceColumn ? `<td class="customer-balance-pending">${Number(c.balance_p
     function buildCustomerSearchQuery(value, mode){
         const safeVal = cleanCustomerSearch(value);
         const likeVal = `%${safeVal}%`;
+        const cols = 'customer_id, name, mobile, address, gst_number, customer_remark';
 
         if(mode === 'mobile'){
             // Mobile box should search mobile only. This prevents name matches from appearing
             // while entering a new customer's number.
             return sb
                 .from('customers')
-                .select('*')
+                .select(cols)
                 .ilike('mobile', likeVal)
                 .order('name', { ascending: true })
                 .limit(10);
@@ -5379,14 +5383,39 @@ ${showBalanceColumn ? `<td class="customer-balance-pending">${Number(c.balance_p
         // Name box should search name only. Mobile search is already handled by mobile box.
         return sb
             .from('customers')
-            .select('*')
+            .select(cols)
             .ilike('name', likeVal)
             .order('name', { ascending: true })
             .limit(10);
     }
 
+    async function fetchCustomerSearchFast(val, mode){
+        const cacheKey = `${mode}::${val.toLowerCase()}`;
+        if(customerSearchCache.has(cacheKey)){
+            return { data: customerSearchCache.get(cacheKey), error: null };
+        }
+        let res = await buildCustomerSearchQuery(val, mode);
+        // One quick automatic retry if Neon compute just woke up from idle sleep
+        if(res.error){
+            await new Promise(r => setTimeout(r, 450));
+            res = await buildCustomerSearchQuery(val, mode);
+        }
+        if(!res.error && Array.isArray(res.data)){
+            if(customerSearchCache.size > 120) customerSearchCache.clear();
+            customerSearchCache.set(cacheKey, res.data);
+        }
+        return res;
+    }
+
     function bindCustomerSearch(input, list, onSelect = selectCustomer){
         if(!input || !list) return;
+
+        // Pre-warm credit balance cache silently when user focuses mobile/name input (zero idle polling)
+        input.addEventListener('focus', () => {
+            if(!customerCreditBalancesPromise){
+                loadCustomerCreditBalances().catch(() => {});
+            }
+        });
 
         input.addEventListener('input', (e) => {
             clearTimeout(custTimer);
@@ -5394,7 +5423,7 @@ ${showBalanceColumn ? `<td class="customer-balance-pending">${Number(c.balance_p
             const val = cleanCustomerSearch(e.target.value);
 
             if(e.target.id === 'cust_mobile'){
-                if(val.length >= 2) updateCustomerLoadingProgress(5);
+                if(val.length >= 2) updateCustomerLoadingProgress(15);
                 else clearCustomerLoadingProgress();
                 clearSelectedCustomerFlag();
                 // Mobile changed means old selected customer's GST/status should not stay marked.
@@ -5426,9 +5455,9 @@ ${showBalanceColumn ? `<td class="customer-balance-pending">${Number(c.balance_p
 
             custTimer = setTimeout(async () => {
                 try{
-                    if(e.target.id === 'cust_mobile') updateCustomerLoadingProgress(10);
+                    if(e.target.id === 'cust_mobile') updateCustomerLoadingProgress(30);
                     const mode = getCustomerSearchMode(e.target);
-                    const { data, error } = await buildCustomerSearchQuery(val, mode);
+                    const { data, error } = await fetchCustomerSearchFast(val, mode);
 
                     if(requestId !== customerSearchRequestId) return;
                     if(error){
@@ -5439,23 +5468,51 @@ ${showBalanceColumn ? `<td class="customer-balance-pending">${Number(c.balance_p
                         return;
                     }
 
-                    if(e.target.id === 'cust_mobile') updateCustomerLoadingProgress(35);
-                    const customers = await addCustomerNetPurchaseAmounts(data || []);
+                    const rawRows = data || [];
+                    if(!rawRows.length){
+                        renderCustomerSuggestions(input, list, [], onSelect);
+                        if(e.target.id === 'cust_mobile') clearCustomerLoadingProgress();
+                        return;
+                    }
+
+                    // INSTANT RENDER: show matching customers immediately without waiting for sales/credit totals!
+                    const instantRows = rawRows.map(customer => {
+                        const mKey = customerMobileKey(customer.mobile);
+                        const hasNet = customerNetPurchaseCache.has(mKey);
+                        return {
+                            ...customer,
+                            net_purchase_amount: hasNet ? customerNetPurchaseCache.get(mKey) : 0,
+                            _netLoading: !hasNet,
+                            balance_pending: customerCreditBalanceCache.get(customerCreditMobileKey(customer.mobile)) || 0
+                        };
+                    });
+                    renderCustomerSuggestions(input, list, instantRows, onSelect);
+                    if(e.target.id === 'cust_mobile') updateCustomerLoadingProgress(75);
+
+                    // Non-blocking background enrichment for Net Purchased & Credit Balance
+                    const [customers, creditBalances] = await Promise.all([
+                        addCustomerNetPurchaseAmounts(rawRows),
+                        loadCustomerCreditBalances()
+                    ]);
                     if(requestId !== customerSearchRequestId) return;
-                    if(e.target.id === 'cust_mobile') updateCustomerLoadingProgress(70);
-                    const creditBalances = await loadCustomerCreditBalances();
-                    if(requestId !== customerSearchRequestId) return;
-                    if(e.target.id === 'cust_mobile') updateCustomerLoadingProgress(90);
+                    if(list.getAttribute("data-open") !== "true") {
+                        if(e.target.id === 'cust_mobile') clearCustomerLoadingProgress();
+                        return;
+                    }
+
+                    const curSelectedEl = list.querySelector(".autocomplete-row.selected");
+                    const curSelectedIdx = curSelectedEl ? Number(curSelectedEl.dataset.idx || 0) : 0;
                     const customersWithBalances = customers.map(customer => ({
                         ...customer,
+                        _netLoading: false,
                         balance_pending: creditBalances.get(customerCreditMobileKey(customer.mobile)) || 0
                     }));
-                    renderCustomerSuggestions(input, list, customersWithBalances, onSelect);
+                    renderCustomerSuggestions(input, list, customersWithBalances, onSelect, curSelectedIdx);
                     if(e.target.id === 'cust_mobile'){
                         updateCustomerLoadingProgress(100);
                         window.setTimeout(() => {
                             if(requestId === customerSearchRequestId) clearCustomerLoadingProgress();
-                        }, 650);
+                        }, 450);
                     }
                 }catch(error){
                     if(requestId !== customerSearchRequestId) return;
@@ -5464,7 +5521,7 @@ ${showBalanceColumn ? `<td class="customer-balance-pending">${Number(c.balance_p
                     list.removeAttribute("data-open");
                     if(e.target.id === 'cust_mobile') clearCustomerLoadingProgress();
                 }
-            }, 250);
+            }, 110);
         });
 
         input.addEventListener('keydown', (e) => {
@@ -7688,6 +7745,7 @@ function calcTotal() {
             // A saved or edited bill can change both the customer's and the
             // selected agent's totals. Force the next dropdown search to reload them.
             customerNetPurchaseCache.clear();
+            customerSearchCache.clear();
             disableAutoBackupAndClearDraft("Saved - draft cleared");
 
             if(overStockSaleUnlocked){

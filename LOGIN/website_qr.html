@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAJRA Website QR Code</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-amber { background: #f59e0b; color: #111827; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
+
+    .poster {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 3px solid #f59e0b;
+      text-align: center;
+    }
+    .poster-head {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      color: #fff;
+      padding: 22px 20px 18px;
+    }
+    .poster-head h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+    .poster-head h1 span { color: #f59e0b; }
+    .poster-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.4px;
+    }
+    .poster-body {
+      padding: 24px 24px 20px;
+    }
+    .scan-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .qr-frame {
+      margin: 18px auto 14px;
+      width: 270px;
+      height: 270px;
+      padding: 12px;
+      background: #fff;
+      border: 3px solid #0f172a;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .cta {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0;
+    }
+    .cta-ml {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 4px;
+    }
+    .poster-foot {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 14px 18px;
+      font-size: 12px;
+      color: #334155;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .url-line {
+      font-size: 10.5px;
+      color: #2563eb;
+      word-break: break-all;
+      margin-top: 4px;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; padding: 0; }
+      .actions { display: none !important; }
+      .poster {
+        max-width: 145mm;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .poster-head {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .qr-frame { width: 92mm; height: 92mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <button class="btn btn-amber" onclick="window.print()">🖨️ Print Poster</button>
+    <a class="btn btn-blue" href="website-qr.png" download="VAJRA-Website-QR.png">⬇️ Download QR</a>
+    <button class="btn btn-green" onclick="shareWhatsApp()">📲 Share on WhatsApp</button>
+    <a class="btn btn-ghost" href="website.html" target="_blank">🌐 Open Website</a>
+    <a class="btn btn-ghost" href="dashboard.html">← Dashboard</a>
+  </div>
+
+  <div class="poster">
+    <div class="poster-head">
+      <h1><span>V</span>AJRA LIGHTS &amp; ELECTRICALS</h1>
+      <div class="poster-sub">Lights • Electricals • Plumbing • Interlock</div>
+    </div>
+    <div class="poster-body">
+      <div class="scan-badge">📱 Scan for Online Catalogue</div>
+      <div class="qr-frame">
+        <img src="website-qr.png" alt="VAJRA Website QR Code" />
+      </div>
+      <p class="cta">Scan to View Products &amp; Order Online</p>
+      <div class="cta-ml">പ്രൊഡക്ടുകൾ കാണാനും ഓർഡർ ചെയ്യാനും സ്കാൻ ചെയ്യൂ</div>
+    </div>
+    <div class="poster-foot">
+      Kaithakonam, Kattakada, Trivandrum · Ph: 8606808063, 9495160771
+      <div class="url-line">https://vajraerp-code.github.io/NEON/LOGIN/website.html</div>
+    </div>
+  </div>
+
+  <script>
+    function shareWhatsApp() {
+      const msg = "✨ *VAJRA LIGHTS & ELECTRICALS* ✨\n\nഞങ്ങളുടെ ഉൽപ്പന്നങ്ങളും വിലയും കാണാനും ഓൺലൈനായി ഓർഡർ ചെയ്യാനും താഴെ കാണുന്ന വെബ്സൈറ്റ് ലിങ്ക് തുറക്കൂ:\nhttps://vajraerp-code.github.io/NEON/LOGIN/website.html\n\n📞 Contact: 8606808063, 9495160771";
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    }
+  </script>
+</body>
+</html>

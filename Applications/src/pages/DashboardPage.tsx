@@ -104,11 +104,44 @@ export const DashboardPage: React.FC<Props> = ({ onNavigate, onPendingChange }) 
     try {
       const today = todayISO();
 
-      const [salesRes, packRes, cashRes, returnRes, crmRes] = await Promise.all([
-        sb.from('sales_details').select('*').eq('bill_date', today),
-        sb.from('sales_packing_details').select('*').eq('packing_date', today),
-        sb.from('cash_transactions').select('*').eq('txn_date', today),
-        sb.from('sales_return_details').select('*').eq('return_date', today),
+      const retryQuery = async <T,>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> => {
+        let lastErr: unknown = null;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          try {
+            return await fn();
+          } catch (err) {
+            lastErr = err;
+            if (attempt < maxAttempts) {
+              await new Promise((r) => setTimeout(r, 450 * attempt));
+            }
+          }
+        }
+        throw lastErr;
+      };
+
+      const fetchTodayTable = async (table: string, dateCol: string): Promise<Record<string, unknown>[]> =>
+        retryQuery(async () => {
+          const all: Record<string, unknown>[] = [];
+          const pageSize = 1000;
+          for (let from = 0; ; from += pageSize) {
+            const { data, error } = await sb
+              .from(table)
+              .select('*')
+              .eq(dateCol, today)
+              .range(from, from + pageSize - 1);
+            if (error) throw error;
+            const page = (data || []) as Record<string, unknown>[];
+            all.push(...page);
+            if (page.length < pageSize) break;
+          }
+          return all;
+        });
+
+      const [rawSales, rawPack, cashRows, returnRows, crmRes] = await Promise.all([
+        fetchTodayTable('sales_details', 'bill_date'),
+        fetchTodayTable('sales_packing_details', 'packing_date'),
+        fetchTodayTable('cash_transactions', 'txn_date'),
+        fetchTodayTable('sales_return_details', 'return_date'),
         sb
           .from('crm_customers')
           .select('next_followup_date, notes')
@@ -116,17 +149,32 @@ export const DashboardPage: React.FC<Props> = ({ onNavigate, onPendingChange }) 
           .not('next_followup_date', 'is', null),
       ]);
 
-      const rawSales = (salesRes.data || []) as Record<string, unknown>[];
-      const rawPack = (packRes.data || []) as Record<string, unknown>[];
-      const cashRows = (cashRes.data || []) as Record<string, unknown>[];
-      const returnRows = (returnRes.data || []) as Record<string, unknown>[];
-
-      // Filter sales & pack rows that actually have line items
+      // Filter sales & pack rows that actually have line items (chunked + paginated + retry so zero bills are ever dropped!)
       const filterWithItems = async (rows: Record<string, unknown>[], itemTable: string, fk: string) => {
         const ids = rows.map((r) => r.id).filter(Boolean);
         if (!ids.length) return [];
-        const { data } = await sb.from(itemTable).select(fk).in(fk, ids);
-        const set = new Set(((data || []) as unknown as Record<string, unknown>[]).map((r) => String(r[fk])));
+        const set = new Set<string>();
+        const chunkSize = 120;
+        const pageSize = 1000;
+        for (let i = 0; i < ids.length; i += chunkSize) {
+          const chunk = ids.slice(i, i + chunkSize);
+          await retryQuery(async () => {
+            for (let from = 0; ; from += pageSize) {
+              const { data, error } = await sb
+                .from(itemTable)
+                .select(fk)
+                .in(fk, chunk)
+                .range(from, from + pageSize - 1);
+              if (error) throw error;
+              const page = (data || []) as unknown as Record<string, unknown>[];
+              page.forEach((r) => {
+                const v = String(r[fk] || '');
+                if (v) set.add(v);
+              });
+              if (page.length < pageSize) break;
+            }
+          });
+        }
         return rows.filter((r) => set.has(String(r.id)));
       };
 
@@ -139,16 +187,24 @@ export const DashboardPage: React.FC<Props> = ({ onNavigate, onPendingChange }) 
       const linkedPackingBySalesId = new Map<string, Record<string, unknown>>();
       const salesIdsList = salesRows.map((r) => r.id).filter(Boolean);
       if (salesIdsList.length) {
-        const { data: linkedPacks } = await sb
-          .from('sales_packing_details')
-          .select('*')
-          .in('sales_id', salesIdsList);
-        (linkedPacks || []).forEach((p: Record<string, unknown>) => {
-          const sid = String(p.sales_id || '');
-          if (sid && !isCancelledRow(p) && !linkedPackingBySalesId.has(sid)) {
-            linkedPackingBySalesId.set(sid, p);
-          }
-        });
+        const chunkSize = 120;
+        for (let i = 0; i < salesIdsList.length; i += chunkSize) {
+          const chunk = salesIdsList.slice(i, i + chunkSize);
+          const linkedPacks = await retryQuery(async () => {
+            const { data, error } = await sb
+              .from('sales_packing_details')
+              .select('*')
+              .in('sales_id', chunk);
+            if (error) throw error;
+            return (data || []) as Record<string, unknown>[];
+          });
+          linkedPacks.forEach((p) => {
+            const sid = String(p.sales_id || '');
+            if (sid && !isCancelledRow(p) && !linkedPackingBySalesId.has(sid)) {
+              linkedPackingBySalesId.set(sid, p);
+            }
+          });
+        }
       }
 
       const moneyFrom = (row: Record<string, unknown>, keys: string[]) => {

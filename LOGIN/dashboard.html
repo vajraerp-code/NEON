@@ -1730,6 +1730,7 @@
     <button class="fab-feature" type="button" onclick="go('digital_file.html')">📂 Digital File</button>
     <button class="fab-feature" type="button" onclick="go('chat.html')">💬 Stock &amp; Price Chat</button>
     <button class="fab-feature" type="button" onclick="go('website.html')">🌐 Website</button>
+    <button class="fab-feature" type="button" onclick="go('website_qr.html')">📱 Website QR Code</button>
     <button class="fab-feature" type="button" onclick="go('website_enquiries.html')">🛒 Website Enquiries</button>
     <button class="fab-feature" type="button" onclick="go('lighting_visualizer.html')">🏡 Visual Design Studio + AR</button>
     <button class="fab-feature" type="button" onclick="go('smart_quotation.html')">✨ Smart Quotation</button>
@@ -2404,15 +2405,40 @@
       return cancelFlag === "true" || cancelFlag === "1" || cancelFlag === "yes" || statusText === "cancelled" || statusText === "canceled";
     }
 
-    async function safeSelectToday(table, dateColumn, columns = "*"){
-      try{
-        const { data, error } = await sb.from(table).select(columns).eq(dateColumn, todayLocalISODate());
-        if(error) throw error;
-        return Array.isArray(data) ? data : [];
-      }catch(err){
-        console.warn(`Dashboard skipped ${table}.${dateColumn}:`, err.message || err);
-        return [];
+    async function runWithRetry(fn, label, maxAttempts = 3){
+      let lastErr = null;
+      for(let attempt = 1; attempt <= maxAttempts; attempt++){
+        try{
+          return await fn();
+        }catch(err){
+          lastErr = err;
+          console.warn(`Dashboard ${label} attempt ${attempt}/${maxAttempts} failed:`, err?.message || err);
+          if(attempt < maxAttempts){
+            await new Promise(r => setTimeout(r, 450 * attempt));
+          }
+        }
       }
+      throw lastErr || new Error(`Failed to load ${label}`);
+    }
+
+    async function selectTodayReliable(table, dateColumn, columns = "*"){
+      const today = todayLocalISODate();
+      return runWithRetry(async () => {
+        const pageSize = 1000;
+        const all = [];
+        for(let from = 0; ; from += pageSize){
+          const { data, error } = await sb
+            .from(table)
+            .select(columns)
+            .eq(dateColumn, today)
+            .range(from, from + pageSize - 1);
+          if(error) throw error;
+          const page = Array.isArray(data) ? data : [];
+          all.push(...page);
+          if(page.length < pageSize) break;
+        }
+        return all;
+      }, `${table}.${dateColumn}`);
     }
 
     async function filterRowsWithItems(rows, itemTable, idField){
@@ -2420,44 +2446,61 @@
       const ids = validRows.map(row => row?.id).filter(id => id !== null && id !== undefined && id !== "");
       if(!ids.length) return [];
 
-      try{
-        const { data, error } = await sb
-          .from(itemTable)
-          .select(idField)
-          .in(idField, ids);
+      const idsWithItems = new Set();
+      const chunkSize = 120;
+      const pageSize = 1000;
 
-        if(error) throw error;
-
-        const idsWithItems = new Set((data || [])
-          .map(row => String(row?.[idField] || ""))
-          .filter(Boolean));
-
-        return validRows.filter(row => idsWithItems.has(String(row.id || "")));
-      }catch(err){
-        console.warn(`Dashboard could not verify ${itemTable}.${idField}:`, err.message || err);
-        return validRows;
+      for(let i = 0; i < ids.length; i += chunkSize){
+        const chunk = ids.slice(i, i + chunkSize);
+        await runWithRetry(async () => {
+          for(let from = 0; ; from += pageSize){
+            const { data, error } = await sb
+              .from(itemTable)
+              .select(idField)
+              .in(idField, chunk)
+              .range(from, from + pageSize - 1);
+            if(error) throw error;
+            const page = Array.isArray(data) ? data : [];
+            page.forEach(row => {
+              const idVal = String(row?.[idField] || "");
+              if(idVal) idsWithItems.add(idVal);
+            });
+            if(page.length < pageSize) break;
+          }
+        }, `${itemTable}.${idField}`);
       }
+
+      return validRows.filter(row => idsWithItems.has(String(row.id || "")));
     }
 
+    let dashboardSummarySeq = 0;
+
     async function getDirectDashboardSummary(){
-      const rawSalesRows = await safeSelectToday("sales_details", "bill_date", "*");
-      const rawPackRows = await safeSelectToday("sales_packing_details", "packing_date", "*");
-      const cashRows = await safeSelectToday("cash_transactions", "txn_date", "*");
-      const returnRows = await safeSelectToday("sales_return_details", "return_date", "*");
-      const salesRows = await filterRowsWithItems(rawSalesRows, "sales_item_details", "sales_id");
-      const packRows = await filterRowsWithItems(rawPackRows, "sales_packing_item_details", "packing_id");
+      const [rawSalesRows, rawPackRows, cashRows, returnRows] = await Promise.all([
+        selectTodayReliable("sales_details", "bill_date", "*"),
+        selectTodayReliable("sales_packing_details", "packing_date", "*"),
+        selectTodayReliable("cash_transactions", "txn_date", "*"),
+        selectTodayReliable("sales_return_details", "return_date", "*")
+      ]);
+      const [salesRows, packRows] = await Promise.all([
+        filterRowsWithItems(rawSalesRows, "sales_item_details", "sales_id"),
+        filterRowsWithItems(rawPackRows, "sales_packing_item_details", "packing_id")
+      ]);
       const linkedSalesIds = salesRows.map(row => row.id).filter(id => id !== null && id !== undefined && id !== "");
       let linkedPackRows = [];
       if(linkedSalesIds.length){
-        try{
-          const { data, error } = await sb
-            .from("sales_packing_details")
-            .select("*")
-            .in("sales_id", linkedSalesIds);
-          if(error) throw error;
-          linkedPackRows = Array.isArray(data) ? data : [];
-        }catch(err){
-          console.warn("Dashboard could not load linked packing bills:", err.message || err);
+        const chunkSize = 120;
+        for(let i = 0; i < linkedSalesIds.length; i += chunkSize){
+          const chunk = linkedSalesIds.slice(i, i + chunkSize);
+          const chunkRows = await runWithRetry(async () => {
+            const { data, error } = await sb
+              .from("sales_packing_details")
+              .select("*")
+              .in("sales_id", chunk);
+            if(error) throw error;
+            return Array.isArray(data) ? data : [];
+          }, "linked sales_packing_details");
+          linkedPackRows.push(...chunkRows);
         }
       }
       const linkedPackingBySalesId = new Map();
@@ -2579,8 +2622,10 @@
     }
 
     async function loadTodayDashboardSummary() {
+      const seq = ++dashboardSummarySeq;
       try {
         const row = await getDirectDashboardSummary();
+        if (seq !== dashboardSummarySeq) return;
         const todaySales = Number(row.today_cash_sales || 0);
         const todayCreditSales = Number(row.today_credit_sales || 0);
         const todayAdvanceCreditSales = Number(row.today_advance_credit_sales || 0);
