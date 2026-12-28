@@ -20,6 +20,7 @@ export type AppRoute =
   | 'stock'
   | 'gst'
   | 'damage'
+  | 'digital_file'
   | 'more';
 
 export type DocMode = 'sales' | 'quotation' | 'sales_order' | 'sales_pack';

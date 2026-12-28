@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Sun,
   Moon,
+  FolderOpen,
 } from 'lucide-react';
 import { AppRoute } from '../lib/types';
 import { useAuth } from '../lib/auth';
@@ -56,6 +57,7 @@ const DESKTOP_NAV: { id: AppRoute; label: string; icon: React.ComponentType<{ cl
   { id: 'stock', label: 'Stock & Products', icon: Package, perm: 'sales' },
   { id: 'gst', label: 'GST Reports', icon: FileSpreadsheet, perm: 'gstreport' },
   { id: 'damage', label: 'Damage Log', icon: AlertTriangle, perm: 'purchase' },
+  { id: 'digital_file', label: 'Digital File', icon: FolderOpen },
 ];
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -167,7 +169,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 {headerAction}
                 <span className="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-black tracking-tight">
-                  v6.1
+                  v6.4
                 </span>
                 <button
                   type="button"

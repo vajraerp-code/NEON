@@ -24,6 +24,7 @@ import { PurchasePage } from './pages/PurchasePage';
 import { StockPage } from './pages/StockPage';
 import { GSTReportPage } from './pages/GSTReportPage';
 import { DamagePage } from './pages/DamagePage';
+import { DigitalFilePage } from './pages/DigitalFilePage';
 import { MorePage } from './pages/MorePage';
 
 const ROUTE_META: Record<AppRoute, { title: string; subtitle: string; perm?: string }> = {
@@ -40,6 +41,7 @@ const ROUTE_META: Record<AppRoute, { title: string; subtitle: string; perm?: str
   stock: { title: 'Stock Ledger', subtitle: 'Live balance & movements', perm: 'sales' },
   gst: { title: 'GST Reports', subtitle: 'Monthly output, ITC & liability', perm: 'gstreport' },
   damage: { title: 'Damage Log', subtitle: 'Track & resolve damaged stock', perm: 'purchase' },
+  digital_file: { title: 'Digital File', subtitle: 'Shop A4 sheets, custom columns & rate notes' },
   more: { title: 'All Modules', subtitle: 'Reports, CRM, Stock & Settings' },
 };
 
@@ -236,6 +238,7 @@ const MainApp: React.FC = () => {
             {route === 'stock' && <StockPage />}
             {route === 'gst' && <GSTReportPage />}
             {route === 'damage' && <DamagePage />}
+            {route === 'digital_file' && <DigitalFilePage />}
             {route === 'more' && <MorePage onNavigate={handleNavigate} />}
           </>
         )}

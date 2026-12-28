@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital File | VAJRA ERP</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <script src="neonClient.bundle.js"></script>
+  <script src="page_permissions.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --soft: #f8fafc;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --accent: #d97706;
+      --success: #059669;
+      --danger: #dc2626;
+      --header: #131921;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header.topbar {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.35);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .brand small {
+      display: block;
+      color: #cbd5e1;
+      font-size: 11.5px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .global-search-wrap {
+      position: relative;
+      min-width: 240px;
+      flex: 1;
+      max-width: 380px;
+    }
+    .global-search {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .global-search::placeholder { color: #cbd5e1; }
+    .global-search:focus {
+      background: #fff;
+      color: var(--ink);
+      border-color: #f59e0b;
+    }
+    .global-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .search-results-pop {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 60;
+    }
+    .search-results-pop.open { display: block; }
+    .sr-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .sr-item:hover { background: #eff6ff; }
+    .sr-sheet {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .sr-line {
+      font-size: 13px;
+      color: var(--ink);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-amber { background: #f59e0b; color: #111827; }
+    .btn-amber:hover { background: #d97706; color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.22); }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 0;
+    }
+    aside.binder {
+      background: #fff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 64px);
+    }
+    .binder-head {
+      padding: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .binder-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .folder-filter {
+      padding: 10px 14px 6px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .folder-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .folder-chip.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .sheet-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sheet-tab {
+      text-align: left;
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.14s;
+    }
+    .sheet-tab:hover { border-color: #93c5fd; background: #f8fafc; }
+    .sheet-tab.active {
+      background: linear-gradient(135deg, #eff6ff, #fef3c7);
+      border-color: #2563eb;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+    }
+    .sheet-tab-left { min-width: 0; flex: 1; }
+    .sheet-tab-title {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sheet-tab-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .sheet-count-pill {
+      background: #e2e8f0;
+      color: #334155;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .sheet-tab.active .sheet-count-pill {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    main.workspace {
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .a4-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .sheet-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sheet-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+      flex: 1;
+    }
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sheet-title-input {
+      font-size: 20px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 4px 8px;
+      color: var(--ink);
+      background: transparent;
+      min-width: 200px;
+      max-width: 460px;
+    }
+    .sheet-title-input:hover, .sheet-title-input:focus {
+      border-color: #93c5fd;
+      background: #fff;
+      outline: none;
+    }
+    .folder-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .save-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .save-pill.dirty { background: #fef3c7; color: #92400e; }
+    .save-pill.saving { background: #dbeafe; color: #1d4ed8; }
+    .save-pill.err { background: #fee2e2; color: #b91c1c; }
+
+    .sheet-toolbar {
+      padding: 12px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .row-filter {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      min-width: 210px;
+      background: #fff;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      padding: 0;
+    }
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    table.sheet-table th, table.sheet-table td {
+      border: 1px solid #e2e8f0;
+      padding: 0;
+      vertical-align: middle;
+    }
+    table.sheet-table thead th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 9px 10px;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      white-space: nowrap;
+    }
+    .th-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .col-actions {
+      display: inline-flex;
+      gap: 3px;
+      opacity: 0.65;
+    }
+    th:hover .col-actions { opacity: 1; }
+    .icon-mini {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .icon-mini:hover { background: #dbeafe; color: #1d4ed8; }
+    .icon-mini.del:hover { background: #fee2e2; color: #dc2626; }
+    .sn-col {
+      width: 44px;
+      text-align: center !important;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      background: #f8fafc;
+    }
+    .act-col {
+      width: 78px;
+      text-align: center !important;
+      background: #f8fafc;
+    }
+    .cell-input {
+      width: 100%;
+      min-width: 110px;
+      border: 0;
+      padding: 10px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--ink);
+      background: transparent;
+      outline: none;
+    }
+    .cell-input:focus {
+      background: #fefce8;
+      box-shadow: inset 0 0 0 2px #2563eb;
+    }
+    .cell-input.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    tbody tr:nth-child(even) td:not(.sn-col):not(.act-col) { background: #fcfdff; }
+    tbody tr:hover td:not(.sn-col):not(.act-col) { background: #f1f5f9; }
+    tbody tr.row-flash td { background: #fef08a !important; transition: background 1.2s; }
+    tfoot td {
+      background: #f1f5f9;
+      padding: 9px 11px !important;
+      font-weight: 800;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    .add-row-bar {
+      padding: 12px 20px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fff;
+    }
+    .notes-box {
+      padding: 14px 20px 20px;
+      border-top: 1px dashed #cbd5e1;
+      background: #fffbeb;
+    }
+    .notes-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .notes-box textarea {
+      width: 100%;
+      min-height: 70px;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      background: #fff;
+      resize: vertical;
+      outline: none;
+    }
+    .notes-box textarea:focus { border-color: #f59e0b; }
+
+    .empty-state {
+      max-width: 760px;
+      margin: 28px auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .empty-state h2 { margin: 8px 0 6px; font-size: 22px; }
+    .empty-state p { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      text-align: left;
+    }
+    .tpl-card {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 13px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tpl-card:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+    .tpl-card b { display: block; font-size: 14px; margin-bottom: 4px; color: var(--ink); }
+    .tpl-card small { color: var(--muted); font-size: 12px; line-height: 1.4; display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    }
+    .modal-box h3 { margin: 0 0 12px; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.binder {
+        min-height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .sheet-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px 12px 12px;
+      }
+      .sheet-tab { min-width: 190px; }
+      main.workspace { padding: 12px; }
+    }
+
+    /* Clean A4 Sheet Print Styles */
+    .print-banner { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; }
+      header.topbar, aside.binder, .sheet-toolbar, .add-row-bar, .act-col, .col-actions, .save-pill, .no-print { display: none !important; }
+      .layout { display: block; }
+      main.workspace { padding: 0; }
+      .a4-card { border: 0; box-shadow: none; max-width: none; }
+      .sheet-header { padding: 0 0 10px; border-bottom: 2px solid #000; background: #fff; }
+      .print-banner { display: flex; justify-content: space-between; font-size: 11px; color: #334155; margin-bottom: 6px; }
+      .sheet-title-input { font-size: 18px; padding: 0; }
+      table.sheet-table { min-width: 0; width: 100%; }
+      table.sheet-table th, table.sheet-table td { border: 1px solid #334155 !important; }
+      table.sheet-table thead th { background: #f1f5f9 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+      .cell-input { padding: 6px 8px; font-size: 12px; }
+      .notes-box { background: #fff; border-top: 1px solid #334155; padding: 10px 0 0; }
+      .notes-box textarea { border: 1px solid #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">📂</div>
+      <div>
+        <h1>Digital File (ഡിജിറ്റൽ ഫയൽ)</h1>
+        <small>Shop A4 Sheets · Custom Columns · Live Cloud Sync</small>
+      </div>
+    </div>
+
+    <div class="global-search-wrap">
+      <span class="global-search-icon">🔍</span>
+      <input id="globalSearch" class="global-search" type="text" placeholder="Search item, rate, note across all sheets..." autocomplete="off" />
+      <div id="globalSearchPop" class="search-results-pop"></div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn btn-amber" onclick="openNewSheetModal()">＋ New Sheet</button>
+      <button type="button" class="btn btn-ghost" onclick="loadSheets()">↻ Sync</button>
+      <a class="btn btn-ghost" href="dashboard.html">← Dashboard</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="binder">
+      <div class="binder-head">
+        <h2>📑 My File Sheets (<span id="sheetCount">0</span>)</h2>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openNewSheetModal()">＋ Add</button>
+      </div>
+      <div id="folderFilter" class="folder-filter"></div>
+      <div id="sheetList" class="sheet-list">
+        <div style="padding:18px;color:#64748b;font-size:13px;text-align:center;">Loading sheets...</div>
+      </div>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <div class="empty-state">
+        <div style="font-size:40px">📂</div>
+        <h2>Loading Digital File...</h2>
+        <p>Connecting securely to Neon...</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- New Sheet Modal -->
+  <div class="modal-backdrop" id="newSheetModal">
+    <div class="modal-box">
+      <h3>📄 Create New A4 Sheet</h3>
+      <div class="field">
+        <label for="nsTitle">Sheet Name (ഫയലിന്റെ / പേജിന്റെ പേര്)</label>
+        <input id="nsTitle" type="text" placeholder="e.g. Wire & Cable Rate List, Supplier Rates, Special Notes" />
+      </div>
+      <div class="field">
+        <label for="nsFolder">Category / Folder</label>
+        <input id="nsFolder" type="text" list="folderSuggestions" value="Rates" placeholder="e.g. Rates, Suppliers, Works, General" />
+        <datalist id="folderSuggestions">
+          <option value="Rates"></option>
+          <option value="Suppliers"></option>
+          <option value="Works"></option>
+          <option value="Orders"></option>
+          <option value="General"></option>
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="nsPreset">Column Template</label>
+        <select id="nsPreset" onchange="applyPresetColumns()">
+          <option value="rates">Rate List (Item Name, Brand / Size, Rate, Wholesale, Remarks)</option>
+          <option value="supplier">Supplier Price Note (Date, Supplier, Item, Rate, GST %, Note)</option>
+          <option value="work">Work / Special Order (Date, Party Name, Details, Qty, Rate, Status)</option>
+          <option value="simple">Simple 3-Column (Item / Topic, Rate / Value, Details)</option>
+          <option value="custom">Custom Columns (type your own below)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nsCols">Columns (comma-separated — കോമ ഇട്ട് ഇഷ്ടമുള്ള കോളങ്ങൾ എഴുതാം)</label>
+        <input id="nsCols" type="text" value="Item Name, Brand / Size, Rate, Wholesale, Remarks" />
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('newSheetModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" id="createSheetBtn" onclick="createSheet()">Create Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Rename Column Modal -->
+  <div class="modal-backdrop" id="colModal">
+    <div class="modal-box">
+      <h3 id="colModalTitle">➕ Add Column</h3>
+      <div class="field">
+        <label for="colNameInput">Column Heading</label>
+        <input id="colNameInput" type="text" placeholder="e.g. MRP, Wholesale, Model, Remarks" />
+      </div>
+      <div class="field">
+        <label for="colTypeInput">Column Type</label>
+        <select id="colTypeInput">
+          <option value="text">Text (പേര് / വിവരങ്ങൾ)</option>
+          <option value="number">Number / Rate (₹ സംഖ്യ / റേറ്റ്)</option>
+          <option value="date">Date (തീയതി)</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('colModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveColumnModal()">Save Column</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sb = window.neonClient;
+    const PREFIX = "DIGITAL_FILE_V1::";
+    const PRESETS = {
+      rates: [
+        { label: "Item Name", type: "text" },
+        { label: "Brand / Size", type: "text" },
+        { label: "Rate", type: "number" },
+        { label: "Wholesale", type: "number" },
+        { label: "Remarks", type: "text" }
+      ],
+      supplier: [
+        { label: "Date", type: "date" },
+        { label: "Supplier", type: "text" },
+        { label: "Item", type: "text" },
+        { label: "Rate", type: "number" },
+        { label: "GST %", type: "number" },
+        { label: "Note", type: "text" }
+      ],
+      work: [
+        { label: "Date", type: "date" },
+        { label: "Party Name", type: "text" },
+        { label: "Details", type: "text" },
+        { label: "Qty", type: "number" },
+        { label: "Rate", type: "number" },
+        { label: "Status", type: "text" }
+      ],
+      simple: [
+        { label: "Item / Topic", type: "text" },
+        { label: "Rate / Value", type: "text" },
+        { label: "Details", type: "text" }
+      ]
+    };
+
+    let currentProfile = null;
+    let sheets = []; // { dbId, createdAt, data: { v, title, folder, columns, rows, notes, updatedBy, updatedAt } }
+    let activeDbId = null;
+    let activeFolder = "ALL";
+    let rowFilterText = "";
+    let isDirty = false;
+    let autoSaveTimer = null;
+    let editingColId = null;
+
+    const uid = (p = "id") => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[c]));
+
+    function inferColType(label) {
+      const l = String(label || "").toLowerCase();
+      if (/\b(date|dt)\b/.test(l)) return "date";
+      if (/\b(rate|price|mrp|wholesale|qty|quantity|amount|total|gst|cost|rs|₹)\b/.test(l)) return "number";
+      return "text";
+    }
+
+    function getActiveSheet() {
+      return sheets.find(s => String(s.dbId) === String(activeDbId)) || null;
+    }
+
+    function setSavePill(state, text) {
+      const el = document.getElementById("savePill");
+      if (!el) return;
+      el.className = "save-pill" + (state ? " " + state : "");
+      el.textContent = text;
+    }
+
+    function markDirty() {
+      isDirty = true;
+      setSavePill("dirty", "Unsaved changes...");
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        saveActiveSheet(true);
+      }, 1100);
+    }
+
+    async function loadSheets(selectId = null) {
+      if (!currentProfile) {
+        currentProfile = await getLoggedInProfile();
+        if (!currentProfile) return;
+      }
+      try {
+        const { data, error } = await sb
+          .from("logins")
+          .select("id, created_at, username, password")
+          .like("username", `${PREFIX}%`)
+          .order("id", { ascending: false })
+          .limit(300);
+
+        if (error) throw error;
+
+        sheets = (data || []).map(row => {
+          let parsed = null;
+          try { parsed = JSON.parse(row.password || "{}"); } catch (_) { parsed = {}; }
+          const fallbackTitle = String(row.username || "").slice(PREFIX.length) || `Sheet #${row.id}`;
+          return {
+            dbId: row.id,
+            createdAt: row.created_at,
+            data: {
+              v: 1,
+              title: parsed.title || fallbackTitle,
+              folder: parsed.folder || "General",
+              columns: Array.isArray(parsed.columns) && parsed.columns.length ? parsed.columns : PRESETS.rates.map((c, i) => ({ id: `c${i+1}`, ...c })),
+              rows: Array.isArray(parsed.rows) ? parsed.rows : [],
+              notes: parsed.notes || "",
+              updatedBy: parsed.updatedBy || "",
+              updatedAt: parsed.updatedAt || row.created_at
+            }
+          };
+        });
+
+        if (selectId) {
+          activeDbId = selectId;
+        } else if (!activeDbId || !sheets.some(s => String(s.dbId) === String(activeDbId))) {
+          activeDbId = sheets.length ? sheets[0].dbId : null;
+        }
+
+        renderSidebar();
+        renderWorkspace();
+      } catch (err) {
+        document.getElementById("workspace").innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:36px">⚠️</div>
+            <h2>Could not load Digital File</h2>
+            <p style="color:#b91c1c">${esc(err?.message || err)}</p>
+            <button type="button" class="btn btn-primary" onclick="loadSheets()">↻ Try Again</button>
+          </div>`;
+      }
+    }
+
+    function renderSidebar() {
+      document.getElementById("sheetCount").textContent = sheets.length;
+      const folders = ["ALL", ...Array.from(new Set(sheets.map(s => s.data.folder || "General"))).sort()];
+      if (!folders.includes(activeFolder)) activeFolder = "ALL";
+
+      document.getElementById("folderFilter").innerHTML = folders.map(f => `
+        <button type="button" class="folder-chip ${activeFolder === f ? "active" : ""}" onclick="setFolder('${esc(f)}')">${esc(f === "ALL" ? "All Sheets" : f)}</button>
+      `).join("");
+
+      const visible = activeFolder === "ALL" ? sheets : sheets.filter(s => (s.data.folder || "General") === activeFolder);
+      const listEl = document.getElementById("sheetList");
+      if (!visible.length) {
+        listEl.innerHTML = `<div style="padding:18px;color:#64748b;font-size:13px;text-align:center;">No sheets yet. Click <b>+ Add</b> to create your first A4 sheet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visible.map(s => {
+        const active = String(s.dbId) === String(activeDbId);
+        const dt = s.data.updatedAt ? new Date(s.data.updatedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "";
+        return `
+          <button type="button" class="sheet-tab ${active ? "active" : ""}" onclick="selectSheet(${Number(s.dbId)})">
+            <div class="sheet-tab-left">
+              <div class="sheet-tab-title">📄 ${esc(s.data.title)}</div>
+              <div class="sheet-tab-meta">${esc(s.data.folder || "General")}${dt ? " · " + esc(dt) : ""}</div>
+            </div>
+            <span class="sheet-count-pill">${s.data.rows.length}</span>
+          </button>`;
+      }).join("");
+    }
+
+    function setFolder(folder) {
+      activeFolder = folder;
+      renderSidebar();
+    }
+
+    async function selectSheet(dbId, highlightRowId = null) {
+      if (isDirty) await saveActiveSheet(true);
+      activeDbId = dbId;
+      rowFilterText = "";
+      renderSidebar();
+      renderWorkspace();
+      if (highlightRowId) {
+        requestAnimationFrame(() => {
+          const tr = document.querySelector(`tr[data-row-id="${CSS.escape(highlightRowId)}"]`);
+          if (tr) {
+            tr.scrollIntoView({ behavior: "smooth", block: "center" });
+            tr.classList.add("row-flash");
+            setTimeout(() => tr.classList.remove("row-flash"), 1400);
+          }
+        });
+      }
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById("workspace");
+      const sheet = getActiveSheet();
+      if (!sheet) {
+        ws.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:48px">📂</div>
+            <h2>VAJRA Digital File (ഡിജിറ്റൽ രജിസ്റ്റർ)</h2>
+            <p>ഷോപ്പിലെ പേപ്പർ A4 ഫയലിന് പകരം ഇഷ്ടമുള്ള കോളങ്ങളോടെ റേറ്റ് ലിസ്റ്റുകളും മറ്റ് വിവരങ്ങളും ഇവിടെ സൂക്ഷിക്കാം. എല്ലാം PC-യിലും ഫോണിലും തനിയെ സിങ്ക് ആകും.</p>
+            <button type="button" class="btn btn-primary" onclick="openNewSheetModal()">＋ Create Custom Sheet</button>
+            <div class="template-grid">
+              <div class="tpl-card" onclick="quickCreateTemplate('Rate List', 'Rates', 'rates')">
+                <b>📋 Rate List Sheet</b>
+                <small>Item Name · Brand / Size · Rate · Wholesale · Remarks</small>
+              </div>
+              <div class="tpl-card" onclick="quickCreateTemplate('Supplier Rates', 'Suppliers', 'supplier')">
+                <b>🚚 Supplier Price Notes</b>
+                <small>Date · Supplier · Item · Rate · GST % · Note</small>
+              </div>
+              <div class="tpl-card" onclick="quickCreateTemplate('Special Orders & Works', 'Works', 'work')">
+                <b>📝 Works &amp; Special Notes</b>
+                <small>Date · Party Name · Details · Qty · Rate · Status</small>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const d = sheet.data;
+      const q = rowFilterText.trim().toLowerCase();
+      const filteredRows = q
+        ? d.rows.filter(r => d.columns.some(c => String(r.cells?.[c.id] || "").toLowerCase().includes(q)))
+        : d.rows;
+
+      const colTotals = {};
+      d.columns.forEach(c => {
+        if (c.type === "number") {
+          let sum = 0, hasNum = false;
+          filteredRows.forEach(r => {
+            const v = parseFloat(String(r.cells?.[c.id] || "").replace(/,/g, ""));
+            if (Number.isFinite(v)) { sum += v; hasNum = true; }
+          });
+          if (hasNum) colTotals[c.id] = sum;
+        }
+      });
+      const showFooter = Object.keys(colTotals).length > 0 && filteredRows.length > 0;
+
+      ws.innerHTML = `
+        <div class="a4-card">
+          <div class="sheet-header">
+            <div class="sheet-title-wrap">
+              <div class="print-banner">
+                <span><b>VAJRA LIGHTS &amp; ELECTRICALS</b> · Digital File</span>
+                <span>Printed: ${new Date().toLocaleDateString("en-IN")}</span>
+              </div>
+              <div class="sheet-title-row">
+                <input id="sheetTitleInput" class="sheet-title-input" value="${esc(d.title)}" title="Click to rename sheet" />
+                <span class="folder-badge" style="cursor:pointer" title="Click to change folder" onclick="renameFolder()">📁 ${esc(d.folder || "General")}</span>
+                <span id="savePill" class="save-pill ${isDirty ? "dirty" : ""}">${isDirty ? "Unsaved changes..." : "Saved ✓"}</span>
+              </div>
+              <div style="font-size:12px;color:#64748b;padding-left:8px" class="no-print">
+                ${d.rows.length} row(s) · ${d.columns.length} column(s)${d.updatedBy ? ` · Last updated by ${esc(d.updatedBy)}` : ""}
+              </div>
+            </div>
+            <div class="toolbar-right no-print">
+              <button type="button" class="btn btn-success btn-sm" onclick="saveActiveSheet(false)">💾 Save</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print A4</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportCSV()">📥 Excel</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="shareWhatsApp()">💬 WhatsApp</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteActiveSheet()">🗑️ Delete Sheet</button>
+            </div>
+          </div>
+
+          <div class="sheet-toolbar">
+            <div class="toolbar-left">
+              <input id="rowFilterInput" class="row-filter" type="text" value="${esc(rowFilterText)}" placeholder="Filter rows in this sheet..." />
+              <button type="button" class="btn btn-primary btn-sm" onclick="addRow()">＋ Add Row</button>
+              <button type="button" class="btn btn-amber btn-sm" onclick="openColModal(null)">＋ Add Column</button>
+            </div>
+            <div class="toolbar-right">
+              <span style="font-size:12px;color:#64748b">Tip: Press <b>Enter</b> on last cell to add a new row</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="sheet-table">
+              <thead>
+                <tr>
+                  <th class="sn-col">#</th>
+                  ${d.columns.map((c, ci) => `
+                    <th>
+                      <div class="th-inner">
+                        <span>${esc(c.label)}${c.type === "number" ? " (₹)" : ""}</span>
+                        <span class="col-actions">
+                          ${ci > 0 ? `<button type="button" class="icon-mini" title="Move Left" onclick="moveColumn('${esc(c.id)}', -1)">◀</button>` : ""}
+                          ${ci < d.columns.length - 1 ? `<button type="button" class="icon-mini" title="Move Right" onclick="moveColumn('${esc(c.id)}', 1)">▶</button>` : ""}
+                          <button type="button" class="icon-mini" title="Rename / Edit Column" onclick="openColModal('${esc(c.id)}')">✎</button>
+                          <button type="button" class="icon-mini del" title="Delete Column" onclick="deleteColumn('${esc(c.id)}')">✕</button>
+                        </span>
+                      </div>
+                    </th>
+                  `).join("")}
+                  <th class="act-col">Row</th>
+                </tr>
+              </thead>
+              <tbody id="sheetBody">
+                ${filteredRows.length ? filteredRows.map((row, rIdx) => `
+                  <tr data-row-id="${esc(row.id)}">
+                    <td class="sn-col">${rIdx + 1}</td>
+                    ${d.columns.map((c, cIdx) => {
+                      const val = row.cells?.[c.id] ?? "";
+                      const inputType = c.type === "date" ? "date" : "text";
+                      const isLastCell = (rIdx === filteredRows.length - 1 && cIdx === d.columns.length - 1);
+                      return `
+                        <td>
+                          <input
+                            class="cell-input ${c.type === "number" ? "num" : ""}"
+                            type="${inputType}"
+                            value="${esc(val)}"
+                            data-row="${esc(row.id)}"
+                            data-col="${esc(c.id)}"
+                            data-last="${isLastCell ? "1" : "0"}"
+                            placeholder="${c.type === "number" ? "0" : ""}"
+                          />
+                        </td>`;
+                    }).join("")}
+                    <td class="act-col">
+                      <button type="button" class="icon-mini" title="Duplicate Row" onclick="duplicateRow('${esc(row.id)}')">⧉</button>
+                      <button type="button" class="icon-mini del" title="Delete Row" onclick="deleteRow('${esc(row.id)}')">🗑️</button>
+                    </td>
+                  </tr>
+                `).join("") : `
+                  <tr>
+                    <td colspan="${d.columns.length + 2}" style="padding:26px;text-align:center;color:#64748b;font-size:13.5px">
+                      ${q ? "No matching rows found." : 'No entries yet. Click <b>+ Add Row</b> to start writing on this sheet.'}
+                    </td>
+                  </tr>`}
+              </tbody>
+              ${showFooter ? `
+                <tfoot>
+                  <tr>
+                    <td class="sn-col">Σ</td>
+                    ${d.columns.map(c => `<td style="${c.type === "number" ? "text-align:right" : ""}">${colTotals[c.id] !== undefined ? Number(colTotals[c.id]).toLocaleString("en-IN", { maximumFractionDigits: 2 }) : ""}</td>`).join("")}
+                    <td class="act-col"></td>
+                  </tr>
+                </tfoot>` : ""}
+            </table>
+          </div>
+
+          <div class="add-row-bar">
+            <button type="button" class="btn btn-primary btn-sm" onclick="addRow()">＋ Add New Row</button>
+            <span style="font-size:12px;color:#64748b">Changes auto-save to Neon cloud</span>
+          </div>
+
+          <div class="notes-box">
+            <label for="sheetNotes">📝 Extra Notes (അധിക കുറിപ്പുകൾ)</label>
+            <textarea id="sheetNotes" placeholder="Write any extra notes, phone numbers, supplier terms, or reminders for this sheet...">${esc(d.notes || "")}</textarea>
+          </div>
+        </div>`;
+
+      // Bind live handlers
+      document.getElementById("sheetTitleInput")?.addEventListener("input", (e) => {
+        sheet.data.title = e.target.value;
+        markDirty();
+        renderSidebar();
+      });
+
+      document.getElementById("rowFilterInput")?.addEventListener("input", (e) => {
+        rowFilterText = e.target.value;
+        const pos = e.target.selectionStart;
+        renderWorkspace();
+        const inp = document.getElementById("rowFilterInput");
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      });
+
+      document.getElementById("sheetNotes")?.addEventListener("input", (e) => {
+        sheet.data.notes = e.target.value;
+        markDirty();
+      });
+
+      document.querySelectorAll("#sheetBody .cell-input").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const rId = e.target.dataset.row;
+          const cId = e.target.dataset.col;
+          const rowObj = sheet.data.rows.find(r => r.id === rId);
+          if (rowObj) {
+            if (!rowObj.cells) rowObj.cells = {};
+            rowObj.cells[cId] = e.target.value;
+            rowObj.updatedAt = new Date().toISOString();
+            markDirty();
+          }
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const allInputs = Array.from(document.querySelectorAll("#sheetBody .cell-input"));
+            const idx = allInputs.indexOf(e.target);
+            if (idx >= 0 && idx < allInputs.length - 1) {
+              allInputs[idx + 1].focus();
+            } else {
+              addRow(true);
+            }
+          }
+        });
+      });
+    }
+
+    function addRow(focusNew = true) {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      const newRow = { id: uid("r"), cells: {}, updatedAt: new Date().toISOString() };
+      sheet.data.columns.forEach(c => {
+        newRow.cells[c.id] = c.type === "date" ? new Date().toISOString().slice(0, 10) : "";
+      });
+      sheet.data.rows.push(newRow);
+      rowFilterText = "";
+      markDirty();
+      renderSidebar();
+      renderWorkspace();
+      if (focusNew) {
+        requestAnimationFrame(() => {
+          const first = document.querySelector(`tr[data-row-id="${CSS.escape(newRow.id)}"] .cell-input`);
+          if (first) first.focus();
+        });
+      }
+    }
+
+    function duplicateRow(rowId) {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      const idx = sheet.data.rows.findIndex(r => r.id === rowId);
+      if (idx < 0) return;
+      const copy = {
+        id: uid("r"),
+        cells: { ...(sheet.data.rows[idx].cells || {}) },
+        updatedAt: new Date().toISOString()
+      };
+      sheet.data.rows.splice(idx + 1, 0, copy);
+      markDirty();
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function deleteRow(rowId) {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      if (!confirm("Delete this row?")) return;
+      sheet.data.rows = sheet.data.rows.filter(r => r.id !== rowId);
+      markDirty();
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function renameFolder() {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      const next = prompt("Enter Folder / Category name:", sheet.data.folder || "General");
+      if (next === null) return;
+      sheet.data.folder = next.trim() || "General";
+      markDirty();
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function openColModal(colId) {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      editingColId = colId;
+      const col = colId ? sheet.data.columns.find(c => c.id === colId) : null;
+      document.getElementById("colModalTitle").textContent = col ? "✎ Edit Column" : "➕ Add Column";
+      document.getElementById("colNameInput").value = col ? col.label : "";
+      document.getElementById("colTypeInput").value = col ? (col.type || "text") : "text";
+      document.getElementById("colModal").classList.add("open");
+      setTimeout(() => document.getElementById("colNameInput").focus(), 50);
+    }
+
+    function saveColumnModal() {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      const label = document.getElementById("colNameInput").value.trim();
+      const type = document.getElementById("colTypeInput").value || "text";
+      if (!label) return alert("Enter a column name.");
+      if (editingColId) {
+        const col = sheet.data.columns.find(c => c.id === editingColId);
+        if (col) { col.label = label; col.type = type; }
+      } else {
+        sheet.data.columns.push({ id: uid("c"), label, type });
+      }
+      closeModal("colModal");
+      markDirty();
+      renderWorkspace();
+    }
+
+    function moveColumn(colId, dir) {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      const cols = sheet.data.columns;
+      const idx = cols.findIndex(c => c.id === colId);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= cols.length) return;
+      [cols[idx], cols[target]] = [cols[target], cols[idx]];
+      markDirty();
+      renderWorkspace();
+    }
+
+    function deleteColumn(colId) {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      if (sheet.data.columns.length <= 1) return alert("A sheet must have at least 1 column.");
+      const col = sheet.data.columns.find(c => c.id === colId);
+      if (!confirm(`Delete column "${col?.label || ""}" and its cell values?`)) return;
+      sheet.data.columns = sheet.data.columns.filter(c => c.id !== colId);
+      sheet.data.rows.forEach(r => { if (r.cells) delete r.cells[colId]; });
+      markDirty();
+      renderWorkspace();
+    }
+
+    async function saveActiveSheet(silent = false) {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      clearTimeout(autoSaveTimer);
+      setSavePill("saving", "Saving...");
+      sheet.data.title = String(sheet.data.title || "").trim() || `Sheet #${sheet.dbId}`;
+      sheet.data.updatedBy = currentProfile?.full_name || currentProfile?.email || "Staff";
+      sheet.data.updatedAt = new Date().toISOString();
+
+      try {
+        const { error } = await sb
+          .from("logins")
+          .update({
+            username: `${PREFIX}${sheet.data.title}`,
+            password: JSON.stringify(sheet.data)
+          })
+          .eq("id", sheet.dbId);
+
+        if (error) throw error;
+        isDirty = false;
+        setSavePill("", "Saved ✓");
+        renderSidebar();
+      } catch (err) {
+        setSavePill("err", "Save failed!");
+        if (!silent) alert("Save failed: " + (err?.message || err));
+      }
+    }
+
+    async function deleteActiveSheet() {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      if (!confirm(`Delete the entire sheet "${sheet.data.title}" (${sheet.data.rows.length} rows) permanently?`)) return;
+      try {
+        const { error } = await sb.from("logins").delete().eq("id", sheet.dbId);
+        if (error) throw error;
+        isDirty = false;
+        sheets = sheets.filter(s => String(s.dbId) !== String(sheet.dbId));
+        activeDbId = sheets.length ? sheets[0].dbId : null;
+        renderSidebar();
+        renderWorkspace();
+      } catch (err) {
+        alert("Failed to delete sheet: " + (err?.message || err));
+      }
+    }
+
+    function openNewSheetModal() {
+      document.getElementById("nsTitle").value = "";
+      document.getElementById("nsPreset").value = "rates";
+      applyPresetColumns();
+      document.getElementById("newSheetModal").classList.add("open");
+      setTimeout(() => document.getElementById("nsTitle").focus(), 50);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove("open");
+    }
+
+    function applyPresetColumns() {
+      const key = document.getElementById("nsPreset").value;
+      if (PRESETS[key]) {
+        document.getElementById("nsCols").value = PRESETS[key].map(c => c.label).join(", ");
+      }
+    }
+
+    async function quickCreateTemplate(title, folder, presetKey) {
+      const cols = (PRESETS[presetKey] || PRESETS.rates).map((c, i) => ({ id: uid(`c${i}`), ...c }));
+      await insertNewSheet(title, folder, cols);
+    }
+
+    async function createSheet() {
+      const title = document.getElementById("nsTitle").value.trim();
+      const folder = document.getElementById("nsFolder").value.trim() || "General";
+      const rawCols = document.getElementById("nsCols").value.split(",").map(s => s.trim()).filter(Boolean);
+      if (!title) return alert("Please enter a sheet name.");
+      if (!rawCols.length) return alert("Please enter at least one column name.");
+
+      const presetKey = document.getElementById("nsPreset").value;
+      const presetList = PRESETS[presetKey] || [];
+      const columns = rawCols.map((label, i) => {
+        const match = presetList.find(p => p.label.toLowerCase() === label.toLowerCase());
+        return { id: uid(`c${i}`), label, type: match ? match.type : inferColType(label) };
+      });
+
+      const btn = document.getElementById("createSheetBtn");
+      btn.disabled = true;
+      btn.textContent = "Creating...";
+      try {
+        await insertNewSheet(title, folder, columns);
+        closeModal("newSheetModal");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Sheet";
+      }
+    }
+
+    async function insertNewSheet(title, folder, columns) {
+      if (isDirty) await saveActiveSheet(true);
+      const firstRow = { id: uid("r"), cells: {}, updatedAt: new Date().toISOString() };
+      columns.forEach(c => { firstRow.cells[c.id] = c.type === "date" ? new Date().toISOString().slice(0, 10) : ""; });
+
+      const payload = {
+        v: 1,
+        title,
+        folder,
+        columns,
+        rows: [firstRow],
+        notes: "",
+        updatedBy: currentProfile?.full_name || currentProfile?.email || "Staff",
+        updatedAt: new Date().toISOString()
+      };
+
+      const { data, error } = await sb
+        .from("logins")
+        .insert({ username: `${PREFIX}${title}`, password: JSON.stringify(payload) })
+        .select("id, created_at, username, password")
+        .single();
+
+      if (error) {
+        alert("Could not create sheet: " + error.message);
+        return;
+      }
+
+      sheets.unshift({ dbId: data.id, createdAt: data.created_at, data: payload });
+      activeFolder = "ALL";
+      activeDbId = data.id;
+      rowFilterText = "";
+      isDirty = false;
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function exportCSV() {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      const d = sheet.data;
+      const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        ["#", ...d.columns.map(c => c.label)].map(csvCell).join(","),
+        ...d.rows.map((r, i) => [i + 1, ...d.columns.map(c => r.cells?.[c.id] ?? "")].map(csvCell).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${d.title.replace(/[^\w\-]+/g, "_")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function shareWhatsApp() {
+      const sheet = getActiveSheet();
+      if (!sheet) return;
+      const d = sheet.data;
+      const lines = [`*${d.title}* (${d.folder || "Digital File"})`, ""];
+      d.rows.forEach((r, i) => {
+        const vals = d.columns.map(c => {
+          const v = String(r.cells?.[c.id] || "").trim();
+          return v ? `${c.label}: ${v}` : "";
+        }).filter(Boolean);
+        if (vals.length) lines.push(`${i + 1}. ${vals.join(" | ")}`);
+      });
+      if (d.notes) { lines.push("", `Notes: ${d.notes}`); }
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+    }
+
+    // Global cross-sheet search
+    const gSearch = document.getElementById("globalSearch");
+    const gPop = document.getElementById("globalSearchPop");
+    gSearch.addEventListener("input", () => {
+      const q = gSearch.value.trim().toLowerCase();
+      if (q.length < 2) { gPop.classList.remove("open"); gPop.innerHTML = ""; return; }
+      const matches = [];
+      for (const s of sheets) {
+        if (s.data.title.toLowerCase().includes(q)) {
+          matches.push({ dbId: s.dbId, rowId: null, sheet: s.data.title, text: `Sheet (${s.data.rows.length} rows) · ${s.data.folder}` });
+        }
+        for (const r of s.data.rows) {
+          const vals = s.data.columns.map(c => String(r.cells?.[c.id] || "").trim()).filter(Boolean);
+          const joined = vals.join(" · ");
+          if (joined.toLowerCase().includes(q)) {
+            matches.push({ dbId: s.dbId, rowId: r.id, sheet: s.data.title, text: joined });
+            if (matches.length >= 25) break;
+          }
+        }
+        if (matches.length >= 25) break;
+      }
+      if (!matches.length) {
+        gPop.innerHTML = `<div class="sr-item"><div class="sr-line" style="color:#64748b">No matches found in any sheet.</div></div>`;
+      } else {
+        gPop.innerHTML = matches.map(m => `
+          <div class="sr-item" onclick="jumpFromSearch(${Number(m.dbId)}, '${esc(m.rowId || "")}')">
+            <div class="sr-sheet">📄 ${esc(m.sheet)}</div>
+            <div class="sr-line">${esc(m.text)}</div>
+          </div>`).join("");
+      }
+      gPop.classList.add("open");
+    });
+
+    function jumpFromSearch(dbId, rowId) {
+      gPop.classList.remove("open");
+      gSearch.value = "";
+      selectSheet(dbId, rowId || null);
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!gPop.contains(e.target) && e.target !== gSearch) gPop.classList.remove("open");
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (isDirty) {
+        saveActiveSheet(true);
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => loadSheets());
+  </script>
+</body>
+</html>

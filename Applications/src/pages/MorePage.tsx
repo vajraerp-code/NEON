@@ -16,6 +16,7 @@ import {
   Sun,
   Moon,
   Download,
+  FolderOpen,
 } from 'lucide-react';
 import { AppRoute } from '../lib/types';
 import { useAuth } from '../lib/auth';
@@ -45,6 +46,13 @@ export const MorePage: React.FC<Props> = ({ onNavigate }) => {
     color: string;
     perm?: string;
   }[] = [
+    {
+      id: 'digital_file',
+      title: 'Digital File (ഡിജിറ്റൽ ഫയൽ)',
+      sub: 'A4 sheets, custom columns & rate notes',
+      icon: FolderOpen,
+      color: 'bg-amber-100 text-amber-700',
+    },
     {
       id: 'studio',
       title: 'AI Photo Studio',
