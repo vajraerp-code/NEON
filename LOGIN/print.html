@@ -65,7 +65,7 @@ padding:8px;
 
 @page{
 size:A4 portrait;
-margin:6mm;
+margin:5mm;
 }
 
 .page{
@@ -82,7 +82,7 @@ min-height:520px;
 }
 
 .page-full{
-height:1120px;
+height:1265px;
 overflow:hidden;
 }
 
@@ -99,11 +99,23 @@ height:100%;
 border-collapse:collapse;
 }
 
-.page-full .items-area th,
-.page-full .items-area td{
+.page-full .items-area th{
 padding:3px 4px;
-line-height:1.25;
+line-height:1.2;
 }
+
+.page-full .items-area td{
+padding:2.5px 4px;
+line-height:1.2;
+font-size:12px;
+}
+
+.col-no{ width:34px; }
+.col-code{ width:86px; }
+.col-hsn{ width:68px; }
+.col-qty{ width:44px; }
+.col-price{ width:74px; }
+.col-amount{ width:84px; }
 
 html.capture-mode body{
 box-sizing:border-box;
@@ -903,14 +915,14 @@ Thank you for your valueable patronage. Visit Again!
 const tableHeadHtml = `
 <thead>
 <tr>
-<th>No</th>
-<th>Code</th>
+<th class="col-no">No</th>
+<th class="col-code">Code</th>
 <th class="left">Item</th>
-<th>HSN</th>
-<th>Qty</th>
-<th>Price</th>
+<th class="col-hsn">HSN</th>
+<th class="col-qty">Qty</th>
+<th class="col-price">Price</th>
 <th class="gst-col">GST%</th>
-<th>Amount</th>
+<th class="col-amount">Amount</th>
 </tr>
 </thead>`;
 
@@ -952,19 +964,20 @@ if(isHalfPage){
     const blankRowH = Math.max(18, Math.ceil(trNodes[computedRows.length]?.getBoundingClientRect().height || 20));
     measHost.remove();
 
-    // Target 1106px inside 1120px .page-full (leaves 14px buffer; safely under A4 printable height)
-    const TARGET_PAGE_H = 1106;
-    const availMid = Math.max(200, TARGET_PAGE_H - topH - midBotH);
-    const availFinal = Math.max(200, TARGET_PAGE_H - topH - finBotH);
+    // Target 1258px inside 1265px .page-full (fills full A4 sheet down to bottom edge while staying safely under printable A4 height)
+    const TARGET_PAGE_H = 1258;
+    const MAX_ROWS_PER_PAGE = 40;
+    const availMid = Math.max(240, TARGET_PAGE_H - topH - midBotH);
+    const availFinal = Math.max(240, TARGET_PAGE_H - topH - finBotH);
 
-    // Pack items greedily using measured row heights
+    // Pack up to 40 items per full page using measured row heights so wrapped items never push Total box onto the next page
     const buckets = [];
     let curRows = [];
     let curH = 0;
 
     for(let i = 0; i < computedRows.length; i++){
         const h = rowHeights[i];
-        if(curRows.length > 0 && (curH + h) > availMid){
+        if(curRows.length > 0 && (curRows.length >= MAX_ROWS_PER_PAGE || (curH + h) > availMid)){
             buckets.push({ rows: curRows, usedH: curH });
             curRows = [];
             curH = 0;
