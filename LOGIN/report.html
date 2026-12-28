@@ -2236,7 +2236,7 @@
         iframe.style.position = 'absolute';
         iframe.style.width = '0';
         iframe.style.height = '0';
-        iframe.src = `print.html?id=${id}&type=${type}`;
+        iframe.src = `print.html?id=${id}&type=${type}&_cb=${Date.now()}`;
 
         document.body.appendChild(iframe);
 
@@ -2267,7 +2267,7 @@
         iframe.style.position = 'absolute';
         iframe.style.width = '0';
         iframe.style.height = '0';
-        iframe.src = `print.html?id=${id}&type=packing`;
+        iframe.src = `print.html?id=${id}&type=packing&_cb=${Date.now()}`;
 
         document.body.appendChild(iframe);
 
@@ -2287,7 +2287,7 @@
         iframe.style.position = 'absolute';
         iframe.style.width = '0';
         iframe.style.height = '0';
-        iframe.src = `print.html?id=${id}&type=sales_pack`;
+        iframe.src = `print.html?id=${id}&type=sales_pack&_cb=${Date.now()}`;
 
         document.body.appendChild(iframe);
 

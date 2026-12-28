@@ -7471,10 +7471,10 @@ function calcTotal() {
             const printDepartmentQuery = printDepartment ? `&department=${printDepartment}` : "";
 
             if (docType === "sales_pack") {
-                window.open(`print.html?type=sales_pack&id=${packingId}${printDepartmentQuery}`, "_blank");
+                window.open(`print.html?type=sales_pack&id=${packingId}${printDepartmentQuery}&_cb=${Date.now()}`, "_blank");
             }
             else {
-                window.open(`print.html?type=${docType}&id=${saleId}${printDepartmentQuery}`, "_blank");
+                window.open(`print.html?type=${docType}&id=${saleId}${printDepartmentQuery}&_cb=${Date.now()}`, "_blank");
             }
 
             // A quotation is converted when it becomes Sales, Bill, or a Sales Order.

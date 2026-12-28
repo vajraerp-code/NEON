@@ -82,7 +82,7 @@ min-height:520px;
 }
 
 .page-full{
-height:1265px;
+height:1278px;
 overflow:hidden;
 }
 
@@ -964,8 +964,8 @@ if(isHalfPage){
     const blankRowH = Math.max(18, Math.ceil(trNodes[computedRows.length]?.getBoundingClientRect().height || 20));
     measHost.remove();
 
-    // Target 1258px inside 1265px .page-full (fills full A4 sheet down to bottom edge while staying safely under printable A4 height)
-    const TARGET_PAGE_H = 1258;
+    // Target 1270px inside 1278px .page-full (fills full A4 sheet right down to bottom edge while staying safely under printable A4 height)
+    const TARGET_PAGE_H = 1270;
     const MAX_ROWS_PER_PAGE = 40;
     const availMid = Math.max(240, TARGET_PAGE_H - topH - midBotH);
     const availFinal = Math.max(240, TARGET_PAGE_H - topH - finBotH);

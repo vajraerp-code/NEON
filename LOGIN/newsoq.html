@@ -2110,7 +2110,7 @@
                 return;
             }
 
-            window.open(`print.html?type=${encodeURIComponent(config.printType)}&id=${encodeURIComponent(data.id)}`, "_blank");
+            window.open(`print.html?type=${encodeURIComponent(config.printType)}&id=${encodeURIComponent(data.id)}&_cb=${Date.now()}`, "_blank");
         }catch(error){
             console.error("Last document reprint failed:", error);
             alert(`Could not load the last ${config.label}. Please try again.`);
@@ -7701,9 +7701,9 @@ function calcTotal() {
                 const printDepartmentQuery = printDepartment ? `&department=${printDepartment}` : "";
 
                 if (docType === "sales_pack") {
-                    window.open(`print.html?type=sales_pack&id=${packingId}${printDepartmentQuery}`, "_blank");
+                    window.open(`print.html?type=sales_pack&id=${packingId}${printDepartmentQuery}&_cb=${Date.now()}`, "_blank");
                 }else{
-                    window.open(`print.html?type=${docType}&id=${saleId}${printDepartmentQuery}`, "_blank");
+                    window.open(`print.html?type=${docType}&id=${saleId}${printDepartmentQuery}&_cb=${Date.now()}`, "_blank");
                 }
             }
 
