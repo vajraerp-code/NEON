@@ -365,7 +365,7 @@ export const BillPrintModal: React.FC<Props> = ({ doc, onClose }) => {
           )}
 
           {/* QR + Bank + Totals */}
-          <div className="flex items-start justify-between gap-4 border-t-2 border-slate-900 pt-3 flex-wrap">
+          <div className="flex items-start justify-between gap-4 border-t-2 border-slate-900 pt-3 flex-wrap break-inside-avoid">
             <div className="flex items-center gap-3">
               <img src="./paymentQR.png" alt="UPI QR" className="w-16 h-16 rounded-lg border border-slate-200 object-contain" />
               <div className="text-[10px] text-slate-700 max-w-[190px] space-y-0.5">

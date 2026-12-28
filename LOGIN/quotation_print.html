@@ -180,6 +180,15 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+
+    thead {
+      display: table-header-group;
+    }
+
+    tr, .bottom-total, .note, .signature-row {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
   }
 </style>
 </head>
@@ -232,10 +241,10 @@
 
   <div class="note">
     <strong>Note:</strong> Prices are subject to change without prior notice due to market fluctuations. Please contact us for any clarifications or to confirm your order as soon as possible. We look forward to serving you with the best quality products and services. Thank you for considering VAJRA LIGHTS & ELECTRICALS for your needs.
+  </div>
 
   <div class="signature-row">
     <div class="signature-box">For VAJRA LIGHTS & ELECTRICALS</div>
-    
   </div>
 </div>
 
@@ -357,7 +366,8 @@
 
       const savedTotal = Number(q.total_amount || 0);
       const finalTotal = savedTotal > 0 ? savedTotal : calcTotal;
-      document.getElementById('grandTotal').textContent = moneyNoDecimal(finalTotal);
+      const grandTotalEl = document.getElementById('grandTotal');
+      if (grandTotalEl) grandTotalEl.textContent = moneyNoDecimal(finalTotal);
     }
 
     setTimeout(() => {

@@ -76,6 +76,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const isSecondaryRoute = !BOTTOM_TABS.some((t) => t.id === route);
   const hideTopHeader = route === 'billing' || route === 'ai';
   const isFullBleed = route === 'ai';
+  const isCompactPdfRoute = route === 'digital_file';
 
   const handleEdgeNav = (next: AppRoute) => {
     setEdgeOpen(false);
@@ -169,7 +170,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 {headerAction}
                 <span className="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-black tracking-tight">
-                  v6.6
+                  v6.7
                 </span>
                 <button
                   type="button"
@@ -200,7 +201,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           className={
             isFullBleed
               ? 'flex-1 w-full p-0 m-0 overflow-hidden'
-              : `flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 pb-8 safe-bottom lg:pb-8 ${hideTopHeader ? 'pt-2 safe-top' : 'pt-4'}`
+              : isCompactPdfRoute
+                ? 'flex-1 max-w-5xl w-full mx-auto px-1.5 sm:px-3 pt-1.5 pb-4 safe-bottom'
+                : `flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 pb-8 safe-bottom lg:pb-8 ${hideTopHeader ? 'pt-2 safe-top' : 'pt-4'}`
           }
         >
           {children}

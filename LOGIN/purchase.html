@@ -2077,16 +2077,20 @@
       p3.value   = item.price3 || 0;
 
       const baseLanding = Number(item.landing || item.purchase_price_gst || item.purchase_price || 0);
+      const gstFactor = 1 + (Number(item.gst_percent || 0) / 100);
 
-if (baseLanding > 0) {
-  p1p.value = item.price1 ? (((Number(item.price1) / baseLanding) - 1) * 100).toFixed(2) : "";
-  p2p.value = item.price2 ? (((Number(item.price2) / baseLanding) - 1) * 100).toFixed(2) : "";
-  p3p.value = item.price3 ? (((Number(item.price3) / baseLanding) - 1) * 100).toFixed(2) : "";
-} else {
-  p1p.value = "";
-  p2p.value = "";
-  p3p.value = "";
-}
+      if (baseLanding > 0) {
+        const p1WithGst = Number(item.price1_gst || 0) || (Number(item.price1 || 0) * gstFactor);
+        const p2WithGst = Number(item.price2_gst || 0) || (Number(item.price2 || 0) * gstFactor);
+        const p3WithGst = Number(item.price3_gst || 0) || (Number(item.price3 || 0) * gstFactor);
+        p1p.value = p1WithGst > 0 ? (((p1WithGst / baseLanding) - 1) * 100).toFixed(2) : "";
+        p2p.value = p2WithGst > 0 ? (((p2WithGst / baseLanding) - 1) * 100).toFixed(2) : "";
+        p3p.value = p3WithGst > 0 ? (((p3WithGst / baseLanding) - 1) * 100).toFixed(2) : "";
+      } else {
+        p1p.value = "";
+        p2p.value = "";
+        p3p.value = "";
+      }
 
       calculateRow(row);
       updateStickyOldPrices(row, item);
@@ -2167,13 +2171,24 @@ if (baseLanding > 0) {
       purchG.value= prefill.purchase_price_gst ?? "";
       landing.value= prefill.landing ?? purchG.value ?? "";
       if(prefill.landing != null && prefill.landing !== "") landing.dataset.userOverride = "1";
-      p1p.value = prefill.price1_percent ?? "";
+      const prefillLanding = num(prefill.landing ?? prefill.purchase_price_gst ?? 0);
+      const prefillGstFactor = 1 + (num(prefill.gst_percent) / 100);
+      const derivePrefillPct = (savedPct, savedGstPrice, savedBasePrice) => {
+        const gPrice = num(savedGstPrice) > 0
+          ? num(savedGstPrice)
+          : (num(savedBasePrice) > 0 ? num(savedBasePrice) * prefillGstFactor : 0);
+        if(prefillLanding > 0 && gPrice > 0){
+          return fmt2(((gPrice / prefillLanding) - 1) * 100);
+        }
+        return savedPct ?? "";
+      };
+      p1p.value = derivePrefillPct(prefill.price1_percent, prefill.price1_gst, prefill.price1);
       p1.value = prefill.price1 ?? "";
       p1g.value = prefill.price1_gst ?? "";
-      p2p.value = prefill.price2_percent ?? "";
+      p2p.value = derivePrefillPct(prefill.price2_percent, prefill.price2_gst, prefill.price2);
       p2.value = prefill.price2 ?? "";
       p2g.value = prefill.price2_gst ?? "";
-      p3p.value = prefill.price3_percent ?? "";
+      p3p.value = derivePrefillPct(prefill.price3_percent, prefill.price3_gst, prefill.price3);
       p3.value = prefill.price3 ?? "";
       p3g.value = prefill.price3_gst ?? "";
 
@@ -2316,12 +2331,18 @@ if (baseLanding > 0) {
       const landing = value(["landing", "landing price"]);
       const gst = value(["gst%", "gst percent", "gst"]);
       const price1 = value(["p1", "price1", "price 1"]);
+      const price1Gst = value(["p1+gst", "price1+gst", "price1 gst"]);
       const price2 = value(["p2", "price2", "price 2"]);
+      const price2Gst = value(["p2+gst", "price2+gst", "price2 gst"]);
       const price3 = value(["p3", "price3", "price 3"]);
+      const price3Gst = value(["p3+gst", "price3+gst", "price3 gst"]);
       const landingNumber = num(landing);
-      const tierPercent = tier => tier !== "" && landingNumber > 0
-        ? fmt2(((num(tier) / landingNumber) - 1) * 100)
-        : "";
+      const gstFactor = 1 + (num(gst) / 100);
+      const tierPercent = (tierGst, tierBase) => {
+        if(landingNumber <= 0) return "";
+        const gPrice = tierGst !== "" ? num(tierGst) : (tierBase !== "" ? num(tierBase) * gstFactor : 0);
+        return gPrice > 0 ? fmt2(((gPrice / landingNumber) - 1) * 100) : "";
+      };
 
       return {
         hsn_code: value(["hsn code", "hsn", "hsncode"]),
@@ -2334,12 +2355,15 @@ if (baseLanding > 0) {
         discount_percent: value(["discount%", "disc%", "discount", "disc"]),
         gst_percent: gst,
         landing,
-        price1_percent: tierPercent(price1),
+        price1_percent: tierPercent(price1Gst, price1),
         price1,
-        price2_percent: tierPercent(price2),
+        price1_gst: price1Gst,
+        price2_percent: tierPercent(price2Gst, price2),
         price2,
-        price3_percent: tierPercent(price3),
-        price3
+        price2_gst: price2Gst,
+        price3_percent: tierPercent(price3Gst, price3),
+        price3,
+        price3_gst: price3Gst
       };
     }
 
@@ -2466,33 +2490,35 @@ if (baseLanding > 0) {
       const base = num(baseEl.value);
       const gst = num(gstEl.value);
       const unitBase = num(unitBaseValue);
+      const gstFactor = 1 + (gstPercent / 100);
 
       const active = document.activeElement;
       const fromBase = active === baseEl;
       const fromGst = active === gstEl;
 
+      // Landing is already GST-included, so P1% / P2% / P3% calculate the GST-included
+      // selling price (P1+GST / P2+GST / P3+GST = Landing * (1 + pct/100)), and the
+      // pre-GST selling price (P1 / P2 / P3) is back-calculated by dividing out GST.
       if(fromBase){
-        const p = unitBase ? ((base / unitBase) - 1) * 100 : 0;
+        const g = base * gstFactor;
+        gstEl.value = fmt2(g);
+        const p = unitBase ? ((g / unitBase) - 1) * 100 : 0;
         pctEl.value = fmt2(p);
-        gstEl.value = fmt2(base * (1 + gstPercent / 100));
         return;
       }
 
       if(fromGst){
-        const b = gst / (1 + gstPercent / 100);
+        const b = gstFactor ? (gst / gstFactor) : gst;
         baseEl.value = fmt2(b);
-        const p = unitBase ? ((b / unitBase) - 1) * 100 : 0;
+        const p = unitBase ? ((gst / unitBase) - 1) * 100 : 0;
         pctEl.value = fmt2(p);
         return;
       }
 
-      // Important fix:
-      // When purchase price, discount, GST, purchase+GST, or landing changes,
-      // sales prices must auto-change from saved P1% / P2% / P3%.
-      // Previous logic kept old P1/P2/P3 and changed only the percentages.
-      const b = unitBase * (1 + pct / 100);
+      const g = unitBase * (1 + pct / 100);
+      const b = gstFactor ? (g / gstFactor) : g;
       baseEl.value = fmt2(b);
-      gstEl.value = fmt2(b * (1 + gstPercent / 100));
+      gstEl.value = fmt2(g);
     }
 
     function collectInvoice(){
@@ -3572,19 +3598,22 @@ if (baseLanding > 0) {
     function extractStockTierPercents(stockItem){
       if(!stockItem) return { p1p:"", p2p:"", p3p:"" };
       const baseLanding = Number(stockItem.landing || stockItem.purchase_price_gst || stockItem.purchase_price || 0);
-      const calcPct = (savedPct, savedPrice) => {
+      const gstFactor = 1 + (Number(stockItem.gst_percent || 0) / 100);
+      const calcPct = (savedGstPrice, savedPrice, savedPct) => {
+        const gstPriceNum = Number(savedGstPrice) > 0
+          ? Number(savedGstPrice)
+          : (Number(savedPrice) > 0 ? Number(savedPrice) * gstFactor : 0);
+        if(baseLanding > 0 && Number.isFinite(gstPriceNum) && gstPriceNum > 0){
+          return fmt2(((gstPriceNum / baseLanding) - 1) * 100);
+        }
         const pctNum = Number(savedPct);
         if(Number.isFinite(pctNum) && pctNum > 0) return fmt2(pctNum);
-        const priceNum = Number(savedPrice);
-        if(baseLanding > 0 && Number.isFinite(priceNum) && priceNum > 0){
-          return fmt2(((priceNum / baseLanding) - 1) * 100);
-        }
         return "";
       };
       return {
-        p1p: calcPct(stockItem.price1_percent, stockItem.price1),
-        p2p: calcPct(stockItem.price2_percent, stockItem.price2),
-        p3p: calcPct(stockItem.price3_percent, stockItem.price3)
+        p1p: calcPct(stockItem.price1_gst, stockItem.price1, stockItem.price1_percent),
+        p2p: calcPct(stockItem.price2_gst, stockItem.price2, stockItem.price2_percent),
+        p3p: calcPct(stockItem.price3_gst, stockItem.price3, stockItem.price3_percent)
       };
     }
 

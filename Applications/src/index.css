@@ -18,6 +18,12 @@
   input, select, textarea {
     font-size: 16px;
   }
+
+  input[type="text"],
+  input[type="search"],
+  textarea {
+    word-spacing: 0.14em;
+  }
 }
 
 /* Global smooth Dark Mode palette mapping across all cards, surfaces, inputs & text */
@@ -530,6 +536,128 @@ html.dark [data-kb-key][data-kb-pressed="true"] {
   background-color: #1d4ed8 !important;
   color: #ffffff !important;
   transform: scale(0.95);
+}
+
+/* Keep Digital File A4 paper crisp pure white in BOTH Day & Dark mode + 3D Book Page-Flip Animation */
+html.dark .a4-sheet-surface,
+.a4-sheet-surface {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+html.dark .a4-sheet-surface .bg-slate-50 {
+  background-color: #f8fafc !important;
+}
+html.dark .a4-sheet-surface .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+html.dark .a4-sheet-surface .text-slate-900 {
+  color: #0f172a !important;
+}
+html.dark .a4-sheet-surface .text-slate-600 {
+  color: #475569 !important;
+}
+html.dark .a4-sheet-surface .text-slate-500 {
+  color: #64748b !important;
+}
+html.dark .a4-sheet-surface .border-slate-900 {
+  border-color: #0f172a !important;
+}
+html.dark .a4-sheet-surface .border-slate-600 {
+  border-color: #475569 !important;
+}
+html.dark .a4-sheet-surface .border-slate-500 {
+  border-color: #64748b !important;
+}
+
+.book-flip-stage {
+  perspective: 1600px;
+  perspective-origin: 45% 50%;
+}
+
+@keyframes bookLeafTurnNext {
+  0% {
+    transform: rotateY(0deg) skewY(0deg);
+    opacity: 0.96;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  }
+  38% {
+    transform: rotateY(-56deg) skewY(-1.8deg);
+    opacity: 0.94;
+    box-shadow: 18px 10px 32px rgba(15, 23, 42, 0.36);
+  }
+  75% {
+    transform: rotateY(-102deg) skewY(-0.8deg);
+    opacity: 0.6;
+    box-shadow: 8px 6px 20px rgba(15, 23, 42, 0.2);
+  }
+  100% {
+    transform: rotateY(-122deg) skewY(0deg);
+    opacity: 0;
+    box-shadow: 0 0 0 rgba(15, 23, 42, 0);
+  }
+}
+
+@keyframes bookLeafTurnPrev {
+  0% {
+    transform: rotateY(-120deg) skewY(0deg);
+    opacity: 0.25;
+    box-shadow: 8px 6px 20px rgba(15, 23, 42, 0.2);
+  }
+  42% {
+    transform: rotateY(-52deg) skewY(1.6deg);
+    opacity: 0.94;
+    box-shadow: 18px 10px 32px rgba(15, 23, 42, 0.34);
+  }
+  88% {
+    transform: rotateY(-6deg) skewY(0.2deg);
+    opacity: 0.96;
+    box-shadow: 6px 4px 16px rgba(15, 23, 42, 0.18);
+  }
+  100% {
+    transform: rotateY(0deg) skewY(0deg);
+    opacity: 0;
+    box-shadow: 0 0 0 rgba(15, 23, 42, 0);
+  }
+}
+
+@keyframes bookUnderPageReveal {
+  0% {
+    transform: scale(0.985);
+    filter: brightness(0.93);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes bookSpineShadowSweep {
+  0% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.book-leaf-next {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: bookLeafTurnNext 0.52s cubic-bezier(0.22, 0.72, 0.2, 1) forwards;
+}
+
+.book-leaf-prev {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: bookLeafTurnPrev 0.52s cubic-bezier(0.22, 0.72, 0.2, 1) forwards;
+}
+
+.book-page-reveal {
+  animation: bookUnderPageReveal 0.46s cubic-bezier(0.22, 0.72, 0.2, 1) both;
+}
+
+.book-shadow-sweep {
+  animation: bookSpineShadowSweep 0.5s ease-out forwards;
 }
 
 @media print {

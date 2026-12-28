@@ -1,6 +1,6 @@
 {
-  "versionCode": 57,
-  "versionName": "6.6",
+  "versionCode": 58,
+  "versionName": "6.7",
   "apkUrl": "https://vajraerp-code.github.io/NEON/app/VAJRA-Neon-ERP.apk",
-  "notes": "Digital File now opens in clean locked PDF/Photo view mode; tap Edit pen button to unlock editing, add pages, or draw columns."
+  "notes": "Clean banner-free Digital File PDF viewer with tiny Edit icon, smooth horizontal/vertical scroll & 3D book page-flip; visible spaces while typing item names on mobile."
 }

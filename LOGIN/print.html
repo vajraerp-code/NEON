@@ -63,16 +63,47 @@ padding:8px;
 
 /* PAGE */
 
+@page{
+size:A4 portrait;
+margin:6mm;
+}
+
 .page{
 display:flex;
 flex-direction:column;
 border-left:1px solid #000;
 border-right:1px solid #000;
+box-sizing:border-box;
+background:#fff;
 }
 
-.page-half{ height:520px; }
+.page-half{
+min-height:520px;
+}
 
-.page-full{ height:1050px; }
+.page-full{
+height:1120px;
+overflow:hidden;
+}
+
+.items-area{
+flex:1;
+display:flex;
+flex-direction:column;
+min-height:0;
+}
+
+.items-area table{
+width:100%;
+height:100%;
+border-collapse:collapse;
+}
+
+.page-full .items-area th,
+.page-full .items-area td{
+padding:3px 4px;
+line-height:1.25;
+}
 
 html.capture-mode body{
 box-sizing:border-box;
@@ -84,6 +115,8 @@ background:#cbd5e1;
 
 html.capture-mode .page{
 height:auto;
+min-height:0;
+overflow:visible;
 margin:0 auto 24px;
 background:#fff;
 box-shadow:0 2px 8px rgba(0,0,0,.18);
@@ -114,18 +147,27 @@ background:#f2f2f2;
 .left{text-align:left;}
 .right{text-align:right;}
 
-#itemsBody td{
+#itemsBody td,
+.items-body td{
 border-top:none;
 border-bottom:none;
+}
+
+.filler-stretch{
+height:100%;
 }
 
 /* BOTTOM SECTION */
 
 .bottom-section{
+margin-top:auto;
+flex-shrink:0;
 border-top:1px solid #000;
-border-bottom:1px solid #000;   /* ADD THIS */
+border-bottom:1px solid #000;
 display:flex;
 align-items:stretch;
+break-inside:avoid;
+page-break-inside:avoid;
 }
 .qr{
 width:18%;
@@ -191,6 +233,19 @@ body{margin:0;}
 
 .page{
 page-break-after:always;
+break-after:page;
+page-break-inside:avoid;
+break-inside:avoid;
+}
+
+.page:last-child{
+page-break-after:auto;
+break-after:auto;
+}
+
+tr, .bottom-section{
+page-break-inside:avoid;
+break-inside:avoid;
 }
 
 thead{
@@ -598,20 +653,65 @@ const billDateForDailyNumber = type === "sales_pack"
 const dailyBillNumber = await getDailyBillNumber(saleIdForDailyNumber, billDateForDailyNumber);
 const interStateSales = isInterStateSales(head, linkedSalesHead, customerHead);
 
-let rowsPerPage = items.length<=10 ? 10 : 40;
-let pageClass = items.length<=10 ? "page-half":"page-full";
-
-let pages=Math.ceil(items.length/rowsPerPage);
-
-
 let container=document.getElementById("pages");
+container.innerHTML="";
 
-/* TOTALS */
+/* PRE-COMPUTE ALL LINE ITEMS & DOCUMENT TOTALS UPFRONT */
 
 let totalTaxable=0;
 let totalGst=0;
 let gstMap={};
-// The report uses the total saved on the document header.  Do the same here
+
+const computedRows = items.map((item, idx) => {
+    let qty = parseFloat(item.quantity) || 0;
+    let gstPercent = parseFloat(item.gst_percent) || 0;
+    let discountPercent = parseFloat(item.discount_percent) || 0;
+
+    // base price before discount and before GST
+    let basePrice = parseFloat(item.price);
+    if (isNaN(basePrice)) {
+        basePrice = parseFloat(item.sales_price);
+    }
+    if (isNaN(basePrice)) {
+        let spGst = parseFloat(item.sales_price_gst) || 0;
+        basePrice = spGst / (1 + gstPercent / 100);
+    }
+
+    // row price after discount, before GST
+    let displayPrice = basePrice - (basePrice * discountPercent / 100);
+
+    // row amount after discount, before GST
+    let amount = qty * displayPrice;
+
+    // GST on discounted taxable value
+    let gst = amount * (gstPercent / 100);
+
+    // taxable value should be discounted amount before GST
+    let taxable = amount;
+
+    totalTaxable += taxable;
+    totalGst += gst;
+
+    if (!gstMap[gstPercent]) {
+        gstMap[gstPercent] = { taxable: 0, gst: 0 };
+    }
+
+    gstMap[gstPercent].taxable += taxable;
+    gstMap[gstPercent].gst += gst;
+
+    return {
+        serial: idx + 1,
+        item_code: item.item_code || "",
+        item_name: item.item_name || "",
+        hsn_code: item.hsn_code || "",
+        qty,
+        displayPrice,
+        gstPercent,
+        amount
+    };
+});
+
+// The report uses the total saved on the document header. Do the same here
 // instead of rebuilding the final payable amount only from item rows, because
 // older bills and manually adjusted bills can contain a header-level rounding
 // adjustment (for example, W-4329).
@@ -623,19 +723,20 @@ const savedTotalCandidates = type === "sales"
 const savedDocumentTotal = savedTotalCandidates
     .map(value => Number(value))
     .find(value => Number.isFinite(value));
+const calculatedTotal = totalTaxable + totalGst;
+const documentTotal = Number.isFinite(savedDocumentTotal)
+    ? savedDocumentTotal
+    : Math.round(calculatedTotal);
+const roundOff = documentTotal - calculatedTotal;
+
 let titleText =
 type==="quotation" ? "QUOTATION" :
 type==="sales_order" ? "SALES ORDER" :
 type==="packing" ? "PACKING SLIP" :
 "GST INVOICE";
 
-for(let p=0;p<pages;p++){
-
-let start=p*rowsPerPage;
-let pageItems=items.slice(start,start+rowsPerPage);
-
-let html=`<div class="page ${pageClass}">
-
+function buildHeaderBlock(pageNumber, totalPages){
+    return `
 <div class="header">
 
 <div class="header-left">
@@ -683,93 +784,30 @@ S.Man : ${escapeHtml(getSalesman(head))}<br>
 ${["sales", "sales_pack", "sales_order"].includes(type)
     ? `Payment : <b>${escapeHtml(getPaymentType(head, linkedSalesHead))} BILL</b><br>`
     : ""}
-Page : ${p+1} / ${pages}
+Page : ${pageNumber} / ${totalPages}
 
 </div>
 
-</div>
-<div class="items-area">
+</div>`;
+}
 
-<table>
-
-<thead>
+function buildItemRowHtml(r){
+    return `
 <tr>
-<th>No</th>
-<th>Code</th>
-<th class="left">Item</th>
-<th>HSN</th>
-<th>Qty</th>
-<th>Price</th>
-<th class="gst-col">GST%</th>
-<th>Amount</th>
-</tr>
-</thead>
-
-<tbody id="itemsBody">`;
-
-let row=1;
-
-pageItems.forEach(item=>{
-
-let qty = parseFloat(item.quantity) || 0;
-let gstPercent = parseFloat(item.gst_percent) || 0;
-let discountPercent = parseFloat(item.discount_percent) || 0;
-
-// base price before discount and before GST
-let basePrice = parseFloat(item.price);
-if (isNaN(basePrice)) {
-  basePrice = parseFloat(item.sales_price);
-}
-if (isNaN(basePrice)) {
-  let spGst = parseFloat(item.sales_price_gst) || 0;
-  basePrice = spGst / (1 + gstPercent / 100);
-}
-
-// row price after discount, before GST
-let displayPrice = basePrice - (basePrice * discountPercent / 100);
-
-// row amount after discount, before GST
-let amount = qty * displayPrice;
-
-// GST on discounted taxable value
-let gst = amount * (gstPercent / 100);
-
-// row total after discount, including GST
-let amountGst = amount + gst;
-
-// taxable value should be discounted amount before GST
-let taxable = amount;
-
-totalTaxable += taxable;
-totalGst += gst;
-
-if (!gstMap[gstPercent]) {
-  gstMap[gstPercent] = { taxable: 0, gst: 0 };
-}
-
-gstMap[gstPercent].taxable += taxable;
-gstMap[gstPercent].gst += gst;
-
-html+=`
-<tr>
-<td>${row}</td>
-<td>${item.item_code||""}</td>
-<td class="left">${item.item_name}</td>
-<td>${item.hsn_code||""}</td>
-<td>${qty}</td>
-<td>${displayPrice.toFixed(2)}</td>
-<td class="gst-col">${gstPercent}</td>
-<td>${amount.toFixed(2)}</td>
+<td>${r.serial}</td>
+<td>${escapeHtml(r.item_code)}</td>
+<td class="left">${escapeHtml(r.item_name)}</td>
+<td>${escapeHtml(r.hsn_code)}</td>
+<td>${r.qty}</td>
+<td>${r.displayPrice.toFixed(2)}</td>
+<td class="gst-col">${r.gstPercent}</td>
+<td>${r.amount.toFixed(2)}</td>
 </tr>`;
+}
 
-row++;
-
-});
-
-for(let i=pageItems.length;i<rowsPerPage;i++){
-
-html+=`
-<tr>
+function buildBlankRowHtml(stretch = false){
+    return `
+<tr${stretch ? ' class="filler-stretch"' : ''}>
 <td>&nbsp;</td>
 <td></td>
 <td></td>
@@ -779,44 +817,15 @@ html+=`
 <td></td>
 <td></td>
 </tr>`;
-
 }
 
-html+=`
-
-</tbody>
-</table>
-
-</div>
-
-<div class="bottom-section">
-
-<div class="qr">
-Scan to Pay<br>
-<img class="qrimg">
-</div>
-
-<div class="bank">
-
-<table class="gst-summary">`;
-
-const calculatedTotal = totalTaxable + totalGst;
-const documentTotal = Number.isFinite(savedDocumentTotal)
-    ? savedDocumentTotal
-    : Math.round(calculatedTotal);
-const roundOff = documentTotal - calculatedTotal;
-
-if(p === pages-1){
-
-html+=`
-<tr><td>&nbsp;GST%</td><td>AMOUNT</td><td>${interStateSales ? "IGST" : "CGST"}</td>${interStateSales ? "" : "<td>SGST</td>"}<td>Total</td></tr>`;
-
-Object.keys(gstMap).forEach(g=>{
-
-let taxable=gstMap[g].taxable;
-let gst=gstMap[g].gst;
-
-html+=`
+function buildBottomBlock(isLastPage){
+    let gstRowsHtml = `<tr><td>&nbsp;GST%</td><td>AMOUNT</td><td>${interStateSales ? "IGST" : "CGST"}</td>${interStateSales ? "" : "<td>SGST</td>"}<td>Total</td></tr>`;
+    if(isLastPage){
+        Object.keys(gstMap).forEach(g=>{
+            let taxable=gstMap[g].taxable;
+            let gst=gstMap[g].gst;
+            gstRowsHtml+=`
 <tr>
 <td>${g}%</td>
 <td>${taxable.toFixed(2)}</td>
@@ -824,42 +833,15 @@ html+=`
 ${interStateSales ? "" : `<td>${(gst/2).toFixed(2)}</td>`}
 <td>${(taxable+gst).toFixed(2)}</td>
 </tr>`;
-
-});
-
-}else{
-
-html+=`
-<tr><td>&nbsp;GST%</td><td>AMOUNT</td><td>${interStateSales ? "IGST" : "CGST"}</td>${interStateSales ? "" : "<td>SGST</td>"}<td>Total</td></tr>
+        });
+    }else{
+        gstRowsHtml+=`
 <tr><td>&nbsp;</td><td></td><td></td>${interStateSales ? "" : "<td></td>"}<td></td></tr>
-<tr><td>&nbsp;</td><td></td><td></td>${interStateSales ? "" : "<td></td>"}<td></td></tr>
-`;
+<tr><td>&nbsp;</td><td></td><td></td>${interStateSales ? "" : "<td></td>"}<td></td></tr>`;
+    }
 
-}
-
-html+=`
-</table>
-
-A/C No : 15490200002687<br>
-IFSC : FDRL0001549
-<div class="summary-note">
-${dailyBillNumber ? `<div class="daily-bill-number">${escapeHtml(dailyBillNumber)}<small>DAILY</small></div>` : ""}
-<div class="footer-message">
-Goods once sold will not be taken back or exchanged without original bill.<br>
-All branded items are covered under manufacturer warranty.<br>
-All disputes are subject to Trivandrum Jurisdiction.<br>
-This is a Computer Generated Invoice and does not require signature.<br>
-Thank you for your valueable patronage. Visit Again!
-</div>
-
-</div>
-
-</div>
-
-<table class="summary">`;
-if(p === pages-1){
-
-html+=`
+    const summaryRowsHtml = isLastPage
+        ? `
 <tr>
 <td>Amount</td>
 <td>${totalTaxable.toFixed(2)}</td>
@@ -878,31 +860,177 @@ html+=`
 <tr>
 <td>Total</td>
 <td>${documentTotal.toFixed(2)}</td>
-</tr>
-`;
-
-}else{
-
-html+=`
+</tr>`
+        : `
 <tr><td>Amount</td><td></td></tr>
 <tr><td>GST</td><td></td></tr>
 <tr><td>Round Off</td><td></td></tr>
-<tr><td>Total</td><td></td></tr>
-`;
+<tr><td>Total</td><td></td></tr>`;
 
-}
+    return `
+<div class="bottom-section">
 
-html+=`
+<div class="qr">
+Scan to Pay<br>
+<img class="qrimg">
+</div>
 
-</table>
+<div class="bank">
+
+<table class="gst-summary">${gstRowsHtml}</table>
+
+A/C No : 15490200002687<br>
+IFSC : FDRL0001549
+<div class="summary-note">
+${dailyBillNumber ? `<div class="daily-bill-number">${escapeHtml(dailyBillNumber)}<small>DAILY</small></div>` : ""}
+<div class="footer-message">
+Goods once sold will not be taken back or exchanged without original bill.<br>
+All branded items are covered under manufacturer warranty.<br>
+All disputes are subject to Trivandrum Jurisdiction.<br>
+This is a Computer Generated Invoice and does not require signature.<br>
+Thank you for your valueable patronage. Visit Again!
+</div>
 
 </div>
 
+</div>
+
+<table class="summary">${summaryRowsHtml}</table>
 
 </div>`;
-container.innerHTML+=html;
+}
 
+const tableHeadHtml = `
+<thead>
+<tr>
+<th>No</th>
+<th>Code</th>
+<th class="left">Item</th>
+<th>HSN</th>
+<th>Qty</th>
+<th>Price</th>
+<th class="gst-col">GST%</th>
+<th>Amount</th>
+</tr>
+</thead>`;
 
+const isHalfPage = computedRows.length <= 10;
+const pageClass = isHalfPage ? "page-half" : "page-full";
+let pageChunks = [];
+
+if(isHalfPage){
+    pageChunks = [{ rows: computedRows, blankCount: Math.max(0, 10 - computedRows.length) }];
+}else{
+    // Dynamically measure exact rendered heights in a hidden 900px A4 template
+    // so wrapped multi-line item names, tall customer addresses, or extra GST
+    // slabs NEVER push the bottom Total box onto the next printed page!
+    const measHost = document.createElement("div");
+    measHost.style.cssText = "position:fixed;left:-99999px;top:0;width:900px;visibility:hidden;pointer-events:none;";
+    measHost.innerHTML = `
+      <div class="page page-full" style="height:auto;overflow:visible;">
+        <div id="__mHead">${buildHeaderBlock(1, 99)}</div>
+        <div class="items-area" style="flex:none;">
+          <table>
+            ${tableHeadHtml}
+            <tbody class="items-body" id="__mBody">
+              ${computedRows.map(buildItemRowHtml).join("")}
+              ${buildBlankRowHtml(false)}
+            </tbody>
+          </table>
+        </div>
+        <div id="__mMidBot">${buildBottomBlock(false)}</div>
+        <div id="__mFinBot">${buildBottomBlock(true)}</div>
+      </div>`;
+    document.body.appendChild(measHost);
+
+    const topH = measHost.querySelector("#__mHead").getBoundingClientRect().height
+               + measHost.querySelector("thead").getBoundingClientRect().height;
+    const midBotH = measHost.querySelector("#__mMidBot").getBoundingClientRect().height;
+    const finBotH = measHost.querySelector("#__mFinBot").getBoundingClientRect().height;
+    const trNodes = Array.from(measHost.querySelectorAll("#__mBody > tr"));
+    const rowHeights = computedRows.map((_, i) => Math.ceil(trNodes[i]?.getBoundingClientRect().height || 21));
+    const blankRowH = Math.max(18, Math.ceil(trNodes[computedRows.length]?.getBoundingClientRect().height || 20));
+    measHost.remove();
+
+    // Target 1106px inside 1120px .page-full (leaves 14px buffer; safely under A4 printable height)
+    const TARGET_PAGE_H = 1106;
+    const availMid = Math.max(200, TARGET_PAGE_H - topH - midBotH);
+    const availFinal = Math.max(200, TARGET_PAGE_H - topH - finBotH);
+
+    // Pack items greedily using measured row heights
+    const buckets = [];
+    let curRows = [];
+    let curH = 0;
+
+    for(let i = 0; i < computedRows.length; i++){
+        const h = rowHeights[i];
+        if(curRows.length > 0 && (curH + h) > availMid){
+            buckets.push({ rows: curRows, usedH: curH });
+            curRows = [];
+            curH = 0;
+        }
+        curRows.push({ row: computedRows[i], h });
+        curH += h;
+    }
+    if(curRows.length > 0){
+        buckets.push({ rows: curRows, usedH: curH });
+    }
+
+    // Ensure the FINAL page has guaranteed room for the real GST summary + Total box!
+    if(buckets.length > 0){
+        const last = buckets[buckets.length - 1];
+        if(last.usedH > availFinal && last.rows.length > 1){
+            const overflowRows = [];
+            let overflowH = 0;
+            while(last.rows.length > 1 && last.usedH > availFinal){
+                const popped = last.rows.pop();
+                last.usedH -= popped.h;
+                overflowRows.unshift(popped);
+                overflowH += popped.h;
+            }
+            if(overflowRows.length > 0){
+                buckets.push({ rows: overflowRows, usedH: overflowH });
+            }
+        }
+    }
+
+    pageChunks = buckets.map((b, idx) => {
+        const isLast = idx === buckets.length - 1;
+        const avail = isLast ? availFinal : availMid;
+        const remaining = Math.max(0, avail - b.usedH);
+        const blankCount = Math.floor(remaining / blankRowH);
+        return {
+            rows: b.rows.map(x => x.row),
+            blankCount
+        };
+    });
+}
+
+const pages = pageChunks.length || 1;
+
+for(let p=0; p<pages; p++){
+    const chunk = pageChunks[p] || { rows: [], blankCount: 10 };
+    const isLastPage = p === pages - 1;
+    let rowsHtml = chunk.rows.map(buildItemRowHtml).join("");
+    for(let i=0; i<chunk.blankCount; i++){
+        rowsHtml += buildBlankRowHtml(false);
+    }
+    if(!isHalfPage){
+        // Final flexible empty row keeps vertical column borders seamlessly joined to bottom-section without overflow
+        rowsHtml += buildBlankRowHtml(true);
+    }
+
+    const html = `<div class="page ${pageClass}">
+${buildHeaderBlock(p + 1, pages)}
+<div class="items-area">
+<table>
+${tableHeadHtml}
+<tbody class="items-body">${rowsHtml}</tbody>
+</table>
+</div>
+${buildBottomBlock(isLastPage)}
+</div>`;
+    container.innerHTML += html;
 }
 // Both Sale and Sales + Packing print a packing slip plus GST invoice.
 // The daily operational number must appear on one copy only:

@@ -1843,10 +1843,10 @@ export const BillingPage: React.FC<Props> = ({
                     }`}
                   >
                     {customerMobile ? (
-                      <span className="text-sm font-black text-slate-900 inline-flex items-center">
-                        <span>{customerMobile}</span>
+                      <span className="text-sm font-black text-slate-900 inline-flex items-center max-w-full overflow-hidden">
+                        <span className="whitespace-pre [word-spacing:0.18em]">{customerMobile}</span>
                         {activeCustomerField === 'mobile' && (
-                          <span className="inline-block w-0.5 h-4 bg-blue-600 ml-0.5 animate-pulse" />
+                          <span className="inline-block w-0.5 h-4 bg-blue-600 ml-0.5 shrink-0 animate-pulse" />
                         )}
                       </span>
                     ) : (
@@ -1944,10 +1944,10 @@ export const BillingPage: React.FC<Props> = ({
                   }`}
                 >
                   {customerName ? (
-                    <span className="text-xs font-extrabold uppercase text-slate-900 truncate inline-flex items-center">
-                      <span>{customerName}</span>
+                    <span className="text-xs font-extrabold uppercase text-slate-900 inline-flex items-center max-w-full overflow-hidden">
+                      <span className="whitespace-pre [word-spacing:0.18em] truncate">{customerName}</span>
                       {activeCustomerField === 'name' && (
-                        <span className="inline-block w-0.5 h-3.5 bg-blue-600 ml-0.5 animate-pulse" />
+                        <span className="inline-block w-0.5 h-3.5 bg-blue-600 ml-0.5 shrink-0 animate-pulse" />
                       )}
                     </span>
                   ) : (
@@ -1972,10 +1972,10 @@ export const BillingPage: React.FC<Props> = ({
                   }`}
                 >
                   {customerAddress ? (
-                    <span className="text-xs font-extrabold uppercase text-slate-900 truncate inline-flex items-center">
-                      <span>{customerAddress}</span>
+                    <span className="text-xs font-extrabold uppercase text-slate-900 inline-flex items-center max-w-full overflow-hidden">
+                      <span className="whitespace-pre [word-spacing:0.18em] truncate">{customerAddress}</span>
                       {activeCustomerField === 'place' && (
-                        <span className="inline-block w-0.5 h-3.5 bg-blue-600 ml-0.5 animate-pulse" />
+                        <span className="inline-block w-0.5 h-3.5 bg-blue-600 ml-0.5 shrink-0 animate-pulse" />
                       )}
                     </span>
                   ) : (
@@ -2000,10 +2000,10 @@ export const BillingPage: React.FC<Props> = ({
                   }`}
                 >
                   {customerGst ? (
-                    <span className="text-xs font-bold uppercase text-slate-900 truncate inline-flex items-center">
-                      <span>{customerGst}</span>
+                    <span className="text-xs font-bold uppercase text-slate-900 inline-flex items-center max-w-full overflow-hidden">
+                      <span className="whitespace-pre [word-spacing:0.18em] truncate">{customerGst}</span>
                       {activeCustomerField === 'gst' && (
-                        <span className="inline-block w-0.5 h-3.5 bg-blue-600 ml-0.5 animate-pulse" />
+                        <span className="inline-block w-0.5 h-3.5 bg-blue-600 ml-0.5 shrink-0 animate-pulse" />
                       )}
                     </span>
                   ) : (
@@ -2029,10 +2029,10 @@ export const BillingPage: React.FC<Props> = ({
                   }`}
                 >
                   {salesman ? (
-                    <span className="text-xs font-bold uppercase text-slate-900 truncate inline-flex items-center">
-                      <span>{salesman}</span>
+                    <span className="text-xs font-bold uppercase text-slate-900 inline-flex items-center max-w-full overflow-hidden">
+                      <span className="whitespace-pre [word-spacing:0.18em] truncate">{salesman}</span>
                       {activeCustomerField === 'salesman' && (
-                        <span className="inline-block w-0.5 h-3.5 bg-blue-600 ml-0.5 animate-pulse" />
+                        <span className="inline-block w-0.5 h-3.5 bg-blue-600 ml-0.5 shrink-0 animate-pulse" />
                       )}
                     </span>
                   ) : (
@@ -2320,10 +2320,10 @@ export const BillingPage: React.FC<Props> = ({
               >
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 {itemQuery ? (
-                  <span className="text-sm font-black text-slate-900 truncate inline-flex items-center">
-                    <span>{itemQuery}</span>
+                  <span className="text-sm font-black text-slate-900 inline-flex items-center max-w-full overflow-x-auto no-scrollbar">
+                    <span className="whitespace-pre [word-spacing:0.22em]">{itemQuery}</span>
                     {searchKbOpen && !draftItem && (
-                      <span className="inline-block w-0.5 h-4 bg-blue-600 ml-0.5 animate-pulse" />
+                      <span className="inline-block w-0.5 h-4 bg-blue-600 ml-0.5 shrink-0 animate-pulse" />
                     )}
                   </span>
                 ) : (

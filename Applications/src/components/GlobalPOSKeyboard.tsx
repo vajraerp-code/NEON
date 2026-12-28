@@ -174,6 +174,9 @@ export const GlobalPOSKeyboard: React.FC = () => {
     setNativeReactValue(el, next);
     try {
       el.setSelectionRange(pos, pos);
+      if (pos === next.length) {
+        el.scrollLeft = el.scrollWidth;
+      }
     } catch {
       // ignore
     }
