@@ -1,6 +1,6 @@
 {
-  "versionCode": 58,
-  "versionName": "6.7",
+  "versionCode": 59,
+  "versionName": "6.8",
   "apkUrl": "https://vajraerp-code.github.io/NEON/app/VAJRA-Neon-ERP.apk",
-  "notes": "Clean banner-free Digital File PDF viewer with tiny Edit icon, smooth horizontal/vertical scroll & 3D book page-flip; visible spaces while typing item names on mobile."
+  "notes": "Lock default bill series to W (prevents accidental A-series bills on cold start) with retry-safe series loading."
 }

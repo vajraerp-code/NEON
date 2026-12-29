@@ -137,10 +137,19 @@ export async function loadCustomersCached(forceRefresh = false): Promise<Custome
 
 export async function loadSeriesCached(): Promise<string[]> {
   if (cachedSeries) return cachedSeries;
-  const { data } = await sb.from('bill_series').select('series_code').order('series_code', { ascending: true });
-  const list = (data || []).map((s: { series_code: string }) => s.series_code).filter(Boolean);
-  cachedSeries = list.length ? list : ['A'];
-  return cachedSeries;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await sb.from('bill_series').select('series_code').order('series_code', { ascending: true });
+    if (!error) {
+      const list = (data || []).map((s: { series_code: string }) => String(s.series_code || '').trim().toUpperCase()).filter(Boolean);
+      if (list.length) {
+        cachedSeries = list;
+        return cachedSeries;
+      }
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 600));
+  }
+  // Never cache a transient cold-start fallback; default safely to W (never A).
+  return ['W'];
 }
 
 export function updateCachedProductImage(

@@ -67,8 +67,8 @@ export const BillingPage: React.FC<Props> = ({
   const isVajraRestricted = (profile?.full_name || '').trim().toUpperCase() === 'VAJRA';
 
   const [docMode, setDocMode] = useState<DocMode>('sales');
-  const [seriesList, setSeriesList] = useState<string[]>(['A']);
-  const [seriesCode, setSeriesCode] = useState('A');
+  const [seriesList, setSeriesList] = useState<string[]>(['W']);
+  const [seriesCode, setSeriesCode] = useState('W');
   const [nextPreviewNo, setNextPreviewNo] = useState<string>('Auto');
   const [billDate, setBillDate] = useState(todayISO());
   const [salesman, setSalesman] = useState(profile?.full_name || '');
@@ -376,9 +376,9 @@ export const BillingPage: React.FC<Props> = ({
             sb.from('sales_item_details').select('*').eq('sales_id', id).order('id', { ascending: true }),
           ]);
           if (!head) throw new Error('Sales bill not found.');
-          const docNo = `${head.series_code || 'A'}-${head.sales_number || head.id}`;
+          const docNo = `${head.series_code || 'W'}-${head.sales_number || head.id}`;
           setDocMode('sales');
-          setSeriesCode(String(head.series_code || 'A'));
+          setSeriesCode(String(head.series_code || 'W'));
           setBillDate(String(head.bill_date || todayISO()).split('T')[0]);
           setCustomerName(String(head.customer_name || ''));
           setCustomerMobile(String(head.customer_mobile || ''));
@@ -406,9 +406,9 @@ export const BillingPage: React.FC<Props> = ({
             const { data: sData } = await sb.from('sales_details').select('*').eq('id', packHead.sales_id).maybeSingle();
             linkedSale = (sData as Record<string, unknown> | null) || null;
           }
-          const docNo = `${packHead.series_code || 'A'}-${packHead.packing_number || packHead.id}`;
+          const docNo = `${packHead.series_code || 'W'}-${packHead.packing_number || packHead.id}`;
           setDocMode('sales_pack');
-          setSeriesCode(String(packHead.series_code || 'A'));
+          setSeriesCode(String(packHead.series_code || 'W'));
           setBillDate(String(packHead.packing_date || linkedSale?.bill_date || todayISO()).split('T')[0]);
           setCustomerName(String(packHead.customer_name || linkedSale?.customer_name || ''));
           setCustomerMobile(String(packHead.customer_mobile || linkedSale?.customer_mobile || ''));
@@ -437,9 +437,9 @@ export const BillingPage: React.FC<Props> = ({
             sb.from('quotation_item_details').select('*').eq('quotation_id', id).order('id', { ascending: true }),
           ]);
           if (!head) throw new Error('Quotation not found.');
-          const docNo = `${head.series_code || 'A'}-Q${head.quotation_number || head.id}`;
+          const docNo = `${head.series_code || 'W'}-Q${head.quotation_number || head.id}`;
           setDocMode('quotation');
-          setSeriesCode(String(head.series_code || 'A'));
+          setSeriesCode(String(head.series_code || 'W'));
           setBillDate(String(head.quotation_date || todayISO()).split('T')[0]);
           setCustomerName(String(head.customer_name || ''));
           setCustomerMobile(String(head.customer_mobile || ''));
@@ -460,9 +460,9 @@ export const BillingPage: React.FC<Props> = ({
             sb.from('sales_order_item_details').select('*').eq('sales_order_id', id).order('id', { ascending: true }),
           ]);
           if (!head) throw new Error('Sales Order not found.');
-          const docNo = `${head.series_code || 'A'}-SO${head.order_number || head.id}`;
+          const docNo = `${head.series_code || 'W'}-SO${head.order_number || head.id}`;
           setDocMode('sales_order');
-          setSeriesCode(String(head.series_code || 'A'));
+          setSeriesCode(String(head.series_code || 'W'));
           setBillDate(String(head.order_date || todayISO()).split('T')[0]);
           setCustomerName(String(head.customer_name || ''));
           setCustomerMobile(String(head.customer_mobile || ''));

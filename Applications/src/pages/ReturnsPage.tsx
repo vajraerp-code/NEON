@@ -59,8 +59,8 @@ export const ReturnsPage: React.FC = () => {
 
   // New Return state
   const [returnMode, setReturnMode] = useState<'WITH_BILL' | 'WITHOUT_BILL'>('WITH_BILL');
-  const [seriesList, setSeriesList] = useState<string[]>(['A']);
-  const [lookupSeries, setLookupSeries] = useState('A');
+  const [seriesList, setSeriesList] = useState<string[]>(['W']);
+  const [lookupSeries, setLookupSeries] = useState('W');
   const [lookupBillNo, setLookupBillNo] = useState('');
   const [lookupMobile, setLookupMobile] = useState('');
   const [matchedBills, setMatchedBills] = useState<Record<string, unknown>[]>([]);

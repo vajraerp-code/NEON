@@ -7544,20 +7544,25 @@ function calcTotal() {
     }, true);
 
     async function loadBillSeries() {
-        const { data, error } = await sb
-            .from('bill_series')
-            .select('series_code')
-            .order('series_code');
-
-        if (error) {
-            console.error("Error loading series:", error);
-            return;
+        let data = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const res = await sb
+                .from('bill_series')
+                .select('series_code')
+                .order('series_code');
+            if (!res.error && Array.isArray(res.data) && res.data.length) {
+                data = res.data;
+                break;
+            }
+            if (res.error) console.error("Error loading series:", res.error);
+            if (attempt === 0) await new Promise(r => setTimeout(r, 600));
         }
 
+        const list = (data && data.length) ? data : [{ series_code: 'W' }];
         const select = document.getElementById('bill_series');
         select.innerHTML = '';
 
-        data.forEach(series => {
+        list.forEach(series => {
             const option = document.createElement('option');
             option.value = series.series_code;
             option.textContent = series.series_code;
