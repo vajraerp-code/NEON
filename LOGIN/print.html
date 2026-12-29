@@ -119,11 +119,6 @@ border-top:none;
 border-bottom:none;
 }
 
-.page-full #itemsBody td{
-padding:3px 4px;
-line-height:1.2;
-}
-
 /* BOTTOM SECTION */
 
 .bottom-section{
@@ -190,9 +185,27 @@ padding:3px;
 
 /* PRINT */
 
+.consignee-name{
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.consignee-details{
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.gst-col {
+  width: 35px;       /* adjust 40–55 as you like */
+  min-width: 30px;
+  max-width: 45px;
+  text-align: center;
+  padding: 2px;
+}
+
 @page{
 size:A4 portrait;
-margin:10mm;
+margin:10mm 10mm 6mm 10mm;
 }
 
 @media print{
@@ -211,24 +224,6 @@ break-after:auto;
 
 thead{
 display:table-header-group;
-}
-
-.consignee-name{
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.consignee-details{
-  font-weight: bold;
-  font-size: 12px;
-}
-
-.gst-col {
-  width: 35px;       /* adjust 40–55 as you like */
-  min-width: 30px;
-  max-width: 45px;
-  text-align: center;
-  padding: 2px;
 }
 
 }
