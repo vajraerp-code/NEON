@@ -1076,10 +1076,12 @@ export const BillingPage: React.FC<Props> = ({
         refType: string,
         billNoLabel: string,
         amount: number,
-        remarkText: string
+        remarkText: string,
+        deleteTypes?: string[]
       ) => {
+        const typesToClear = deleteTypes && deleteTypes.length ? deleteTypes : [refType];
+        await sb.from('cash_transactions').delete().in('reference_type', typesToClear).eq('reference_id', headerId);
         if (amount <= 0) return;
-        await sb.from('cash_transactions').delete().eq('reference_type', refType).eq('reference_id', headerId);
         await sb.from('cash_transactions').insert({
           voucher_no: `AUTO-${refType}-${headerId}-${billNoLabel.replace(/[^a-zA-Z0-9-]/g, '')}`,
           txn_date: billDate,
@@ -1232,7 +1234,8 @@ export const BillingPage: React.FC<Props> = ({
           if (packItemsErr) throw new Error(packItemsErr.message);
         }
 
-        if ((paymentType === 'CREDIT' || paymentType === 'ADVANCE CREDIT') && effectivePaidAmount > 0) {
+        const isCreditSale = paymentType === 'CREDIT' || paymentType === 'ADVANCE CREDIT';
+        if (isEditing || (isCreditSale && effectivePaidAmount > 0)) {
           const refType =
             paymentType === 'ADVANCE CREDIT'
               ? 'sales_order_conversion_receipt'
@@ -1245,7 +1248,14 @@ export const BillingPage: React.FC<Props> = ({
               : docMode === 'sales_pack'
               ? `Credit paid for Sales + Packing Bill ${savedDocNumber}`
               : `Credit paid for Sales Bill ${savedDocNumber}`;
-          await upsertAutoReceipt(saleIdNum, refType, savedDocNumber, effectivePaidAmount, rmk);
+          await upsertAutoReceipt(
+            saleIdNum,
+            refType,
+            savedDocNumber,
+            isCreditSale ? effectivePaidAmount : 0,
+            rmk,
+            ['sales_credit', 'sales_pack_credit', 'sales_order_conversion_receipt']
+          );
         }
 
         if (!isEditing && convertingQuotationId) {
@@ -1430,13 +1440,14 @@ export const BillingPage: React.FC<Props> = ({
         const { error: soiErr } = await sb.from('sales_order_item_details').insert(soItems);
         if (soiErr) throw new Error(soiErr.message);
 
-        if (effectivePaidAmount > 0) {
+        if (Boolean(editingDoc) || effectivePaidAmount > 0) {
           await upsertAutoReceipt(
             soIdNum,
             'sales_order_advance',
             savedDocNumber,
             effectivePaidAmount,
-            `Advance for Sales Order ${savedDocNumber}`
+            `Advance for Sales Order ${savedDocNumber}`,
+            ['sales_order_advance']
           );
         }
         if (!editingDoc && convertingQuotationId) {

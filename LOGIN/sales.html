@@ -4401,16 +4401,35 @@
         paidAmount,
         paymentType
     }) {
+        if (!headerId) return;
         const payType = String(paymentType || "").toUpperCase();
         const isCredit = payType === "CREDIT" || payType === "ADVANCE CREDIT";
         const amount = parseFloat(paidAmount || 0) || 0;
-        if (!isCredit || amount <= 0 || !headerId) return;
 
         const refType =
             docType === "sales_order" ? "sales_order_advance" :
             payType === "ADVANCE CREDIT" ? "sales_order_conversion_receipt" :
             docType === "sales_pack" ? "sales_pack_credit" :
             "sales_credit";
+
+        // Always delete any previous auto receipt for this document first — even when
+        // edited amount is now 0 / blank or payment type changed to CASH!
+        const deleteRefTypes = docType === "sales_order"
+            ? ["sales_order_advance"]
+            : ["sales_credit", "sales_pack_credit", "sales_order_conversion_receipt"];
+
+        const { error: deleteError } = await sb
+            .from("cash_transactions")
+            .delete()
+            .in("reference_type", deleteRefTypes)
+            .eq("reference_id", headerId);
+
+        if (deleteError) {
+            console.error("Auto payment delete error:", deleteError);
+            throw deleteError;
+        }
+
+        if (!isCredit || amount <= 0) return;
 
         const remarks =
             docType === "sales_order"
@@ -4421,17 +4440,6 @@
 
         const safeBillNo = String(billNo || "0").replace(/[^A-Z0-9_-]/gi, "");
         const voucherNo = `AUTO-${refType}-${headerId}-${safeBillNo}`;
-
-        const { error: deleteError } = await sb
-            .from("cash_transactions")
-            .delete()
-            .eq("reference_type", refType)
-            .eq("reference_id", headerId);
-
-        if (deleteError) {
-            console.error("Auto payment delete error:", deleteError);
-            throw deleteError;
-        }
 
         const { error: insertError } = await sb
             .from("cash_transactions")
@@ -7397,7 +7405,7 @@ function calcTotal() {
                 const isCredit = payTypeForTxn === "CREDIT" || payTypeForTxn === "ADVANCE CREDIT";
                 const paidNum = parseFloat(paidAmount || 0) || 0;
 
-                if (isCredit && paidNum > 0) {
+                if (editingId || (isCredit && paidNum > 0)) {
                     await upsertCreditPaymentTransaction({
                         docType,
                         headerId,
