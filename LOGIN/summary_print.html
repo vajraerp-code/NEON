@@ -789,7 +789,9 @@
 
       const rows = Array.isArray(data) ? data : [];
       const receipts = rows.filter(r =>
-        norm(r.txn_type) === 'receipt' && isApprovedStatus(r.approval_status)
+        norm(r.txn_type) === 'receipt' &&
+        isApprovedStatus(r.approval_status) &&
+        norm(r.reference_type) !== 'customer_advance'
       );
       const payments = rows.filter(r =>
         norm(r.txn_type) === 'payment' && isApprovedStatus(r.approval_status)

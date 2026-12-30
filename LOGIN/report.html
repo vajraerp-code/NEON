@@ -410,6 +410,44 @@
             border:1px solid rgba(255,255,255,.18);
             border-radius:12px;
             background:rgba(255,255,255,.08);
+            cursor:pointer;
+            transition:transform .14s ease, border-color .14s ease, background .14s ease;
+        }
+
+        .quotation-summary-card:hover{
+            background:rgba(255,255,255,.14);
+            transform:translateY(-1px);
+        }
+
+        .quotation-summary-card.active-filter{
+            border-color:#ffd700;
+            box-shadow:0 0 0 2px rgba(255,215,0,.35);
+            background:rgba(255,215,0,.14);
+        }
+
+        .converted-badge{
+            display:inline-block;
+            margin-left:6px;
+            padding:2px 6px;
+            border-radius:4px;
+            background:#16a34a;
+            color:#fff;
+            font-size:10px;
+            font-weight:800;
+            letter-spacing:.3px;
+            vertical-align:middle;
+        }
+
+        .matched-item-preview{
+            font-size:11px;
+            color:#bbf7d0;
+            margin-top:4px;
+            line-height:1.35;
+        }
+
+        .matched-item-detail-row{
+            background:rgba(250, 204, 21, 0.35) !important;
+            font-weight:bold;
         }
 
         .quotation-summary-label{
@@ -457,6 +495,13 @@
         <option value="sales_order">Sales Order</option>
     </select>
 
+    <label id="conversion_filter_label" style="display:none;">Status:</label>
+    <select id="conversion_filter" style="display:none;">
+        <option value="not_converted" selected>Not Converted</option>
+        <option value="converted">Converted</option>
+        <option value="all">All</option>
+    </select>
+
     <label>From:</label>
     <input type="date" id="from_date">
 
@@ -492,6 +537,9 @@
     <label>Mobile:</label>
     <input type="text" id="mobile_filter" placeholder="Search mobile">
 
+    <label>Item Name / Code:</label>
+    <input type="text" id="item_filter" placeholder="Search item inside bills" autocomplete="off">
+
     <label id="gst_filter_label">GST No:</label>
     <input type="text" id="gst_filter" placeholder="Search GST number">
     <button type="button" id="whatsapp_customer_bills" class="customer-bills-whatsapp" hidden>WhatsApp Customer Bills (Multi-page PDF)</button>
@@ -504,16 +552,16 @@
     <input type="text" id="created_by_filter" placeholder="Search created user">
 </div>
 
-<div id="quotation_summary" class="quotation-summary" hidden aria-label="Quotation status totals">
-    <div class="quotation-summary-card pending">
-        <span class="quotation-summary-label">Pending</span>
+<div id="quotation_summary" class="quotation-summary" hidden aria-label="Document conversion status totals">
+    <div id="summary_card_pending" class="quotation-summary-card pending" onclick="setConversionFilter('not_converted')" title="Click to show Not Converted bills">
+        <span class="quotation-summary-label">Not Converted</span>
         <span id="quotation_pending_count" class="quotation-summary-value">0</span>
     </div>
-    <div class="quotation-summary-card converted">
+    <div id="summary_card_converted" class="quotation-summary-card converted" onclick="setConversionFilter('converted')" title="Click to show Converted bills">
         <span class="quotation-summary-label">Converted</span>
         <span id="quotation_converted_count" class="quotation-summary-value">0</span>
     </div>
-    <div class="quotation-summary-card cancelled">
+    <div id="summary_card_cancelled" class="quotation-summary-card cancelled" onclick="setConversionFilter('all')" title="Click to show All bills">
         <span class="quotation-summary-label">Cancelled</span>
         <span id="quotation_cancelled_count" class="quotation-summary-value">0</span>
     </div>
@@ -552,6 +600,7 @@
     let isVajraAccount = String(localStorage.getItem("username") || "").trim().toUpperCase() === "VAJRA";
     let mobileUnlockTimer = null;
     let html2CanvasLoader = null;
+    let customDateModified = false;
 
     function getWhatsAppMode(){
         try {
@@ -636,6 +685,118 @@
         // advance was completely consumed.
         return status === "closed" ||
             (advance <= 0.005 && (row?.converted === true || status === "converted" || status === "partially converted"));
+    }
+
+    function isDocumentConverted(row, type){
+        const status = normalizeText(row?.status);
+        if(status === "cancelled") return false;
+        if(type === "sales_order"){
+            return isFullyConvertedSalesOrder(row) || shouldHideClosedSalesOrder(row);
+        }
+        if(type === "quotation"){
+            return row?.converted === true || status === "converted" || status === "closed";
+        }
+        return false;
+    }
+
+    function setConversionFilter(mode){
+        const el = document.getElementById("conversion_filter");
+        if(!el) return;
+        el.value = mode;
+        loadReport();
+    }
+
+    function syncConversionSummaryCards(activeMode){
+        const pendingCard = document.getElementById("summary_card_pending");
+        const convertedCard = document.getElementById("summary_card_converted");
+        const cancelledCard = document.getElementById("summary_card_cancelled");
+        if(pendingCard) pendingCard.classList.toggle("active-filter", activeMode === "not_converted");
+        if(convertedCard) convertedCard.classList.toggle("active-filter", activeMode === "converted");
+        if(cancelledCard) cancelledCard.classList.toggle("active-filter", activeMode === "all");
+    }
+
+    function getItemTableConfig(type){
+        if(type === "sales_pack") return { table: "sales_packing_item_details", idField: "packing_id" };
+        if(type === "quotation") return { table: "quotation_item_details", idField: "quotation_id" };
+        if(type === "sales_order") return { table: "sales_order_item_details", idField: "sales_order_id" };
+        return { table: "sales_item_details", idField: "sales_id" };
+    }
+
+    function parseItemSearchTokens(query){
+        return String(query || "")
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean);
+    }
+
+    function itemRowMatchesTokens(item, tokens){
+        if(!tokens || !tokens.length) return true;
+        const hay = `${item?.item_code || ""} ${item?.item_name || ""}`.toLowerCase();
+        return tokens.every(tok => hay.includes(tok));
+    }
+
+    async function searchMatchedItemsForBills(type, itemQuery, restrictedBillIds = null){
+        const tokens = parseItemSearchTokens(itemQuery);
+        const result = new Map();
+        if(!tokens.length) return result;
+
+        const { table, idField } = getItemTableConfig(type);
+        // Pick longest token as the SQL ILIKE anchor for fast pg_trgm index lookup
+        const anchor = [...tokens].sort((a, b) => b.length - a.length)[0];
+        const safeAnchor = anchor.replace(/[%_,()]/g, "");
+        if(!safeAnchor) return result;
+
+        const collectRows = (rows) => {
+            (rows || []).forEach(item => {
+                if(!itemRowMatchesTokens(item, tokens)) return;
+                const parentId = Number(item[idField]);
+                if(!parentId) return;
+                if(!result.has(parentId)) result.set(parentId, []);
+                result.get(parentId).push({
+                    item_code: item.item_code || "",
+                    item_name: item.item_name || "",
+                    quantity: parseFloat(item.quantity || 0) || 0
+                });
+            });
+        };
+
+        if(Array.isArray(restrictedBillIds)){
+            const uniqueIds = [...new Set(restrictedBillIds.map(v => Number(v)).filter(Boolean))];
+            for(let i = 0; i < uniqueIds.length; i += 60){
+                const chunk = uniqueIds.slice(i, i + 60);
+                const { data, error } = await sb
+                    .from(table)
+                    .select(`${idField}, item_code, item_name, quantity`)
+                    .in(idField, chunk)
+                    .or(`item_name.ilike.%${safeAnchor}%,item_code.ilike.%${safeAnchor}%`)
+                    .limit(1000);
+                if(error){
+                    console.error("Item search failed:", error);
+                    continue;
+                }
+                collectRows(data);
+            }
+            return result;
+        }
+
+        // Global item search across bills (accelerated by pg_trgm GIN indexes)
+        const pageSize = 1000;
+        for(let from = 0; from < 4000; from += pageSize){
+            const { data, error } = await sb
+                .from(table)
+                .select(`${idField}, item_code, item_name, quantity`)
+                .or(`item_name.ilike.%${safeAnchor}%,item_code.ilike.%${safeAnchor}%`)
+                .order(idField, { ascending: false })
+                .range(from, from + pageSize - 1);
+            if(error){
+                console.error("Global item search failed:", error);
+                break;
+            }
+            collectRows(data);
+            if(!data || data.length < pageSize) break;
+        }
+        return result;
     }
 
     function getBillNumberSearchValue(filter){
@@ -1683,8 +1844,18 @@
         const gstOrAdvanceHeader = document.getElementById("gst_or_advance_header");
         const gstFilterLabel = document.getElementById("gst_filter_label");
         const gstFilter = document.getElementById("gst_filter");
+        const conversionFilterLabel = document.getElementById("conversion_filter_label");
+        const conversionFilter = document.getElementById("conversion_filter");
         const showQuotationExtra = (type === "quotation");
         const showAdvance = (type === "sales_order");
+        const showConversionFilter = (type === "quotation" || type === "sales_order");
+
+        if(conversionFilterLabel){
+            conversionFilterLabel.style.display = showConversionFilter ? "" : "none";
+        }
+        if(conversionFilter){
+            conversionFilter.style.display = showConversionFilter ? "" : "none";
+        }
 
         if(remarkHeader){
             remarkHeader.style.display = showQuotationExtra ? "" : "none";
@@ -1765,8 +1936,13 @@
         const mode = document.getElementById("quick_date_filter").value;
         const fromInput = document.getElementById("from_date");
         const toInput = document.getElementById("to_date");
-        if(!mode) return;
+        if(!mode) {
+            customDateModified = false;
+            loadReport();
+            return;
+        }
 
+        customDateModified = true;
         const today = new Date();
         const from = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         if(mode === "7days") from.setDate(from.getDate() - 6);
@@ -1780,6 +1956,7 @@
 
     function applyCustomDateFilter(){
         document.getElementById("quick_date_filter").value = "";
+        customDateModified = true;
         loadReport();
     }
 
@@ -1788,7 +1965,11 @@
         const cfg = getCurrentTypeConfig();
         const type = cfg.type;
         toggleRemarkColumn();
-        document.getElementById("quotation_summary").hidden = type !== "quotation";
+        const supportsConversionFilter = (type === "quotation" || type === "sales_order");
+        document.getElementById("quotation_summary").hidden = !supportsConversionFilter;
+        const conversionFilter = supportsConversionFilter
+            ? (document.getElementById("conversion_filter")?.value || "not_converted")
+            : "all";
 
         const from = document.getElementById('from_date').value;
         const to = document.getElementById('to_date').value;
@@ -1800,6 +1981,7 @@
         const series = document.getElementById('series_filter').value;
         const customer = document.getElementById('customer_filter').value.trim();
         const mobile = document.getElementById('mobile_filter').value.trim();
+        const itemFilter = (document.getElementById('item_filter')?.value || "").trim();
         const gst = type === "sales_order"
             ? ""
             : document.getElementById('gst_filter').value.trim();
@@ -1812,41 +1994,72 @@
             type === "sales_order" ? "Sales Order Report" :
             "Sales Report";
 
-        let query = sb
-            .from(cfg.table)
-            .select('*')
-            .order(cfg.numberField, { ascending:false });
-
         const billNumberSearch = getBillNumberSearchValue(billFilter);
-        if(billFilter || mobile){
-            // Direct bill and customer-mobile lookups are intentionally independent
-            // of the report date window, so all matching bills can be found.
-            if(billNumberSearch) query = query.eq(cfg.numberField, billNumberSearch);
-        }else{
-            if(from) query = query.gte(cfg.dateField, from);
-            // Use the start of the following day as an exclusive boundary. This works
-            // for both DATE and TIMESTAMP columns and includes every bill on "To".
-            if(to) query = query.lt(cfg.dateField, addDaysToISODate(to, 1));
-        }
-        if(series) query = query.eq('series_code', series);
-        if(customer) query = query.ilike('customer_name', `%${customer}%`);
-        if(mobile) query = query.ilike('customer_mobile', `%${mobile}%`);
-        if(gst) query = query.ilike('gst_number', `%${gst}%`);
+        const bypassDefaultTodayDate = !!(billFilter || mobile || (itemFilter && !customDateModified));
+        let rows = [];
+        let matchedItemsByBillId = new Map();
 
-        const { data, error } = await query;
+        // Fast path: when searching by Item Name/Code without mobile/bill/custom date narrowing,
+        // find matching bill IDs directly from the pg_trgm-indexed item table first!
+        if(itemFilter && !billFilter && !mobile && !customer && !gst && !customDateModified){
+            matchedItemsByBillId = await searchMatchedItemsForBills(type, itemFilter, null);
+            if(requestId !== reportRequestId) return;
+            const matchedIds = [...matchedItemsByBillId.keys()];
+            if(matchedIds.length){
+                const fetched = [];
+                for(let i = 0; i < matchedIds.length; i += 100){
+                    const chunk = matchedIds.slice(i, i + 100);
+                    let q = sb.from(cfg.table).select('*').in('id', chunk);
+                    if(series) q = q.eq('series_code', series);
+                    const { data: chunkData, error: chunkErr } = await q;
+                    if(chunkErr){
+                        alert(chunkErr.message);
+                        console.error(chunkErr);
+                        return;
+                    }
+                    if(chunkData) fetched.push(...chunkData);
+                }
+                if(requestId !== reportRequestId) return;
+                rows = fetched.sort((a, b) => (Number(b[cfg.numberField] || 0) - Number(a[cfg.numberField] || 0)) || (Number(b.id) - Number(a.id)));
+            }
+        } else {
+            let query = sb
+                .from(cfg.table)
+                .select('*')
+                .order(cfg.numberField, { ascending:false });
 
-        if(requestId !== reportRequestId) return;
+            if(bypassDefaultTodayDate){
+                // Direct bill, customer-mobile, and item lookups are independent
+                // of the default Today date window, so all matching bills can be found.
+                if(billNumberSearch) query = query.eq(cfg.numberField, billNumberSearch);
+            }else{
+                if(from) query = query.gte(cfg.dateField, from);
+                // Use the start of the following day as an exclusive boundary. This works
+                // for both DATE and TIMESTAMP columns and includes every bill on "To".
+                if(to) query = query.lt(cfg.dateField, addDaysToISODate(to, 1));
+            }
+            if(series) query = query.eq('series_code', series);
+            if(customer) query = query.ilike('customer_name', `%${customer}%`);
+            if(mobile) query = query.ilike('customer_mobile', `%${mobile}%`);
+            if(gst) query = query.ilike('gst_number', `%${gst}%`);
 
-        if(error){
-            alert(error.message);
-            console.error(error);
-            return;
-        }
+            const { data, error } = await query;
 
-        let rows = data || [];
+            if(requestId !== reportRequestId) return;
 
-        if(type === "sales_order"){
-            rows = rows.filter(row => !shouldHideClosedSalesOrder(row));
+            if(error){
+                alert(error.message);
+                console.error(error);
+                return;
+            }
+
+            rows = data || [];
+
+            if(itemFilter && rows.length){
+                matchedItemsByBillId = await searchMatchedItemsForBills(type, itemFilter, rows.map(r => r.id));
+                if(requestId !== reportRequestId) return;
+                rows = rows.filter(r => matchedItemsByBillId.has(Number(r.id)));
+            }
         }
 
         if(billFilter){
@@ -1893,6 +2106,28 @@
             );
         }
 
+        // Update Pending / Converted / Cancelled counts for Quotation & Sales Order BEFORE filtering by status dropdown
+        if(supportsConversionFilter){
+            const docCounts = rows.reduce((counts, row) => {
+                const status = normalizeText(row.status);
+                if(status === "cancelled") counts.cancelled++;
+                else if(isDocumentConverted(row, type)) counts.converted++;
+                else counts.pending++;
+                return counts;
+            }, { pending:0, converted:0, cancelled:0 });
+
+            document.getElementById("quotation_pending_count").textContent = docCounts.pending;
+            document.getElementById("quotation_converted_count").textContent = docCounts.converted;
+            document.getElementById("quotation_cancelled_count").textContent = docCounts.cancelled;
+            syncConversionSummaryCards(conversionFilter);
+
+            if(conversionFilter === "not_converted"){
+                rows = rows.filter(row => !isDocumentConverted(row, type));
+            } else if(conversionFilter === "converted"){
+                rows = rows.filter(row => isDocumentConverted(row, type));
+            }
+        }
+
         const billIds = rows.map(r => Number(r.id)).filter(Boolean);
         // These are independent item-table reads. Running them together avoids
         // paying two full network round trips one after the other.
@@ -1911,7 +2146,8 @@
             [cfg.amountField]: billAmountMap.has(Number(r.id)) ? billAmountMap.get(Number(r.id)) : r[cfg.amountField],
             reportProfit: billProfitMap.get(Number(r.id)),
             issueReasons: billIssueMap.get(Number(r.id)) || [],
-            hasMissingItem: (billIssueMap.get(Number(r.id)) || []).length > 0
+            hasMissingItem: (billIssueMap.get(Number(r.id)) || []).length > 0,
+            matchedItems: matchedItemsByBillId.get(Number(r.id)) || []
         }));
 
 
@@ -1932,27 +2168,14 @@
 
         currentRows = rows;
 
-        if(type === "quotation"){
-            const quotationCounts = rows.reduce((counts, row) => {
-                const status = normalizeText(row.status);
-                if(status === "cancelled") counts.cancelled++;
-                else if(row.converted === true || status === "converted") counts.converted++;
-                else counts.pending++;
-                return counts;
-            }, { pending:0, converted:0, cancelled:0 });
-
-            document.getElementById("quotation_pending_count").textContent = quotationCounts.pending;
-            document.getElementById("quotation_converted_count").textContent = quotationCounts.converted;
-            document.getElementById("quotation_cancelled_count").textContent = quotationCounts.cancelled;
-        }
-
         const body = document.getElementById('report_body');
         body.innerHTML = '';
 
         let totalSum = 0;
 
         for(let s of rows){
-            const salesOrderFullyConverted = type === "sales_order" && isFullyConvertedSalesOrder(s);
+            const docConverted = isDocumentConverted(s, type);
+            const salesOrderFullyConverted = type === "sales_order" && docConverted;
             const amount = parseFloat(s[cfg.amountField] || 0);
             if(s.status !== "CANCELLED") totalSum += amount;
 
@@ -1963,13 +2186,19 @@
                    </div>`
                 : '';
 
+            const matchedPreview = (s.matchedItems && s.matchedItems.length)
+                ? `<div class="matched-item-preview">${s.matchedItems.slice(0, 2).map(mi =>
+                    `✓ ${escapeHTML(mi.item_code ? `${mi.item_code} — ` : '')}${escapeHTML(mi.item_name)} (Qty ${mi.quantity})`
+                ).join('<br>')}${s.matchedItems.length > 2 ? `<br>+${s.matchedItems.length - 2} more matching item(s)` : ''}</div>`
+                : '';
+
             body.innerHTML += `
             <tr class="${
                 s.status === "CANCELLED" ? 'cancelled-row' : ''
             } ${
                 s.hasMissingItem ? 'missing-item-row' : ''
             } ${
-                ((type === 'quotation' && s.converted) || salesOrderFullyConverted)
+                docConverted
                 ? 'converted-row' : ''
             }" onclick="toggleDetails(${s.id})">
 
@@ -1984,12 +2213,13 @@
                     ` : escapeHTML(s[cfg.numberField] || '')}
                     ${s.hasMissingItem ? '<span class="warn-badge">⚠</span>' : ''}
                     ${s.status === "CANCELLED" ? '<span class="cancelled-badge">CANCELLED</span>' : ''}
+                    ${docConverted ? '<span class="converted-badge">CONVERTED</span>' : ''}
                     ${getPaymentBadge(s, type)}
                     ${cancelInfo}
                 </td>
 
                 <td>${s[cfg.dateField] || ''}</td>
-                <td title="${(s.issueReasons || []).join(', ')}">${s.customer_name || ''}${s.hasMissingItem ? `<div style="font-size:11px;color:#ffd6df;margin-top:4px;">${(s.issueReasons || []).join(', ')}</div>` : ''}</td>
+                <td title="${(s.issueReasons || []).join(', ')}">${s.customer_name || ''}${matchedPreview}${s.hasMissingItem ? `<div style="font-size:11px;color:#ffd6df;margin-top:4px;">${(s.issueReasons || []).join(', ')}</div>` : ''}</td>
                 <td>${s.customer_mobile || ''}</td>
                 <td>${type === "sales_order"
                     ? `&#8377;${(parseFloat(s.advance_amount || 0) || 0).toFixed(2)}`
@@ -2155,12 +2385,14 @@
         </tr>
         `;
 
+        const activeItemTokens = parseItemSearchTokens(document.getElementById("item_filter")?.value || "");
         let itemSubtotal = 0;
 
         data.forEach(i => {
             const isMissing =
                 !String(i.item_code || '').trim() ||
                 !String(i.item_name || '').trim();
+            const isMatchedItem = activeItemTokens.length > 0 && itemRowMatchesTokens(i, activeItemTokens);
 
             const qty = parseFloat(i.quantity || 0);
             const basePrice = parseFloat(i.price || 0);
@@ -2171,7 +2403,7 @@
             itemSubtotal += total;
 
             html += `
-            <tr class="${isMissing ? 'missing-item-cell' : ''}">
+            <tr class="${isMissing ? 'missing-item-cell' : ''} ${isMatchedItem ? 'matched-item-detail-row' : ''}">
                 <td>${i.item_code || '❌ MISSING CODE'}</td>
                 <td>${i.item_name || '❌ MISSING NAME'}</td>
                 <td>${qty}</td>
@@ -2823,13 +3055,19 @@
         document.getElementById("amount_to").addEventListener("input", debounce(loadReport, 180));
         document.getElementById("quick_date_filter").addEventListener("change", applyQuickDateFilter);
         document.getElementById("series_filter").addEventListener("change", loadReport);
+        document.getElementById("conversion_filter").addEventListener("change", loadReport);
         document.getElementById("report_type").addEventListener("change", () => {
+            const t = document.getElementById("report_type").value;
+            if(t === "quotation" || t === "sales_order"){
+                document.getElementById("conversion_filter").value = "not_converted";
+            }
             toggleRemarkColumn();
             loadReport();
         });
 
         document.getElementById("customer_filter").addEventListener("input", debounce(loadReport, 400));
         document.getElementById("mobile_filter").addEventListener("input", debounce(loadReport, 400));
+        document.getElementById("item_filter").addEventListener("input", debounce(loadReport, 350));
         document.getElementById("gst_filter").addEventListener("input", debounce(loadReport, 400));
         document.getElementById("mobile_filter").addEventListener("input", updateCustomerBillsWhatsAppButton);
         document.getElementById("gst_filter").addEventListener("input", updateCustomerBillsWhatsAppButton);
@@ -2839,7 +3077,7 @@
         document.getElementById("copy_customer_bills_image").addEventListener("click", copyCustomerSalesBillsImage);
 
         // Keep every text-based report search in capital letters as it is typed.
-        ["bill_filter", "customer_filter", "mobile_filter", "gst_filter", "salesman_filter", "created_by_filter"]
+        ["bill_filter", "customer_filter", "mobile_filter", "item_filter", "gst_filter", "salesman_filter", "created_by_filter"]
             .forEach(id => {
                 const input = document.getElementById(id);
                 input.addEventListener("input", () => {

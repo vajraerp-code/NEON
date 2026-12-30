@@ -230,12 +230,32 @@
     .grid{
       display:grid;
       grid-template-columns:var(--purchase-grid-columns,
-        90px 120px 160px 220px 140px 80px 100px 80px 110px 80px 120px 120px 130px 130px 90px 120px 130px 90px 120px 130px 90px 120px 130px
+        46px 90px 120px 160px 220px 140px 80px 100px 80px 110px 80px 120px 120px 130px 130px 90px 120px 130px 90px 120px 130px 90px 120px 130px
       );
       gap:10px;
       align-items:center;
-      min-width:var(--purchase-grid-min-width, 2550px);
+      min-width:var(--purchase-grid-min-width, 2606px);
       margin-bottom:10px;
+    }
+
+    .hdr-row-num{
+      justify-content:center !important;
+      color:#cbd5e1 !important;
+      font-weight:800 !important;
+    }
+
+    .row-num-cell{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      height:36px;
+      border-radius:9px;
+      background:rgba(59,130,246,.14);
+      border:1px solid rgba(96,165,250,.28);
+      color:#bfdbfe;
+      font-size:13px;
+      font-weight:800;
+      user-select:none;
     }
 
     .grid:last-child{
@@ -1101,6 +1121,7 @@
 
       <div class="table-container">
         <div class="grid hdr">
+          <div class="hdr-row-num">No</div>
           <div>HSN</div>
           <div>Item code</div>
           <div>Barcode</div>
@@ -1237,7 +1258,7 @@
     }
 
     function setupColumnControls(){
-      const hdrCells = [...document.querySelectorAll(".grid.hdr > div")];
+      const hdrCells = [...document.querySelectorAll(".grid.hdr > div:not(.hdr-row-num)")];
       hdrCells.forEach((cell, index) => {
         const col = ITEM_COLUMNS[index];
         if(!col) return;
@@ -1261,17 +1282,26 @@
 
     function applyColumnVisibility(){
       const visible = ITEM_COLUMNS.filter(col => !hiddenColumns.has(col.key));
-      const template = visible.map(col => `${col.width}px`).join(" ") || "1fr";
-      const minWidth = visible.reduce((sum, col) => sum + col.width, 0) + Math.max(visible.length - 1, 0) * 10 + 20;
+      const template = visible.length ? `46px ${visible.map(col => `${col.width}px`).join(" ")}` : "46px 1fr";
+      const minWidth = 46 + visible.reduce((sum, col) => sum + col.width, 0) + visible.length * 10 + 20;
 
       document.documentElement.style.setProperty("--purchase-grid-columns", template);
-      document.documentElement.style.setProperty("--purchase-grid-min-width", `${Math.max(minWidth, 520)}px`);
+      document.documentElement.style.setProperty("--purchase-grid-min-width", `${Math.max(minWidth, 560)}px`);
 
       ITEM_COLUMNS.forEach(col => {
         const hide = hiddenColumns.has(col.key);
         document.querySelectorAll(`[data-col="${col.key}"]`).forEach(el => {
           el.classList.toggle("col-hidden", hide);
         });
+      });
+    }
+
+    function renumberItemRows(){
+      const rows = byId("items")?.querySelectorAll(".grid") || [];
+      rows.forEach((row, index) => {
+        const numEl = row.querySelector(".row-num-cell");
+        if(numEl) numEl.textContent = String(index + 1);
+        row.dataset.row = String(index + 1);
       });
     }
 
@@ -2192,6 +2222,11 @@
       p3.value = prefill.price3 ?? "";
       p3g.value = prefill.price3_gst ?? "";
 
+      const rowNumCell = document.createElement("div");
+      rowNumCell.className = "row-num-cell";
+      rowNumCell.textContent = String((byId("items")?.querySelectorAll(".grid").length || 0) + 1);
+      wrap.appendChild(rowNumCell);
+
       [hsn,code,barcode,name,department,qty,price,disc,total,gstp,totalG,purch,purchG,landing,p1p,p1,p1g,p2p,p2,p2g,p3p,p3,p3g]
         .forEach(el=>wrap.appendChild(el));
       const removeBtn = document.createElement("button");
@@ -2209,6 +2244,7 @@
         }else{
           wrap.remove();
         }
+        renumberItemRows();
         updatePayableFromItems();
         maybeEnableSave();
         schedulePurchaseDraftSave();
@@ -2218,6 +2254,7 @@
 
       byId("items").appendChild(wrap);
       tagRowColumns(wrap);
+      renumberItemRows();
 
       if(!prefill._skipScroll){
         setTimeout(() => {
@@ -2395,6 +2432,7 @@
             .some(field => String(field?.value || "").trim());
           if(isBlank) row.remove();
         });
+        renumberItemRows();
 
         for(const item of items){
           const row = newItemRow(item);

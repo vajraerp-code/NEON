@@ -264,7 +264,9 @@ export const DashboardPage: React.FC<Props> = ({ onNavigate, onPendingChange }) 
         const isOrphan =
           txnType === 'receipt' && autoSalesReceiptTypes.has(refType) && refId && !validSalesIds.has(refId);
 
-        if (txnType === 'receipt' && status === 'approved' && !isOrphan) today_receipt += amount;
+        const isCustomerAdvanceChild = txnType === 'receipt' && refType === 'customer_advance';
+
+        if (txnType === 'receipt' && status === 'approved' && !isOrphan && !isCustomerAdvanceChild) today_receipt += amount;
         if (txnType === 'payment' && status === 'approved') today_payment += amount;
         if (status === 'pending' && !isOrphan && (txnType === 'payment' || isSalesOrderAdvanceCashTxn(row))) {
           pending_payments += 1;

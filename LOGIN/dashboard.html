@@ -2571,9 +2571,11 @@
           && refId
           && !validSalesIds.has(refId);
 
+        const isCustomerAdvanceChild = txnType === "receipt" && refType === "customer_advance";
+
         // ADVANCE CREDIT converted-bill balance amount is saved as a normal approved receipt.
-        // So it affects Today's Balance through today_receipt, not by adding the bill total into cash sales.
-        if(txnType === "receipt" && status === "approved" && !isOrphanAutoSalesReceipt) today_receipt += amount;
+        // Skip customer_advance child rows because the parent customer_credit_auto receipt already counts the full cash received.
+        if(txnType === "receipt" && status === "approved" && !isOrphanAutoSalesReceipt && !isCustomerAdvanceChild) today_receipt += amount;
         if(txnType === "payment" && status === "approved") today_payment += amount;
         if(status === "pending" && !isOrphanAutoSalesReceipt && (txnType === "payment" || isSalesOrderAdvanceCashTxn(row))) pending_payments += 1;
       });
