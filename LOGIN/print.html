@@ -124,42 +124,61 @@ border-bottom:none;
 .bottom-section{
 border-top:1px solid #000;
 border-bottom:1px solid #000;   /* ADD THIS */
-display:flex;
+display:grid;
+grid-template-columns:18% 50% 32%;
 align-items:stretch;
+min-height:178px;
 }
 .qr{
-width:18%;
-border-left:1px solid #000;   /* ADD THIS */
+box-sizing:border-box;
 border-right:1px solid #000;
 text-align:center;
-padding:5px;
+padding:8px 5px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
 }
 .qr img{
-width:110px;
+width:116px;
 }
 
 .bank{
-width:50%;
-padding:6px;
+box-sizing:border-box;
+padding:8px 6px;
 font-size:11px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
 }
 
 .summary{
-width:32%;
+width:100%;
 height:100%;
+border-collapse:collapse;
 }
 
 .summary td{
 border:1px solid #000;
-padding:4px;
+padding:5px 4px;
+}
+
+.summary tr:first-child td{
+border-top:none;
 }
 
 .summary tr:last-child td{
 font-weight:bold;
 font-size:20px;     /* Bigger text */
 border-top:3px solid #000;
-padding:8px;        /* More space */
+border-bottom:none;
+padding:10px 8px;   /* More space */
 background:#d6d6d6; /* Total highlight */
+height:auto;
+}
+
+.summary td:last-child{
+border-right:none;
 }
 /* GST TABLE */
 
@@ -229,12 +248,23 @@ display:table-header-group;
 }
 .summary td{
 border:1px solid #000;
-padding:4px;
-height:22px;   /* ADD THIS */
+padding:5px 4px;
+height:24px;   /* ADD THIS */
 width: 40%;   /* ADD THIS */
 }
+.summary tr:first-child td{
+border-top:none;
+}
+.summary tr:last-child td{
+border-bottom:none;
+height:auto;
+padding:10px 8px;
+}
+.summary td:last-child{
+border-right:none;
+}
 .summary{
-width:32%;
+width:100%;
 height:100%;
 }
 .summary-box{

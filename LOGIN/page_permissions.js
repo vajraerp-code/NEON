@@ -17,22 +17,11 @@ if (typeof window !== "undefined" && permClient && !window.__vajraNeonKeepAliveI
   window.__vajraNeonKeepAliveInstalled = true;
   const keepWebSessionFresh = async () => {
     try {
-      if (localStorage.getItem("vajra_web_remember_me") === "false") return;
       const { data } = await permClient.auth.getSession();
       const sess = data?.session;
       const expMs = (sess?.expires_at || 0) * 1000;
       if (sess && expMs > Date.now() + 240000) return;
-      const ref = await permClient.auth.refreshSession().catch(() => null);
-      if (ref?.data?.session) return;
-      const raw = localStorage.getItem("vajra_web_saved_creds_v1");
-      if (!raw) return;
-      const creds = JSON.parse(atob(raw));
-      if (!creds?.email || !creds?.password) return;
-      const pwd = String(creds.password).length >= 8 ? creds.password : (creds.password + "#Vajra88");
-      await permClient.auth.signInWithPassword({
-        email: String(creds.email).trim().toLowerCase(),
-        password: pwd
-      });
+      await permClient.auth.refreshSession().catch(() => null);
     } catch (_) {}
   };
   // On-demand session check ONLY when user returns to the tab (no idle background timer, so Neon sleeps cleanly!)
@@ -51,7 +40,7 @@ async function getLoggedInProfile() {
   let { data, error } = await permClient.auth.getUser();
 
   if (error || !data?.user) {
-    // Try silent session refresh or Remember-Me auto-relogin before bouncing to Login
+    // Try silent session refresh before bouncing to Login
     try {
       const ref = await permClient.auth.refreshSession();
       if (ref?.data?.session?.user) {
@@ -59,28 +48,6 @@ async function getLoggedInProfile() {
         error = null;
       }
     } catch (_) {}
-
-    if (error || !data?.user) {
-      try {
-        if (localStorage.getItem("vajra_web_remember_me") !== "false") {
-          const raw = localStorage.getItem("vajra_web_saved_creds_v1");
-          if (raw) {
-            const creds = JSON.parse(atob(raw));
-            if (creds?.email && creds?.password) {
-              const pwd = String(creds.password).length >= 8 ? creds.password : (creds.password + "#Vajra88");
-              const res = await permClient.auth.signInWithPassword({
-                email: String(creds.email).trim().toLowerCase(),
-                password: pwd
-              });
-              if (!res?.error && res?.data?.user) {
-                data = { user: res.data.user };
-                error = null;
-              }
-            }
-          }
-        }
-      } catch (_) {}
-    }
   }
 
   if (error || !data?.user) {
