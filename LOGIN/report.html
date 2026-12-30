@@ -1995,7 +1995,7 @@
             "Sales Report";
 
         const billNumberSearch = getBillNumberSearchValue(billFilter);
-        const bypassDefaultTodayDate = !!(billFilter || mobile || (itemFilter && !customDateModified));
+        const bypassDefaultTodayDate = !!(billFilter || mobile || ((customer || itemFilter) && !customDateModified));
         let rows = [];
         let matchedItemsByBillId = new Map();
 

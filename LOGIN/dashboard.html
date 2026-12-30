@@ -2471,13 +2471,45 @@
 
     let dashboardSummarySeq = 0;
 
+    async function ensureAuthenticatedDataApiReady(maxAttempts = 6){
+      for(let attempt = 1; attempt <= maxAttempts; attempt++){
+        try{
+          const { data, error } = await sb.from("bill_series").select("series_code").limit(1);
+          if(!error && Array.isArray(data) && data.length > 0){
+            return true;
+          }
+        }catch(_){}
+        try{ await sb.auth.refreshSession(); }catch(_){}
+        try{ await sb.auth.getSession(); }catch(_){}
+        await new Promise(r => setTimeout(r, 350 * attempt));
+      }
+      return false;
+    }
+
     async function getDirectDashboardSummary(){
-      const [rawSalesRows, rawPackRows, cashRows, returnRows] = await Promise.all([
+      await ensureAuthenticatedDataApiReady();
+      let [rawSalesRows, rawPackRows, cashRows, returnRows] = await Promise.all([
         selectTodayReliable("sales_details", "bill_date", "*"),
         selectTodayReliable("sales_packing_details", "packing_date", "*"),
         selectTodayReliable("cash_transactions", "txn_date", "*"),
         selectTodayReliable("sales_return_details", "return_date", "*")
       ]);
+
+      // Safety check: if all 4 today tables came back empty, verify PostgREST did not slip to anonymous token.
+      if(!rawSalesRows.length && !rawPackRows.length && !cashRows.length && !returnRows.length){
+        const { data: probe } = await sb.from("bill_series").select("series_code").limit(1).catch(() => ({ data: null }));
+        if(!Array.isArray(probe) || !probe.length){
+          const ready = await ensureAuthenticatedDataApiReady(6);
+          if(ready){
+            [rawSalesRows, rawPackRows, cashRows, returnRows] = await Promise.all([
+              selectTodayReliable("sales_details", "bill_date", "*"),
+              selectTodayReliable("sales_packing_details", "packing_date", "*"),
+              selectTodayReliable("cash_transactions", "txn_date", "*"),
+              selectTodayReliable("sales_return_details", "return_date", "*")
+            ]);
+          }
+        }
+      }
       const [salesRows, packRows] = await Promise.all([
         filterRowsWithItems(rawSalesRows, "sales_item_details", "sales_id"),
         filterRowsWithItems(rawPackRows, "sales_packing_item_details", "packing_id")

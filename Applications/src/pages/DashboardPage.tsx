@@ -137,6 +137,18 @@ export const DashboardPage: React.FC<Props> = ({ onNavigate, onPendingChange }) 
           return all;
         });
 
+      // Ensure Neon Data API JWT is hydrated (prevents anonymous RLS returning empty [] -> all zeros right after login)
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        try {
+          const { data: probe, error: probeErr } = await sb.from('bill_series').select('series_code').limit(1);
+          if (!probeErr && Array.isArray(probe) && probe.length > 0) break;
+        } catch {
+          // retry below
+        }
+        try { await sb.auth.refreshSession(); } catch { /* ignore */ }
+        await new Promise((r) => setTimeout(r, 350 * attempt));
+      }
+
       const [rawSales, rawPack, cashRows, returnRows, crmRes] = await Promise.all([
         fetchTodayTable('sales_details', 'bill_date'),
         fetchTodayTable('sales_packing_details', 'packing_date'),
