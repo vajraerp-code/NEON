@@ -73,9 +73,15 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
   margin:auto;
   padding:10px 16px;
   display:grid;
-  grid-template-columns:auto 1fr auto auto;
+  grid-template-columns:auto 1fr auto;
   align-items:center;
   gap:12px;
+}
+.top-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
 }
 
 /* Signature VAJRA Neon LED Signboard */
@@ -221,6 +227,25 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top-btn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.32)}
 .top-btn.wa-btn{border-color:rgba(37,211,102,.45);color:#bbf7d0}
 .top-btn.wa-btn:hover{background:rgba(37,211,102,.18);color:#fff}
+.top-btn.search-toggle-btn{
+  display:none;
+  width:42px;
+  padding:0;
+  justify-content:center;
+  border-color:rgba(56,189,248,.48);
+  color:#bae6fd;
+  background:rgba(56,189,248,.12);
+}
+.top-btn.search-toggle-btn:hover{background:rgba(56,189,248,.24);color:#fff}
+.topbar.header-collapsed .top-btn.search-toggle-btn,
+.topbar.search-pinned .top-btn.search-toggle-btn{
+  display:inline-flex;
+}
+.topbar.search-pinned .top-btn.search-toggle-btn{
+  background:#2563eb;
+  border-color:#60a5fa;
+  color:#fff;
+}
 .top-btn .btn-ico{font-size:15px;line-height:1}
 .cart-btn{
   background:linear-gradient(135deg,#f59e0b,#f97316);
@@ -926,61 +951,81 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:3000;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:calc(100% - 24px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ================= COMBO MODE & SPECIAL COMBO SHOWCASE ================= */
+/* ================= COMBO MODE & CLEAN STANDARD SHOWCASE ================= */
 body.combo-mode .float-voice{display:none !important}
+.topbar.header-collapsed .top-inner{
+  row-gap:0 !important;
+  padding-bottom:8px !important;
+}
+.topbar.header-collapsed .search-wrap,
+.topbar.header-collapsed .cat-strip{
+  max-height:0 !important;
+  height:0 !important;
+  opacity:0 !important;
+  overflow:hidden !important;
+  padding-top:0 !important;
+  padding-bottom:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  pointer-events:none !important;
+}
+.topbar .search-wrap,
+.topbar .cat-strip{
+  transition:max-height .18s ease,opacity .16s ease;
+}
 .pending-pay-banner{
   display:none;
   align-items:center;
   justify-content:space-between;
   gap:10px;
   flex-wrap:wrap;
-  background:linear-gradient(135deg,#065f46,#047857);
+  background:#0f172a;
   color:#fff;
-  padding:11px 14px;
-  border-radius:14px;
+  padding:10px 14px;
+  border-radius:12px;
   margin-bottom:12px;
-  box-shadow:0 8px 24px rgba(5,150,105,.28);
-  font-size:13px;
+  font-size:12.5px;
   font-weight:700;
 }
 .pending-pay-banner.show{display:flex}
 .pending-pay-banner button{
-  border:0;border-radius:10px;padding:8px 13px;background:#fbbf24;color:#0f172a;font-weight:900;font-size:12.5px;
+  border:0;border-radius:8px;padding:7px 12px;background:#10b981;color:#fff;font-weight:800;font-size:12px;
 }
-.combo-showcase{margin-bottom:18px}
+.combo-showcase{max-width:860px;margin:0 auto 18px}
 .combo-section-head{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   margin-bottom:12px;
 }
-.combo-section-head h2{font-size:20px;font-weight:900;color:#0f172a;display:flex;align-items:center;gap:8px}
+.combo-section-head h2{font-size:18px;font-weight:800;color:#0f172a}
 .combo-back-btn{
-  border:1px solid var(--border);background:#fff;color:#0f172a;border-radius:10px;
-  padding:8px 13px;font-size:12.5px;font-weight:800;
+  border:1px solid var(--border);background:#fff;color:#334155;border-radius:10px;
+  padding:7px 12px;font-size:12.5px;font-weight:700;
 }
 .combo-spotlight-card{
-  background:#fff;
-  border:2px solid #f59e0b;
-  border-radius:22px;
+  background:#ffffff;
+  border:1px solid #e2e8f0;
+  border-radius:20px;
   overflow:hidden;
-  box-shadow:0 16px 40px rgba(15,23,42,.12);
+  box-shadow:0 8px 28px rgba(15,23,42,.06);
   margin-bottom:16px;
 }
 .combo-spotlight-head{
-  background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#020617 100%);
-  color:#fff;
-  padding:18px 20px;
+  background:#ffffff;
+  color:#0f172a;
+  padding:18px 20px 14px;
+  border-bottom:1px solid #f1f5f9;
 }
 .combo-pill-badge{
-  display:inline-flex;align-items:center;gap:6px;
-  background:linear-gradient(135deg,#fbbf24,#f59e0b);
-  color:#0f172a;padding:4px 11px;border-radius:999px;
-  font-size:11px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px;
+  display:inline-flex;align-items:center;gap:5px;
+  background:#f1f5f9;
+  color:#334155;padding:4px 10px;border-radius:999px;
+  font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;
 }
-.combo-spotlight-head h1{font-size:22px;font-weight:900;line-height:1.25;margin-bottom:5px}
-.combo-spotlight-head p{color:#cbd5e1;font-size:13.5px;line-height:1.5}
-.combo-spotlight-body{padding:18px 20px}
+.combo-spotlight-head h1{font-size:20px;font-weight:800;line-height:1.28;letter-spacing:-.2px;color:#0f172a;margin-bottom:4px}
+.combo-spotlight-head p{color:#64748b;font-size:13px;line-height:1.5}
+.combo-spotlight-body{padding:16px 20px 20px}
 .combo-photos-label{
-  font-size:12px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.6px;
+  font-size:11.5px;font-weight:700;color:#64748b;
   margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
 .combo-photos-grid{
@@ -991,201 +1036,191 @@ body.combo-mode .float-voice{display:none !important}
 }
 .combo-photos-grid.two-up{grid-template-columns:repeat(2,minmax(0,1fr))}
 .combo-photo-card{
-  border:1.5px solid #e2e8f0;
-  border-radius:15px;
+  border:1px solid #eef2f6;
+  border-radius:14px;
   overflow:hidden;
-  background:#fff;
+  background:#ffffff;
   display:flex;
   flex-direction:column;
-  box-shadow:var(--shadow-sm);
 }
-.combo-photo-card .img-wrap{aspect-ratio:1/1;border-bottom:1px solid #f1f5f9}
-.combo-item-num{
-  position:absolute;top:8px;left:8px;z-index:3;
-  background:#0f172a;color:#fbbf24;padding:3px 8px;border-radius:999px;
-  font-size:10px;font-weight:900;
-}
+.combo-photo-card .img-wrap{aspect-ratio:1/1;border-bottom:1px solid #f1f5f9;background:#fff}
 .combo-item-qty{
   position:absolute;top:8px;right:8px;z-index:3;
-  background:#2563eb;color:#fff;padding:3px 8px;border-radius:999px;
-  font-size:10.5px;font-weight:900;
+  background:rgba(15,23,42,.82);color:#fff;padding:2px 8px;border-radius:999px;
+  font-size:10.5px;font-weight:800;
 }
-.combo-photo-meta{padding:10px;display:flex;flex-direction:column;gap:3px;flex:1}
-.combo-photo-name{font-size:13px;font-weight:800;color:#0f172a;line-height:1.32}
-.combo-photo-code{font-size:11px;font-weight:600;color:#64748b}
-.combo-photo-rate{font-size:12px;font-weight:800;color:#475569;margin-top:auto;padding-top:4px}
+.combo-photo-meta{padding:10px 11px;display:flex;flex-direction:column;gap:2px;flex:1}
+.combo-photo-name{font-size:13px;font-weight:700;color:#0f172a;line-height:1.34}
+.combo-photo-code{font-size:11px;font-weight:600;color:#94a3b8}
 
 .combo-summary-box{
-  background:linear-gradient(135deg,#fffbeb,#fef3c7);
-  border:1.5px solid #fcd34d;
-  border-radius:16px;
-  padding:15px 16px;
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:14px;
+  padding:14px 16px;
   margin-bottom:14px;
 }
-.combo-items-table{
-  background:#fff;border:1px solid #fde68a;border-radius:11px;padding:8px 11px;margin-bottom:12px;
-}
+.combo-items-table{margin-bottom:10px}
 .combo-items-row{
   display:flex;justify-content:space-between;align-items:center;gap:10px;
-  padding:5px 0;font-size:12.5px;border-bottom:1px dashed #e2e8f0;
+  padding:4px 0;font-size:12.5px;color:#334155;border-bottom:1px solid #eef2f6;
 }
 .combo-items-row:last-child{border-bottom:0}
 .combo-price-hero{
-  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:4px;
 }
-.combo-price-now{font-size:30px;font-weight:900;color:#0f172a;letter-spacing:-.5px}
-.combo-price-old{font-size:15px;font-weight:700;color:#64748b;text-decoration:line-through}
+.combo-price-now{font-size:28px;font-weight:800;color:#0f172a;letter-spacing:-.5px}
+.combo-price-old{font-size:14px;font-weight:600;color:#94a3b8;text-decoration:line-through}
 .combo-save-chip{
-  background:#059669;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;
+  background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;
 }
-.combo-fixed-note{font-size:12px;font-weight:700;color:#92400e;margin-top:5px}
+.combo-fixed-note{font-size:11.5px;font-weight:600;color:#64748b;margin-top:4px}
 
 .combo-cta-row{
   display:grid;
-  grid-template-columns:1.35fr 1fr auto;
-  gap:9px;
+  grid-template-columns:1.4fr auto auto;
+  gap:8px;
 }
 .btn-gpay-order{
-  border:0;border-radius:13px;padding:13px 16px;
-  background:linear-gradient(135deg,#059669,#047857);
-  color:#fff;font-size:14px;font-weight:900;
-  box-shadow:0 8px 20px rgba(5,150,105,.3);
+  border:0;border-radius:12px;height:46px;padding:0 18px;
+  background:#0f172a;
+  color:#fff;font-size:14px;font-weight:800;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .15s ease;
 }
-.btn-gpay-order:hover{filter:brightness(1.06)}
+.btn-gpay-order:hover{background:#1e293b}
 .btn-combo-cart{
-  border:0;border-radius:13px;padding:13px 14px;
-  background:linear-gradient(135deg,#0f172a,#1e293b);
-  color:#fff;font-size:13.5px;font-weight:800;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid #cbd5e1;border-radius:12px;height:46px;padding:0 14px;
+  background:#fff;color:#0f172a;font-size:13px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
 }
+.btn-combo-cart:hover{background:#f8fafc}
 .btn-combo-wa{
-  border:1.5px solid #86efac;border-radius:13px;padding:13px 14px;
-  background:#f0fdf4;color:#15803d;font-size:14px;font-weight:900;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid #bbf7d0;border-radius:12px;height:46px;padding:0 13px;
+  background:#f0fdf4;color:#15803d;font-size:14px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
 }
 .btn-combo-wa:hover{background:#16a34a;color:#fff;border-color:#16a34a}
 
 .combo-explore-bar{
   text-align:center;
-  background:#fff;
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:14px;
   margin-bottom:14px;
 }
 .combo-explore-bar button{
-  border:1.5px solid #2563eb;background:#eff6ff;color:#1d4ed8;
-  border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:800;
+  border:1px solid #cbd5e1;background:#fff;color:#334155;
+  border-radius:10px;padding:9px 16px;font-size:12.5px;font-weight:700;
 }
+.combo-explore-bar button:hover{background:#f8fafc}
 
 .cart-combo-badge{
-  display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;
-  padding:1px 6px;border-radius:6px;font-size:10px;font-weight:900;margin-right:4px;
+  display:inline-block;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;
+  padding:1px 6px;border-radius:5px;font-size:10px;font-weight:800;margin-right:4px;
 }
 .cart-combo-sub{
-  font-size:11px;color:#475569;margin-top:4px;line-height:1.4;
-  background:#f8fafc;border-radius:7px;padding:5px 7px;border:1px solid #e2e8f0;
+  font-size:11px;color:#64748b;margin-top:4px;line-height:1.4;
+  background:#f8fafc;border-radius:7px;padding:5px 7px;border:1px solid #eef2f6;
 }
 
 .secondary-outline-btn{
-  width:100%;margin-top:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;
-  border-radius:13px;padding:11px;font-size:13px;font-weight:800;
+  width:100%;margin-top:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;
+  border-radius:12px;padding:11px;font-size:13px;font-weight:700;
 }
 
-/* Google Pay / UPI Payment Modal */
-.gpay-amount-box{
-  background:linear-gradient(135deg,#0f172a,#1e293b);
-  color:#fff;border-radius:15px;padding:14px 16px;text-align:center;margin-bottom:13px;
+/* ================= CLEAN STANDARD UPI PAYMENT MODAL ================= */
+#gpayModal{max-width:396px;padding:20px;border-radius:22px}
+.pay-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:12px;border-bottom:1px solid #f1f5f9;margin-bottom:14px;
 }
-.gpay-amount-box small{color:#cbd5e1;font-size:11.5px;font-weight:700;display:block}
-.gpay-amount-box .gpay-amt-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0}
-.gpay-amount-box .gpay-amt{font-size:30px;font-weight:900;color:#fbbf24;line-height:1}
-.copy-amt-chip{
-  border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.15);color:#fde68a;
-  border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;
+.pay-head-left{display:flex;align-items:center;gap:8px}
+.pay-head h2{margin:0;font-size:16.5px;font-weight:800;color:#0f172a}
+.pay-order-pill{
+  font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;
+  padding:3px 8px;border-radius:999px;
 }
-.upi-choose-lbl{font-size:11.5px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
-.upi-apps-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px;
-  margin-bottom:11px;
+.pay-close-x{
+  border:0;background:#f1f5f9;border-radius:50%;width:32px;height:32px;
+  font-size:18px;color:#475569;display:grid;place-items:center;
 }
-.upi-app-btn{
-  position:relative;
-  border:1.5px solid #dbe3ee;
-  border-radius:13px;
-  padding:11px 10px;
+.pay-amt-clean{text-align:center;margin-bottom:14px}
+.pay-amt-lbl{font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+.pay-amt-line{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 2px}
+.pay-amt-val{font-size:32px;font-weight:800;color:#0f172a;letter-spacing:-.8px;line-height:1.1}
+.pay-copy-mini{
+  border:1px solid #e2e8f0;background:#f8fafc;color:#334155;
+  border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;
+}
+.pay-amt-sub{font-size:12px;color:#64748b;font-weight:500}
+.pay-qr-panel{
   background:#ffffff;
-  color:#0f172a;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  min-height:50px;
-  box-shadow:0 2px 8px rgba(15,23,42,.06);
-  transition:all .16s ease;
+  border:1px solid #e2e8f0;
+  border-radius:16px;
+  padding:16px 14px 14px;
+  text-align:center;
+  margin-bottom:12px;
 }
-.upi-app-btn:hover{border-color:#93c5fd;transform:translateY(-1px);box-shadow:0 6px 14px rgba(15,23,42,.1)}
-.upi-app-btn.selected{
-  border-color:#059669;
-  background:#f0fdf4;
-  box-shadow:0 0 0 3px rgba(5,150,105,.16);
-}
-.upi-app-btn.selected::after{
-  content:"✓";
-  position:absolute;top:5px;right:7px;
-  width:16px;height:16px;border-radius:50%;
-  background:#059669;color:#fff;font-size:10px;font-weight:900;
+.pay-qr-frame{
+  width:186px;height:186px;margin:0 auto 10px;padding:8px;
+  border-radius:12px;background:#fff;border:1px solid #eef2f6;
   display:grid;place-items:center;
 }
-.upi-app-btn svg{display:block;flex:0 0 auto}
-.upi-steps-box{
-  background:#eff6ff;
-  border:1.5px solid #bfdbfe;
-  border-radius:12px;
-  padding:10px 12px;
-  margin-bottom:11px;
-  font-size:12px;
-  line-height:1.55;
-  color:#1e3a8a;
-  font-weight:600;
+.pay-qr-frame img{width:100%;height:100%;display:block;object-fit:contain}
+.pay-qr-caption{
+  font-size:12px;font-weight:600;color:#475569;line-height:1.45;margin-bottom:12px;
 }
-.upi-steps-box strong{color:#0f172a}
-.gpay-qr-card{
-  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;
-  padding:12px;text-align:center;margin-bottom:13px;
+.pay-qr-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;
 }
-.gpay-qr-card img{
-  width:176px;height:176px;border-radius:10px;background:#fff;padding:6px;
-  border:1px solid #cbd5e1;display:block;margin:0 auto 8px;
+.pay-btn-dark{
+  border:0;border-radius:11px;height:40px;padding:0 10px;
+  background:#0f172a;color:#fff;font-size:12.5px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
 }
-.upi-copy-row{
-  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
-  font-size:12.5px;font-weight:800;color:#0f172a;
+.pay-btn-dark:hover{background:#1e293b}
+.pay-btn-light{
+  border:1px solid #cbd5e1;border-radius:11px;height:40px;padding:0 10px;
+  background:#fff;color:#0f172a;font-size:12.5px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
 }
-.upi-copy-row button{
-  border:1px solid #cbd5e1;background:#fff;color:#1d4ed8;border-radius:8px;
-  padding:4px 9px;font-size:11.5px;font-weight:800;
+.pay-btn-light:hover{background:#f8fafc}
+.pay-upi-id-line{font-size:11.5px;color:#64748b;font-weight:600;margin-bottom:10px}
+.pay-upi-id-line strong{color:#0f172a;font-weight:800}
+.pay-brand-strip{
+  display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding-top:10px;border-top:1px solid #f1f5f9;
 }
-.confirm-pay-box{
-  background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:14px;padding:13px;
+.pay-brand-item{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#475569}
+.pay-live-pill{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;
+  border-radius:11px;padding:9px 12px;font-size:12px;font-weight:700;margin-bottom:10px;
 }
-.confirm-pay-box h3{font-size:14px;font-weight:900;color:#065f46;margin-bottom:6px}
+.pay-live-dot{
+  width:8px;height:8px;border-radius:50%;background:#10b981;flex:0 0 auto;
+  animation:voicePulse 1.5s infinite;
+}
+.pay-manual-details{border-top:1px solid #f1f5f9;padding-top:10px}
+.pay-manual-summary{
+  list-style:none;cursor:pointer;text-align:center;
+  font-size:12px;font-weight:700;color:#475569;padding:4px 0;
+}
+.pay-manual-summary::-webkit-details-marker{display:none}
+.pay-manual-body{padding-top:10px}
+.pay-attach-btn{
+  width:100%;border:1px dashed #cbd5e1;background:#f8fafc;color:#334155;
+  border-radius:10px;padding:9px 10px;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;margin-bottom:9px;
+}
 .confirm-pay-btn{
-  width:100%;border:0;border-radius:13px;padding:13px;
-  background:linear-gradient(135deg,#059669,#047857);
-  color:#fff;font-size:14px;font-weight:900;
-  box-shadow:0 6px 18px rgba(5,150,105,.28);
+  width:100%;border:0;border-radius:11px;padding:12px;
+  background:#059669;color:#fff;font-size:13.5px;font-weight:800;
 }
+.confirm-pay-btn:hover{background:#047857}
 .confirm-pay-btn:disabled{opacity:.6;cursor:wait}
-.pay-success-card{
-  text-align:center;padding:10px 4px;
-}
+.pay-success-card{text-align:center;padding:10px 4px}
 .pay-success-icon{
-  width:60px;height:60px;border-radius:50%;background:#dcfce7;color:#059669;
-  display:grid;place-items:center;font-size:30px;margin:0 auto 10px;
+  width:56px;height:56px;border-radius:50%;background:#dcfce7;color:#059669;
+  display:grid;place-items:center;font-size:28px;margin:0 auto 10px;
 }
 .cat-pill.combo-pill{
   background:linear-gradient(135deg,#f59e0b,#d97706);
@@ -1200,7 +1235,7 @@ body.combo-mode .float-voice{display:none !important}
 @media(max-width:1280px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:980px){
   .products{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .top-inner{grid-template-columns:1fr auto auto}
+  .top-inner{grid-template-columns:minmax(0,1fr) auto}
   .search-wrap{grid-column:1/-1;grid-row:2}
   .led-board{min-width:0}
   .footer-inner{grid-template-columns:repeat(2,1fr)}
@@ -1210,21 +1245,22 @@ body.combo-mode .float-voice{display:none !important}
   .top-inner{
     padding:8px 10px 9px;
     gap:7px;
-    grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-columns:minmax(0,1fr) auto;
   }
+  .top-actions{gap:6px}
   .led-board{
     padding:6px 9px 5px;
     border-radius:10px;
     min-width:0;
     width:100%;
   }
-  .shop-led{font-size:clamp(11.5px,3.5vw,14.5px);letter-spacing:.35px}
+  .shop-led{font-size:clamp(11px,3.35vw,14.5px);letter-spacing:.35px}
   .led-sub{font-size:clamp(7.5px,2.1vw,8.5px);letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top-btn{height:38px;padding:0 10px;font-size:12px;border-radius:10px;gap:5px}
-  .top-btn.wa-btn{width:38px;padding:0;justify-content:center}
+  .top-btn.wa-btn,.top-btn.search-toggle-btn{width:36px;height:36px;padding:0;justify-content:center}
   .top-btn.wa-btn .btn-lbl{display:none}
   .cart-btn .btn-lbl{display:none}
-  .cart-btn{padding:0 9px;gap:4px}
+  .cart-btn{height:36px;padding:0 9px;gap:4px}
   .cart-count{min-width:20px;height:20px;font-size:10.5px;padding:0 5px}
   .search-wrap{height:42px;border-radius:12px}
   .search-wrap input,.field input,.field textarea{font-size:16px}
@@ -1291,8 +1327,13 @@ body.combo-mode .float-voice{display:none !important}
       <button type="button" class="search-go" onclick="renderProducts()" aria-label="Search">⌕</button>
     </div>
 
-    <button type="button" class="top-btn wa-btn" onclick="sendGeneralWhatsApp()" aria-label="WhatsApp Enquiry"><span class="btn-ico">💬</span><span class="btn-lbl">WhatsApp</span></button>
-    <button type="button" class="top-btn cart-btn" onclick="openCart()" aria-label="Open Cart"><span class="btn-ico">🛒</span><span class="btn-lbl">Cart</span> <span class="cart-count" data-cart-count>0</span></button>
+    <div class="top-actions">
+      <button type="button" id="topSearchToggleBtn" class="top-btn search-toggle-btn" onclick="toggleScrolledSearch()" aria-label="Search &amp; Categories" title="Search &amp; Categories">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button type="button" class="top-btn wa-btn" onclick="sendGeneralWhatsApp()" aria-label="WhatsApp Enquiry"><span class="btn-ico">💬</span><span class="btn-lbl">WhatsApp</span></button>
+      <button type="button" class="top-btn cart-btn" onclick="openCart()" aria-label="Open Cart"><span class="btn-ico">🛒</span><span class="btn-lbl">Cart</span> <span class="cart-count" data-cart-count>0</span></button>
+    </div>
   </div>
 
   <!-- Live Dynamic Categories auto-populated from VAJRA ERP stock_items.category -->
@@ -1425,93 +1466,96 @@ body.combo-mode .float-voice{display:none !important}
 
 <section class="modal" id="gpayModal" aria-modal="true" role="dialog">
   <div id="gpayPayView">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-      <h2 style="margin:0">💳 Instant UPI Payment</h2>
-      <button type="button" onclick="closePanels()" style="border:0;background:#f1f5f9;border-radius:50%;width:32px;height:32px;font-size:18px;color:#334155">&times;</button>
-    </div>
-    <p id="gpayOrderSubtitle" style="margin-bottom:10px">Scan the merchant QR or pay directly to our verified UPI ID using Google Pay, PhonePe, Paytm or any bank app.</p>
-
-    <div class="gpay-amount-box">
-      <small id="gpayOrderTag">VAJRA COMBO ORDER</small>
-      <div class="gpay-amt-row">
-        <div class="gpay-amt" id="gpayAmountDisplay">₹0</div>
-        <button type="button" class="copy-amt-chip" onclick="copyGpayAmount()">Copy Amt</button>
+    <div class="pay-head">
+      <div class="pay-head-left">
+        <h2>Pay via UPI</h2>
+        <span class="pay-order-pill" id="gpayOrderTag">#ORDER</span>
       </div>
-      <small id="gpayPayeeDisplay">To: Vajra Lights</small>
+      <button type="button" class="pay-close-x" onclick="closePanels()" aria-label="Close">&times;</button>
     </div>
 
-    <div class="upi-choose-lbl">Select Your UPI App (Copies UPI ID Automatically)</div>
-    <div class="upi-apps-grid">
-      <button type="button" class="upi-app-btn selected" data-pay-app="Google Pay" onclick="selectUpiAppCard('Google Pay', this)" aria-label="Pay with Google Pay">
-        <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        <span style="font-size:15px;font-weight:800;color:#3c4043;letter-spacing:-.2px">Pay</span>
-      </button>
-
-      <button type="button" class="upi-app-btn" data-pay-app="PhonePe" onclick="selectUpiAppCard('PhonePe', this)" aria-label="Pay with PhonePe">
-        <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
-          <circle cx="24" cy="24" r="24" fill="#5F259F"/>
-          <text x="24" y="33" text-anchor="middle" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="25" font-weight="800">पे</text>
-        </svg>
-        <span style="font-size:14.5px;font-weight:800;color:#5F259F;letter-spacing:-.2px">PhonePe</span>
-      </button>
-
-      <button type="button" class="upi-app-btn" data-pay-app="Paytm" onclick="selectUpiAppCard('Paytm', this)" aria-label="Pay with Paytm">
-        <svg width="78" height="24" viewBox="0 0 118 36" aria-hidden="true">
-          <text x="4" y="25" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="24" font-weight="900" fill="#002970">Pay</text>
-          <text x="53" y="25" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="24" font-weight="900" fill="#00BAF2">tm</text>
-          <rect x="53" y="29" width="38" height="3.5" rx="1.75" fill="#00BAF2"/>
-        </svg>
-      </button>
-
-      <button type="button" class="upi-app-btn" data-pay-app="BHIM / Bank UPI" onclick="selectUpiAppCard('BHIM / Bank UPI', this)" aria-label="Pay with BHIM or Bank UPI">
-        <svg width="40" height="22" viewBox="0 0 64 32" aria-hidden="true">
-          <polygon points="10,4 22,16 10,28 16,28 28,16 16,4" fill="#F37920"/>
-          <polygon points="22,4 34,16 22,28 28,28 40,16 28,4" fill="#097939"/>
-          <text x="40" y="22" font-family="Arial,sans-serif" font-size="13" font-weight="900" fill="#1e293b">UPI</text>
-        </svg>
-        <span style="font-size:12px;font-weight:800;color:#334155">Other</span>
-      </button>
+    <div class="pay-amt-clean">
+      <div class="pay-amt-lbl">Exact Amount to Pay</div>
+      <div class="pay-amt-line">
+        <div class="pay-amt-val" id="gpayAmountDisplay">₹0</div>
+        <button type="button" class="pay-copy-mini" id="copyAmtBtn" onclick="copyGpayAmount()">Copy</button>
+      </div>
+      <div class="pay-amt-sub" id="gpayPayeeDisplay">Vajra Lights · Pay exact amount for auto-verification</div>
     </div>
 
-    <div class="upi-steps-box" id="upiStepsBox">
-      Tap any app above to copy our verified UPI ID, or scan / save the QR code below and pay in <strong>Google Pay</strong>.
-    </div>
+    <div class="pay-qr-panel">
+      <div class="pay-qr-frame">
+        <img id="gpayQrImg" src="" alt="Scan Merchant UPI QR to Pay" crossorigin="anonymous">
+      </div>
+      <div class="pay-qr-caption">
+        Scan with any UPI app, or <strong>Download QR &amp; upload from Gallery</strong>
+      </div>
+      <div class="pay-qr-actions">
+        <button type="button" class="pay-btn-dark" id="downloadQrBtn" onclick="downloadPaymentQr()">⬇ Download QR</button>
+        <button type="button" class="pay-btn-light" id="copyUpiBtn" onclick="copyGpayUpiId()">📋 Copy UPI ID</button>
+      </div>
+      <div class="pay-upi-id-line">UPI ID: <strong id="gpayUpiText">q137103198@ybl</strong></div>
 
-    <div class="gpay-qr-card">
-      <img id="gpayQrImg" src="" alt="Scan Merchant UPI QR to Pay">
-      <div class="upi-copy-row">
-        <span>UPI ID: <strong id="gpayUpiText">q137103198@ybl</strong></span>
-        <button type="button" onclick="copyGpayUpiId()">📋 Copy UPI</button>
-        <button type="button" onclick="downloadPaymentQr()">⬇ Save QR</button>
+      <div class="pay-brand-strip" aria-label="Accepted UPI apps">
+        <span class="pay-brand-item">
+          <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>GPay</span>
+        </span>
+        <span class="pay-brand-item">
+          <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="24" fill="#5F259F"/>
+            <text x="24" y="33" text-anchor="middle" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="25" font-weight="800">पे</text>
+          </svg>
+          <span>PhonePe</span>
+        </span>
+        <span class="pay-brand-item">
+          <svg width="46" height="15" viewBox="0 0 112 34" aria-hidden="true">
+            <text x="2" y="25" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="24" font-weight="900" fill="#002970">Pay</text>
+            <text x="51" y="25" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="24" font-weight="900" fill="#00BAF2">tm</text>
+          </svg>
+        </span>
+        <span class="pay-brand-item">
+          <svg width="24" height="14" viewBox="0 0 48 28" aria-hidden="true">
+            <polygon points="4,2 16,14 4,26 10,26 22,14 10,2" fill="#F37920"/>
+            <polygon points="16,2 28,14 16,26 22,26 34,14 22,2" fill="#097939"/>
+          </svg>
+          <span>UPI</span>
+        </span>
       </div>
     </div>
 
-    <div class="confirm-pay-box">
-      <h3>Completed Payment? Confirm Below</h3>
-      <div class="field" style="margin-bottom:9px">
-        <label for="gpayUtrInput">UPI Transaction ID / UTR (optional)</label>
-        <input id="gpayUtrInput" maxlength="50" placeholder="e.g. 432109876543 or Last 4 digits">
-      </div>
-      <div class="field" style="margin-bottom:10px">
-        <label for="gpayScreenshotInput">Payment Screenshot (optional, recommended)</label>
-        <input id="gpayScreenshotInput" type="file" accept="image/*" style="padding:8px;font-size:12.5px;background:#fff" onchange="uploadGpayScreenshot(this)">
-        <div id="gpayScreenshotStatus" style="font-size:11.5px;font-weight:700;color:#047857;margin-top:4px"></div>
-      </div>
-      <button type="button" class="confirm-pay-btn" id="confirmGpayBtn" onclick="confirmGpayPayment()">✅ I Have Paid — Notify VAJRA Shop</button>
-      <div class="error" id="gpayError"></div>
+    <div class="pay-live-pill" id="payLivePill">
+      <span class="pay-live-dot" aria-hidden="true"></span>
+      <span>Waiting for payment… confirms automatically</span>
     </div>
+
+    <details class="pay-manual-details" id="manualPayDetails">
+      <summary class="pay-manual-summary">Already paid? Confirm with UTR / Screenshot ▾</summary>
+      <div class="pay-manual-body">
+        <div class="field" style="margin-bottom:8px">
+          <input id="gpayUtrInput" maxlength="50" placeholder="12-digit UTR / Transaction ID (optional)">
+        </div>
+        <label class="pay-attach-btn" for="gpayScreenshotInput">
+          <span>📎 Attach Payment Screenshot (optional)</span>
+        </label>
+        <input id="gpayScreenshotInput" type="file" accept="image/*" style="display:none" onchange="uploadGpayScreenshot(this)">
+        <div id="gpayScreenshotStatus" style="font-size:11.5px;font-weight:700;color:#047857;margin-bottom:8px;text-align:center"></div>
+        <button type="button" class="confirm-pay-btn" id="confirmGpayBtn" onclick="confirmGpayPayment()">✓ I Have Paid — Notify Shop</button>
+        <div class="error" id="gpayError"></div>
+      </div>
+    </details>
   </div>
 
   <div id="gpaySuccessView" class="pay-success-card" style="display:none">
     <div class="pay-success-icon">✓</div>
-    <h2>Payment Recorded!</h2>
-    <p id="gpaySuccessMsg">Thank you! Your combo order and Google Pay confirmation have been sent to VAJRA Lights &amp; Electricals.</p>
-    <button type="button" class="primary" style="background:linear-gradient(135deg,#16a34a,#15803d);margin-bottom:9px" onclick="sendGpayReceiptWhatsApp()">💬 Send Confirmation on WhatsApp</button>
+    <h2 id="gpaySuccessTitle">Payment Confirmed!</h2>
+    <p id="gpaySuccessMsg">Thank you! Your combo order and UPI payment have been confirmed.</p>
+    <button type="button" class="primary" style="background:#16a34a;margin-bottom:8px" onclick="sendGpayReceiptWhatsApp()">💬 Send Receipt on WhatsApp</button>
     <button type="button" class="secondary-outline-btn" onclick="closePanels()">Done</button>
   </div>
 </section>
@@ -1608,13 +1652,12 @@ function buildComboSpotlightHtml(combo, isSingleFocus){
       </div>`
     : '';
 
-  const photosHtml = items.map((it, idx) => {
+  const photosHtml = items.map((it) => {
     const imgSrc = it.image_url ? optimizeImage(it.image_url, 700) : '';
     const itemQty = Math.max(1, Number(it.qty || 1));
     return `<div class="combo-photo-card">
       <div class="img-wrap" data-full-src="${escapeAttr(it.image_url || '')}" data-alt="${escapeAttr(it.item_name)}" oncontextmenu="return false" onclick="if(this.dataset.fullSrc) openImageLightbox(this.dataset.fullSrc, this.dataset.alt)">
-        <span class="combo-item-num">ITEM ${idx + 1}</span>
-        <span class="combo-item-qty">× ${itemQty}</span>
+        ${itemQty > 1 ? `<span class="combo-item-qty">× ${itemQty}</span>` : ''}
         ${imgSrc
           ? `<img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(it.item_name)}" loading="lazy" draggable="false">`
           : `<div style="font-size:36px;color:#94a3b8">💡</div>`}
@@ -1622,32 +1665,31 @@ function buildComboSpotlightHtml(combo, isSingleFocus){
       </div>
       <div class="combo-photo-meta">
         <div class="combo-photo-name">${escapeHtml(it.item_name)}</div>
-        <div class="combo-photo-code">${escapeHtml(it.item_code || '')}${it.brand ? ' · ' + escapeHtml(it.brand) : ''}</div>
-        ${Number(it.unit_price) > 0 ? `<div class="combo-photo-rate">Regular: ${formatPrice(it.unit_price)} × ${itemQty}</div>` : ''}
+        <div class="combo-photo-code">${escapeHtml(it.item_code || '')}${itemQty > 1 ? ' · Qty ' + itemQty : ''}</div>
       </div>
     </div>`;
   }).join('');
 
-  const rowsHtml = items.map((it, idx) => {
+  const rowsHtml = items.map((it) => {
     const q = Math.max(1, Number(it.qty || 1));
     return `<div class="combo-items-row">
-      <span><strong>${idx + 1}.</strong> ${escapeHtml(it.item_name)}${it.item_code ? ` <small style="color:#64748b">(${escapeHtml(it.item_code)})</small>` : ''} × <strong>${q}</strong></span>
-      <span style="color:#64748b;font-weight:700">${formatPrice(Number(it.unit_price || 0) * q)}</span>
+      <span>${escapeHtml(it.item_name)} <strong style="color:#0f172a">× ${q}</strong></span>
+      <span style="color:#94a3b8;font-weight:600">${formatPrice(Number(it.unit_price || 0) * q)}</span>
     </div>`;
   }).join('');
 
   const allowGpay = combo.allow_gpay !== false;
   return `<article class="combo-spotlight-card">
     <div class="combo-spotlight-head">
-      <div class="combo-pill-badge">🎁 ${escapeHtml(combo.badge_text || 'SPECIAL COMBO OFFER')} · ${items.length} ${items.length === 1 ? 'ITEM' : 'ITEMS'} PACK</div>
+      <div class="combo-pill-badge">Combo Pack · ${items.length} ${items.length === 1 ? 'Item' : 'Items'}</div>
       <h1>${escapeHtml(combo.title)}</h1>
-      ${combo.subtitle ? `<p>${escapeHtml(combo.subtitle)}</p>` : `<p>All ${items.length} items included together at one special fixed combo rate. Tap any item photo to zoom.</p>`}
+      ${combo.subtitle ? `<p>${escapeHtml(combo.subtitle)}</p>` : `<p>All ${items.length} items included together at one special combo price.</p>`}
     </div>
     <div class="combo-spotlight-body">
       ${coverHtml}
       <div class="combo-photos-label">
-        <span>📸 Included Combo Items (${items.length})</span>
-        <span style="font-weight:600;text-transform:none;font-size:11.5px;color:#64748b">Tap any photo to zoom</span>
+        <span>Included Items</span>
+        <span>Tap photo to zoom</span>
       </div>
       <div class="${gridClass}">${photosHtml}</div>
 
@@ -1655,17 +1697,15 @@ function buildComboSpotlightHtml(combo, isSingleFocus){
         <div class="combo-items-table">${rowsHtml}</div>
         <div class="combo-price-hero">
           <span class="combo-price-now">${formatPrice(cp)}</span>
-          ${reg > cp ? `<span class="combo-price-old">${formatPrice(reg)}</span><span class="combo-save-chip">You Save ${formatPrice(save)} (${pct}% OFF)</span>` : ''}
+          ${reg > cp ? `<span class="combo-price-old">${formatPrice(reg)}</span><span class="combo-save-chip">Save ${formatPrice(save)} (${pct}% OFF)</span>` : ''}
         </div>
-        <div class="combo-fixed-note">✓ Fixed Special Combo Price for all ${items.length} items together${allowGpay ? ' · Instant UPI Payment (GPay / PhonePe / Paytm / QR)' : ''}</div>
+        <div class="combo-fixed-note">Combined price for all ${items.length} items${allowGpay ? ' · Instant UPI payment' : ''}</div>
       </div>
 
       <div class="combo-cta-row">
-        ${allowGpay
-          ? `<button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">💳 Proceed &amp; Pay Now (UPI)</button>`
-          : `<button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">⚡ Order This Combo</button>`}
-        <button type="button" class="btn-combo-cart" onclick="addComboToCart(${Number(combo.id)}, false)">🛒 Add to Cart</button>
-        <button type="button" class="btn-combo-wa" onclick="sendComboWhatsApp(${Number(combo.id)})" title="Ask on WhatsApp">💬 WhatsApp</button>
+        <button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">${allowGpay ? 'Order & Pay Now' : 'Order This Combo'}</button>
+        <button type="button" class="btn-combo-cart" onclick="addComboToCart(${Number(combo.id)}, false)">+ Cart</button>
+        <button type="button" class="btn-combo-wa" onclick="sendComboWhatsApp(${Number(combo.id)})" title="Ask on WhatsApp" aria-label="Ask on WhatsApp">💬</button>
       </div>
     </div>
   </article>`;
@@ -1994,6 +2034,11 @@ function formatCategoryLabel(raw){
 
 function selectCategory(cat){
   activeCategory = cat || '';
+  if(typeof headerSearchPinned !== 'undefined' && headerSearchPinned){
+    headerSearchPinned = false;
+    document.querySelector('.topbar')?.classList.remove('search-pinned');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   buildCategoryStrip();
   renderComboShowcase();
   if(activeCategory !== '__COMBOS__'){
@@ -2261,7 +2306,7 @@ function renderCart(){
 }
 
 function openCart(){ closePanels(); document.getElementById('pageOverlay').classList.add('show'); document.getElementById('cartDrawer').classList.add('show'); }
-function closePanels(){ document.getElementById('pageOverlay').classList.remove('show'); document.getElementById('cartDrawer').classList.remove('show'); document.querySelectorAll('.modal').forEach(node=>node.classList.remove('show')); }
+function closePanels(){ stopPaymentStatusPolling(); document.getElementById('pageOverlay').classList.remove('show'); document.getElementById('cartDrawer').classList.remove('show'); document.querySelectorAll('.modal').forEach(node=>node.classList.remove('show')); }
 function showModal(id){ closePanels(); document.getElementById('pageOverlay').classList.add('show'); document.getElementById(id).classList.add('show'); }
 function handleOverlayClick(){ if(document.getElementById('mobileModal').classList.contains('show') && !validMobile(customerMobile)) return; closePanels(); }
 
@@ -2558,42 +2603,66 @@ function openCheckout(){
   showModal('checkoutModal');
 }
 
-let selectedPayApp = 'Google Pay';
-
-function updateUpiStepsText(appName, copiedNow = false){
-  const box = document.getElementById('upiStepsBox');
-  if(!box) return;
-  const upiId = activeGpaySession?.upi_id || shopUpiSettings.upi_id || 'q137103198@ybl';
-  const amtText = formatPrice(activeGpaySession?.amount || 0);
-  const lead = copiedNow
-    ? `✅ <strong>UPI ID copied (${escapeHtml(upiId)})!</strong><br>`
-    : '';
-  box.innerHTML = `${lead}1. Open <strong>${escapeHtml(appName)}</strong> on your phone.<br>2. Tap <strong>Pay UPI ID</strong> &amp; paste <strong>${escapeHtml(upiId)}</strong> (or tap <strong>Save QR</strong> &amp; upload from Gallery) and pay <strong>${escapeHtml(amtText)}</strong>.<br>3. Return here &amp; tap <strong>I Have Paid</strong> below.`;
+function formatExactINR(n){
+  const v = Number(n || 0);
+  if(!v) return '₹0';
+  const hasPaise = Math.abs(v - Math.round(v)) > 0.001;
+  return '₹' + v.toLocaleString('en-IN', {
+    minimumFractionDigits: hasPaise ? 2 : 0,
+    maximumFractionDigits: 2
+  });
 }
 
-function selectUpiAppCard(appName, btnEl){
-  selectedPayApp = appName || 'Google Pay';
-  document.querySelectorAll('.upi-app-btn[data-pay-app]').forEach(el => {
-    el.classList.toggle('selected', el === btnEl);
-  });
-  const upiId = activeGpaySession?.upi_id || shopUpiSettings.upi_id || 'q137103198@ybl';
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(upiId).then(() => {
-      updateUpiStepsText(selectedPayApp, true);
-      showToast(`UPI ID copied! Open ${selectedPayApp} & pay ${formatPrice(activeGpaySession?.amount || 0)}`);
-    }).catch(() => {
-      updateUpiStepsText(selectedPayApp, false);
-    });
-  } else {
-    updateUpiStepsText(selectedPayApp, false);
+let paymentStatusPollTimer = null;
+function stopPaymentStatusPolling(){
+  if(paymentStatusPollTimer){
+    clearInterval(paymentStatusPollTimer);
+    paymentStatusPollTimer = null;
   }
 }
 
+function startPaymentStatusPolling(sess){
+  stopPaymentStatusPolling();
+  if(!sess || !sess.enquiry_id || !sess.payment_token) return;
+  const pollOnce = async () => {
+    try{
+      if(!document.getElementById('gpayModal')?.classList.contains('show')) return;
+      const { data, error } = await sb.rpc('check_website_enquiry_payment_status', {
+        p_enquiry_id: Number(sess.enquiry_id),
+        p_payment_token: sess.payment_token
+      });
+      if(error || !data) return;
+      const row = Array.isArray(data) ? data[0] : data;
+      if(row && row.payment_status === 'paid_verified'){
+        stopPaymentStatusPolling();
+        sess.confirmed = true;
+        sess.utr = row.payment_utr || sess.utr || '';
+        savePendingGpaySession(null);
+        activeGpaySession = sess;
+        document.getElementById('gpayPayView').style.display = 'none';
+        document.getElementById('gpaySuccessView').style.display = 'block';
+        const titleEl = document.getElementById('gpaySuccessTitle');
+        if(titleEl) titleEl.textContent = 'Payment Verified!';
+        document.getElementById('gpaySuccessMsg').textContent =
+          `Order #${sess.enquiry_id} — Payment of ${formatExactINR(row.paid_amount || sess.amount)} received & automatically verified! Thank you for ordering with VAJRA.`;
+        showToast(`Payment received & verified for Order #${sess.enquiry_id}!`);
+      }
+    }catch(_){}
+  };
+  paymentStatusPollTimer = setInterval(pollOnce, 3500);
+}
+
+let selectedPayApp = 'UPI';
+
 async function copyGpayAmount(){
-  const amt = String(Math.round(Number(activeGpaySession?.amount || 0)));
-  if(!amt || amt === '0') return;
+  const v = Number(activeGpaySession?.amount || 0);
+  if(!v) return;
+  const hasPaise = Math.abs(v - Math.round(v)) > 0.001;
+  const amt = hasPaise ? v.toFixed(2) : String(Math.round(v));
+  const btn = document.getElementById('copyAmtBtn');
   try{
     await navigator.clipboard.writeText(amt);
+    if(btn){ btn.textContent = '✓ Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1600); }
     showToast(`Amount ₹${amt} copied!`);
   }catch(_){
     prompt('Copy Amount:', amt);
@@ -2603,32 +2672,63 @@ async function copyGpayAmount(){
 function getUpiLinksForSession(sess){
   const upiId = sess.upi_id || shopUpiSettings.upi_id || 'q137103198@ybl';
   const upiName = sess.upi_name || shopUpiSettings.upi_name || 'Vajra Lights';
-  // Use clean static merchant UPI QR URI (no unsigned dynamic intent params that trigger bank FRM risk declines!)
+  // Clean static merchant UPI QR URI (zero bank FRM fraud declines & works for any amount via gallery upload!)
   const staticQrUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&cu=INR`;
-  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(staticQrUri)}`;
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=${encodeURIComponent(staticQrUri)}`;
   return { upiId, upiName, staticQrUri, qrImgUrl };
 }
 
-function downloadPaymentQr(){
+async function downloadPaymentQr(){
   const img = document.getElementById('gpayQrImg');
+  const btn = document.getElementById('downloadQrBtn');
   if(!img || !img.src) return;
-  fetch(img.src)
-    .then(r => r.blob())
-    .then(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `VAJRA-UPI-QR-Order-${activeGpaySession?.enquiry_id || 'pay'}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      showToast('QR saved! Open Google Pay / PhonePe → Scan QR → Upload from Gallery.');
-    })
-    .catch(() => {
-      window.open(img.src, '_blank');
-      showToast('QR opened — save image and scan in any UPI app!');
-    });
+  const oldTxt = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+  const filename = `VAJRA-UPI-QR-Order-${activeGpaySession?.enquiry_id || 'pay'}.png`;
+  try{
+    const res = await fetch(img.src);
+    const qrBlob = await res.blob();
+    let finalBlob = qrBlob;
+    // Compose a crisp labeled QR card PNG so it's crystal-clear inside Gallery when selecting in GPay/PhonePe!
+    try{
+      const bmp = await createImageBitmap(qrBlob);
+      const canvas = document.createElement('canvas');
+      canvas.width = 520;
+      canvas.height = 640;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 26px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('VAJRA LIGHTS & ELECTRICALS', 260, 52);
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 18px Arial, sans-serif';
+      ctx.fillText(`Pay Exact Amount: ${formatExactINR(activeGpaySession?.amount || 0)}`, 260, 88);
+      ctx.drawImage(bmp, 60, 114, 400, 400);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillText(activeGpaySession?.upi_id || shopUpiSettings.upi_id || 'q137103198@ybl', 260, 558);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 16px Arial, sans-serif';
+      ctx.fillText('Scan or Upload in Google Pay / PhonePe / Paytm', 260, 594);
+      finalBlob = await new Promise(resolve => canvas.toBlob(b => resolve(b || qrBlob), 'image/png'));
+    }catch(_){}
+    const url = URL.createObjectURL(finalBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast('QR downloaded! Open GPay / PhonePe → Scan QR → Upload from Gallery.');
+  }catch(_){
+    window.open(img.src, '_blank');
+    showToast('QR opened — save image and upload in GPay / PhonePe.');
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = oldTxt || '⬇ Download QR'; }
+  }
 }
 
 function savePendingGpaySession(sess){
@@ -2661,7 +2761,7 @@ function updatePendingPayBanner(){
   const sess = activeGpaySession || loadPendingGpaySession();
   if(sess && !sess.confirmed){
     activeGpaySession = sess;
-    if(txt) txt.textContent = `💳 Order #${sess.enquiry_id} (${formatPrice(sess.amount)}) — Tap to confirm your Google Pay payment.`;
+    if(txt) txt.textContent = `Order #${sess.enquiry_id} (${formatExactINR(sess.amount)}) — Tap to view QR & complete payment.`;
     banner.classList.add('show');
   } else {
     banner.classList.remove('show');
@@ -2671,24 +2771,23 @@ function updatePendingPayBanner(){
 function openGpayPaymentModal(sess){
   activeGpaySession = sess;
   uploadedGpayScreenshotUrl = '';
-  selectedPayApp = 'Google Pay';
+  selectedPayApp = 'UPI';
   const { upiId, upiName, qrImgUrl } = getUpiLinksForSession(sess);
   document.getElementById('gpayPayView').style.display = 'block';
   document.getElementById('gpaySuccessView').style.display = 'none';
-  document.getElementById('gpayOrderTag').textContent = `ORDER #${sess.enquiry_id} · ${sess.summaryTitle || 'VAJRA COMBO'}`;
-  document.getElementById('gpayAmountDisplay').textContent = formatPrice(sess.amount);
-  document.getElementById('gpayPayeeDisplay').textContent = `To: ${upiName} (${upiId})`;
-  document.querySelectorAll('.upi-app-btn[data-pay-app]').forEach(el => {
-    el.classList.toggle('selected', el.dataset.payApp === 'Google Pay');
-  });
-  updateUpiStepsText('Google Pay', false);
+  document.getElementById('gpayOrderTag').textContent = `Order #${sess.enquiry_id}`;
+  document.getElementById('gpayAmountDisplay').textContent = formatExactINR(sess.amount);
+  document.getElementById('gpayPayeeDisplay').textContent = `${upiName} · Pay exact amount for instant verification`;
   document.getElementById('gpayQrImg').src = qrImgUrl;
   document.getElementById('gpayUpiText').textContent = upiId;
   document.getElementById('gpayUtrInput').value = '';
   document.getElementById('gpayScreenshotInput').value = '';
   document.getElementById('gpayScreenshotStatus').textContent = '';
   document.getElementById('gpayError').textContent = '';
+  const manualDetails = document.getElementById('manualPayDetails');
+  if(manualDetails) manualDetails.open = false;
   showModal('gpayModal');
+  startPaymentStatusPolling(sess);
 }
 
 function resumePendingPaymentModal(){
@@ -2699,8 +2798,10 @@ function resumePendingPaymentModal(){
 
 async function copyGpayUpiId(){
   const upi = document.getElementById('gpayUpiText')?.textContent || shopUpiSettings.upi_id;
+  const btn = document.getElementById('copyUpiBtn');
   try{
     await navigator.clipboard.writeText(upi);
+    if(btn){ btn.textContent = '✓ Copied'; setTimeout(() => { btn.textContent = '📋 Copy UPI ID'; }, 1800); }
     showToast(`UPI ID copied: ${upi}`);
   }catch(_){
     prompt('Copy UPI ID:', upi);
@@ -2860,10 +2961,12 @@ async function submitCheckout(wantGpay = true){
     saveCart();
 
     if(useGpay && createdRow && createdRow.enquiry_id && createdRow.payment_token){
+      const uniquePayable = Number(createdRow.payable_amount || estimatedTotal) || estimatedTotal;
       const sess = {
         enquiry_id: Number(createdRow.enquiry_id),
         payment_token: createdRow.payment_token,
-        amount: estimatedTotal,
+        amount: uniquePayable,
+        baseAmount: estimatedTotal,
         summaryTitle,
         mobile: cleanMob,
         upi_id: upiId,
@@ -2898,6 +3001,65 @@ if(!validMobile(customerMobile)) setTimeout(()=>showModal('mobileModal'),350);
 else if(!isComboLinkVisit) triggerWelcomeVoiceOnVisit();
 loadCombosAndSettings();
 loadProducts();
+
+// Hide top search box & category bar while scrolling down (both Combo & regular views);
+// show a compact Search icon beside WhatsApp to reopen search & categories on demand
+let headerSearchPinned = false;
+let headerPinnedScrollY = 0;
+
+function syncStickyScrollHeader(){
+  const topbar = document.querySelector('.topbar');
+  if(!topbar) return;
+  const y = window.scrollY || window.pageYOffset || 0;
+  if(y < 18){
+    headerSearchPinned = false;
+    topbar.classList.remove('header-collapsed', 'search-pinned');
+    return;
+  }
+  const inputFocused = document.activeElement === document.getElementById('searchInput');
+  if(headerSearchPinned){
+    if(!inputFocused && Math.abs(y - headerPinnedScrollY) > 85){
+      headerSearchPinned = false;
+      topbar.classList.remove('search-pinned');
+      topbar.classList.add('header-collapsed');
+    } else {
+      topbar.classList.remove('header-collapsed');
+      topbar.classList.add('search-pinned');
+    }
+    return;
+  }
+  const currentlyCollapsed = topbar.classList.contains('header-collapsed');
+  const shouldCollapse = currentlyCollapsed ? y > 18 : y > 55;
+  topbar.classList.toggle('header-collapsed', shouldCollapse);
+  topbar.classList.remove('search-pinned');
+}
+
+function toggleScrolledSearch(){
+  const topbar = document.querySelector('.topbar');
+  if(!topbar) return;
+  if(headerSearchPinned){
+    headerSearchPinned = false;
+    topbar.classList.remove('search-pinned');
+    if((window.scrollY || window.pageYOffset || 0) > 18){
+      topbar.classList.add('header-collapsed');
+    }
+    document.getElementById('searchInput')?.blur();
+  } else {
+    headerSearchPinned = true;
+    headerPinnedScrollY = window.scrollY || window.pageYOffset || 0;
+    topbar.classList.remove('header-collapsed');
+    topbar.classList.add('search-pinned');
+    setTimeout(() => {
+      const inp = document.getElementById('searchInput');
+      if(inp){
+        inp.focus();
+        inp.select();
+      }
+    }, 60);
+  }
+}
+
+window.addEventListener('scroll', syncStickyScrollHeader, { passive: true });
 
 // Block right-click / drag image save on product photos
 document.addEventListener('contextmenu', (e) => {

@@ -11,7 +11,6 @@ import {
   BarChart3,
   Package,
   ShoppingBag,
-  FileSpreadsheet,
   AlertTriangle,
   LogOut,
   ChevronLeft,
@@ -19,6 +18,7 @@ import {
   Sun,
   Moon,
   FolderOpen,
+  ShoppingCart,
 } from 'lucide-react';
 import { AppRoute } from '../lib/types';
 import { useAuth } from '../lib/auth';
@@ -37,7 +37,7 @@ interface AppShellProps {
 const BOTTOM_TABS: { id: AppRoute; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
   { id: 'billing', label: 'Billing', icon: ReceiptText },
-  { id: 'cash', label: 'Cash', icon: Wallet },
+  { id: 'website_orders', label: 'Orders', icon: ShoppingCart },
   { id: 'ai', label: 'AI', icon: Mic },
   { id: 'studio', label: 'AI Photo', icon: Sparkles },
   { id: 'more', label: 'More', icon: Grid2X2 },
@@ -46,6 +46,7 @@ const BOTTOM_TABS: { id: AppRoute; label: string; icon: React.ComponentType<{ cl
 const DESKTOP_NAV: { id: AppRoute; label: string; icon: React.ComponentType<{ className?: string }>; perm?: string }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'billing', label: 'Billing & Orders', icon: ReceiptText, perm: 'sales' },
+  { id: 'website_orders', label: 'Website Orders', icon: ShoppingCart },
   { id: 'returns', label: 'Returns & Accept', icon: RotateCcw, perm: 'sales' },
   { id: 'cash', label: 'Cash & Approvals', icon: Wallet, perm: 'paymentreceipt' },
   { id: 'ai', label: 'VAJRA Voice AI', icon: Mic },
@@ -55,7 +56,6 @@ const DESKTOP_NAV: { id: AppRoute; label: string; icon: React.ComponentType<{ cl
   { id: 'reports', label: 'Sales Reports', icon: BarChart3, perm: 'sales' },
   { id: 'purchase', label: 'Purchase & PO', icon: ShoppingBag, perm: 'purchase' },
   { id: 'stock', label: 'Stock & Products', icon: Package, perm: 'sales' },
-  { id: 'gst', label: 'GST Reports', icon: FileSpreadsheet, perm: 'gstreport' },
   { id: 'damage', label: 'Damage Log', icon: AlertTriangle, perm: 'purchase' },
   { id: 'digital_file', label: 'Digital File', icon: FolderOpen },
 ];
@@ -170,7 +170,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 {headerAction}
                 <span className="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-black tracking-tight">
-                  v6.8
+                  v6.9
                 </span>
                 <button
                   type="button"

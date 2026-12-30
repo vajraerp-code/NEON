@@ -31,6 +31,14 @@ header a{color:#febd69;text-decoration:none;font-weight:700}
 .combo-sublist{margin:4px 0 6px 50px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;color:#334155;display:grid;gap:4px}
 .combo-subrow{display:flex;align-items:center;gap:7px}
 .combo-subrow img{width:24px;height:24px;border-radius:5px;object-fit:contain;border:1px solid #e2e8f0;background:#fff}
+.notif-strip{background:#fff;border:1px solid #d8dee7;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.notif-strip summary{cursor:pointer;font-weight:800;font-size:13px;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+.notif-list{margin-top:10px;display:grid;gap:7px;max-height:220px;overflow:auto}
+.notif-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px}
+.notif-badge{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800}
+.notif-badge.matched{background:#dcfce7;color:#166534}
+.notif-badge.unmatched{background:#fef3c7;color:#92400e}
+.live-pill{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:800}
 .card-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0}
 .convert-btn{border:0;border-radius:9px;padding:9px 15px;background:#d97706;color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
 .convert-btn:hover{background:#b45309}
@@ -70,15 +78,26 @@ header a{color:#febd69;text-decoration:none;font-weight:700}
 </header>
 <main class="wrap">
   <div class="toolbar">
-    <span id="summary">Loading…</span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span id="summary">Loading…</span>
+      <span class="live-pill">● Live Auto-Sync (12s)</span>
+    </div>
     <button type="button" onclick="loadEnquiries()">↻ Refresh</button>
   </div>
+  <details class="notif-strip" id="notifStrip" style="display:none">
+    <summary><span id="notifSummaryText">📡 Recent PhonePe Business / UPI Notifications</span><span style="font-size:11.5px;color:#64748b">Tap to view ▾</span></summary>
+    <div class="notif-list" id="notifList"></div>
+  </details>
   <div class="grid" id="list"></div>
 </main>
 <script>
 const sb = window.neonClient;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
-const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', {maximumFractionDigits: 0});
+const money = value => {
+  const n = Number(value || 0);
+  const hasPaise = Math.abs(n - Math.round(n)) > 0.001;
+  return '₹' + n.toLocaleString('en-IN', {minimumFractionDigits: hasPaise ? 2 : 0, maximumFractionDigits: 2});
+};
 
 function parseEnquiryNote(rawNote){
   const text = String(rawNote || '').trim();
@@ -153,7 +172,44 @@ async function verifyPayment(id, btn){
       })
       .eq('id', id);
     if(error) throw error;
-    await loadEnquiries();
+    await async function loadRecentUpiNotifications(){
+  try{
+    const { data, error } = await sb
+      .from('upi_payment_notifications')
+      .select('*')
+      .order('received_at', { ascending: false })
+      .limit(15);
+    const strip = document.getElementById('notifStrip');
+    const list = document.getElementById('notifList');
+    const sum = document.getElementById('notifSummaryText');
+    if(error || !strip || !list) return;
+    if(!data || !data.length){
+      strip.style.display = 'none';
+      return;
+    }
+    strip.style.display = 'block';
+    if(sum) sum.textContent = `📡 Recent PhonePe Business / UPI Payments (${data.length})`;
+    list.innerHTML = data.map(n => {
+      const isMatched = Boolean(n.matched_enquiry_id);
+      return `<div class="notif-item">
+        <div>
+          <b>${money(n.parsed_amount)}</b> · ${esc(n.app_name || 'PhonePe Business')}
+          <div style="color:#64748b;margin-top:2px">${esc((n.body || n.title || '').slice(0, 120))} · ${new Date(n.received_at).toLocaleString('en-IN')}</div>
+        </div>
+        <span class="notif-badge ${isMatched ? 'matched' : 'unmatched'}">${isMatched ? '✓ Order #' + n.matched_enquiry_id : 'Unmatched'}</span>
+      </div>`;
+    }).join('');
+  }catch(_){}
+}
+
+loadEnquiries();
+loadRecentUpiNotifications();
+setInterval(() => {
+  if(document.visibilityState === 'visible'){
+    loadEnquiries();
+    loadRecentUpiNotifications();
+  }
+}, 12000);
   }catch(err){
     alert('Failed to verify payment: ' + (err?.message || err));
     if(btn){ btn.disabled = false; btn.textContent = '✅ Verify Payment'; }
@@ -215,14 +271,16 @@ async function loadEnquiries(){
       const custDisplay = row.customer_name || 'Customer';
       const isComboOrder = row.source === 'website_combo' || Boolean(row.combo_id) || (Array.isArray(row.items) && row.items.some(i => i.is_combo));
       const payStatus = String(row.payment_status || 'unpaid').toLowerCase();
-      const paidAmt = Number(row.paid_amount || row.estimated_total || 0);
+      const payableAmt = Number(row.payable_amount || row.estimated_total || 0);
+      const paidAmt = Number(row.paid_amount || payableAmt || 0);
       let payBadgeHtml = '';
       let payBoxHtml = '';
       if(payStatus === 'paid_verified'){
-        payBadgeHtml = `<span class="badge-paid">✅ PAID VERIFIED · ${money(paidAmt)}</span>`;
+        const isAuto = String(row.payment_verified_by || '').startsWith('AUTO:');
+        payBadgeHtml = `<span class="badge-paid">✅ ${isAuto ? 'AUTO PAID' : 'PAID VERIFIED'} · ${money(paidAmt)}</span>`;
         payBoxHtml = `<div class="pay-box">
           <div class="pay-row">
-            <div><b>✅ Payment Verified (${esc(row.payment_method || 'Google Pay / UPI')}): ${money(paidAmt)}</b>${row.payment_utr ? ` · UTR: <code>${esc(row.payment_utr)}</code>` : ''}${row.payment_verified_by ? `<br><small style="color:#047857">Verified by ${esc(row.payment_verified_by)}${row.payment_verified_at ? ' · ' + new Date(row.payment_verified_at).toLocaleString('en-IN') : ''}</small>` : ''}</div>
+            <div><b>✅ Payment Verified (${esc(row.payment_method || 'UPI')}): ${money(paidAmt)}</b>${row.payment_utr ? ` · UTR: <code>${esc(row.payment_utr)}</code>` : ''}${row.payment_verified_by ? `<br><small style="color:#047857">${isAuto ? '⚡ Auto-matched from ' + esc(row.payment_verified_by.replace(/^AUTO:\s*/, '')) : 'Verified by ' + esc(row.payment_verified_by)}${row.payment_verified_at ? ' · ' + new Date(row.payment_verified_at).toLocaleString('en-IN') : ''}</small>` : ''}</div>
             <div style="display:flex;align-items:center;gap:8px">
               ${row.payment_utr ? `<button type="button" class="copy-btn" data-copy="${esc(row.payment_utr)}" onclick="copyText(this.dataset.copy, this)">Copy UTR</button>` : ''}
               ${row.payment_screenshot_url ? `<a href="${esc(row.payment_screenshot_url)}" target="_blank" rel="noopener" title="Open Payment Screenshot"><img class="pay-proof-thumb" src="${esc(row.payment_screenshot_url)}" alt="Payment Proof"></a>` : ''}
@@ -230,11 +288,11 @@ async function loadEnquiries(){
           </div>
         </div>`;
       } else if(payStatus === 'pending_verification'){
-        payBadgeHtml = `<span class="badge-pending-pay">💳 GPAY PAID (VERIFY) · ${money(paidAmt)}</span>`;
+        payBadgeHtml = `<span class="badge-pending-pay">💳 PAID (VERIFY) · ${money(paidAmt)}</span>`;
         payBoxHtml = `<div class="pay-box pending">
           <div class="pay-row">
             <div>
-              <b style="color:#92400e">💳 Customer Confirmed ${esc(row.payment_method || 'Google Pay / UPI')} Payment: ${money(paidAmt)}</b>
+              <b style="color:#92400e">💳 Customer Confirmed ${esc(row.payment_method || 'UPI')} Payment: ${money(paidAmt)}</b>
               <div style="font-size:12px;color:#78350f;margin-top:3px">
                 ${row.payment_utr ? `UTR / Ref: <b>${esc(row.payment_utr)}</b>` : 'No UTR entered'}
                 ${row.payment_submitted_at ? ` · Submitted: ${new Date(row.payment_submitted_at).toLocaleString('en-IN')}` : ''}
@@ -247,6 +305,8 @@ async function loadEnquiries(){
             </div>
           </div>
         </div>`;
+      } else if(isComboOrder && payableAmt > 0){
+        payBadgeHtml = `<span class="badge" style="background:#f1f5f9;color:#475569">⏳ Awaiting UPI ${money(payableAmt)}</span>`;
       }
       return `<article class="card" data-enquiry-id="${esc(row.id)}">
         <div class="head">
@@ -310,23 +370,171 @@ async function loadEnquiries(){
 window.addEventListener('storage', e => {
   if(e.key === 'website_enquiries_changed'){
     pendingConversionRefresh = false;
+    async function loadRecentUpiNotifications(){
+  try{
+    const { data, error } = await sb
+      .from('upi_payment_notifications')
+      .select('*')
+      .order('received_at', { ascending: false })
+      .limit(15);
+    const strip = document.getElementById('notifStrip');
+    const list = document.getElementById('notifList');
+    const sum = document.getElementById('notifSummaryText');
+    if(error || !strip || !list) return;
+    if(!data || !data.length){
+      strip.style.display = 'none';
+      return;
+    }
+    strip.style.display = 'block';
+    if(sum) sum.textContent = `📡 Recent PhonePe Business / UPI Payments (${data.length})`;
+    list.innerHTML = data.map(n => {
+      const isMatched = Boolean(n.matched_enquiry_id);
+      return `<div class="notif-item">
+        <div>
+          <b>${money(n.parsed_amount)}</b> · ${esc(n.app_name || 'PhonePe Business')}
+          <div style="color:#64748b;margin-top:2px">${esc((n.body || n.title || '').slice(0, 120))} · ${new Date(n.received_at).toLocaleString('en-IN')}</div>
+        </div>
+        <span class="notif-badge ${isMatched ? 'matched' : 'unmatched'}">${isMatched ? '✓ Order #' + n.matched_enquiry_id : 'Unmatched'}</span>
+      </div>`;
+    }).join('');
+  }catch(_){}
+}
+
+loadEnquiries();
+loadRecentUpiNotifications();
+setInterval(() => {
+  if(document.visibilityState === 'visible'){
     loadEnquiries();
+    loadRecentUpiNotifications();
+  }
+}, 12000);
   }
 });
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && pendingConversionRefresh){
     pendingConversionRefresh = false;
+    async function loadRecentUpiNotifications(){
+  try{
+    const { data, error } = await sb
+      .from('upi_payment_notifications')
+      .select('*')
+      .order('received_at', { ascending: false })
+      .limit(15);
+    const strip = document.getElementById('notifStrip');
+    const list = document.getElementById('notifList');
+    const sum = document.getElementById('notifSummaryText');
+    if(error || !strip || !list) return;
+    if(!data || !data.length){
+      strip.style.display = 'none';
+      return;
+    }
+    strip.style.display = 'block';
+    if(sum) sum.textContent = `📡 Recent PhonePe Business / UPI Payments (${data.length})`;
+    list.innerHTML = data.map(n => {
+      const isMatched = Boolean(n.matched_enquiry_id);
+      return `<div class="notif-item">
+        <div>
+          <b>${money(n.parsed_amount)}</b> · ${esc(n.app_name || 'PhonePe Business')}
+          <div style="color:#64748b;margin-top:2px">${esc((n.body || n.title || '').slice(0, 120))} · ${new Date(n.received_at).toLocaleString('en-IN')}</div>
+        </div>
+        <span class="notif-badge ${isMatched ? 'matched' : 'unmatched'}">${isMatched ? '✓ Order #' + n.matched_enquiry_id : 'Unmatched'}</span>
+      </div>`;
+    }).join('');
+  }catch(_){}
+}
+
+loadEnquiries();
+loadRecentUpiNotifications();
+setInterval(() => {
+  if(document.visibilityState === 'visible'){
     loadEnquiries();
+    loadRecentUpiNotifications();
+  }
+}, 12000);
   }
 });
 window.addEventListener('focus', () => {
   if(pendingConversionRefresh){
     pendingConversionRefresh = false;
+    async function loadRecentUpiNotifications(){
+  try{
+    const { data, error } = await sb
+      .from('upi_payment_notifications')
+      .select('*')
+      .order('received_at', { ascending: false })
+      .limit(15);
+    const strip = document.getElementById('notifStrip');
+    const list = document.getElementById('notifList');
+    const sum = document.getElementById('notifSummaryText');
+    if(error || !strip || !list) return;
+    if(!data || !data.length){
+      strip.style.display = 'none';
+      return;
+    }
+    strip.style.display = 'block';
+    if(sum) sum.textContent = `📡 Recent PhonePe Business / UPI Payments (${data.length})`;
+    list.innerHTML = data.map(n => {
+      const isMatched = Boolean(n.matched_enquiry_id);
+      return `<div class="notif-item">
+        <div>
+          <b>${money(n.parsed_amount)}</b> · ${esc(n.app_name || 'PhonePe Business')}
+          <div style="color:#64748b;margin-top:2px">${esc((n.body || n.title || '').slice(0, 120))} · ${new Date(n.received_at).toLocaleString('en-IN')}</div>
+        </div>
+        <span class="notif-badge ${isMatched ? 'matched' : 'unmatched'}">${isMatched ? '✓ Order #' + n.matched_enquiry_id : 'Unmatched'}</span>
+      </div>`;
+    }).join('');
+  }catch(_){}
+}
+
+loadEnquiries();
+loadRecentUpiNotifications();
+setInterval(() => {
+  if(document.visibilityState === 'visible'){
     loadEnquiries();
+    loadRecentUpiNotifications();
+  }
+}, 12000);
   }
 });
 
+async function loadRecentUpiNotifications(){
+  try{
+    const { data, error } = await sb
+      .from('upi_payment_notifications')
+      .select('*')
+      .order('received_at', { ascending: false })
+      .limit(15);
+    const strip = document.getElementById('notifStrip');
+    const list = document.getElementById('notifList');
+    const sum = document.getElementById('notifSummaryText');
+    if(error || !strip || !list) return;
+    if(!data || !data.length){
+      strip.style.display = 'none';
+      return;
+    }
+    strip.style.display = 'block';
+    if(sum) sum.textContent = `📡 Recent PhonePe Business / UPI Payments (${data.length})`;
+    list.innerHTML = data.map(n => {
+      const isMatched = Boolean(n.matched_enquiry_id);
+      return `<div class="notif-item">
+        <div>
+          <b>${money(n.parsed_amount)}</b> · ${esc(n.app_name || 'PhonePe Business')}
+          <div style="color:#64748b;margin-top:2px">${esc((n.body || n.title || '').slice(0, 120))} · ${new Date(n.received_at).toLocaleString('en-IN')}</div>
+        </div>
+        <span class="notif-badge ${isMatched ? 'matched' : 'unmatched'}">${isMatched ? '✓ Order #' + n.matched_enquiry_id : 'Unmatched'}</span>
+      </div>`;
+    }).join('');
+  }catch(_){}
+}
+
 loadEnquiries();
+loadRecentUpiNotifications();
+setInterval(() => {
+  if(document.visibilityState === 'visible'){
+    loadEnquiries();
+    loadRecentUpiNotifications();
+  }
+}, 12000);
 </script>
 </body>
 </html>

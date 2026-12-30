@@ -21,6 +21,7 @@ export type AppRoute =
   | 'gst'
   | 'damage'
   | 'digital_file'
+  | 'website_orders'
   | 'more';
 
 export type DocMode = 'sales' | 'quotation' | 'sales_order' | 'sales_pack';
@@ -186,7 +187,7 @@ export interface CRMRow {
 }
 
 export interface BillingConversionIntent {
-  kind: 'quotation' | 'sales_order';
+  kind: 'quotation' | 'sales_order' | 'website_enquiry';
   id: number;
 }
 

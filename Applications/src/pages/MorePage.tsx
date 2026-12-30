@@ -5,7 +5,6 @@ import {
   BarChart3,
   ShoppingBag,
   Package,
-  FileSpreadsheet,
   AlertTriangle,
   KeyRound,
   LogOut,
@@ -17,6 +16,8 @@ import {
   Moon,
   Download,
   FolderOpen,
+  ShoppingCart,
+  Wallet,
 } from 'lucide-react';
 import { AppRoute } from '../lib/types';
 import { useAuth } from '../lib/auth';
@@ -47,6 +48,13 @@ export const MorePage: React.FC<Props> = ({ onNavigate }) => {
     perm?: string;
   }[] = [
     {
+      id: 'website_orders',
+      title: 'Website & Combo Orders',
+      sub: 'Online orders, UPI status & PhonePe auto-sync',
+      icon: ShoppingCart,
+      color: 'bg-emerald-100 text-emerald-700',
+    },
+    {
       id: 'digital_file',
       title: 'Digital File (ഡിജിറ്റൽ ഫയൽ)',
       sub: 'A4 sheets, custom columns & rate notes',
@@ -68,6 +76,14 @@ export const MorePage: React.FC<Props> = ({ onNavigate }) => {
       icon: RotateCcw,
       color: 'bg-rose-100 text-rose-700',
       perm: 'sales',
+    },
+    {
+      id: 'cash',
+      title: 'Cash & Approvals',
+      sub: 'Payment/receipt entries & approvals',
+      icon: Wallet,
+      color: 'bg-teal-100 text-teal-700',
+      perm: 'paymentreceipt',
     },
     {
       id: 'credit',
@@ -108,14 +124,6 @@ export const MorePage: React.FC<Props> = ({ onNavigate }) => {
       icon: Package,
       color: 'bg-cyan-100 text-cyan-700',
       perm: 'sales',
-    },
-    {
-      id: 'gst',
-      title: 'GST Summary Report',
-      sub: 'Monthly output, ITC & liability',
-      icon: FileSpreadsheet,
-      color: 'bg-violet-100 text-violet-700',
-      perm: 'gstreport',
     },
     {
       id: 'damage',

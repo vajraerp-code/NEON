@@ -91,9 +91,22 @@ export const BillingPage: React.FC<Props> = ({
   const [salesOrderAdvance, setSalesOrderAdvance] = useState(0);
   const [convertingQuotationId, setConvertingQuotationId] = useState<number | null>(null);
   const [convertingOrderId, setConvertingOrderId] = useState<number | null>(null);
+  const [convertingWebsiteEnquiryId, setConvertingWebsiteEnquiryId] = useState<number | null>(null);
   const [convertingOrderItems, setConvertingOrderItems] = useState<
     { id: number; item_code: string; quantity: number; sales_price_gst: number }[]
   >([]);
+  const [quickPoTarget, setQuickPoTarget] = useState<{
+    item_code: string;
+    item_name: string;
+    available: number;
+    landing: number;
+    minimum_qty: number;
+    maximum_qty: number;
+    billQty: number;
+  } | null>(null);
+  const [quickPoQty, setQuickPoQty] = useState('');
+  const [quickPoRemark, setQuickPoRemark] = useState('');
+  const [savingQuickPo, setSavingQuickPo] = useState(false);
   const [editingDoc, setEditingDoc] = useState<{
     mode: DocMode;
     id: number;
@@ -240,6 +253,7 @@ export const BillingPage: React.FC<Props> = ({
           setPaymentType('CASH');
           setConvertingQuotationId(head.id);
           setConvertingOrderId(null);
+          setConvertingWebsiteEnquiryId(null);
           setSalesOrderAdvance(0);
           setCustomerName(head.customer_name || '');
           setCustomerMobile(head.customer_mobile || '');
@@ -281,6 +295,7 @@ export const BillingPage: React.FC<Props> = ({
           setPaymentType('ADVANCE CREDIT');
           setConvertingOrderId(head.id);
           setConvertingQuotationId(null);
+          setConvertingWebsiteEnquiryId(null);
           setSalesOrderAdvance(Number(head.advance_amount || 0));
           setPaidAmountInput('0');
           setCustomerName(head.customer_name || '');
@@ -320,6 +335,119 @@ export const BillingPage: React.FC<Props> = ({
             })
           );
           toast(`Loaded Sales Order #${head.order_number} (Adv: ${formatINR(head.advance_amount)})`, 'info');
+        } else if (conversionIntent.kind === 'website_enquiry') {
+          const { data: enquiry, error: enqErr } = await sb
+            .from('website_enquiries')
+            .select('*')
+            .eq('id', conversionIntent.id)
+            .maybeSingle();
+          if (enqErr || !enquiry) {
+            toast('Website order not found.', 'error');
+            return;
+          }
+          if (String(enquiry.status || '').trim().toLowerCase() === 'converted') {
+            toast('This website order has already been converted.', 'info');
+            return;
+          }
+          setDocMode('sales');
+          setPaymentType('CASH');
+          setConvertingWebsiteEnquiryId(Number(enquiry.id));
+          setConvertingQuotationId(null);
+          setConvertingOrderId(null);
+          setSalesOrderAdvance(0);
+          setPaidAmountInput('0');
+
+          const rawDigits = String(enquiry.mobile || '').replace(/\D/g, '');
+          const cleanMob = rawDigits.length > 10 && rawDigits.startsWith('91') ? rawDigits.slice(-10) : rawDigits;
+          let parsedAddr = '';
+          String(enquiry.note || '').split(/\r?\n/).forEach((line: string) => {
+            const t = line.trim();
+            if (/^address\s*:/i.test(t)) parsedAddr = t.replace(/^address\s*:/i, '').trim();
+          });
+
+          setCustomerName(String(enquiry.customer_name || '').toUpperCase());
+          setCustomerMobile(cleanMob);
+          setCustomerAddress(parsedAddr.toUpperCase());
+
+          const rawItems = Array.isArray(enquiry.items) ? enquiry.items : [];
+          const expanded: { item_code: string; item_name: string; quantity: number; unitGst: number; forceGst: boolean }[] = [];
+          rawItems.forEach((it: Record<string, unknown>) => {
+            if (it && it.is_combo && Array.isArray(it.combo_items) && it.combo_items.length) {
+              const comboQty = Math.max(1, Number(it.quantity || 1));
+              const targetTotal = Math.max(0, Number(it.displayed_price || 0) * comboQty);
+              const subs = (it.combo_items as Record<string, unknown>[]).map((ci) => {
+                const code = String(ci.item_code || '').trim();
+                const st = stockMap.get(code);
+                const qty = Math.max(1, Number(ci.qty || 1)) * comboQty;
+                const wUnit = Math.max(1, Number(ci.unit_price || st?.price1_gst || st?.price1 || 1));
+                return { ci, st, qty, weight: wUnit * qty };
+              });
+              const totalW = subs.reduce((s, x) => s + x.weight, 0) || 1;
+              let alloc = 0;
+              subs.forEach((sr, i) => {
+                const isLast = i === subs.length - 1;
+                const lineAmt = isLast
+                  ? Math.max(0, Math.round((targetTotal - alloc) * 100) / 100)
+                  : Math.round(targetTotal * (sr.weight / totalW) * 100) / 100;
+                alloc += lineAmt;
+                expanded.push({
+                  item_code: String(sr.ci.item_code || sr.st?.item_code || ''),
+                  item_name: String(sr.ci.item_name || sr.st?.item_name || ''),
+                  quantity: sr.qty,
+                  unitGst: sr.qty > 0 ? lineAmt / sr.qty : lineAmt,
+                  forceGst: true,
+                });
+              });
+            } else {
+              expanded.push({
+                item_code: String(it.item_code || ''),
+                item_name: String(it.item_name || ''),
+                quantity: Math.max(1, Number(it.quantity || 1)),
+                unitGst: Number(it.displayed_price || 0),
+                forceGst: false,
+              });
+            }
+          });
+
+          setCart(
+            expanded.map((it, idx) => {
+              const st = stockMap.get(it.item_code);
+              const gst = Number(st?.gst_percent || 0);
+              const pGst = it.forceGst
+                ? Number(it.unitGst.toFixed(2))
+                : Number(st?.price1_gst || (Number(st?.price1 || it.unitGst || 0) * (1 + gst / 100)));
+              const basePrice = Number((pGst / (1 + gst / 100)).toFixed(2));
+              return {
+                uid: `${it.item_code || 'web'}-${idx}-${Date.now()}`,
+                item_code: st?.item_code || it.item_code,
+                item_name: st?.item_name || it.item_name,
+                hsn_code: String(st?.hsn_code || ''),
+                gst_percent: gst,
+                quantity: it.quantity,
+                priceType: '1',
+                price: basePrice,
+                discount_percent: 0,
+                price_gst: pGst,
+                landing: Number(st?.landing || 0),
+                available: Number(st?.balance || 0),
+                department: String(st?.department || 'ALL'),
+                price1: Number(st?.price1 || 0),
+                price1_gst: Number(st?.price1_gst || 0),
+                price2: Number(st?.price2 || 0),
+                price2_gst: Number(st?.price2_gst || 0),
+                price3: Number(st?.price3 || 0),
+                price3_gst: Number(st?.price3_gst || 0),
+                purchase_price_gst: Number(st?.purchase_price_gst || 0),
+              };
+            })
+          );
+          const payMsg =
+            enquiry.payment_status === 'paid_verified'
+              ? ' (PAID VERIFIED)'
+              : enquiry.payment_status === 'pending_verification'
+              ? ' (Customer Paid — Verify in PhonePe/GPay)'
+              : '';
+          toast(`Loaded Website Order #${enquiry.id}${payMsg}`, 'success');
         }
         onClearConversion?.();
       } catch (err) {
@@ -997,6 +1125,7 @@ export const BillingPage: React.FC<Props> = ({
     setSalesOrderAdvance(0);
     setConvertingQuotationId(null);
     setConvertingOrderId(null);
+    setConvertingWebsiteEnquiryId(null);
     setConvertingOrderItems([]);
     setEditingDoc(null);
     setCustomerBalance(null);
@@ -1262,6 +1391,10 @@ export const BillingPage: React.FC<Props> = ({
           await sb.from('quotation_details').update({ converted: true }).eq('id', convertingQuotationId);
         }
 
+        if (!isEditing && convertingWebsiteEnquiryId) {
+          await sb.from('website_enquiries').update({ status: 'converted' }).eq('id', convertingWebsiteEnquiryId);
+        }
+
         if (!isEditing && convertingOrderId) {
           let allDelivered = true;
           let remainingOrderTotal = 0;
@@ -1452,6 +1585,9 @@ export const BillingPage: React.FC<Props> = ({
         }
         if (!editingDoc && convertingQuotationId) {
           await sb.from('quotation_details').update({ converted: true }).eq('id', convertingQuotationId);
+        }
+        if (!editingDoc && convertingWebsiteEnquiryId) {
+          await sb.from('website_enquiries').update({ status: 'converted' }).eq('id', convertingWebsiteEnquiryId);
         }
       }
 
@@ -2511,6 +2647,28 @@ export const BillingPage: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    const st = stockItems.find((s) => s.item_code === draftItem.item_code);
+                    setQuickPoTarget({
+                      item_code: draftItem.item_code,
+                      item_name: draftItem.item_name,
+                      available: Number(draftItem.balance || 0),
+                      landing: Number(st?.landing || st?.purchase_price_gst || st?.purchase_price || 0),
+                      minimum_qty: Number(st?.minimum_qty || 0),
+                      maximum_qty: Number(st?.maximum_qty || 0),
+                      billQty: Number(draftQty || 0),
+                    });
+                    setQuickPoQty('');
+                    setQuickPoRemark('');
+                  }}
+                  title="Auto Reorder Purchase Order"
+                  aria-label="Auto Reorder Purchase Order"
+                  className="w-6 h-6 rounded-md border border-amber-500/70 bg-amber-950 text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-[9px] font-black flex items-center justify-center shrink-0 transition"
+                >
+                  PO
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     setDraftItem(null);
                     if (useBuiltInSearchKb) setSearchKbOpen(true);
                     else setTimeout(() => searchInputRef.current?.focus(), 30);
@@ -2736,8 +2894,32 @@ export const BillingPage: React.FC<Props> = ({
                         {row.discount_percent > 0 && <span className="text-emerald-600 font-bold">-{row.discount_percent}%</span>}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-xs font-black text-slate-900">{formatINR(row.quantity * row.price_gst)}</span>
+                      {(docMode === 'sales' || docMode === 'sales_pack' || docMode === 'quotation') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const st = stockItems.find((s) => s.item_code === row.item_code);
+                            setQuickPoTarget({
+                              item_code: row.item_code,
+                              item_name: row.item_name,
+                              available: Number(row.available || 0),
+                              landing: Number(row.landing || st?.landing || st?.purchase_price_gst || st?.purchase_price || 0),
+                              minimum_qty: Number(st?.minimum_qty || 0),
+                              maximum_qty: Number(st?.maximum_qty || 0),
+                              billQty: Number(row.quantity || 0),
+                            });
+                            setQuickPoQty('');
+                            setQuickPoRemark('');
+                          }}
+                          title="Auto Reorder Purchase Order"
+                          aria-label="Auto Reorder Purchase Order"
+                          className="w-6 h-6 rounded-md border border-amber-500/70 bg-amber-950 text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-[9px] font-black flex items-center justify-center shrink-0 transition"
+                        >
+                          PO
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => removeCartItem(row.uid)}
@@ -2968,6 +3150,172 @@ export const BillingPage: React.FC<Props> = ({
           }
           actionsRef={kbActionsRef}
         />
+      )}
+
+      {/* Quick Auto Reorder Purchase Order Modal (matches desktop newsoq.html) */}
+      {quickPoTarget && (
+        <div className="fixed inset-0 z-[95] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-slate-900 text-slate-100 w-full max-w-sm rounded-2xl border border-amber-500/50 shadow-2xl p-5 space-y-4 animate-in">
+            <div>
+              <h3 className="text-base font-black text-amber-400">Auto Reorder (Purchase Order)</h3>
+              <p className="text-xs text-slate-300 mt-0.5">
+                {quickPoTarget.item_name} {quickPoTarget.item_code ? `(${quickPoTarget.item_code})` : ''}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-5 items-center text-center bg-slate-950/80 rounded-xl p-3 text-xs">
+              <div>
+                <div className="text-[10px] text-slate-400 uppercase font-bold">Stock</div>
+                <div className="text-base font-black text-white mt-0.5">{quickPoTarget.available}</div>
+              </div>
+              <div className="text-slate-500 font-black">+</div>
+              <div>
+                <div className="text-[10px] text-amber-400 uppercase font-bold">Order</div>
+                <div className="text-base font-black text-amber-400 mt-0.5">{Number(quickPoQty || 0)}</div>
+              </div>
+              <div className="text-slate-500 font-black">=</div>
+              <div>
+                <div className="text-[10px] text-emerald-400 uppercase font-bold">Total</div>
+                <div className="text-base font-black text-emerald-400 mt-0.5">
+                  {quickPoTarget.available + (Number(quickPoQty || 0) || 0)}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-300 mb-1">Reorder Quantity *</label>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0.01"
+                  step="any"
+                  autoFocus
+                  value={quickPoQty}
+                  onChange={(e) => setQuickPoQty(e.target.value)}
+                  placeholder="Enter PO quantity (e.g. 10)"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-800 border border-slate-700 text-white font-black text-base focus:border-amber-400 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-300 mb-1">Remark (Optional)</label>
+                <input
+                  type="text"
+                  value={quickPoRemark}
+                  onChange={(e) => setQuickPoRemark(e.target.value)}
+                  placeholder="Urgent / supplier note..."
+                  className="w-full h-10 px-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:border-amber-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                disabled={savingQuickPo}
+                onClick={() => setQuickPoTarget(null)}
+                className="h-10 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={savingQuickPo}
+                onClick={async () => {
+                  const qtyNum = Number(quickPoQty || 0);
+                  if (!Number.isFinite(qtyNum) || qtyNum <= 0) {
+                    toast('Enter a reorder quantity greater than 0.', 'error');
+                    return;
+                  }
+                  setSavingQuickPo(true);
+                  try {
+                    // Check for existing pending PO for the same item_code
+                    const { data: pendingItems } = await sb
+                      .from('purchase_order_item_details')
+                      .select('purchase_order_id, quantity, received_qty, status')
+                      .eq('item_code', quickPoTarget.item_code)
+                      .eq('status', 'PENDING');
+
+                    if (pendingItems && pendingItems.length > 0) {
+                      const poIds = Array.from(new Set(pendingItems.map((p: Record<string, unknown>) => p.purchase_order_id).filter(Boolean)));
+                      if (poIds.length) {
+                        const { data: pendingHeaders } = await sb
+                          .from('purchase_order_details')
+                          .select('id, po_number, status')
+                          .in('id', poIds)
+                          .eq('status', 'PENDING')
+                          .limit(1);
+                        if (pendingHeaders && pendingHeaders.length > 0) {
+                          const existingNo = pendingHeaders[0].po_number || pendingHeaders[0].id;
+                          toast(`${existingNo} already has this item pending.`, 'info');
+                          setQuickPoTarget(null);
+                          return;
+                        }
+                      }
+                    }
+
+                    let poNumber = '';
+                    try {
+                      const { data: poData, error: poErr } = await sb.rpc('generate_po_number');
+                      if (!poErr && poData) poNumber = String(poData);
+                    } catch {
+                      // fallback below
+                    }
+                    if (!poNumber) {
+                      const d = new Date();
+                      poNumber = `AUTO-PO-${d.toISOString().slice(0, 10).replace(/-/g, '')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
+                    }
+
+                    const modeLbl = docMode === 'sales_pack' ? 'BILL' : docMode === 'quotation' ? 'QUOTATION' : 'SALES';
+                    const headerBase: Record<string, unknown> = {
+                      po_number: poNumber,
+                      order_date: todayISO(),
+                      supplier_name: 'AUTO REORDER',
+                      supplier_gst: '',
+                      supplier_mobile: '',
+                      supplier_address: '',
+                      remark: `AUTO PO FROM MOBILE ${modeLbl} - MANUAL REORDER`,
+                      status: 'PENDING',
+                      created_by: profile?.email || profile?.full_name || '',
+                    };
+                    let headerRes = await sb.from('purchase_order_details').insert([headerBase]).select().single();
+                    if (headerRes.error && String(headerRes.error.message || '').includes('supplier_mobile')) {
+                      const { supplier_mobile: _omit, ...withoutMob } = headerBase;
+                      headerRes = await sb.from('purchase_order_details').insert([withoutMob]).select().single();
+                    }
+                    if (headerRes.error) throw headerRes.error;
+
+                    const remainingAfter = Math.max(0, quickPoTarget.available - quickPoTarget.billQty);
+                    const { error: itemErr } = await sb.from('purchase_order_item_details').insert([
+                      {
+                        purchase_order_id: headerRes.data.id,
+                        item_code: quickPoTarget.item_code,
+                        item_name: quickPoTarget.item_name,
+                        is_new_item: false,
+                        quantity: qtyNum,
+                        received_qty: 0,
+                        price: quickPoTarget.landing || 0,
+                        remark: quickPoRemark.trim() || `AUTO REORDER: MAX ${quickPoTarget.maximum_qty} - REMAINING ${remainingAfter}`,
+                        status: 'PENDING',
+                      },
+                    ]);
+                    if (itemErr) throw itemErr;
+
+                    toast(`Auto Reorder ${poNumber} created!`, 'success');
+                    setQuickPoTarget(null);
+                  } catch (err) {
+                    toast(err instanceof Error ? err.message : 'Failed to create Purchase Order', 'error');
+                  } finally {
+                    setSavingQuickPo(false);
+                  }
+                }}
+                className="h-10 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs disabled:opacity-60"
+              >
+                {savingQuickPo ? 'Saving...' : 'Save Auto Reorder'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <BillPrintModal doc={printDoc} onClose={() => setPrintDoc(null)} />

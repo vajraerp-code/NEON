@@ -72,18 +72,42 @@ export const ReportsPage: React.FC<Props> = ({ onConvert, onEdit }) => {
   const [sharingId, setSharingId] = useState<number | null>(null);
 
   const meta = DOC_META[mode];
+  const trimmedSearch = search.trim();
+  const isAllDatesSearch = trimmedSearch.length >= 2;
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (searchQuery: string) => {
     setLoading(true);
     setExpandedId(null);
     try {
-      const { data, error } = await sb
-        .from(meta.table)
-        .select('*')
-        .gte(meta.dateCol, fromDate)
-        .lte(meta.dateCol, toDate)
-        .order('id', { ascending: false })
-        .limit(400);
+      const q = searchQuery.trim();
+      let query = sb.from(meta.table).select('*');
+
+      if (q.length >= 2) {
+        // Search across ALL dates (just like computer report.html!) by mobile, customer name, salesman, or bill number
+        const safe = q.replace(/[,%()]/g, '').trim();
+        const digits = safe.replace(/\D/g, '');
+        const orParts: string[] = [
+          `customer_name.ilike.%${safe}%`,
+          `customer_mobile.ilike.%${safe}%`,
+          `salesman.ilike.%${safe}%`,
+        ];
+        if (digits.length >= 3 && digits !== safe) {
+          orParts.push(`customer_mobile.ilike.%${digits}%`);
+        }
+        const numMatch = safe.match(/(\d+)$/);
+        if (numMatch && Number(numMatch[1]) > 0 && numMatch[1].length <= 8) {
+          orParts.push(`${meta.numCol}.eq.${Number(numMatch[1])}`);
+        }
+        query = query.or(orParts.join(',')).order('id', { ascending: false }).limit(500);
+      } else {
+        query = query
+          .gte(meta.dateCol, fromDate)
+          .lte(meta.dateCol, toDate)
+          .order('id', { ascending: false })
+          .limit(400);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       setRows((data || []) as Record<string, unknown>[]);
     } catch (err) {
@@ -91,18 +115,25 @@ export const ReportsPage: React.FC<Props> = ({ onConvert, onEdit }) => {
     } finally {
       setLoading(false);
     }
-  }, [meta.table, meta.dateCol, fromDate, toDate, toast]);
+  }, [meta.table, meta.dateCol, meta.numCol, fromDate, toDate, toast]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    const delay = trimmedSearch.length >= 2 ? 260 : 0;
+    const t = window.setTimeout(() => {
+      load(trimmedSearch);
+    }, delay);
+    return () => window.clearTimeout(t);
+  }, [load, trimmedSearch]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return rows;
+    const digits = q.replace(/\D/g, '');
     return rows.filter((r) => {
-      const hay = `${r.series_code || ''}-${r[meta.numCol] || ''} ${r.customer_name || ''} ${r.customer_mobile || ''} ${r.salesman || ''}`;
-      return hay.toLowerCase().includes(q);
+      const hay = `${r.series_code || ''}-${r[meta.numCol] || ''} ${r.customer_name || ''} ${r.customer_mobile || ''} ${r.salesman || ''}`.toLowerCase();
+      if (hay.includes(q)) return true;
+      if (digits.length >= 3 && String(r.customer_mobile || '').replace(/\D/g, '').includes(digits)) return true;
+      return false;
     });
   }, [rows, search, meta.numCol]);
 
@@ -249,9 +280,16 @@ export const ReportsPage: React.FC<Props> = ({ onConvert, onEdit }) => {
       {/* Summary & Filters */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs space-y-2.5">
         <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100">
-          <span className="font-bold text-slate-500">
-            {filtered.length} document{filtered.length === 1 ? '' : 's'}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold text-slate-500">
+              {filtered.length} document{filtered.length === 1 ? '' : 's'}
+            </span>
+            {isAllDatesSearch && (
+              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold">
+                All Dates
+              </span>
+            )}
+          </div>
           <span className="text-sm font-black text-slate-900">Total: {formatINR(totalValue)}</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -259,13 +297,15 @@ export const ReportsPage: React.FC<Props> = ({ onConvert, onEdit }) => {
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
-            className="h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold"
+            disabled={isAllDatesSearch}
+            className="h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold disabled:opacity-45"
           />
           <input
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
-            className="h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold"
+            disabled={isAllDatesSearch}
+            className="h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-bold disabled:opacity-45"
           />
         </div>
         <div className="relative">
@@ -274,9 +314,18 @@ export const ReportsPage: React.FC<Props> = ({ onConvert, onEdit }) => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search bill no, customer, mobile, salesman..."
-            className="w-full h-9 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+            placeholder="Mobile no, customer name, bill no (searches all dates)..."
+            className="w-full h-9 pl-9 pr-14 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-extrabold"
+            >
+              Clear
+            </button>
+          )}
         </div>
       </div>
 

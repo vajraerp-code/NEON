@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   RefreshCw,
   ReceiptText,
-  Wallet,
+  ShoppingCart,
   UserPlus,
   Clock,
   Lock,
@@ -548,20 +548,18 @@ export const DashboardPage: React.FC<Props> = ({ onNavigate, onPendingChange }) 
             </div>
           </button>
         )}
-        {hasAccess('paymentreceipt') && (
-          <button
-            onClick={() => onNavigate('cash')}
-            className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 active:scale-[0.98] transition text-left"
-          >
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-              <Wallet className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-sm font-extrabold text-slate-900 leading-tight">Cash</div>
-              <div className="text-[11px] text-slate-500">Accept &amp; Entries</div>
-            </div>
-          </button>
-        )}
+        <button
+          onClick={() => onNavigate('website_orders')}
+          className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-emerald-300 active:scale-[0.98] transition text-left"
+        >
+          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <ShoppingCart className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-sm font-extrabold text-slate-900 leading-tight">Website Orders</div>
+            <div className="text-[11px] text-slate-500">Combos &amp; UPI Paid</div>
+          </div>
+        </button>
         {hasAccess('sales') && (
           <button
             onClick={() => onNavigate('returns')}
