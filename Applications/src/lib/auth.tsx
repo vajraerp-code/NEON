@@ -216,7 +216,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const res = await sb
           .from('user_profiles')
           .select('id, email, full_name, role, approved')
-          .eq('id', userId)
+          .or(`auth_user_id.eq.${userId},id.eq.${userId}`)
+          .limit(1)
           .maybeSingle();
         prof = res.data;
         profErr = res.error as unknown as { message?: string; status?: number } | null;
@@ -444,24 +445,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         let freshProfile: { id: string; email?: string; full_name?: string; role?: string; approved?: boolean } | null = null;
         let freshErr: unknown = null;
-        try {
-          const { data: linkedData, error: linkedErr } = await sb.rpc('get_or_link_my_profile', {
-            p_full_name: fullName,
-          });
-          if (!linkedErr && linkedData) {
-            const row = Array.isArray(linkedData) ? linkedData[0] : linkedData;
-            if (row && row.id) freshProfile = row;
+        for (let attempt = 0; attempt < 3 && !freshProfile; attempt++) {
+          if (attempt > 0) {
+            await new Promise((r) => setTimeout(r, attempt === 1 ? 450 : 900));
           }
-        } catch {
-          // fallback below
-        }
-        if (!freshProfile) {
+          try {
+            const { data: linkedData, error: linkedErr } = await sb.rpc('get_or_link_my_profile', {
+              p_full_name: fullName,
+            });
+            if (!linkedErr && linkedData) {
+              const row = Array.isArray(linkedData) ? linkedData[0] : linkedData;
+              if (row && row.id) {
+                freshProfile = row;
+                break;
+              }
+            }
+          } catch {
+            // fallback below
+          }
           const res = await sb
             .from('user_profiles')
             .select('id, email, full_name, role, approved')
-            .eq('id', signInData.user.id)
+            .or(`auth_user_id.eq.${signInData.user.id},id.eq.${signInData.user.id}`)
+            .limit(1)
             .maybeSingle();
-          freshProfile = res.data;
+          if (res.data) {
+            freshProfile = res.data;
+            freshErr = null;
+            break;
+          }
           freshErr = res.error;
         }
 

@@ -30,84 +30,217 @@ if (typeof window !== "undefined" && permClient && !window.__vajraNeonKeepAliveI
   });
 }
 
-async function getLoggedInProfile() {
+let __vajraProfileCache = null;
+let __vajraProfileCacheAt = 0;
+let __vajraProfileInFlight = null;
+
+function readLocalCachedProfile() {
+  const id = (localStorage.getItem("user_id") || "").trim();
+  const fullName = (localStorage.getItem("full_name") || localStorage.getItem("username") || "").trim();
+  const email = (localStorage.getItem("email") || "").trim();
+  const role = (localStorage.getItem("role") || "").trim();
+  const approved = localStorage.getItem("approved") === "true";
+  if (id && approved && role && (fullName || email)) {
+    return { id, email, full_name: fullName, role, approved: true };
+  }
+  return null;
+}
+
+async function fetchProfileDirect(uid, email) {
+  if (!uid && !email) return { profile: null, hadError: false };
+  try {
+    let query = permClient
+      .from("user_profiles")
+      .select("id, email, full_name, role, approved");
+    if (uid) {
+      query = query.or(`auth_user_id.eq.${uid},id.eq.${uid}`);
+    } else {
+      query = query.ilike("email", email);
+    }
+    const { data, error } = await query.limit(1).maybeSingle();
+    if (error) return { profile: null, hadError: true };
+    if (data && data.id) return { profile: data, hadError: false };
+    return { profile: null, hadError: false };
+  } catch (_) {
+    return { profile: null, hadError: true };
+  }
+}
+
+async function getLoggedInProfile(forceRefresh = false) {
   if (!permClient) {
     alert("Neon client not initialized.");
     window.location.href = "index.html";
     return null;
   }
 
-  let { data, error } = await permClient.auth.getUser();
+  // Reuse verified profile for 2 minutes on the same page to prevent redundant Neon calls
+  if (!forceRefresh && __vajraProfileCache && (Date.now() - __vajraProfileCacheAt) < 120000) {
+    return __vajraProfileCache;
+  }
 
-  if (error || !data?.user) {
-    // Try silent session refresh before bouncing to Login
+  if (!forceRefresh && __vajraProfileInFlight) {
+    return __vajraProfileInFlight;
+  }
+
+  __vajraProfileInFlight = (async () => {
+    // 1. Ensure Neon Auth session is fresh BEFORE calling RPC (prevents silent anonymous fallback!)
+    let session = null;
     try {
-      const ref = await permClient.auth.refreshSession();
-      if (ref?.data?.session?.user) {
-        data = { user: ref.data.session.user };
-        error = null;
+      const { data: sData } = await permClient.auth.getSession();
+      session = sData?.session || null;
+      const expMs = (session?.expires_at || 0) * 1000;
+      if (!session || (expMs > 0 && expMs < Date.now() + 180000)) {
+        const ref = await permClient.auth.refreshSession().catch(() => null);
+        if (ref?.data?.session) session = ref.data.session;
       }
     } catch (_) {}
-  }
 
-  if (error || !data?.user) {
-    ["user_id", "email", "username", "full_name", "role", "approved"].forEach(k => localStorage.removeItem(k));
-    window.location.href = "index.html";
-    return null;
-  }
+    let user = session?.user || null;
+    if (!user) {
+      try {
+        const { data: uData } = await permClient.auth.getUser();
+        user = uData?.user || null;
+      } catch (_) {}
+    }
 
-  let profile = null;
+    if (!user) {
+      try {
+        const ref = await permClient.auth.refreshSession();
+        if (ref?.data?.session?.user) {
+          session = ref.data.session;
+          user = ref.data.session.user;
+        }
+      } catch (_) {}
+    }
+
+    if (!user) {
+      ["user_id", "email", "username", "full_name", "role", "approved"].forEach(k => localStorage.removeItem(k));
+      window.location.href = "index.html";
+      return null;
+    }
+
+    let profile = null;
+    let hadTransientError = false;
+    const savedName = localStorage.getItem("full_name") || null;
+
+    // 2. Try get_or_link_my_profile with automatic token refresh & retry on cold start
+    for (let attempt = 0; attempt < 3 && !profile; attempt++) {
+      if (attempt > 0) {
+        try {
+          const ref = await permClient.auth.refreshSession();
+          if (ref?.data?.session) {
+            session = ref.data.session;
+            if (ref.data.session.user) user = ref.data.session.user;
+          }
+        } catch (_) {}
+        await new Promise(r => setTimeout(r, attempt === 1 ? 450 : 900));
+      }
+
+      try {
+        const { data: rpcData, error: rpcError } = await permClient.rpc("get_or_link_my_profile", {
+          p_full_name: savedName
+        });
+        if (!rpcError) {
+          const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+          if (row && row.id) {
+            profile = row;
+            break;
+          }
+        } else {
+          hadTransientError = true;
+        }
+      } catch (_) {
+        hadTransientError = true;
+      }
+
+      // Direct table fallback (matches both auth_user_id and id)
+      const direct = await fetchProfileDirect(user.id, user.email);
+      if (direct.profile) {
+        profile = direct.profile;
+        break;
+      }
+      if (direct.hadError) hadTransientError = true;
+    }
+
+    // 3. Optional backend API fallback
+    if (!profile) {
+      try {
+        const { data: sessionData } = await permClient.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (token) {
+          const response = await fetch(permissionApiUrl("/api/profile"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({})
+          });
+          const result = await response.json().catch(() => ({}));
+          if (response.ok && result.profile) {
+            profile = result.profile;
+          } else if (!response.ok) {
+            hadTransientError = true;
+          }
+        }
+      } catch (_) {
+        hadTransientError = true;
+      }
+    }
+
+    // 4. If user is already logged in & approved on this device and Neon had a transient hiccup/cold start,
+    //    keep working seamlessly with the verified local profile instead of falsely kicking them out!
+    if (!profile) {
+      const localProfile = readLocalCachedProfile();
+      if (localProfile && user?.id) {
+        console.warn("Using verified local profile during transient Neon auth/network blip.");
+        __vajraProfileCache = localProfile;
+        __vajraProfileCacheAt = Date.now() - 90000; // re-verify again in 30s
+        return localProfile;
+      }
+
+      // Check if session actually expired rather than profile genuinely missing
+      const { data: recheck } = await permClient.auth.getSession().catch(() => ({ data: null }));
+      if (!recheck?.session) {
+        ["user_id", "email", "username", "full_name", "role", "approved"].forEach(k => localStorage.removeItem(k));
+        window.location.href = "index.html";
+        return null;
+      }
+
+      if (hadTransientError) {
+        alert("Temporary connection issue while verifying your account. Please refresh the page.");
+        return null;
+      }
+
+      alert("User profile not found.");
+      await permClient.auth.signOut().catch(() => {});
+      ["user_id", "email", "username", "full_name", "role", "approved"].forEach(k => localStorage.removeItem(k));
+      window.location.href = "index.html";
+      return null;
+    }
+
+    if (!profile.approved) {
+      alert("Your account is waiting for approval.");
+      await permClient.auth.signOut().catch(() => {});
+      ["user_id", "email", "username", "full_name", "role", "approved"].forEach(k => localStorage.removeItem(k));
+      window.location.href = "index.html";
+      return null;
+    }
+
+    localStorage.setItem("user_id", profile.id || "");
+    localStorage.setItem("email", profile.email || "");
+    localStorage.setItem("username", profile.full_name || profile.email || "User");
+    localStorage.setItem("full_name", profile.full_name || "");
+    localStorage.setItem("role", profile.role || "PENDING");
+    localStorage.setItem("approved", profile.approved ? "true" : "false");
+
+    __vajraProfileCache = profile;
+    __vajraProfileCacheAt = Date.now();
+    return profile;
+  })();
 
   try {
-    const { data: rpcData, error: rpcError } = await permClient.rpc("get_or_link_my_profile", {
-      p_full_name: localStorage.getItem("full_name") || null
-    });
-    if (!rpcError) {
-      const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
-      if (row && row.id) profile = row;
-    }
-  } catch (_) {}
-
-  if (!profile) {
-    try {
-      const { data: sessionData } = await permClient.auth.getSession();
-      const token = sessionData?.session?.access_token;
-      const response = await fetch(permissionApiUrl("/api/profile"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({})
-      });
-      const result = await response.json().catch(() => ({}));
-      if (response.ok && result.profile) {
-        profile = result.profile;
-      }
-    } catch (_) {}
+    return await __vajraProfileInFlight;
+  } finally {
+    __vajraProfileInFlight = null;
   }
-
-  if (!profile) {
-    alert("User profile not found.");
-    await permClient.auth.signOut();
-    localStorage.clear();
-    window.location.href = "index.html";
-    return null;
-  }
-
-  if (!profile.approved) {
-    alert("Your account is waiting for approval.");
-    await permClient.auth.signOut();
-    localStorage.clear();
-    window.location.href = "index.html";
-    return null;
-  }
-
-  localStorage.setItem("user_id", profile.id || "");
-  localStorage.setItem("email", profile.email || "");
-  localStorage.setItem("username", profile.full_name || profile.email || "User");
-  localStorage.setItem("full_name", profile.full_name || "");
-  localStorage.setItem("role", profile.role || "PENDING");
-  localStorage.setItem("approved", profile.approved ? "true" : "false");
-
-  return profile;
 }
 
 async function hasPageAccess(pageKey) {
@@ -157,6 +290,12 @@ async function hasActionAccess(actionKey) {
 }
 
 async function requirePageAccess(pageKey) {
+  const profile = await getLoggedInProfile();
+  if (!profile) return false;
+
+  const role = (profile.role || "").toUpperCase();
+  if (role === "OWNER" || role === "ADMIN") return true;
+
   const allowed = await hasPageAccess(pageKey);
   if (!allowed) {
     alert("You do not have permission to open this page.");
@@ -167,6 +306,8 @@ async function requirePageAccess(pageKey) {
 }
 
 async function requireActionAccess(actionKey, message = "You do not have permission for this action.") {
+  const profile = await getLoggedInProfile();
+  if (!profile) return false;
   const allowed = await hasActionAccess(actionKey);
   if (!allowed) {
     alert(message);
@@ -176,8 +317,10 @@ async function requireActionAccess(actionKey, message = "You do not have permiss
 }
 
 async function logoutPermissionUser() {
+  __vajraProfileCache = null;
+  __vajraProfileCacheAt = 0;
   if (permClient) {
-    await permClient.auth.signOut();
+    await permClient.auth.signOut().catch(() => {});
   }
   localStorage.clear();
   window.location.href = "index.html";

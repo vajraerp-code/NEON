@@ -764,16 +764,34 @@
       throw new Error(lastError || "Could not verify full name with server. Please check your connection and try again.");
     }
 
-    async function getLinkedProfile(fullName) {
-      try {
-        const { data, error } = await loginClient.rpc("get_or_link_my_profile", {
-          p_full_name: fullName
-        });
-        if (!error) {
-          const row = Array.isArray(data) ? data[0] : data;
-          if (row && row.id) return row;
+    async function getLinkedProfile(fullName, authUserId = null) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt > 0) {
+          try { await loginClient.auth.refreshSession(); } catch (_) {}
+          await new Promise((r) => setTimeout(r, attempt === 1 ? 450 : 900));
         }
-      } catch (_) {}
+        try {
+          const { data, error } = await loginClient.rpc("get_or_link_my_profile", {
+            p_full_name: fullName
+          });
+          if (!error) {
+            const row = Array.isArray(data) ? data[0] : data;
+            if (row && row.id) return row;
+          }
+        } catch (_) {}
+
+        if (authUserId) {
+          try {
+            const { data: directRow, error: directErr } = await loginClient
+              .from("user_profiles")
+              .select("id, email, full_name, role, approved")
+              .or(`auth_user_id.eq.${authUserId},id.eq.${authUserId}`)
+              .limit(1)
+              .maybeSingle();
+            if (!directErr && directRow && directRow.id) return directRow;
+          } catch (_) {}
+        }
+      }
 
       const { data: sessionData } = await loginClient.auth.getSession();
       const token = sessionData?.session?.access_token;
@@ -977,7 +995,7 @@
           return;
         }
 
-        const profile = await getLinkedProfile(full_name);
+        const profile = await getLinkedProfile(full_name, user.id);
         if (!profile) {
           showError("Login failed: User profile not found.");
           await loginClient.auth.signOut();
