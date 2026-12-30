@@ -127,25 +127,26 @@ border-bottom:1px solid #000;   /* ADD THIS */
 display:grid;
 grid-template-columns:18% 50% 32%;
 align-items:stretch;
-min-height:178px;
+min-height:156px;
 }
 .qr{
 box-sizing:border-box;
+border-left:1px solid #000;   /* ADD THIS */
 border-right:1px solid #000;
 text-align:center;
-padding:8px 5px;
+padding:5px;
 display:flex;
 flex-direction:column;
 align-items:center;
 justify-content:center;
 }
 .qr img{
-width:116px;
+width:110px;
 }
 
 .bank{
 box-sizing:border-box;
-padding:8px 6px;
+padding:6px;
 font-size:11px;
 display:flex;
 flex-direction:column;
@@ -160,25 +161,15 @@ border-collapse:collapse;
 
 .summary td{
 border:1px solid #000;
-padding:5px 4px;
-}
-
-.summary tr:first-child td{
-border-top:none;
+padding:4px;
 }
 
 .summary tr:last-child td{
 font-weight:bold;
 font-size:20px;     /* Bigger text */
 border-top:3px solid #000;
-border-bottom:none;
-padding:10px 8px;   /* More space */
+padding:7px 8px;    /* Balanced Total height */
 background:#d6d6d6; /* Total highlight */
-height:auto;
-}
-
-.summary td:last-child{
-border-right:none;
 }
 /* GST TABLE */
 
@@ -248,8 +239,8 @@ display:table-header-group;
 }
 .summary td{
 border:1px solid #000;
-padding:5px 4px;
-height:24px;   /* ADD THIS */
+padding:4px;
+height:23%;
 width: 40%;   /* ADD THIS */
 }
 .summary tr:first-child td{
@@ -257,11 +248,8 @@ border-top:none;
 }
 .summary tr:last-child td{
 border-bottom:none;
-height:auto;
-padding:10px 8px;
-}
-.summary td:last-child{
-border-right:none;
+height:31%;
+padding:7px 8px;
 }
 .summary{
 width:100%;
