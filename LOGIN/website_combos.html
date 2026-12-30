@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combo Items Manager | VAJRA</title>
+<script src="neonClient.bundle.js"></script>
+<script src="page_permissions.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#06111f;
+  --panel:#0f172a;
+  --card:#ffffff;
+  --muted:#64748b;
+  --text:#0f172a;
+  --border:#dbe3ee;
+  --brand:#2563eb;
+  --brand-dark:#1d4ed8;
+  --accent:#f59e0b;
+  --green:#059669;
+  --red:#dc2626;
+  --violet:#7c3aed;
+}
+body{
+  margin:0;
+  font-family:"Segoe UI",Arial,sans-serif;
+  background:#f1f5f9;
+  color:var(--text);
+  min-height:100vh;
+}
+header{
+  background:linear-gradient(135deg,#020617,#0f172a 55%,#1e1b4b);
+  color:#fff;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:50;
+  box-shadow:0 8px 24px rgba(2,6,23,.24);
+}
+.head-title h1{margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px}
+.head-title small{color:#cbd5e1;font-size:12.5px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.head-btn{
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.1);
+  color:#fff;
+  text-decoration:none;
+  padding:9px 13px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.head-btn:hover{background:rgba(255,255,255,.2)}
+.head-btn.gold{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:transparent;color:#0f172a}
+.wrap{max-width:1360px;margin:auto;padding:18px}
+
+/* UPI Settings Bar */
+.upi-bar{
+  background:linear-gradient(135deg,#ecfdf5,#f0f9ff);
+  border:1px solid #a7f3d0;
+  border-radius:14px;
+  padding:12px 16px;
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.upi-bar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.upi-badge{background:#059669;color:#fff;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800}
+.upi-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.upi-fields input{
+  border:1.5px solid #cbd5e1;
+  border-radius:9px;
+  padding:7px 10px;
+  font-size:13px;
+  font-weight:700;
+  background:#fff;
+  outline:none;
+}
+.upi-fields input:focus{border-color:var(--brand)}
+.upi-save-btn{
+  border:0;
+  border-radius:9px;
+  padding:8px 14px;
+  background:#059669;
+  color:#fff;
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer;
+}
+.upi-save-btn:hover{background:#047857}
+
+/* Two-column layout */
+.layout{
+  display:grid;
+  grid-template-columns:minmax(360px,490px) 1fr;
+  gap:18px;
+  align-items:start;
+}
+@media(max-width:1024px){.layout{grid-template-columns:1fr}}
+
+.panel{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 4px 16px rgba(15,23,42,.06);
+}
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+  padding-bottom:10px;
+  border-bottom:1px solid #eef2f7;
+}
+.panel-head h2{margin:0;font-size:17px;font-weight:900;color:#0f172a}
+.status-pill{
+  font-size:11.5px;
+  font-weight:800;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#eff6ff;
+  color:#1d4ed8;
+}
+
+/* Search Box */
+.field{margin-bottom:12px;position:relative}
+.field label{display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:5px}
+.field input[type="text"],.field input[type="number"],.field textarea{
+  width:100%;
+  border:1.5px solid #cbd5e1;
+  border-radius:11px;
+  padding:10px 12px;
+  font-size:14px;
+  font-weight:600;
+  outline:none;
+  font-family:inherit;
+}
+.field input:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+
+.search-dropdown{
+  position:absolute;
+  left:0;right:0;top:100%;
+  margin-top:4px;
+  background:#fff;
+  border:1.5px solid #93c5fd;
+  border-radius:12px;
+  box-shadow:0 16px 36px rgba(15,23,42,.18);
+  max-height:320px;
+  overflow-y:auto;
+  z-index:40;
+  display:none;
+}
+.search-dropdown.show{display:block}
+.search-opt{
+  display:grid;
+  grid-template-columns:46px 1fr auto;
+  gap:10px;
+  align-items:center;
+  padding:9px 11px;
+  border-bottom:1px solid #f1f5f9;
+  cursor:pointer;
+}
+.search-opt:hover{background:#eff6ff}
+.search-opt img,.thumb-placeholder{
+  width:46px;height:46px;border-radius:8px;
+  object-fit:contain;border:1px solid #e2e8f0;background:#fff;
+}
+.thumb-placeholder{display:grid;place-items:center;font-size:18px;color:#94a3b8;background:#f8fafc}
+.opt-name{font-size:13px;font-weight:800;color:#0f172a;line-height:1.3}
+.opt-meta{font-size:11.5px;color:#64748b;margin-top:2px}
+.opt-price{font-size:13.5px;font-weight:900;color:#059669;text-align:right;white-space:nowrap}
+.no-photo-tag{display:inline-block;background:#fef3c7;color:#b45309;font-size:10px;padding:1px 6px;border-radius:5px;font-weight:800;margin-left:4px}
+
+/* Selected Combo Items */
+.selected-box{
+  background:#f8fafc;
+  border:1.5px dashed #cbd5e1;
+  border-radius:12px;
+  padding:10px;
+  margin-bottom:13px;
+  min-height:84px;
+}
+.selected-empty{text-align:center;color:#64748b;font-size:13px;padding:18px 8px}
+.sel-item{
+  display:grid;
+  grid-template-columns:48px 1fr auto;
+  gap:10px;
+  align-items:center;
+  background:#fff;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  padding:8px;
+  margin-bottom:8px;
+}
+.sel-item:last-child{margin-bottom:0}
+.sel-item img,.sel-item .thumb-placeholder{width:48px;height:48px}
+.sel-title{font-size:13px;font-weight:800;color:#0f172a;line-height:1.3}
+.sel-sub{font-size:11.5px;color:#64748b;margin-top:2px}
+.sel-controls{display:flex;align-items:center;gap:6px}
+.qty-btn{
+  width:28px;height:28px;border:1px solid #cbd5e1;background:#f8fafc;
+  border-radius:7px;font-weight:900;cursor:pointer;font-size:15px;
+}
+.qty-val{min-width:22px;text-align:center;font-weight:900;font-size:13.5px}
+.rm-btn{
+  border:0;background:#fee2e2;color:#b91c1c;width:28px;height:28px;
+  border-radius:7px;cursor:pointer;font-weight:900;margin-left:3px;
+}
+
+/* Rate Summary Box */
+.rate-box{
+  background:linear-gradient(135deg,#fffbeb,#fef3c7);
+  border:1.5px solid #fcd34d;
+  border-radius:13px;
+  padding:13px;
+  margin-bottom:13px;
+}
+.rate-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.rate-row:last-child{margin-bottom:0}
+.regular-val{font-size:16px;font-weight:900;color:#64748b;text-decoration:line-through}
+.combo-price-input{
+  font-size:20px !important;
+  font-weight:900 !important;
+  color:#0f172a !important;
+  border:2px solid #d97706 !important;
+  background:#fff !important;
+}
+.savings-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#059669;
+  color:#fff;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+}
+.check-row{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:700;color:#0f172a;
+  margin-bottom:12px;cursor:pointer;
+}
+.check-row input{width:18px;height:18px;accent-color:#059669;cursor:pointer}
+
+.cover-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cover-preview{width:56px;height:56px;border-radius:9px;object-fit:contain;border:1px solid #cbd5e1;background:#fff;display:none}
+.cover-preview.show{display:block}
+
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-primary{
+  flex:1;border:0;border-radius:12px;padding:13px 16px;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;font-size:14.5px;font-weight:900;cursor:pointer;
+  box-shadow:0 6px 18px rgba(37,99,235,.26);
+}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-secondary{
+  border:1.5px solid #cbd5e1;border-radius:12px;padding:12px 15px;
+  background:#fff;color:#334155;font-size:13.5px;font-weight:800;cursor:pointer;
+}
+
+/* Saved Combos List */
+.combos-grid{display:grid;gap:14px}
+.combo-card{
+  border:1px solid #d8e1ec;
+  border-radius:15px;
+  padding:15px;
+  background:#fff;
+  box-shadow:0 2px 10px rgba(15,23,42,.05);
+}
+.combo-card.inactive{opacity:.68;background:#f8fafc}
+.combo-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.combo-title{font-size:16.5px;font-weight:900;color:#0f172a;margin:0}
+.combo-sub{font-size:12.5px;color:#64748b;margin-top:3px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.badge.active{background:#dcfce7;color:#166534}
+.badge.hidden{background:#e2e8f0;color:#475569}
+.badge.gpay{background:#dbeafe;color:#1e40af}
+
+.photo-strip{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:6px 2px 10px;
+}
+.photo-tile{
+  flex:0 0 auto;
+  width:82px;
+  text-align:center;
+}
+.photo-tile img,.photo-tile .thumb-placeholder{
+  width:82px;height:82px;border-radius:10px;object-fit:contain;
+  border:1px solid #e2e8f0;background:#fff;display:block;
+}
+.photo-tile small{
+  display:block;margin-top:4px;font-size:10.5px;font-weight:700;color:#334155;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.combo-items-list{
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  padding:9px 11px;
+  font-size:12.5px;
+  margin-bottom:10px;
+}
+.combo-items-list div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #e2e8f0}
+.combo-items-list div:last-child{border-bottom:0}
+.combo-price-strip{
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  margin-bottom:11px;
+}
+.cp-now{font-size:22px;font-weight:900;color:#0f172a}
+.cp-old{font-size:13.5px;font-weight:700;color:#94a3b8;text-decoration:line-through}
+.cp-save{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800}
+
+.link-box{
+  display:flex;align-items:center;gap:8px;
+  background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;
+  padding:7px 10px;margin-bottom:11px;
+}
+.link-box input{
+  flex:1;min-width:0;border:0;background:transparent;font-size:12px;
+  font-weight:700;color:#1e3a8a;outline:none;
+}
+.card-btns{display:flex;gap:7px;flex-wrap:wrap}
+.cbtn{
+  border:1px solid #cbd5e1;background:#fff;color:#0f172a;
+  border-radius:9px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+}
+.cbtn:hover{background:#f1f5f9}
+.cbtn.copy{background:#2563eb;border-color:#2563eb;color:#fff}
+.cbtn.copy:hover{background:#1d4ed8}
+.cbtn.wa{background:#16a34a;border-color:#16a34a;color:#fff}
+.cbtn.wa:hover{background:#15803d}
+.cbtn.del{background:#fee2e2;border-color:#fecaca;color:#b91c1c}
+.cbtn.del:hover{background:#dc2626;color:#fff}
+
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,24px);
+  background:#0f172a;color:#fff;padding:11px 18px;border-radius:999px;
+  font-size:13px;font-weight:800;z-index:200;opacity:0;pointer-events:none;transition:.22s;
+  box-shadow:0 12px 28px rgba(0,0,0,.3);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-title">
+    <h1>🎁 Combo Items Manager</h1>
+    <small>Bundle 2+ showroom products at your custom combo rate &amp; share direct Google Pay links</small>
+  </div>
+  <div class="head-actions">
+    <button type="button" class="head-btn gold" onclick="copyAllCombosLink()">📋 Copy All-Combos Link</button>
+    <a class="head-btn" href="website.html?combos=1" target="_blank" rel="noopener">🌐 View Combos Page</a>
+    <a class="head-btn" href="website_enquiries.html">🛒 Website Enquiries</a>
+    <a class="head-btn" href="dashboard.html">← Dashboard</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="upi-bar">
+    <div class="upi-bar-left">
+      <span class="upi-badge">💳 Google Pay / UPI</span>
+      <strong style="font-size:13.5px">Customer Combo Payment UPI Settings:</strong>
+    </div>
+    <div class="upi-fields">
+      <input id="shopUpiId" type="text" placeholder="UPI ID (e.g. q137103198@ybl)" style="width:210px">
+      <input id="shopUpiName" type="text" placeholder="Payee Name (e.g. Vajra Lights)" style="width:170px">
+      <button type="button" class="upi-save-btn" id="saveUpiBtn" onclick="saveShopUpiSettings()">Save UPI</button>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- Left: Combo Builder -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="formHeading">Create New Combo</h2>
+        <span class="status-pill" id="stockStatusPill">Loading items…</span>
+      </div>
+
+      <div class="field">
+        <label for="itemSearch">1. Search &amp; Add Items to Combo (Name or Item Code)</label>
+        <input id="itemSearch" type="text" placeholder="Type product name or code to add..." autocomplete="off" oninput="onSearchItems()" onfocus="onSearchItems()">
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+
+      <div class="selected-box" id="selectedItemsBox">
+        <div class="selected-empty">No items added yet. Search above and tap items to bundle into this combo.</div>
+      </div>
+
+      <div class="rate-box">
+        <div class="rate-row">
+          <span style="font-size:13px;font-weight:800;color:#475569">Normal Combined Total:</span>
+          <span class="regular-val" id="regularTotalDisplay">₹0</span>
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label for="comboPriceInput" style="color:#92400e">2. Your Special Combo Rate (₹) *</label>
+          <input id="comboPriceInput" class="combo-price-input" type="number" min="1" step="1" placeholder="Enter your single combo rate (e.g. 2499)" oninput="updateRateSummary()">
+        </div>
+        <div id="savingsRow" style="min-height:24px"></div>
+      </div>
+
+      <div class="field">
+        <label for="comboTitleInput">3. Combo Name / Title</label>
+        <input id="comboTitleInput" type="text" maxlength="160" placeholder="Auto-filled from items or enter custom name (e.g. Living Room Light Combo)">
+      </div>
+
+      <div class="field">
+        <label for="comboSubtitleInput">Short Highlight / Note (optional)</label>
+        <textarea id="comboSubtitleInput" rows="2" maxlength="300" placeholder="e.g. Includes 2 items at fixed special combo price. Ready stock!"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Optional Custom Banner Image (leave blank to auto-show all item photos)</label>
+        <div class="cover-row">
+          <input id="coverFileInput" type="file" accept="image/*" onchange="uploadCoverImage(this)">
+          <img id="coverPreview" class="cover-preview" alt="Cover preview">
+          <button type="button" id="clearCoverBtn" class="btn-secondary" style="display:none;padding:6px 10px;font-size:12px" onclick="clearCoverImage()">Remove</button>
+        </div>
+        <small id="coverUploadStatus" style="color:#64748b;font-size:11.5px;display:block;margin-top:4px"></small>
+      </div>
+
+      <label class="check-row">
+        <input id="allowGpayCheck" type="checkbox" checked>
+        <span>Enable direct Google Pay / UPI payment on this combo link</span>
+      </label>
+
+      <label class="check-row">
+        <input id="isActiveCheck" type="checkbox" checked>
+        <span>Active (visible to customers on link &amp; showroom)</span>
+      </label>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="saveComboBtn" onclick="saveCombo()">💾 Save Combo &amp; Get Link</button>
+        <button type="button" class="btn-secondary" id="cancelEditBtn" style="display:none" onclick="resetBuilder()">Cancel Edit</button>
+      </div>
+    </section>
+
+    <!-- Right: Saved Combos -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Saved Combos (<span id="combosCount">0</span>)</h2>
+        <button type="button" class="btn-secondary" style="padding:7px 12px;font-size:12.5px" onclick="loadCombos()">↻ Refresh</button>
+      </div>
+      <div class="combos-grid" id="combosList">
+        <div class="selected-empty">Loading combos…</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const sb = window.neonClient;
+const CLOUDINARY_CLOUD_NAME = "dhjrnv1ba";
+const CLOUDINARY_UPLOAD_PRESET = "vajra_unsigned";
+const CLOUDINARY_FOLDER = "vajra-combos";
+
+let allStockItems = [];
+let selectedItems = [];
+let savedCombos = [];
+let editingComboId = null;
+let uploadedCoverUrl = "";
+let currentUserLabel = "OWNER";
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[c]));
+const money = n => "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function getWebsiteBaseUrl() {
+  try {
+    return new URL("website.html", window.location.href).href;
+  } catch (_) {
+    return "https://vajraerp-code.github.io/NEON/LOGIN/website.html";
+  }
+}
+
+function getComboLink(comboId) {
+  return `${getWebsiteBaseUrl()}?combo=${encodeURIComponent(comboId)}`;
+}
+
+function getAllCombosLink() {
+  return `${getWebsiteBaseUrl()}?combos=1`;
+}
+
+async function copyText(text, okMsg = "Link copied!") {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(okMsg);
+  } catch (_) {
+    prompt("Copy link:", text);
+  }
+}
+
+function copyAllCombosLink() {
+  copyText(getAllCombosLink(), "All-Combos link copied!");
+}
+
+function optimizeImage(url, w = 300) {
+  if (!url) return "";
+  if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {
+    return url.replace("/upload/", `/upload/f_auto,q_auto,w_${w},c_pad,b_white/`);
+  }
+  return url;
+}
+
+async function ensureAuthReady() {
+  const profile = await getLoggedInProfile();
+  if (!profile) return null;
+  currentUserLabel = profile.full_name || profile.email || "OWNER";
+  return profile;
+}
+
+async function loadShopUpiSettings() {
+  try {
+    const { data, error } = await sb.from("website_settings").select("setting_key,setting_value");
+    if (error) throw error;
+    const map = {};
+    (data || []).forEach(r => { map[r.setting_key] = r.setting_value; });
+    document.getElementById("shopUpiId").value = map.upi_id || "q137103198@ybl";
+    document.getElementById("shopUpiName").value = map.upi_name || "Vajra Lights";
+  } catch (e) {
+    console.warn("Could not load UPI settings:", e);
+    document.getElementById("shopUpiId").value = "q137103198@ybl";
+    document.getElementById("shopUpiName").value = "Vajra Lights";
+  }
+}
+
+async function saveShopUpiSettings() {
+  const upiId = (document.getElementById("shopUpiId").value || "").trim();
+  const upiName = (document.getElementById("shopUpiName").value || "").trim() || "Vajra Lights";
+  if (!upiId || !upiId.includes("@")) {
+    alert("Please enter a valid UPI ID (for example: q137103198@ybl or yourname@okaxis).");
+    return;
+  }
+  const btn = document.getElementById("saveUpiBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+  try {
+    const rows = [
+      { setting_key: "upi_id", setting_value: upiId, updated_at: new Date().toISOString() },
+      { setting_key: "upi_name", setting_value: upiName, updated_at: new Date().toISOString() }
+    ];
+    const { error } = await sb.from("website_settings").upsert(rows, { onConflict: "setting_key" });
+    if (error) throw error;
+    showToast("Google Pay / UPI settings saved!");
+  } catch (err) {
+    alert("Failed to save UPI settings: " + (err?.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save UPI";
+  }
+}
+
+async function loadAllStockItems() {
+  const pill = document.getElementById("stockStatusPill");
+  try {
+    let rows = [];
+    let from = 0;
+    const batch = 1000;
+    while (true) {
+      const { data, error } = await sb
+        .from("stock_items")
+        .select("id,item_code,item_name,brand,category,price1,price1_gst,gst_percent,product_image_url")
+        .order("product_image_updated_at", { ascending: false, nullsFirst: false })
+        .range(from, from + batch - 1);
+      if (error) throw error;
+      if (!data || !data.length) break;
+      rows = rows.concat(data);
+      if (data.length < batch) break;
+      from += batch;
+      if (from > 25000) break;
+    }
+
+    // Fetch live stock balance in chunks
+    const balMap = new Map();
+    const codes = Array.from(new Set(rows.map(r => r.item_code).filter(Boolean)));
+    for (let i = 0; i < codes.length; i += 200) {
+      const { data: bData } = await sb
+        .from("stock_balance_view")
+        .select("item_code,balance")
+        .in("item_code", codes.slice(i, i + 200));
+      (bData || []).forEach(b => balMap.set(String(b.item_code), Number(b.balance || 0)));
+    }
+
+    allStockItems = rows.map(r => {
+      const unitPrice = Math.round(Number(r.price1 || r.price1_gst || 0));
+      return {
+        stock_item_id: r.id,
+        item_code: String(r.item_code || "").trim(),
+        item_name: String(r.item_name || "Unnamed Item").trim(),
+        brand: String(r.brand || "").trim(),
+        category: String(r.category || "").trim(),
+        unit_price: unitPrice,
+        gst_percent: Number(r.gst_percent || 0),
+        image_url: String(r.product_image_url || "").trim(),
+        balance: balMap.has(String(r.item_code)) ? balMap.get(String(r.item_code)) : 0
+      };
+    });
+
+    const withPhotos = allStockItems.filter(x => x.image_url).length;
+    pill.textContent = `${allStockItems.length} items (${withPhotos} with photos)`;
+  } catch (err) {
+    console.error("Stock load failed:", err);
+    pill.textContent = "Item load error";
+  }
+}
+
+function onSearchItems() {
+  const q = (document.getElementById("itemSearch").value || "").trim().toLowerCase();
+  const dd = document.getElementById("searchDropdown");
+  if (!q) {
+    dd.classList.remove("show");
+    dd.innerHTML = "";
+    return;
+  }
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const matches = allStockItems
+    .filter(item => {
+      const hay = `${item.item_name} ${item.item_code} ${item.brand} ${item.category}`.toLowerCase();
+      return tokens.every(t => hay.includes(t));
+    })
+    .sort((a, b) => (b.image_url ? 1 : 0) - (a.image_url ? 1 : 0) || (b.balance > 0 ? 1 : 0) - (a.balance > 0 ? 1 : 0))
+    .slice(0, 30);
+
+  if (!matches.length) {
+    dd.innerHTML = `<div style="padding:14px;text-align:center;color:#64748b;font-size:13px">No matching items found.</div>`;
+    dd.classList.add("show");
+    return;
+  }
+
+  dd.innerHTML = matches.map(item => `
+    <div class="search-opt" onclick="addItemToCombo(${Number(item.stock_item_id)})">
+      ${item.image_url
+        ? `<img src="${esc(optimizeImage(item.image_url, 120))}" alt="">`
+        : `<div class="thumb-placeholder">💡</div>`}
+      <div>
+        <div class="opt-name">${esc(item.item_name)} ${!item.image_url ? '<span class="no-photo-tag">No photo</span>' : ''}</div>
+        <div class="opt-meta">${esc(item.item_code)}${item.brand ? ' · ' + esc(item.brand) : ''} · Stock: ${item.balance}</div>
+      </div>
+      <div class="opt-price">${money(item.unit_price)}</div>
+    </div>
+  `).join("");
+  dd.classList.add("show");
+}
+
+document.addEventListener("click", e => {
+  if (!e.target.closest("#itemSearch") && !e.target.closest("#searchDropdown")) {
+    document.getElementById("searchDropdown")?.classList.remove("show");
+  }
+});
+
+function addItemToCombo(stockItemId) {
+  const found = allStockItems.find(x => Number(x.stock_item_id) === Number(stockItemId));
+  if (!found) return;
+  const existing = selectedItems.find(x => Number(x.stock_item_id) === Number(stockItemId));
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    selectedItems.push({
+      stock_item_id: found.stock_item_id,
+      item_code: found.item_code,
+      item_name: found.item_name,
+      brand: found.brand,
+      category: found.category,
+      qty: 1,
+      unit_price: found.unit_price,
+      gst_percent: found.gst_percent,
+      image_url: found.image_url
+    });
+  }
+  document.getElementById("itemSearch").value = "";
+  document.getElementById("searchDropdown").classList.remove("show");
+  renderSelectedItems();
+}
+
+function changeSelectedQty(idx, delta) {
+  if (!selectedItems[idx]) return;
+  selectedItems[idx].qty = Math.max(1, Number(selectedItems[idx].qty || 1) + delta);
+  renderSelectedItems();
+}
+
+function removeSelectedItem(idx) {
+  selectedItems.splice(idx, 1);
+  renderSelectedItems();
+}
+
+function getRegularTotal() {
+  return selectedItems.reduce((sum, it) => sum + Number(it.unit_price || 0) * Number(it.qty || 1), 0);
+}
+
+function renderSelectedItems() {
+  const box = document.getElementById("selectedItemsBox");
+  if (!selectedItems.length) {
+    box.innerHTML = `<div class="selected-empty">No items added yet. Search above and tap items to bundle into this combo.</div>`;
+    updateRateSummary();
+    return;
+  }
+  box.innerHTML = selectedItems.map((it, idx) => `
+    <div class="sel-item">
+      ${it.image_url
+        ? `<img src="${esc(optimizeImage(it.image_url, 120))}" alt="">`
+        : `<div class="thumb-placeholder">💡</div>`}
+      <div>
+        <div class="sel-title">${esc(it.item_name)}</div>
+        <div class="sel-sub">${esc(it.item_code)} · ${money(it.unit_price)} each</div>
+      </div>
+      <div class="sel-controls">
+        <button type="button" class="qty-btn" onclick="changeSelectedQty(${idx}, -1)">−</button>
+        <span class="qty-val">${Number(it.qty || 1)}</span>
+        <button type="button" class="qty-btn" onclick="changeSelectedQty(${idx}, 1)">+</button>
+        <button type="button" class="rm-btn" title="Remove" onclick="removeSelectedItem(${idx})">✕</button>
+      </div>
+    </div>
+  `).join("");
+  updateRateSummary();
+}
+
+function updateRateSummary() {
+  const regTotal = getRegularTotal();
+  document.getElementById("regularTotalDisplay").textContent = money(regTotal);
+  const comboPrice = Number(document.getElementById("comboPriceInput").value || 0);
+  const row = document.getElementById("savingsRow");
+  if (comboPrice > 0 && regTotal > comboPrice) {
+    const save = regTotal - comboPrice;
+    const pct = Math.round((save / regTotal) * 100);
+    row.innerHTML = `<span class="savings-pill">🎉 Customer Saves ${money(save)} (${pct}% OFF)</span>`;
+  } else if (comboPrice > 0) {
+    row.innerHTML = `<span style="font-size:12px;font-weight:700;color:#475569">Fixed Combo Price: ${money(comboPrice)}</span>`;
+  } else {
+    row.innerHTML = "";
+  }
+}
+
+async function uploadCoverImage(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const status = document.getElementById("coverUploadStatus");
+  status.textContent = "Uploading custom cover image…";
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    fd.append("folder", CLOUDINARY_FOLDER);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+    const json = await res.json();
+    if (!res.ok || !json.secure_url) throw new Error(json.error?.message || "Upload failed");
+    uploadedCoverUrl = json.secure_url;
+    const prev = document.getElementById("coverPreview");
+    prev.src = optimizeImage(uploadedCoverUrl, 160);
+    prev.classList.add("show");
+    document.getElementById("clearCoverBtn").style.display = "inline-block";
+    status.textContent = "✓ Custom cover image ready.";
+  } catch (err) {
+    status.textContent = "Upload failed: " + (err?.message || err);
+  }
+}
+
+function clearCoverImage() {
+  uploadedCoverUrl = "";
+  document.getElementById("coverFileInput").value = "";
+  const prev = document.getElementById("coverPreview");
+  prev.src = "";
+  prev.classList.remove("show");
+  document.getElementById("clearCoverBtn").style.display = "none";
+  document.getElementById("coverUploadStatus").textContent = "";
+}
+
+function resetBuilder() {
+  editingComboId = null;
+  selectedItems = [];
+  clearCoverImage();
+  document.getElementById("formHeading").textContent = "Create New Combo";
+  document.getElementById("saveComboBtn").textContent = "💾 Save Combo & Get Link";
+  document.getElementById("cancelEditBtn").style.display = "none";
+  document.getElementById("comboTitleInput").value = "";
+  document.getElementById("comboSubtitleInput").value = "";
+  document.getElementById("comboPriceInput").value = "";
+  document.getElementById("allowGpayCheck").checked = true;
+  document.getElementById("isActiveCheck").checked = true;
+  renderSelectedItems();
+}
+
+async function saveCombo() {
+  if (selectedItems.length < 1) {
+    alert("Please add at least 1 item (normally 2 or more items) to create a combo.");
+    return;
+  }
+  const comboPrice = Math.round(Number(document.getElementById("comboPriceInput").value || 0));
+  if (!comboPrice || comboPrice <= 0) {
+    alert("Please enter your custom Combo Rate (₹).");
+    document.getElementById("comboPriceInput").focus();
+    return;
+  }
+  let title = (document.getElementById("comboTitleInput").value || "").trim();
+  if (!title) {
+    title = selectedItems.map(x => x.item_name).slice(0, 3).join(" + ") + (selectedItems.length > 3 ? ` + ${selectedItems.length - 3} more` : " Combo");
+  }
+  const subtitle = (document.getElementById("comboSubtitleInput").value || "").trim() || null;
+  const regularTotal = getRegularTotal();
+  const upiId = (document.getElementById("shopUpiId").value || "").trim() || "q137103198@ybl";
+  const upiName = (document.getElementById("shopUpiName").value || "").trim() || "Vajra Lights";
+
+  const payload = {
+    title: title.slice(0, 160),
+    subtitle,
+    items: selectedItems.map(it => ({
+      stock_item_id: it.stock_item_id,
+      item_code: it.item_code,
+      item_name: it.item_name,
+      brand: it.brand || "",
+      category: it.category || "",
+      qty: Math.max(1, Number(it.qty || 1)),
+      unit_price: Number(it.unit_price || 0),
+      gst_percent: Number(it.gst_percent || 0),
+      image_url: it.image_url || ""
+    })),
+    regular_total: regularTotal,
+    combo_price: comboPrice,
+    cover_image_url: uploadedCoverUrl || null,
+    upi_id: upiId,
+    upi_name: upiName,
+    allow_gpay: document.getElementById("allowGpayCheck").checked,
+    is_active: document.getElementById("isActiveCheck").checked,
+    created_by: currentUserLabel,
+    updated_at: new Date().toISOString()
+  };
+
+  const btn = document.getElementById("saveComboBtn");
+  btn.disabled = true;
+  btn.textContent = editingComboId ? "Updating…" : "Saving…";
+
+  try {
+    let savedId = editingComboId;
+    if (editingComboId) {
+      const { error } = await sb.from("website_combos").update(payload).eq("id", editingComboId);
+      if (error) throw error;
+      showToast("Combo updated successfully!");
+    } else {
+      const { data, error } = await sb.from("website_combos").insert(payload).select("id").single();
+      if (error) throw error;
+      savedId = data?.id;
+      showToast("Combo created! Link is ready to share.");
+    }
+    resetBuilder();
+    await loadCombos();
+    if (savedId) {
+      const link = getComboLink(savedId);
+      try { await navigator.clipboard.writeText(link); showToast("Combo saved & link copied!"); } catch (_) {}
+    }
+  } catch (err) {
+    alert("Failed to save combo: " + (err?.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = editingComboId ? "💾 Update Combo" : "💾 Save Combo & Get Link";
+  }
+}
+
+function startEditCombo(id) {
+  const combo = savedCombos.find(c => Number(c.id) === Number(id));
+  if (!combo) return;
+  editingComboId = combo.id;
+  selectedItems = Array.isArray(combo.items) ? combo.items.map(it => ({ ...it })) : [];
+  document.getElementById("formHeading").textContent = `Edit Combo #${combo.id}`;
+  document.getElementById("saveComboBtn").textContent = "💾 Update Combo";
+  document.getElementById("cancelEditBtn").style.display = "inline-block";
+  document.getElementById("comboTitleInput").value = combo.title || "";
+  document.getElementById("comboSubtitleInput").value = combo.subtitle || "";
+  document.getElementById("comboPriceInput").value = Number(combo.combo_price || 0);
+  document.getElementById("allowGpayCheck").checked = combo.allow_gpay !== false;
+  document.getElementById("isActiveCheck").checked = combo.is_active !== false;
+  if (combo.cover_image_url) {
+    uploadedCoverUrl = combo.cover_image_url;
+    const prev = document.getElementById("coverPreview");
+    prev.src = optimizeImage(uploadedCoverUrl, 160);
+    prev.classList.add("show");
+    document.getElementById("clearCoverBtn").style.display = "inline-block";
+  } else {
+    clearCoverImage();
+  }
+  renderSelectedItems();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function toggleComboActive(id, currentActive) {
+  try {
+    const { error } = await sb
+      .from("website_combos")
+      .update({ is_active: !currentActive, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) throw error;
+    showToast(!currentActive ? "Combo activated!" : "Combo hidden from customers.");
+    await loadCombos();
+  } catch (err) {
+    alert("Could not update combo status: " + (err?.message || err));
+  }
+}
+
+async function deleteCombo(id, title) {
+  if (!confirm(`Delete Combo #${id} (${title}) permanently?`)) return;
+  try {
+    const { error } = await sb.from("website_combos").delete().eq("id", id);
+    if (error) throw error;
+    if (Number(editingComboId) === Number(id)) resetBuilder();
+    showToast("Combo deleted.");
+    await loadCombos();
+  } catch (err) {
+    alert("Failed to delete combo: " + (err?.message || err));
+  }
+}
+
+function shareComboWhatsApp(id) {
+  const combo = savedCombos.find(c => Number(c.id) === Number(id));
+  if (!combo) return;
+  const items = Array.isArray(combo.items) ? combo.items : [];
+  const itemLines = items.map(it => `• ${it.item_name} × ${Number(it.qty || 1)}`).join("\n");
+  const link = getComboLink(combo.id);
+  const msg =
+`🎁 *VAJRA SPECIAL COMBO OFFER*
+*${combo.title}*
+
+${itemLines}
+
+💰 *Special Combo Rate:* ${money(combo.combo_price)}${Number(combo.regular_total) > Number(combo.combo_price) ? ` (Normal: ${money(combo.regular_total)})` : ""}
+
+👇 Tap link to view all item photos & order directly:
+${link}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+async function loadCombos() {
+  const listEl = document.getElementById("combosList");
+  listEl.innerHTML = `<div class="selected-empty">Loading combos…</div>`;
+  try {
+    const { data, error } = await sb
+      .from("website_combos")
+      .select("*")
+      .order("id", { ascending: false });
+    if (error) throw error;
+    savedCombos = data || [];
+    document.getElementById("combosCount").textContent = savedCombos.length;
+    if (!savedCombos.length) {
+      listEl.innerHTML = `<div class="selected-empty">No combos created yet. Add items on the left, set your combo rate, and click Save!</div>`;
+      return;
+    }
+
+    listEl.innerHTML = savedCombos.map(combo => {
+      const items = Array.isArray(combo.items) ? combo.items : [];
+      const reg = Number(combo.regular_total || 0);
+      const cp = Number(combo.combo_price || 0);
+      const save = reg > cp ? reg - cp : 0;
+      const pct = save && reg ? Math.round((save / reg) * 100) : 0;
+      const link = getComboLink(combo.id);
+
+      return `<article class="combo-card ${combo.is_active ? "" : "inactive"}">
+        <div class="combo-top">
+          <div>
+            <h3 class="combo-title">#${combo.id} · ${esc(combo.title)}</h3>
+            ${combo.subtitle ? `<div class="combo-sub">${esc(combo.subtitle)}</div>` : ""}
+          </div>
+          <div class="badges">
+            <span class="badge ${combo.is_active ? "active" : "hidden"}">${combo.is_active ? "● ACTIVE" : "PAUSED"}</span>
+            ${combo.allow_gpay !== false ? `<span class="badge gpay">💳 GPay ON</span>` : ""}
+          </div>
+        </div>
+
+        <div class="photo-strip">
+          ${combo.cover_image_url ? `<div class="photo-tile"><img src="${esc(optimizeImage(combo.cover_image_url, 180))}" alt=""><small>Banner</small></div>` : ""}
+          ${items.map(it => `<div class="photo-tile">
+            ${it.image_url ? `<img src="${esc(optimizeImage(it.image_url, 180))}" alt="">` : `<div class="thumb-placeholder" style="width:82px;height:82px">💡</div>`}
+            <small>${esc(it.item_name)}</small>
+          </div>`).join("")}
+        </div>
+
+        <div class="combo-items-list">
+          ${items.map(it => `<div><span>${esc(it.item_name)} <small style="color:#64748b">(${esc(it.item_code)})</small> × <b>${Number(it.qty || 1)}</b></span><span>${money(Number(it.unit_price || 0) * Number(it.qty || 1))}</span></div>`).join("")}
+        </div>
+
+        <div class="combo-price-strip">
+          <span class="cp-now">${money(cp)}</span>
+          ${reg > cp ? `<span class="cp-old">${money(reg)}</span><span class="cp-save">Save ${money(save)} (${pct}% OFF)</span>` : ""}
+        </div>
+
+        <div class="link-box">
+          <input type="text" readonly value="${esc(link)}" onclick="this.select()">
+          <button type="button" class="cbtn copy" data-link="${esc(link)}" onclick="copyText(this.dataset.link, 'Combo link copied!')">📋 Copy Link</button>
+        </div>
+
+        <div class="card-btns">
+          <button type="button" class="cbtn wa" onclick="shareComboWhatsApp(${Number(combo.id)})">💬 Share WhatsApp</button>
+          <a class="cbtn" href="${esc(link)}" target="_blank" rel="noopener">👁️ Preview</a>
+          <button type="button" class="cbtn" onclick="startEditCombo(${Number(combo.id)})">✏️ Edit</button>
+          <button type="button" class="cbtn" onclick="toggleComboActive(${Number(combo.id)}, ${Boolean(combo.is_active)})">${combo.is_active ? "⏸️ Pause" : "▶️ Activate"}</button>
+          <button type="button" class="cbtn del" data-title="${esc(combo.title)}" onclick="deleteCombo(${Number(combo.id)}, this.dataset.title)">🗑️ Delete</button>
+        </div>
+      </article>`;
+    }).join("");
+  } catch (err) {
+    listEl.innerHTML = `<div style="color:#b91c1c;background:#fee2e2;padding:12px;border-radius:10px">${esc(err.message || err)}</div>`;
+  }
+}
+
+(async function init() {
+  const profile = await ensureAuthReady();
+  if (!profile) return;
+  await Promise.all([loadShopUpiSettings(), loadCombos(), loadAllStockItems()]);
+})();
+</script>
+</body>
+</html>

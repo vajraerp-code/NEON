@@ -8255,7 +8255,46 @@ function calcTotal() {
             return;
         }
 
+        // Expand any Combo entries into real stock_items rows so stock deducts cleanly & total matches exact custom Combo Rate!
+        const expandedItems = [];
         items.forEach(item => {
+            if (item && item.is_combo && Array.isArray(item.combo_items) && item.combo_items.length) {
+                const comboQty = Math.max(1, Number(item.quantity || 1));
+                const targetComboTotal = Math.max(0, Number(item.displayed_price || 0) * comboQty);
+                const subRows = item.combo_items.map(ci => {
+                    const codeUpper = String(ci.item_code || "").trim().toUpperCase();
+                    const sRow = stockData.find(x =>
+                        (codeUpper && String(x.item_code || "").trim().toUpperCase() === codeUpper) ||
+                        (ci.stock_item_id && String(x.id || "") === String(ci.stock_item_id))
+                    );
+                    const totalQty = Math.max(1, Number(ci.qty || 1)) * comboQty;
+                    const weightUnit = Math.max(1, Number(ci.unit_price || sRow?.price1_gst || sRow?.price1 || 1));
+                    return { ci, sRow, totalQty, weight: weightUnit * totalQty };
+                });
+                const totalWeight = subRows.reduce((s, r) => s + r.weight, 0) || 1;
+                let allocatedSum = 0;
+                subRows.forEach((sr, idx) => {
+                    const isLast = idx === subRows.length - 1;
+                    const lineTarget = isLast
+                        ? Math.max(0, Math.round((targetComboTotal - allocatedSum) * 100) / 100)
+                        : Math.round((targetComboTotal * (sr.weight / totalWeight)) * 100) / 100;
+                    allocatedSum += lineTarget;
+                    const unitGstPrice = sr.totalQty > 0 ? (lineTarget / sr.totalQty) : lineTarget;
+                    expandedItems.push({
+                        product_id: sr.ci.stock_item_id || sr.sRow?.id || "",
+                        item_code: sr.ci.item_code || sr.sRow?.item_code || "",
+                        item_name: sr.ci.item_name || sr.sRow?.item_name || "",
+                        quantity: sr.totalQty,
+                        displayed_price: unitGstPrice,
+                        force_gst_unit_price: true
+                    });
+                });
+            } else {
+                expandedItems.push(item);
+            }
+        });
+
+        expandedItems.forEach(item => {
             addNewRow(false);
             const rowIdx = currentRowId - 1;
             const row = document.getElementById(`row_${rowIdx}`);
@@ -8272,10 +8311,6 @@ function calcTotal() {
             row.querySelector(".disc-inp").value = 0;
 
             if (stockRow) {
-                const basePrice = (stockRow.price1 !== undefined && stockRow.price1 !== null && stockRow.price1 !== "")
-                    ? Number(stockRow.price1)
-                    : (Number(item.displayed_price || 0) || 0);
-                row.querySelector(".price-inp").value = basePrice;
                 row.querySelector(".gst-inp").value = Number(stockRow.gst_percent || 0);
                 row.querySelector(".hsn-store").value = stockRow.hsn_code || "";
                 row.querySelector(".raw-data").value = JSON.stringify(stockRow);
@@ -8285,16 +8320,32 @@ function calcTotal() {
                 const qtyBox = row.querySelector(".qty-inp");
                 qtyBox.title = `Available Stock: ${parseFloat(stockRow.balance || 0)}`;
                 updateLandingCostHint(row);
+
+                if (item.force_gst_unit_price) {
+                    row.querySelector(".price-gst-inp").value = Number(item.displayed_price || 0).toFixed(2);
+                    calcReverse(rowIdx);
+                } else {
+                    const basePrice = (stockRow.price1 !== undefined && stockRow.price1 !== null && stockRow.price1 !== "")
+                        ? Number(stockRow.price1)
+                        : (Number(item.displayed_price || 0) || 0);
+                    row.querySelector(".price-inp").value = basePrice;
+                    calcForward(rowIdx);
+                }
             } else {
-                row.querySelector(".price-inp").value = Number(item.displayed_price || 0) || 0;
                 row.querySelector(".gst-inp").value = 0;
                 row.querySelector(".hsn-store").value = "";
                 row.querySelector(".raw-data").value = "";
                 row.querySelector(".landing-inp").value = "0.00";
                 row.querySelector(".type-inp").value = "1";
+                if (item.force_gst_unit_price) {
+                    row.querySelector(".price-gst-inp").value = Number(item.displayed_price || 0).toFixed(2);
+                    calcReverse(rowIdx);
+                } else {
+                    row.querySelector(".price-inp").value = Number(item.displayed_price || 0) || 0;
+                    calcForward(rowIdx);
+                }
             }
 
-            calcForward(rowIdx);
             applyItemRestriction(row);
             updateBalanceQtyDisplayForRow(row);
         });
@@ -8303,7 +8354,10 @@ function calcTotal() {
         document.getElementById("payment_type").value = "CASH";
         document.getElementById("paid_amount").value = "0.00";
         syncPaymentUI();
-        alert(`Website Enquiry #${enquiry.id} loaded. You can edit prices, quantities, or discounts and save as Sales.`);
+        const payNote = (enquiry.payment_status === "paid_verified" || enquiry.payment_status === "pending_verification")
+            ? `\n\n💳 Google Pay / UPI payment of ₹${Number(enquiry.paid_amount || enquiry.estimated_total || 0).toLocaleString("en-IN")} (${enquiry.payment_status === "paid_verified" ? "VERIFIED" : "Customer Confirmed — please verify in GPay"}${enquiry.payment_utr ? ", UTR: " + enquiry.payment_utr : ""}).`
+            : "";
+        alert(`Website Enquiry #${enquiry.id} loaded. You can edit prices, quantities, or discounts and save as Sales.${payNote}`);
     }
 
 

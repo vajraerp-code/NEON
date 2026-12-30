@@ -18,6 +18,19 @@ header a{color:#febd69;text-decoration:none;font-weight:700}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .badge{background:#dcfce7;color:#166534;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;text-transform:uppercase}
+.badge-combo{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;text-transform:uppercase}
+.badge-paid{background:#059669;color:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800}
+.badge-pending-pay{background:#d97706;color:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800}
+.pay-box{margin-top:10px;padding:11px 13px;border-radius:11px;border:1.5px solid #6ee7b7;background:#ecfdf5;display:grid;gap:8px}
+.pay-box.pending{border-color:#fbbf24;background:#fffbeb}
+.pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.verify-btn{border:0;border-radius:9px;padding:8px 13px;background:#059669;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer}
+.verify-btn:hover{background:#047857}
+.verify-btn:disabled{opacity:.6;cursor:wait}
+.pay-proof-thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer}
+.combo-sublist{margin:4px 0 6px 50px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;color:#334155;display:grid;gap:4px}
+.combo-subrow{display:flex;align-items:center;gap:7px}
+.combo-subrow img{width:24px;height:24px;border-radius:5px;object-fit:contain;border:1px solid #e2e8f0;background:#fff}
 .card-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0}
 .convert-btn{border:0;border-radius:9px;padding:9px 15px;background:#d97706;color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
 .convert-btn:hover{background:#b45309}
@@ -49,8 +62,11 @@ header a{color:#febd69;text-decoration:none;font-weight:700}
 </head>
 <body>
 <header>
-  <div><b>Website Enquiries</b><br><small>Customer carts, delivery address &amp; Google Maps location</small></div>
-  <a href="dashboard.html">← Dashboard</a>
+  <div><b>Website Enquiries &amp; Combo Orders</b><br><small>Customer carts, combo orders, Google Pay status &amp; Google Maps location</small></div>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <a href="website_combos.html" style="background:#f59e0b;color:#0f172a;padding:7px 12px;border-radius:9px">🎁 Combo Items</a>
+    <a href="dashboard.html">← Dashboard</a>
+  </div>
 </header>
 <main class="wrap">
   <div class="toolbar">
@@ -119,6 +135,31 @@ function convertEnquiryToSale(id){
   }
 }
 
+async function verifyPayment(id, btn){
+  if(!confirm(`Mark Google Pay / UPI payment for Order #${id} as VERIFIED? Make sure you received the amount in Google Pay / Bank.`)) return;
+  if(btn){ btn.disabled = true; btn.textContent = 'Verifying…'; }
+  try{
+    let verifiedBy = localStorage.getItem('full_name') || localStorage.getItem('username') || 'OWNER';
+    if(typeof getLoggedInProfile === 'function'){
+      const p = await getLoggedInProfile();
+      if(p?.full_name) verifiedBy = p.full_name;
+    }
+    const { error } = await sb
+      .from('website_enquiries')
+      .update({
+        payment_status: 'paid_verified',
+        payment_verified_at: new Date().toISOString(),
+        payment_verified_by: verifiedBy
+      })
+      .eq('id', id);
+    if(error) throw error;
+    await loadEnquiries();
+  }catch(err){
+    alert('Failed to verify payment: ' + (err?.message || err));
+    if(btn){ btn.disabled = false; btn.textContent = '✅ Verify Payment'; }
+  }
+}
+
 async function deleteEnquiry(id, customerName, btn){
   const label = customerName ? `#${id} (${customerName})` : `#${id}`;
   if(!confirm(`Delete Enquiry ${label} permanently?`)) return;
@@ -172,6 +213,41 @@ async function loadEnquiries(){
       const waText = encodeURIComponent(`Hi ${row.customer_name || ''}, thank you for your enquiry (#${row.id}) at VAJRA Lights & Electricals!`);
       const hasDelivery = Boolean(parsed.address || parsed.mapsUrl);
       const custDisplay = row.customer_name || 'Customer';
+      const isComboOrder = row.source === 'website_combo' || Boolean(row.combo_id) || (Array.isArray(row.items) && row.items.some(i => i.is_combo));
+      const payStatus = String(row.payment_status || 'unpaid').toLowerCase();
+      const paidAmt = Number(row.paid_amount || row.estimated_total || 0);
+      let payBadgeHtml = '';
+      let payBoxHtml = '';
+      if(payStatus === 'paid_verified'){
+        payBadgeHtml = `<span class="badge-paid">✅ PAID VERIFIED · ${money(paidAmt)}</span>`;
+        payBoxHtml = `<div class="pay-box">
+          <div class="pay-row">
+            <div><b>✅ Payment Verified (${esc(row.payment_method || 'Google Pay / UPI')}): ${money(paidAmt)}</b>${row.payment_utr ? ` · UTR: <code>${esc(row.payment_utr)}</code>` : ''}${row.payment_verified_by ? `<br><small style="color:#047857">Verified by ${esc(row.payment_verified_by)}${row.payment_verified_at ? ' · ' + new Date(row.payment_verified_at).toLocaleString('en-IN') : ''}</small>` : ''}</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${row.payment_utr ? `<button type="button" class="copy-btn" data-copy="${esc(row.payment_utr)}" onclick="copyText(this.dataset.copy, this)">Copy UTR</button>` : ''}
+              ${row.payment_screenshot_url ? `<a href="${esc(row.payment_screenshot_url)}" target="_blank" rel="noopener" title="Open Payment Screenshot"><img class="pay-proof-thumb" src="${esc(row.payment_screenshot_url)}" alt="Payment Proof"></a>` : ''}
+            </div>
+          </div>
+        </div>`;
+      } else if(payStatus === 'pending_verification'){
+        payBadgeHtml = `<span class="badge-pending-pay">💳 GPAY PAID (VERIFY) · ${money(paidAmt)}</span>`;
+        payBoxHtml = `<div class="pay-box pending">
+          <div class="pay-row">
+            <div>
+              <b style="color:#92400e">💳 Customer Confirmed ${esc(row.payment_method || 'Google Pay / UPI')} Payment: ${money(paidAmt)}</b>
+              <div style="font-size:12px;color:#78350f;margin-top:3px">
+                ${row.payment_utr ? `UTR / Ref: <b>${esc(row.payment_utr)}</b>` : 'No UTR entered'}
+                ${row.payment_submitted_at ? ` · Submitted: ${new Date(row.payment_submitted_at).toLocaleString('en-IN')}` : ''}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${row.payment_utr ? `<button type="button" class="copy-btn" data-copy="${esc(row.payment_utr)}" onclick="copyText(this.dataset.copy, this)">Copy UTR</button>` : ''}
+              ${row.payment_screenshot_url ? `<a href="${esc(row.payment_screenshot_url)}" target="_blank" rel="noopener" title="View Payment Screenshot"><img class="pay-proof-thumb" src="${esc(row.payment_screenshot_url)}" alt="Payment Screenshot"></a>` : ''}
+              <button type="button" class="verify-btn" onclick="verifyPayment(${Number(row.id)}, this)">✅ Verify Payment</button>
+            </div>
+          </div>
+        </div>`;
+      }
       return `<article class="card" data-enquiry-id="${esc(row.id)}">
         <div class="head">
           <div>
@@ -183,9 +259,12 @@ async function loadEnquiries(){
             </div>
           </div>
           <div class="head-right">
+            ${isComboOrder ? '<span class="badge-combo">🎁 COMBO</span>' : ''}
+            ${payBadgeHtml}
             <span class="badge">${esc(row.status || 'new')}</span>
           </div>
         </div>
+        ${payBoxHtml}
         ${hasDelivery ? `<div class="delivery-box">
           ${parsed.address ? `<div class="delivery-row">
             <div class="addr-text"><b>📦 Delivery Address:</b> ${esc(parsed.address)}</div>
@@ -200,12 +279,20 @@ async function loadEnquiries(){
         </div>` : ''}
         ${parsed.note ? `<div class="meta" style="margin-top:8px"><b>Message:</b> ${esc(parsed.note)}</div>` : ''}
         <div class="items">
-          ${(row.items || []).map(item => `<div class="item">
-            <div class="item-left">
-              ${item.image_url ? `<img class="item-thumb" src="${esc(item.image_url)}" alt="" loading="lazy">` : ''}
-              <span>${esc(item.item_name)}${item.item_code ? ` <small style="color:#64748b">(${esc(item.item_code)})</small>` : ''} × <b>${Number(item.quantity || 1)}</b></span>
+          ${(row.items || []).map(item => `<div>
+            <div class="item">
+              <div class="item-left">
+                ${item.image_url ? `<img class="item-thumb" src="${esc(item.image_url)}" alt="" loading="lazy">` : ''}
+                <span>${item.is_combo ? '<span class="badge-combo" style="padding:2px 6px;font-size:10px;margin-right:4px">COMBO</span>' : ''}${esc(item.item_name)}${item.item_code ? ` <small style="color:#64748b">(${esc(item.item_code)})</small>` : ''} × <b>${Number(item.quantity || 1)}</b></span>
+              </div>
+              <b>${money(Number(item.displayed_price || 0) * Number(item.quantity || 1))}</b>
             </div>
-            <b>${money(Number(item.displayed_price || 0) * Number(item.quantity || 1))}</b>
+            ${item.is_combo && Array.isArray(item.combo_items) && item.combo_items.length ? `<div class="combo-sublist">
+              ${item.combo_items.map(ci => `<div class="combo-subrow">
+                ${ci.image_url ? `<img src="${esc(ci.image_url)}" alt="" loading="lazy">` : ''}
+                <span>↳ ${esc(ci.item_name)}${ci.item_code ? ` <small style="color:#64748b">(${esc(ci.item_code)})</small>` : ''} × <b>${Number(ci.qty || 1) * Number(item.quantity || 1)}</b></span>
+              </div>`).join('')}
+            </div>` : ''}
           </div>`).join('')}
           <div class="item total-row"><b>Total estimate</b><b>${money(row.estimated_total)}</b></div>
         </div>
