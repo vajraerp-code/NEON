@@ -1099,25 +1099,60 @@ body.combo-mode .float-voice{display:none !important}
   color:#fff;border-radius:15px;padding:14px 16px;text-align:center;margin-bottom:13px;
 }
 .gpay-amount-box small{color:#cbd5e1;font-size:11.5px;font-weight:700;display:block}
-.gpay-amount-box .gpay-amt{font-size:30px;font-weight:900;color:#fbbf24;margin:2px 0}
+.gpay-amount-box .gpay-amt-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0}
+.gpay-amount-box .gpay-amt{font-size:30px;font-weight:900;color:#fbbf24;line-height:1}
+.copy-amt-chip{
+  border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.15);color:#fde68a;
+  border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;
+}
+.upi-choose-lbl{font-size:11.5px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
 .upi-apps-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:8px;
-  margin-bottom:12px;
+  gap:9px;
+  margin-bottom:11px;
 }
 .upi-app-btn{
-  border:0;border-radius:12px;padding:12px 10px;
-  font-size:13.5px;font-weight:900;color:#fff;
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  text-decoration:none;text-align:center;
-  box-shadow:0 4px 12px rgba(15,23,42,.15);
+  position:relative;
+  border:1.5px solid #dbe3ee;
+  border-radius:13px;
+  padding:11px 10px;
+  background:#ffffff;
+  color:#0f172a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:50px;
+  box-shadow:0 2px 8px rgba(15,23,42,.06);
+  transition:all .16s ease;
 }
-.upi-app-btn:active{transform:scale(.98)}
-.upi-app-btn.gpay{background:linear-gradient(135deg,#1a73e8,#1557b0)}
-.upi-app-btn.phonepe{background:linear-gradient(135deg,#5f259f,#46197a)}
-.upi-app-btn.paytm{background:linear-gradient(135deg,#00baf2,#0077c2)}
-.upi-app-btn.other{background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;box-shadow:none}
+.upi-app-btn:hover{border-color:#93c5fd;transform:translateY(-1px);box-shadow:0 6px 14px rgba(15,23,42,.1)}
+.upi-app-btn.selected{
+  border-color:#059669;
+  background:#f0fdf4;
+  box-shadow:0 0 0 3px rgba(5,150,105,.16);
+}
+.upi-app-btn.selected::after{
+  content:"✓";
+  position:absolute;top:5px;right:7px;
+  width:16px;height:16px;border-radius:50%;
+  background:#059669;color:#fff;font-size:10px;font-weight:900;
+  display:grid;place-items:center;
+}
+.upi-app-btn svg{display:block;flex:0 0 auto}
+.upi-steps-box{
+  background:#eff6ff;
+  border:1.5px solid #bfdbfe;
+  border-radius:12px;
+  padding:10px 12px;
+  margin-bottom:11px;
+  font-size:12px;
+  line-height:1.55;
+  color:#1e3a8a;
+  font-weight:600;
+}
+.upi-steps-box strong{color:#0f172a}
 .gpay-qr-card{
   background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;
   padding:12px;text-align:center;margin-bottom:13px;
@@ -1394,26 +1429,64 @@ body.combo-mode .float-voice{display:none !important}
       <h2 style="margin:0">💳 Instant UPI Payment</h2>
       <button type="button" onclick="closePanels()" style="border:0;background:#f1f5f9;border-radius:50%;width:32px;height:32px;font-size:18px;color:#334155">&times;</button>
     </div>
-    <p id="gpayOrderSubtitle" style="margin-bottom:10px">Choose Google Pay, PhonePe, Paytm, or scan the QR below to pay on the spot, then tap Confirm.</p>
+    <p id="gpayOrderSubtitle" style="margin-bottom:10px">Scan the merchant QR or pay directly to our verified UPI ID using Google Pay, PhonePe, Paytm or any bank app.</p>
 
     <div class="gpay-amount-box">
       <small id="gpayOrderTag">VAJRA COMBO ORDER</small>
-      <div class="gpay-amt" id="gpayAmountDisplay">₹0</div>
+      <div class="gpay-amt-row">
+        <div class="gpay-amt" id="gpayAmountDisplay">₹0</div>
+        <button type="button" class="copy-amt-chip" onclick="copyGpayAmount()">Copy Amt</button>
+      </div>
       <small id="gpayPayeeDisplay">To: Vajra Lights</small>
     </div>
 
+    <div class="upi-choose-lbl">Select Your UPI App (Copies UPI ID Automatically)</div>
     <div class="upi-apps-grid">
-      <a id="gpayDirectLink" class="upi-app-btn gpay" href="#" onclick="setSelectedPayApp('Google Pay')">🔵 Google Pay</a>
-      <a id="phonepeDirectLink" class="upi-app-btn phonepe" href="#" onclick="setSelectedPayApp('PhonePe')">🟣 PhonePe</a>
-      <a id="paytmDirectLink" class="upi-app-btn paytm" href="#" onclick="setSelectedPayApp('Paytm')">🩵 Paytm</a>
-      <a id="upiAnyDirectLink" class="upi-app-btn other" href="#" onclick="setSelectedPayApp('UPI App')">🏦 Other UPI</a>
+      <button type="button" class="upi-app-btn selected" data-pay-app="Google Pay" onclick="selectUpiAppCard('Google Pay', this)" aria-label="Pay with Google Pay">
+        <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span style="font-size:15px;font-weight:800;color:#3c4043;letter-spacing:-.2px">Pay</span>
+      </button>
+
+      <button type="button" class="upi-app-btn" data-pay-app="PhonePe" onclick="selectUpiAppCard('PhonePe', this)" aria-label="Pay with PhonePe">
+        <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="24" fill="#5F259F"/>
+          <text x="24" y="33" text-anchor="middle" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="25" font-weight="800">पे</text>
+        </svg>
+        <span style="font-size:14.5px;font-weight:800;color:#5F259F;letter-spacing:-.2px">PhonePe</span>
+      </button>
+
+      <button type="button" class="upi-app-btn" data-pay-app="Paytm" onclick="selectUpiAppCard('Paytm', this)" aria-label="Pay with Paytm">
+        <svg width="78" height="24" viewBox="0 0 118 36" aria-hidden="true">
+          <text x="4" y="25" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="24" font-weight="900" fill="#002970">Pay</text>
+          <text x="53" y="25" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="24" font-weight="900" fill="#00BAF2">tm</text>
+          <rect x="53" y="29" width="38" height="3.5" rx="1.75" fill="#00BAF2"/>
+        </svg>
+      </button>
+
+      <button type="button" class="upi-app-btn" data-pay-app="BHIM / Bank UPI" onclick="selectUpiAppCard('BHIM / Bank UPI', this)" aria-label="Pay with BHIM or Bank UPI">
+        <svg width="40" height="22" viewBox="0 0 64 32" aria-hidden="true">
+          <polygon points="10,4 22,16 10,28 16,28 28,16 16,4" fill="#F37920"/>
+          <polygon points="22,4 34,16 22,28 28,28 40,16 28,4" fill="#097939"/>
+          <text x="40" y="22" font-family="Arial,sans-serif" font-size="13" font-weight="900" fill="#1e293b">UPI</text>
+        </svg>
+        <span style="font-size:12px;font-weight:800;color:#334155">Other</span>
+      </button>
+    </div>
+
+    <div class="upi-steps-box" id="upiStepsBox">
+      Tap any app above to copy our verified UPI ID, or scan / save the QR code below and pay in <strong>Google Pay</strong>.
     </div>
 
     <div class="gpay-qr-card">
-      <img id="gpayQrImg" src="" alt="Scan UPI QR to Pay">
+      <img id="gpayQrImg" src="" alt="Scan Merchant UPI QR to Pay">
       <div class="upi-copy-row">
         <span>UPI ID: <strong id="gpayUpiText">q137103198@ybl</strong></span>
-        <button type="button" onclick="copyGpayUpiId()">Copy UPI</button>
+        <button type="button" onclick="copyGpayUpiId()">📋 Copy UPI</button>
         <button type="button" onclick="downloadPaymentQr()">⬇ Save QR</button>
       </div>
     </div>
@@ -2485,35 +2558,77 @@ function openCheckout(){
   showModal('checkoutModal');
 }
 
-let selectedPayApp = 'UPI (GPay / PhonePe / Paytm)';
-function setSelectedPayApp(appName){
-  selectedPayApp = appName || 'UPI';
+let selectedPayApp = 'Google Pay';
+
+function updateUpiStepsText(appName, copiedNow = false){
+  const box = document.getElementById('upiStepsBox');
+  if(!box) return;
+  const upiId = activeGpaySession?.upi_id || shopUpiSettings.upi_id || 'q137103198@ybl';
+  const amtText = formatPrice(activeGpaySession?.amount || 0);
+  const lead = copiedNow
+    ? `✅ <strong>UPI ID copied (${escapeHtml(upiId)})!</strong><br>`
+    : '';
+  box.innerHTML = `${lead}1. Open <strong>${escapeHtml(appName)}</strong> on your phone.<br>2. Tap <strong>Pay UPI ID</strong> &amp; paste <strong>${escapeHtml(upiId)}</strong> (or tap <strong>Save QR</strong> &amp; upload from Gallery) and pay <strong>${escapeHtml(amtText)}</strong>.<br>3. Return here &amp; tap <strong>I Have Paid</strong> below.`;
+}
+
+function selectUpiAppCard(appName, btnEl){
+  selectedPayApp = appName || 'Google Pay';
+  document.querySelectorAll('.upi-app-btn[data-pay-app]').forEach(el => {
+    el.classList.toggle('selected', el === btnEl);
+  });
+  const upiId = activeGpaySession?.upi_id || shopUpiSettings.upi_id || 'q137103198@ybl';
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(upiId).then(() => {
+      updateUpiStepsText(selectedPayApp, true);
+      showToast(`UPI ID copied! Open ${selectedPayApp} & pay ${formatPrice(activeGpaySession?.amount || 0)}`);
+    }).catch(() => {
+      updateUpiStepsText(selectedPayApp, false);
+    });
+  } else {
+    updateUpiStepsText(selectedPayApp, false);
+  }
+}
+
+async function copyGpayAmount(){
+  const amt = String(Math.round(Number(activeGpaySession?.amount || 0)));
+  if(!amt || amt === '0') return;
+  try{
+    await navigator.clipboard.writeText(amt);
+    showToast(`Amount ₹${amt} copied!`);
+  }catch(_){
+    prompt('Copy Amount:', amt);
+  }
 }
 
 function getUpiLinksForSession(sess){
   const upiId = sess.upi_id || shopUpiSettings.upi_id || 'q137103198@ybl';
   const upiName = sess.upi_name || shopUpiSettings.upi_name || 'Vajra Lights';
-  const amt = Math.max(1, Number(sess.amount || 0)).toFixed(2);
-  const note = `VAJRA Combo Order #${sess.enquiry_id}`;
-  const query = `pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(note)}`;
-  const upiUri = `upi://pay?${query}`;
-  // Dedicated app-specific schemes so Android/iOS opens the exact chosen app instead of a random default bank app!
-  const gpayUri = `tez://upi/pay?${query}`;
-  const phonepeUri = `phonepe://pay?${query}`;
-  const paytmUri = `paytmmp://pay?${query}`;
-  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(upiUri)}`;
-  return { upiId, upiName, upiUri, gpayUri, phonepeUri, paytmUri, qrImgUrl };
+  // Use clean static merchant UPI QR URI (no unsigned dynamic intent params that trigger bank FRM risk declines!)
+  const staticQrUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&cu=INR`;
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(staticQrUri)}`;
+  return { upiId, upiName, staticQrUri, qrImgUrl };
 }
 
 function downloadPaymentQr(){
   const img = document.getElementById('gpayQrImg');
   if(!img || !img.src) return;
-  const a = document.createElement('a');
-  a.href = img.src;
-  a.target = '_blank';
-  a.download = `VAJRA-UPI-QR-Order-${activeGpaySession?.enquiry_id || 'pay'}.png`;
-  a.click();
-  showToast('QR opened — save or scan in Google Pay / PhonePe / Paytm!');
+  fetch(img.src)
+    .then(r => r.blob())
+    .then(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `VAJRA-UPI-QR-Order-${activeGpaySession?.enquiry_id || 'pay'}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('QR saved! Open Google Pay / PhonePe → Scan QR → Upload from Gallery.');
+    })
+    .catch(() => {
+      window.open(img.src, '_blank');
+      showToast('QR opened — save image and scan in any UPI app!');
+    });
 }
 
 function savePendingGpaySession(sess){
@@ -2556,17 +2671,17 @@ function updatePendingPayBanner(){
 function openGpayPaymentModal(sess){
   activeGpaySession = sess;
   uploadedGpayScreenshotUrl = '';
-  selectedPayApp = 'UPI';
-  const { upiId, upiName, upiUri, gpayUri, phonepeUri, paytmUri, qrImgUrl } = getUpiLinksForSession(sess);
+  selectedPayApp = 'Google Pay';
+  const { upiId, upiName, qrImgUrl } = getUpiLinksForSession(sess);
   document.getElementById('gpayPayView').style.display = 'block';
   document.getElementById('gpaySuccessView').style.display = 'none';
   document.getElementById('gpayOrderTag').textContent = `ORDER #${sess.enquiry_id} · ${sess.summaryTitle || 'VAJRA COMBO'}`;
   document.getElementById('gpayAmountDisplay').textContent = formatPrice(sess.amount);
   document.getElementById('gpayPayeeDisplay').textContent = `To: ${upiName} (${upiId})`;
-  document.getElementById('gpayDirectLink').href = gpayUri;
-  document.getElementById('phonepeDirectLink').href = phonepeUri;
-  document.getElementById('paytmDirectLink').href = paytmUri;
-  document.getElementById('upiAnyDirectLink').href = upiUri;
+  document.querySelectorAll('.upi-app-btn[data-pay-app]').forEach(el => {
+    el.classList.toggle('selected', el.dataset.payApp === 'Google Pay');
+  });
+  updateUpiStepsText('Google Pay', false);
   document.getElementById('gpayQrImg').src = qrImgUrl;
   document.getElementById('gpayUpiText').textContent = upiId;
   document.getElementById('gpayUtrInput').value = '';
