@@ -1100,20 +1100,24 @@ body.combo-mode .float-voice{display:none !important}
 }
 .gpay-amount-box small{color:#cbd5e1;font-size:11.5px;font-weight:700;display:block}
 .gpay-amount-box .gpay-amt{font-size:30px;font-weight:900;color:#fbbf24;margin:2px 0}
-.gpay-open-btn{
-  width:100%;border:0;border-radius:13px;padding:13px;
-  background:linear-gradient(135deg,#1a73e8,#1557b0);
-  color:#fff;font-size:14.5px;font-weight:900;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  text-decoration:none;margin-bottom:8px;
-  box-shadow:0 6px 18px rgba(26,115,232,.28);
+.upi-apps-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:12px;
 }
-.upi-any-btn{
-  width:100%;border:1.5px solid #93c5fd;border-radius:13px;padding:11px;
-  background:#eff6ff;color:#1d4ed8;font-size:13px;font-weight:800;
-  display:flex;align-items:center;justify-content:center;gap:7px;
-  text-decoration:none;margin-bottom:12px;
+.upi-app-btn{
+  border:0;border-radius:12px;padding:12px 10px;
+  font-size:13.5px;font-weight:900;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;text-align:center;
+  box-shadow:0 4px 12px rgba(15,23,42,.15);
 }
+.upi-app-btn:active{transform:scale(.98)}
+.upi-app-btn.gpay{background:linear-gradient(135deg,#1a73e8,#1557b0)}
+.upi-app-btn.phonepe{background:linear-gradient(135deg,#5f259f,#46197a)}
+.upi-app-btn.paytm{background:linear-gradient(135deg,#00baf2,#0077c2)}
+.upi-app-btn.other{background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;box-shadow:none}
 .gpay-qr-card{
   background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;
   padding:12px;text-align:center;margin-bottom:13px;
@@ -1381,17 +1385,16 @@ body.combo-mode .float-voice{display:none !important}
   <div class="field"><label for="customerAddress">Delivery / Courier Address (optional)</label><textarea id="customerAddress" rows="2" maxlength="280" placeholder="House / Shop name, Place, Landmark, Pincode (for courier or shop delivery)"></textarea></div>
   <div class="field"><label for="customerNote">Message / Note (optional)</label><textarea id="customerNote" rows="2" maxlength="200" placeholder="Preferred brand, delivery time, or any question"></textarea></div>
   <button type="button" class="primary" id="submitCheckout" onclick="submitCheckout(true)">Submit Enquiry</button>
-  <button type="button" class="secondary-outline-btn" id="submitEnquiryOnlyBtn" style="display:none" onclick="submitCheckout(false)">Order Without Paying Now (Pay at Shop / Delivery)</button>
   <div class="error" id="checkoutError"></div>
 </section>
 
 <section class="modal" id="gpayModal" aria-modal="true" role="dialog">
   <div id="gpayPayView">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-      <h2 style="margin:0">💳 Pay via Google Pay / UPI</h2>
+      <h2 style="margin:0">💳 Instant UPI Payment</h2>
       <button type="button" onclick="closePanels()" style="border:0;background:#f1f5f9;border-radius:50%;width:32px;height:32px;font-size:18px;color:#334155">&times;</button>
     </div>
-    <p id="gpayOrderSubtitle" style="margin-bottom:10px">Order saved! Complete payment below and tap Confirm so our shop gets your paid status immediately.</p>
+    <p id="gpayOrderSubtitle" style="margin-bottom:10px">Choose Google Pay, PhonePe, Paytm, or scan the QR below to pay on the spot, then tap Confirm.</p>
 
     <div class="gpay-amount-box">
       <small id="gpayOrderTag">VAJRA COMBO ORDER</small>
@@ -1399,21 +1402,26 @@ body.combo-mode .float-voice{display:none !important}
       <small id="gpayPayeeDisplay">To: Vajra Lights</small>
     </div>
 
-    <a id="gpayDirectLink" class="gpay-open-btn" href="#">📲 Open Google Pay &amp; Pay Now</a>
-    <a id="upiAnyDirectLink" class="upi-any-btn" href="#">🏦 Pay with Any UPI App (GPay / PhonePe / Paytm)</a>
+    <div class="upi-apps-grid">
+      <a id="gpayDirectLink" class="upi-app-btn gpay" href="#" onclick="setSelectedPayApp('Google Pay')">🔵 Google Pay</a>
+      <a id="phonepeDirectLink" class="upi-app-btn phonepe" href="#" onclick="setSelectedPayApp('PhonePe')">🟣 PhonePe</a>
+      <a id="paytmDirectLink" class="upi-app-btn paytm" href="#" onclick="setSelectedPayApp('Paytm')">🩵 Paytm</a>
+      <a id="upiAnyDirectLink" class="upi-app-btn other" href="#" onclick="setSelectedPayApp('UPI App')">🏦 Other UPI</a>
+    </div>
 
     <div class="gpay-qr-card">
       <img id="gpayQrImg" src="" alt="Scan UPI QR to Pay">
       <div class="upi-copy-row">
         <span>UPI ID: <strong id="gpayUpiText">q137103198@ybl</strong></span>
         <button type="button" onclick="copyGpayUpiId()">Copy UPI</button>
+        <button type="button" onclick="downloadPaymentQr()">⬇ Save QR</button>
       </div>
     </div>
 
     <div class="confirm-pay-box">
-      <h3>Already Paid? Confirm Below</h3>
+      <h3>Completed Payment? Confirm Below</h3>
       <div class="field" style="margin-bottom:9px">
-        <label for="gpayUtrInput">Google Pay / UPI Transaction ID (UTR — optional)</label>
+        <label for="gpayUtrInput">UPI Transaction ID / UTR (optional)</label>
         <input id="gpayUtrInput" maxlength="50" placeholder="e.g. 432109876543 or Last 4 digits">
       </div>
       <div class="field" style="margin-bottom:10px">
@@ -1576,12 +1584,12 @@ function buildComboSpotlightHtml(combo, isSingleFocus){
           <span class="combo-price-now">${formatPrice(cp)}</span>
           ${reg > cp ? `<span class="combo-price-old">${formatPrice(reg)}</span><span class="combo-save-chip">You Save ${formatPrice(save)} (${pct}% OFF)</span>` : ''}
         </div>
-        <div class="combo-fixed-note">✓ Fixed Special Combo Price for all ${items.length} items together${allowGpay ? ' · Direct Google Pay / UPI available' : ''}</div>
+        <div class="combo-fixed-note">✓ Fixed Special Combo Price for all ${items.length} items together${allowGpay ? ' · Instant UPI Payment (GPay / PhonePe / Paytm / QR)' : ''}</div>
       </div>
 
       <div class="combo-cta-row">
         ${allowGpay
-          ? `<button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">💳 Proceed &amp; Pay via Google Pay</button>`
+          ? `<button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">💳 Proceed &amp; Pay Now (UPI)</button>`
           : `<button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">⚡ Order This Combo</button>`}
         <button type="button" class="btn-combo-cart" onclick="addComboToCart(${Number(combo.id)}, false)">🛒 Add to Cart</button>
         <button type="button" class="btn-combo-wa" onclick="sendComboWhatsApp(${Number(combo.id)})" title="Ask on WhatsApp">💬 WhatsApp</button>
@@ -2152,12 +2160,12 @@ function renderCart(){
   if(totalLbl) totalLbl.textContent = isComboCart ? 'Combo Total' : 'Estimated Total';
   if(footNote){
     footNote.textContent = gpayEnabled
-      ? '✓ Fixed special combo rate — Proceed to pay directly via Google Pay / UPI!'
+      ? '✓ Fixed special combo rate — Instant UPI payment (GPay / PhonePe / Paytm / QR)'
       : (isComboCart ? '✓ Fixed special combo rate applied!' : '✓ Extra special shop discount will be applied after you proceed!');
   }
   if(checkoutBtn){
     checkoutBtn.textContent = gpayEnabled
-      ? 'Proceed & Pay via Google Pay'
+      ? 'Proceed & Pay Now (UPI)'
       : (isComboCart ? 'Proceed to Order Combo' : 'Proceed for Extra Discount');
   }
 
@@ -2466,17 +2474,20 @@ function openCheckout(){
   const titleEl = document.getElementById('checkoutModalTitle');
   const descEl = document.getElementById('checkoutModalDesc');
   const submitBtn = document.getElementById('submitCheckout');
-  const enquiryOnlyBtn = document.getElementById('submitEnquiryOnlyBtn');
-  if(titleEl) titleEl.textContent = gpayMode ? 'Confirm Combo Order & Pay' : (isCombo ? 'Confirm Your Combo Order' : 'Send Your Cart Enquiry');
+  if(titleEl) titleEl.textContent = gpayMode ? 'Confirm Combo Order & Pay Now' : (isCombo ? 'Confirm Your Combo Order' : 'Send Your Cart Enquiry');
   if(descEl) descEl.textContent = gpayMode
-    ? `Enter your details below to place your combo order (${formatPrice(total)}) and proceed directly to Google Pay / UPI.`
+    ? `Enter your details below to proceed immediately to UPI Payment (${formatPrice(total)}) via Google Pay, PhonePe, Paytm or QR.`
     : (isCombo
         ? `Confirm your combo order (${formatPrice(total)}). Our team will arrange your delivery shortly.`
         : 'We will receive your selected items and contact you shortly with our special extra shop discount & delivery details.');
-  if(submitBtn) submitBtn.textContent = gpayMode ? `💳 Proceed to Google Pay (${formatPrice(total)})` : (isCombo ? 'Submit Combo Order' : 'Submit Enquiry');
-  if(enquiryOnlyBtn) enquiryOnlyBtn.style.display = gpayMode ? 'block' : 'none';
+  if(submitBtn) submitBtn.textContent = gpayMode ? `💳 Proceed & Pay Now (${formatPrice(total)})` : (isCombo ? 'Submit Combo Order' : 'Submit Enquiry');
   updateLocationUI();
   showModal('checkoutModal');
+}
+
+let selectedPayApp = 'UPI (GPay / PhonePe / Paytm)';
+function setSelectedPayApp(appName){
+  selectedPayApp = appName || 'UPI';
 }
 
 function getUpiLinksForSession(sess){
@@ -2486,12 +2497,23 @@ function getUpiLinksForSession(sess){
   const note = `VAJRA Combo Order #${sess.enquiry_id}`;
   const query = `pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent(note)}`;
   const upiUri = `upi://pay?${query}`;
-  const isAndroid = /Android/i.test(navigator.userAgent || '');
-  const gpayUri = isAndroid
-    ? `intent://pay?${query}#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end`
-    : upiUri;
-  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
-  return { upiId, upiName, upiUri, gpayUri, qrImgUrl };
+  // Dedicated app-specific schemes so Android/iOS opens the exact chosen app instead of a random default bank app!
+  const gpayUri = `tez://upi/pay?${query}`;
+  const phonepeUri = `phonepe://pay?${query}`;
+  const paytmUri = `paytmmp://pay?${query}`;
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(upiUri)}`;
+  return { upiId, upiName, upiUri, gpayUri, phonepeUri, paytmUri, qrImgUrl };
+}
+
+function downloadPaymentQr(){
+  const img = document.getElementById('gpayQrImg');
+  if(!img || !img.src) return;
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.target = '_blank';
+  a.download = `VAJRA-UPI-QR-Order-${activeGpaySession?.enquiry_id || 'pay'}.png`;
+  a.click();
+  showToast('QR opened — save or scan in Google Pay / PhonePe / Paytm!');
 }
 
 function savePendingGpaySession(sess){
@@ -2534,13 +2556,16 @@ function updatePendingPayBanner(){
 function openGpayPaymentModal(sess){
   activeGpaySession = sess;
   uploadedGpayScreenshotUrl = '';
-  const { upiId, upiName, upiUri, gpayUri, qrImgUrl } = getUpiLinksForSession(sess);
+  selectedPayApp = 'UPI';
+  const { upiId, upiName, upiUri, gpayUri, phonepeUri, paytmUri, qrImgUrl } = getUpiLinksForSession(sess);
   document.getElementById('gpayPayView').style.display = 'block';
   document.getElementById('gpaySuccessView').style.display = 'none';
   document.getElementById('gpayOrderTag').textContent = `ORDER #${sess.enquiry_id} · ${sess.summaryTitle || 'VAJRA COMBO'}`;
   document.getElementById('gpayAmountDisplay').textContent = formatPrice(sess.amount);
   document.getElementById('gpayPayeeDisplay').textContent = `To: ${upiName} (${upiId})`;
   document.getElementById('gpayDirectLink').href = gpayUri;
+  document.getElementById('phonepeDirectLink').href = phonepeUri;
+  document.getElementById('paytmDirectLink').href = paytmUri;
   document.getElementById('upiAnyDirectLink').href = upiUri;
   document.getElementById('gpayQrImg').src = qrImgUrl;
   document.getElementById('gpayUpiText').textContent = upiId;
@@ -2601,7 +2626,7 @@ async function confirmGpayPayment(){
     const { data: ok, error } = await sb.rpc('confirm_website_enquiry_payment', {
       p_enquiry_id: Number(sess.enquiry_id),
       p_payment_token: sess.payment_token,
-      p_payment_method: 'Google Pay / UPI',
+      p_payment_method: selectedPayApp || 'UPI',
       p_paid_amount: Number(sess.amount || 0),
       p_payment_utr: utr || null,
       p_payment_screenshot_url: uploadedGpayScreenshotUrl || null
