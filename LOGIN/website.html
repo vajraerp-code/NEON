@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#020617">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VAJRA Lights">
@@ -681,6 +684,10 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .footer-inner{max-width:1440px;margin:auto;padding:30px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .footer h4{margin-bottom:10px;color:#fbbf24;font-size:12.5px;letter-spacing:1px;text-transform:uppercase}
 .footer p{line-height:1.85;font-size:13.5px;color:#cbd5e1}
+.footer-link{color:#e2e8f0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.footer-link:hover{color:#fff}
+.footer-link.wa-link{color:#4ade80}
+.footer-link.wa-link:hover{color:#86efac}
 .copy{background:#020617;text-align:center;padding:14px 14px calc(76px + env(safe-area-inset-bottom,0px));font-size:12.5px;color:#94a3b8}
 
 /* ================= FLOATING VOICE & CART PILLS ================= */
@@ -1078,7 +1085,7 @@ body.combo-mode .float-voice{display:none !important}
 
 .combo-cta-row{
   display:grid;
-  grid-template-columns:1.4fr auto auto;
+  grid-template-columns:1.4fr auto;
   gap:8px;
 }
 .btn-gpay-order{
@@ -1271,7 +1278,7 @@ body.combo-mode .float-voice{display:none !important}
   .hero-badge{font-size:10px;padding:4px 9px;margin-bottom:7px}
   .hero h1{font-size:clamp(17px,5vw,21px);margin-bottom:5px}
   .hero p{font-size:12.5px;line-height:1.5}
-  .hero-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hero-actions{width:100%;display:grid;grid-template-columns:1fr;gap:8px}
   .hero-actions button{justify-content:center;padding:10px 10px;font-size:12px;border-radius:12px;white-space:nowrap}
   .status-bar{padding:10px;border-radius:14px;margin-bottom:10px;flex-direction:column;align-items:stretch;gap:8px}
   .status-left{justify-content:space-between;width:100%}
@@ -1331,7 +1338,6 @@ body.combo-mode .float-voice{display:none !important}
       <button type="button" id="topSearchToggleBtn" class="top-btn search-toggle-btn" onclick="toggleScrolledSearch()" aria-label="Search &amp; Categories" title="Search &amp; Categories">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
-      <button type="button" class="top-btn wa-btn" onclick="sendGeneralWhatsApp()" aria-label="WhatsApp Enquiry"><span class="btn-ico">💬</span><span class="btn-lbl">WhatsApp</span></button>
       <button type="button" class="top-btn cart-btn" onclick="openCart()" aria-label="Open Cart"><span class="btn-ico">🛒</span><span class="btn-lbl">Cart</span> <span class="cart-count" data-cart-count>0</span></button>
     </div>
   </div>
@@ -1365,7 +1371,6 @@ body.combo-mode .float-voice{display:none !important}
     </div>
     <div class="hero-actions">
       <button type="button" class="hero-call" onclick="window.location.href='tel:+918606808063'">📞 Call 86068 08063</button>
-      <button type="button" class="hero-wa" onclick="sendGeneralWhatsApp()">💬 WhatsApp Enquiry</button>
     </div>
   </section>
 
@@ -1405,9 +1410,9 @@ body.combo-mode .float-voice{display:none !important}
 <footer class="footer">
   <div class="footer-inner">
     <div><h4>VAJRA SHOWROOM</h4><p>VAJRA LIGHTS AND ELECTRICALS</p><p>Lighting • Home Decor • Electricals • Plumbing • Interlock</p></div>
-    <div><h4>CONTACT</h4><p>Phone: +91 86068 08063</p><p>WhatsApp: +91 86068 08063</p><p>Kerala, India</p></div>
+    <div><h4>CONTACT</h4><p>Phone: <a class="footer-link" href="tel:+918606808063">+91 86068 08063</a></p><p>WhatsApp: <a class="footer-link wa-link" href="https://wa.me/918606808063" target="_blank" rel="noopener">+91 86068 08063</a></p><p>Kerala, India</p></div>
     <div><h4>COLLECTIONS</h4><p>Fancy &amp; Architectural Lights</p><p>Showpieces &amp; Artificial Plants</p><p>Switches, Wires &amp; Metal Boxes</p><p>Taps, Sanitary &amp; Interlock</p></div>
-    <div><h4>SERVICES</h4><p>Special Extra Shop Discounts</p><p>WhatsApp Quick Enquiry</p><p>Bulk &amp; Project Quotations</p><p>Live Stock Catalogue</p></div>
+    <div><h4>SERVICES</h4><p>Special Extra Shop Discounts</p><p>Direct Online Enquiries</p><p>Bulk &amp; Project Quotations</p><p>Live Stock Catalogue</p></div>
   </div>
   <div class="copy">&copy; <span id="year"></span> VAJRA LIGHTS AND ELECTRICALS</div>
 </footer>
@@ -1555,8 +1560,7 @@ body.combo-mode .float-voice{display:none !important}
     <div class="pay-success-icon">✓</div>
     <h2 id="gpaySuccessTitle">Payment Confirmed!</h2>
     <p id="gpaySuccessMsg">Thank you! Your combo order and UPI payment have been confirmed.</p>
-    <button type="button" class="primary" style="background:#16a34a;margin-bottom:8px" onclick="sendGpayReceiptWhatsApp()">💬 Send Receipt on WhatsApp</button>
-    <button type="button" class="secondary-outline-btn" onclick="closePanels()">Done</button>
+    <button type="button" class="primary" onclick="closePanels()">Done</button>
   </div>
 </section>
 
@@ -1705,7 +1709,6 @@ function buildComboSpotlightHtml(combo, isSingleFocus){
       <div class="combo-cta-row">
         <button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">${allowGpay ? 'Order & Pay Now' : 'Order This Combo'}</button>
         <button type="button" class="btn-combo-cart" onclick="addComboToCart(${Number(combo.id)}, false)">+ Cart</button>
-        <button type="button" class="btn-combo-wa" onclick="sendComboWhatsApp(${Number(combo.id)})" title="Ask on WhatsApp" aria-label="Ask on WhatsApp">💬</button>
       </div>
     </div>
   </article>`;
@@ -2170,7 +2173,6 @@ function productCard(p){
         <div class="extra-note">+ Extra shop discount in cart</div>
         <div class="card-actions">
           <button type="button" class="add-btn" data-product-id="${escapeAttr(String(p.id))}" onclick="addToCart(this.dataset.productId)">+ Add to Cart</button>
-          <button type="button" class="wa-mini" data-name="${escapeAttr(p.item_name)}" data-code="${escapeAttr(p.item_code)}" onclick="sendProductWhatsApp(this.dataset.name, this.dataset.code)" title="Ask on WhatsApp" aria-label="Ask on WhatsApp">💬</button>
         </div>
       </div>
     </article>`;
@@ -2832,7 +2834,7 @@ async function uploadGpayScreenshot(input){
 async function confirmGpayPayment(){
   const sess = activeGpaySession || loadPendingGpaySession();
   const errBox = document.getElementById('gpayError');
-  if(!sess){ if(errBox) errBox.textContent = 'Payment session expired. Please contact shop on WhatsApp.'; return; }
+  if(!sess){ if(errBox) errBox.textContent = 'Payment session expired. Please contact VAJRA Lights at +91 86068 08063.'; return; }
   const btn = document.getElementById('confirmGpayBtn');
   const utr = (document.getElementById('gpayUtrInput')?.value || '').trim();
   btn.disabled = true;
@@ -2848,7 +2850,7 @@ async function confirmGpayPayment(){
       p_payment_screenshot_url: uploadedGpayScreenshotUrl || null
     });
     if(error) throw error;
-    if(!ok) throw new Error('Could not match order session. Please tap WhatsApp below to send your payment proof.');
+    if(!ok) throw new Error('Could not match order session. Please contact VAJRA Lights at +91 86068 08063.');
     sess.confirmed = true;
     sess.utr = utr;
     savePendingGpaySession(null);
@@ -2878,10 +2880,8 @@ async function submitCheckout(wantGpay = true){
   const errorBox = document.getElementById('checkoutError');
   if(!validMobile(mobileInput.value)){ errorBox.textContent='Please enter a valid 10-digit mobile number.'; return; }
   const button = document.getElementById('submitCheckout');
-  const enquiryOnlyBtn = document.getElementById('submitEnquiryOnlyBtn');
   const prevLabel = button.textContent;
   button.disabled = true;
-  if(enquiryOnlyBtn) enquiryOnlyBtn.disabled = true;
   button.textContent = 'Saving order...';
   errorBox.textContent = '';
 
@@ -2986,7 +2986,6 @@ async function submitCheckout(wantGpay = true){
     errorBox.textContent = err?.message || String(err);
   }finally{
     button.disabled = false;
-    if(enquiryOnlyBtn) enquiryOnlyBtn.disabled = false;
     button.textContent = prevLabel;
   }
 }
@@ -3073,7 +3072,7 @@ document.addEventListener('dragstart', (e) => {
 
 // 1-Tap PWA Install Prompt (so scanning QR lets customers add VAJRA Showroom to Home Screen)
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./website-sw.js').catch(()=>{});
+  navigator.serviceWorker.register('./website-sw.js?v=2', { updateViaCache: 'none' }).catch(()=>{});
 }
 let deferredPwaPrompt = null;
 const pwaPill = document.getElementById('pwaInstallPill');
