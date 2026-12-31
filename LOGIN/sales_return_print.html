@@ -317,6 +317,7 @@ for(let p = 0; p < pages; p++){
         <th>Sold Qty</th>
         <th>Return Qty</th>
         <th>Price</th>
+        <th>Disc%</th>
         <th>GST%</th>
         <th>Amount</th>
     </tr>
@@ -330,10 +331,12 @@ for(let p = 0; p < pages; p++){
 
         let soldQty = parseFloat(item.sold_qty || 0);
         let qty = parseFloat(item.return_qty || 0);
-        let price = parseFloat(item.price_gst || item.sales_price_gst || 0);
+        let netPrice = parseFloat(item.price_gst || item.sales_price_gst || 0);
+        let discPct = parseFloat(item.discount_percent || 0) || 0;
+        let displayPrice = parseFloat(item.gross_price_gst || 0) || (discPct > 0 && discPct < 100 ? (netPrice / (1 - discPct / 100)) : netPrice);
         let gstPercent = parseFloat(item.gst_percent || 0);
 
-        let amount = qty * price;
+        let amount = qty * netPrice;
         let taxable = gstPercent > 0 ? amount / (1 + gstPercent / 100) : amount;
         let gst = amount - taxable;
 
@@ -354,7 +357,8 @@ for(let p = 0; p < pages; p++){
             <td class="left">${item.item_name || ""}</td>
             <td>${soldQty}</td>
             <td>${qty}</td>
-            <td>${price.toFixed(2)}</td>
+            <td>${displayPrice.toFixed(2)}</td>
+            <td>${discPct > 0 ? discPct.toFixed(2) + "%" : "-"}</td>
             <td>${gstPercent}%</td>
             <td>${amount.toFixed(2)}</td>
         </tr>`;
@@ -366,6 +370,7 @@ for(let p = 0; p < pages; p++){
         html += `
         <tr>
             <td>&nbsp;</td>
+            <td></td>
             <td></td>
             <td></td>
             <td></td>

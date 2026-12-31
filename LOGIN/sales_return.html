@@ -220,13 +220,14 @@
     }
 
     .col-idx   { width: 40px; text-align: center; }
-    .col-code  { width: 140px; }
+    .col-code  { width: 135px; }
     .col-name  { width: auto; }
-    .col-sold  { width: 90px; }
-    .col-price { width: 120px; }
-    .col-ret   { width: 100px; }
-    .col-tot   { width: 120px; }
-    .col-act   { width: 70px; }
+    .col-sold  { width: 85px; }
+    .col-price { width: 115px; }
+    .col-disc  { width: 85px; }
+    .col-ret   { width: 95px; }
+    .col-tot   { width: 115px; }
+    .col-act   { width: 65px; }
 
     .footer-section {
         padding: 10px 20px;
@@ -577,6 +578,7 @@
                     <th class="col-name">Item Name</th>
                     <th class="col-sold" id="th_ref_qty">Sold Qty</th>
                     <th class="col-price">Return Price+GST</th>
+                    <th class="col-disc">Disc %</th>
                     <th class="col-ret">Return Qty</th>
                     <th class="col-tot">Return Amount</th>
                     <th class="col-act manual-only">Remove</th>
@@ -586,7 +588,7 @@
         </table>
 
         <div class="mini-note">
-            Tip: Use <b>Enter</b> or <b>Arrow keys</b> to move between return quantity fields. In <b>WITHOUT BILL</b> mode you can add items manually and edit the return price.
+            Tip: Use <b>Enter</b> or <b>Arrow keys</b> to move between <b>Disc %</b> and <b>Return Qty</b> fields. Enter <b>Disc %</b> to apply a percentage discount on the return rate. In <b>WITHOUT BILL</b> mode you can also edit the return price.
         </div>
     </div>
 
@@ -1095,8 +1097,10 @@ async function loadBill(saleId) {
         const qty = parseFloat(item.quantity || 0);
         const price = parseFloat(item.sales_price || 0);
         const priceGst = parseFloat(item.sales_price_gst || 0);
+        const origDisc = parseFloat(item.discount_percent || 0) || 0;
         const gstPercent = parseFloat(item.gst_percent || 0);
         const hsnCode = item.hsn_code || "";
+        const priceTitle = origDisc > 0 ? `Billed rate already includes ${origDisc}% original bill discount` : "Billed rate incl. GST";
 
         const tr = document.createElement("tr");
         tr.setAttribute("data-item-code", item.item_code || "");
@@ -1105,7 +1109,8 @@ async function loadBill(saleId) {
             <td class="col-code"><div class="readonly-cell code-view">${item.item_code || ""}</div></td>
             <td class="col-name"><div class="readonly-cell readonly-strong name-view">${item.item_name || ""}</div></td>
             <td class="col-sold"><div class="readonly-cell sold-qty">${qty.toFixed(2)}</div></td>
-            <td class="col-price"><input type="number" class="ret-price" value="${priceGst.toFixed(2)}" step="0.01" readonly></td>
+            <td class="col-price"><input type="number" class="ret-price" value="${priceGst.toFixed(2)}" step="0.01" title="${priceTitle}" readonly></td>
+            <td class="col-disc"><input type="number" class="ret-disc" min="0" max="100" step="0.01" value="0" placeholder="0" title="Extra return discount %"></td>
             <td class="col-ret">
                 <input type="number" class="ret-qty" min="0" max="${qty}" step="0.01" value="0" data-navcol="0">
             </td>
@@ -1164,6 +1169,7 @@ function addManualRow(itemData = {}) {
         </td>
         <td class="col-sold"><input type="number" class="sold-qty manual-ref-qty" value="0" step="0.01" min="0" placeholder="0.00"></td>
         <td class="col-price"><input type="number" class="ret-price" value="${priceGst ? priceGst.toFixed(2) : "0.00"}" step="0.01" min="0"></td>
+        <td class="col-disc"><input type="number" class="ret-disc" min="0" max="100" step="0.01" value="0" placeholder="0"></td>
         <td class="col-ret"><input type="number" class="ret-qty" min="0" step="0.01" value="0" data-navcol="0"></td>
         <td class="col-tot"><input type="text" class="ret-amount" readonly tabindex="-1" value="0.00" style="font-weight:bold;"></td>
         <td class="col-act manual-only"><button type="button" class="btn-delete" onclick="removeRow(this)">X</button></td>
@@ -1191,6 +1197,7 @@ function bindManualRowEvents(tr) {
     const nameInput = tr.querySelector(".manual-name");
     const soldQtyInput = tr.querySelector(".sold-qty");
     const priceInput = tr.querySelector(".ret-price");
+    const discInput = tr.querySelector(".ret-disc");
     const qtyInput = tr.querySelector(".ret-qty");
     const codeList = tr.querySelector(".code-list");
     const nameList = tr.querySelector(".name-list");
@@ -1365,10 +1372,26 @@ function bindManualRowEvents(tr) {
     priceInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
             e.preventDefault();
-            qtyInput.focus();
-            qtyInput.select();
+            if (discInput) {
+                discInput.focus();
+                discInput.select();
+            } else {
+                qtyInput.focus();
+                qtyInput.select();
+            }
         }
     });
+
+    if (discInput) {
+        discInput.addEventListener("input", () => calcRow(discInput));
+        discInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                qtyInput.focus();
+                qtyInput.select();
+            }
+        });
+    }
 
     qtyInput.addEventListener("input", () => calcRow(qtyInput));
     qtyInput.addEventListener("keydown", (e) => {
@@ -1410,6 +1433,38 @@ function bindReturnEvents() {
             }
         });
     });
+
+    document.querySelectorAll(".ret-disc").forEach((inp) => {
+        if (inp.dataset.bound === "1") return;
+        inp.dataset.bound = "1";
+
+        inp.addEventListener("input", () => calcRow(inp));
+        inp.addEventListener("keydown", (e) => {
+            if (e.key === "-" || e.key === "+" || e.key === "e") {
+                e.preventDefault();
+            }
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const rowQty = inp.closest("tr")?.querySelector(".ret-qty");
+                if (rowQty) {
+                    rowQty.focus();
+                    rowQty.select();
+                }
+            } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                const allDiscs = Array.from(document.querySelectorAll(".ret-disc"));
+                const idx = allDiscs.indexOf(inp);
+                const target = e.key === "ArrowDown" ? allDiscs[idx + 1] : allDiscs[idx - 1];
+                if (target) {
+                    target.focus();
+                    target.select();
+                }
+            }
+        });
+        inp.addEventListener("focus", () => {
+            if (typeof inp.select === "function") inp.select();
+        });
+    });
 }
 
 function handleQtyNavigation(e) {
@@ -1444,10 +1499,12 @@ function calcRow(sourceInput) {
 
     const soldQtyEl = tr.querySelector(".sold-qty");
     const priceInput = tr.querySelector(".ret-price");
+    const discInput = tr.querySelector(".ret-disc");
     const qtyInput = tr.querySelector(".ret-qty");
 
     const soldQty = parseFloat(soldQtyEl?.value ?? soldQtyEl?.innerText ?? 0) || 0;
-    let priceGst = parseFloat(priceInput?.value || priceInput?.innerText || 0) || 0;
+    let grossPriceGst = parseFloat(priceInput?.value || priceInput?.innerText || 0) || 0;
+    let discPct = parseFloat(discInput?.value || 0) || 0;
     let qty = parseFloat(qtyInput?.value || 0) || 0;
 
     if (!isManualMode() && qty > soldQty) {
@@ -1461,16 +1518,25 @@ function calcRow(sourceInput) {
         qtyInput.value = 0;
     }
 
-    if (priceGst < 0) {
-        priceGst = 0;
+    if (grossPriceGst < 0) {
+        grossPriceGst = 0;
         priceInput.value = 0;
     }
 
+    if (discPct < 0) {
+        discPct = 0;
+        if (discInput) discInput.value = 0;
+    } else if (discPct > 100) {
+        discPct = 100;
+        if (discInput) discInput.value = 100;
+    }
+
+    const netPriceGst = grossPriceGst * (1 - discPct / 100);
     const gstPercent = parseFloat(tr.querySelector(".gst-percent")?.innerText || 0) || 0;
-    const basePrice = gstPercent > 0 ? (priceGst / (1 + gstPercent / 100)) : priceGst;
+    const basePrice = gstPercent > 0 ? (netPriceGst / (1 + gstPercent / 100)) : netPriceGst;
     tr.querySelector(".price").innerText = basePrice.toFixed(2);
 
-    const amt = qty * priceGst;
+    const amt = qty * netPriceGst;
     tr.querySelector(".ret-amount").value = amt.toFixed(2);
 
     calcTotal();
@@ -1610,9 +1676,11 @@ async function saveReturn() {
             const soldQtyEl = row.querySelector(".sold-qty");
             const soldQty = parseFloat(soldQtyEl?.value ?? soldQtyEl?.innerText ?? 0) || 0;
             const retQty = parseFloat(row.querySelector(".ret-qty")?.value || 0) || 0;
-            const price = parseFloat(row.querySelector(".price")?.innerText || 0) || 0;
-            const priceGst = parseFloat(row.querySelector(".ret-price")?.value || 0) || 0;
+            const grossPriceGst = parseFloat(row.querySelector(".ret-price")?.value || 0) || 0;
+            const discPct = Math.min(100, Math.max(0, parseFloat(row.querySelector(".ret-disc")?.value || 0) || 0));
+            const netPriceGst = Number((grossPriceGst * (1 - discPct / 100)).toFixed(2));
             const gstPercent = parseFloat(row.querySelector(".gst-percent")?.innerText || 0) || 0;
+            const netPrice = Number((gstPercent > 0 ? (netPriceGst / (1 + gstPercent / 100)) : netPriceGst).toFixed(2));
             const hsnCode = row.querySelector(".hsn-code")?.innerText || "";
 
             const { error: itemErr } = await sb
@@ -1623,8 +1691,10 @@ async function saveReturn() {
                     item_name: itemName,
                     sold_qty: soldQty,
                     return_qty: retQty,
-                    price: price,
-                    price_gst: priceGst,
+                    price: netPrice,
+                    price_gst: netPriceGst,
+                    discount_percent: discPct,
+                    gross_price_gst: grossPriceGst,
                     hsn_code: hsnCode,
                     gst_percent: gstPercent
                 }]);

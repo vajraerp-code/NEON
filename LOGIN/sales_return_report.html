@@ -767,6 +767,7 @@ async function toggleReturnDetails(returnId){
                         <th>Return Qty</th>
                         <th>Price</th>
                         <th>Price+GST</th>
+                        <th>Disc %</th>
                         <th>GST %</th>
                         <th>Total</th>
                     </tr>
@@ -779,6 +780,7 @@ async function toggleReturnDetails(returnId){
         const qty = parseFloat(item.quantity || item.return_qty || 0);
         const gst = parseFloat(item.gst_percent ?? src.gst_percent ?? 0) || 0;
         const priceGst = parseFloat(item.sales_price_gst || item.price_gst || src.sales_price_gst || 0) || 0;
+        const discPct = parseFloat(item.discount_percent || 0) || 0;
 
         let price = parseFloat(item.price ?? src.sales_price ?? 0) || 0;
         if(!price && priceGst && gst){
@@ -795,6 +797,7 @@ async function toggleReturnDetails(returnId){
                 <td>${qty.toFixed(2)}</td>
                 <td>₹${price.toFixed(2)}</td>
                 <td>₹${priceGst.toFixed(2)}</td>
+                <td>${discPct > 0 ? discPct.toFixed(2) + "%" : "0%"}</td>
                 <td>${gst.toFixed(2)}%</td>
                 <td>₹${total.toFixed(2)}</td>
             </tr>
