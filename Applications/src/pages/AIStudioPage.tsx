@@ -54,6 +54,7 @@ import {
   summarizeAILedger,
   syncExactAIBalance,
 } from '../lib/aiBillingLedger';
+import { GeminiDirectError, generateStudioPhotoDirect } from '../lib/geminiDirect';
 
 type StudioPreset = 'auto_smart' | 'pure_white' | 'luxury_interior' | 'studio_pedestal' | 'glow_showcase';
 
@@ -65,8 +66,7 @@ const PRESETS: { id: StudioPreset; label: string; desc: string; badge: string }[
   { id: 'glow_showcase', label: 'Warm Glow', desc: 'Illuminated lighting', badge: 'Lights' },
 ];
 
-// Netlify Function AI Studio proxy verified via Neon Auth JWKS
-const AI_STUDIO_PROXY_URL = '/api/ai-studio-edit';
+// Direct Google Gemini API (key fetched in-memory via staff-only Neon RPC — zero Netlify/Render quota!)
 
 const PRESET_PROMPT_DIRECTIONS: Record<StudioPreset, string> = {
   auto_smart:
@@ -481,106 +481,38 @@ export const AIStudioPage: React.FC = () => {
       setLastPublishedUrl('');
       setAiQuotaNotice('');
       try {
-        const { data: sessionData } = await sb.auth.getSession();
-        const accessToken = sessionData?.session?.access_token;
-        if (!accessToken) throw new Error('Please sign in again to use AI Studio.');
-
         const fullPrompt = buildStudioEditPrompt(item, activePreset, customPrompt, categoryInput);
-        const bodyJson = JSON.stringify({
-          action: 'photo-studio',
-          itemCode: item?.item_code || 'PRODUCT',
-          prompt: fullPrompt,
-          imageBase64: imgB64,
-          mimeType: 'image/jpeg',
-        });
-
-        let payload: {
-          imageBase64?: string;
-          mimeType?: string;
-          model?: string;
-          usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; totalTokenCount?: number } | null;
-          error?: string;
-        } = {};
+        let result: Awaited<ReturnType<typeof generateStudioPhotoDirect>> | null = null;
         let lastErr = '';
         let isQuotaOrModelUnavailable = false;
-        const maxAttempts = 2;
 
-        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-          try {
-            const controller = new AbortController();
-            const timer = window.setTimeout(() => controller.abort(), 65000);
-            const res = await fetch(AI_STUDIO_PROXY_URL, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${accessToken}`,
-              },
-              body: bodyJson,
-              signal: controller.signal,
-            });
-            window.clearTimeout(timer);
-
-            const text = await res.text();
-            try {
-              payload = text ? JSON.parse(text) : {};
-            } catch {
-              payload = {};
-            }
-
-            if (res.ok && payload.imageBase64) {
-              break;
-            }
-
-            const errText = String(payload?.error || `AI Studio error (${res.status})`);
-            lastErr = errText;
-
-            // Detect Gemini Free-Tier image quota = 0 OR retired preview 404 fallback on Render server
-            if (
-              res.status === 429 ||
-              res.status === 404 ||
-              /gemini\s*(404|429)|not found|quota|limit:\s*0|resource_exhausted/i.test(errText)
-            ) {
-              isQuotaOrModelUnavailable = true;
-              break;
-            }
-
-            // Retry ONLY on cold-start 502/503/504
-            const retryable = [502, 503, 504].includes(res.status);
-            if (retryable && attempt < maxAttempts) {
-              toast('Waking up AI server, retrying...', 'info');
-              await new Promise((r) => setTimeout(r, 3000));
-              continue;
-            }
-            break;
-          } catch (fetchErr) {
-            const msg = fetchErr instanceof Error ? fetchErr.message : String(fetchErr);
-            const isNetOrAbort =
-              fetchErr instanceof TypeError ||
-              /failed to fetch|network|abort|load failed/i.test(msg);
-            lastErr = isNetOrAbort
-              ? 'AI server is unreachable right now.'
-              : msg;
-            if (isNetOrAbort && attempt < maxAttempts) {
-              await new Promise((r) => setTimeout(r, 2500));
-              continue;
-            }
-            isQuotaOrModelUnavailable = isNetOrAbort;
-            break;
+        try {
+          result = await generateStudioPhotoDirect({
+            prompt: fullPrompt,
+            imageBase64: imgB64,
+            mimeType: 'image/jpeg',
+          });
+        } catch (directErr) {
+          lastErr = directErr instanceof Error ? directErr.message : String(directErr);
+          if (directErr instanceof GeminiDirectError) {
+            isQuotaOrModelUnavailable = directErr.isQuotaOrUnavailable;
+          } else if (/failed to fetch|network|abort|load failed|quota|limit:\s*0|resource_exhausted/i.test(lastErr)) {
+            isQuotaOrModelUnavailable = true;
           }
         }
 
-        if (payload?.imageBase64) {
-          const outMime = payload.mimeType || 'image/png';
-          const usedModel = payload.model || 'gemini-2.5-flash-image';
-          setAiBase64(payload.imageBase64);
+        if (result?.imageBase64) {
+          const outMime = result.mimeType || 'image/png';
+          const usedModel = result.model || 'gemini-2.5-flash-image';
+          setAiBase64(result.imageBase64);
           setAiMimeType(outMime);
-          setAiDataUrl(`data:${outMime};base64,${payload.imageBase64}`);
+          setAiDataUrl(`data:${outMime};base64,${result.imageBase64}`);
           setAiModelUsed(usedModel);
           setUseAiForUpload(true);
           setComparePos(50);
 
           // Automatically log exact AI photo cost to the Credit Balance Ledger!
-          const costInr = estimatePhotoCostInr(usedModel, payload.usageMetadata);
+          const costInr = estimatePhotoCostInr(usedModel, result.usageMetadata);
           const nextLedger = recordAIPhotoDebit({
             itemCode: item?.item_code,
             itemName: item?.item_name,
@@ -604,7 +536,7 @@ export const AIStudioPage: React.FC = () => {
           setUseAiForUpload(true);
           setComparePos(50);
           setAiQuotaNotice(
-            'Google Gemini Free Tier image generation quota is currently 0 (enable Pay-As-You-Go billing on your Gemini API key in Google AI Studio for AI background replacement). Instant 1:1 Studio Polish has been applied — ready to Upload & Publish!'
+            'Gemini AI image quota/connection temporarily unavailable. Instant 1:1 Studio Polish has been applied — ready to Upload & Publish!'
           );
           playKeySound('success');
           toast('Instant Studio Polish ready! Tap Upload & Publish.', 'info');

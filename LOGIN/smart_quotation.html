@@ -55,16 +55,33 @@ scanHandwrittenList=async function(file){
       new Promise(resolve=>setTimeout(resolve,10000))
     ]);
     const image=await prepareScanImage(file);
-    const endpoint=quotationApiEndpoint('/api/quotation-list-scan');
+    const { data: keyData, error: keyErr } = await window.neonClient.rpc('get_staff_gemini_config');
+    if(keyErr) throw new Error(keyErr.message || 'Sign in as approved VAJRA staff to scan lists.');
+    const apiKey = String((Array.isArray(keyData) ? keyData[0] : keyData)?.api_key || '').trim();
+    if(!apiKey) throw new Error('Gemini API key not configured on Neon.');
     let response;
     try{
-      response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(image),signal:controller.signal});
+      response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
+        body:JSON.stringify({
+          contents:[{parts:[
+            {text:'Read this handwritten electrical/lighting/plumbing customer item list. Return strict JSON: {"items":[{"raw_name":"clean product name","quantity":1,"handwritten_text":"original text","confidence":0.9}]}.'},
+            {inlineData:{mimeType:image.mimeType||'image/jpeg',data:image.imageBase64}}
+          ]}],
+          generationConfig:{temperature:0.1,responseMimeType:'application/json'}
+        }),
+        signal:controller.signal
+      });
     }catch(networkError){
-      if(networkError.name==='AbortError') throw new Error('Scanner timed out after 75 seconds. The AI server may be sleeping or unavailable; wait a moment and try again.');
-      throw new Error(`Cannot reach the scanner backend at ${new URL(endpoint).origin}. Start/deploy server.js or configure api_origin.`);
+      if(networkError.name==='AbortError') throw new Error('Scanner timed out after 75 seconds. Please try again.');
+      throw new Error('Could not reach Gemini Vision API. Check your internet connection.');
     }
-    const result=await quotationScanJson(response);
-    if(!response.ok) throw new Error(result.error||'Scan failed');
+    const rawJson=await quotationScanJson(response);
+    if(!response.ok) throw new Error(rawJson?.error?.message || rawJson?.error || 'Scan failed');
+    const txt=(rawJson?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    let result={};
+    try{ result=JSON.parse(txt); }catch(_){ const s=txt.indexOf('{'),e=txt.lastIndexOf('}'); if(s>=0&&e>s) result=JSON.parse(txt.slice(s,e+1)); }
     const scanned=result.items||[];
     if(!scanned.length) throw new Error('No readable item lines were found. Try a clearer, straighter photo.');
     document.querySelectorAll('#items tr').forEach(tr=>{

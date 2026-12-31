@@ -1,7 +1,7 @@
 // VAJRA AI — Ultra-Fast Gemini Conversational Engine (v14)
 // Compact tool routing, true parallel tool execution, exact D:\LOGIN parity
 
-import { loadSettings } from "./config.js";
+import { clearStaffGeminiKeyCache, getStaffGeminiApiKey, loadSettings } from "./config.js";
 import { executeReadOnlyTool } from "./supabase-readonly.js";
 
 const TOOL_DECLARATIONS = [
@@ -416,16 +416,18 @@ async function callGeminiAPI(settings, model, payload, timeoutMs = 15000) {
         body: JSON.stringify({ model, payload: bodyPayload })
       });
     } else {
+      const apiKey = settings.geminiApiKey || await getStaffGeminiApiKey();
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       res = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": settings.geminiApiKey
+          "x-goog-api-key": apiKey
         },
         signal: ac.signal,
         body: JSON.stringify(bodyPayload)
       });
+      if (res.status === 401 || res.status === 403) clearStaffGeminiKeyCache();
     }
 
     if (!res.ok) {

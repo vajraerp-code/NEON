@@ -1,6 +1,6 @@
 {
-  "versionCode": 60,
-  "versionName": "6.9",
+  "versionCode": 61,
+  "versionName": "6.10",
   "apkUrl": "https://vajraerp-code.github.io/NEON/app/VAJRA-Neon-ERP.apk",
-  "notes": "Website Orders in Mobile App, PhonePe Business Auto-Sync, Quick Purchase Order (PO) button on Billing items, All-Date customer phone search in Reports, removed GST Summary & side-menu Cash."
+  "notes": "Fixed AI Photo Studio, Voice AI, Tag Scanner & TTS on Mobile App & Web (direct Google Gemini via Neon RPC — zero Netlify/Render quota limits)."
 }

@@ -3,6 +3,7 @@
 // Starts speaking in ~550ms as first PCM chunks stream in, with 0ms cached replay + automatic WAV fallback.
 
 import { stripForSpeech } from "./speech-ml.js";
+import { getStaffGeminiApiKey } from "./config.js";
 
 const isIOS = typeof navigator !== "undefined" && (
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -179,13 +180,13 @@ async function openTtsSseStream(cleanText, settings, signal) {
     return res;
   }
 
-  // Android Native APK connects directly to Google SSE (zero proxy hop!)
-  const apiKey = settings.geminiApiKey;
+  // Direct Google Gemini SSE streaming (zero cold-start, zero proxy hop!)
+  const apiKey = settings.geminiApiKey || await getStaffGeminiApiKey();
   const models = [
     "gemini-3.8-flash-lite-tts",
-    "gemini-3.8-flash-lite-tts",
     "gemini-3.8-flash-tts",
-    "gemini-3.1-flash-tts-preview"
+    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-flash-preview-tts"
   ];
   let lastErr = null;
   for (const model of models) {
@@ -246,13 +247,14 @@ async function fallbackPlayNonStreamWav(cleanText, settings, token, signal, onFi
       : wrapPcmAsWav(bytes, Number(mime.match(/rate=(\d+)/)?.[1]) || 24000, 1, 16);
     rawBuf = wav.buffer;
   } else {
-    const models = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"];
+    const apiKey = settings.geminiApiKey || await getStaffGeminiApiKey();
+    const models = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"];
     for (const model of models) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": settings.geminiApiKey },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           signal,
           body: JSON.stringify({
             contents: [{ parts: [{ text: cleanText }] }],

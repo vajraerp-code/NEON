@@ -635,6 +635,32 @@
     }
   }
 
+  let _cachedSuggestGeminiKey = "";
+  async function getSuggestStaffGeminiKey(){
+    if(_cachedSuggestGeminiKey) return _cachedSuggestGeminiKey;
+    const { data, error } = await sb.rpc("get_staff_gemini_config");
+    if(error) throw new Error(error.message || "Please sign in as an approved staff user.");
+    const row = Array.isArray(data) ? data[0] : data;
+    const key = String(row?.api_key || "").trim();
+    if(!key) throw new Error("Gemini API key is not configured on Neon.");
+    _cachedSuggestGeminiKey = key;
+    return key;
+  }
+
+  function wrapPcm16AsWavBlob(pcmBytes, sampleRate = 24000){
+    const dataSize = pcmBytes.byteLength;
+    const buf = new ArrayBuffer(44 + dataSize);
+    const v = new DataView(buf);
+    const w = (off, s) => { for(let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + dataSize, true); w(8, "WAVE"); w(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, "data"); v.setUint32(40, dataSize, true);
+    new Uint8Array(buf, 44).set(pcmBytes);
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
   async function generateAiVoice(customerId){
     const customer = state.customers.find(c => c.id === customerId);
     if(!customer) return;
@@ -643,24 +669,49 @@
       setRecorderButtons(customerId, true);
       setRecorderStatus(customerId, "Generating a natural Malayalam voice... please wait.", "info");
 
-      const response = await fetch(apiEndpoint("/api/customer-suggestion-voice"), {
-        method:"POST",
-        headers:{ "Content-Type":"application/json" },
-        body:JSON.stringify({
-          customerName: customer.name || "Customer",
-          text: buildMalayalamSpeechText(customer)
-        })
-      });
+      const apiKey = await getSuggestStaffGeminiKey();
+      const speechText = buildMalayalamSpeechText(customer);
+      const ttsModels = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"];
+      let blob = null;
+      let lastErr = "Voice generation failed";
+      for(const model of ttsModels){
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method:"POST",
+          headers:{ "Content-Type":"application/json", "x-goog-api-key": apiKey },
+          body:JSON.stringify({
+            contents:[{ parts:[{ text: speechText }] }],
+            generationConfig:{
+              responseModalities:["AUDIO"],
+              speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName:"Sulafat" } } }
+            }
+          })
+        });
+        if(!response.ok){
+          const errJson = await response.json().catch(() => ({}));
+          lastErr = errJson?.error?.message || `Gemini TTS HTTP ${response.status}`;
+          if(response.status === 401 || response.status === 403) _cachedSuggestGeminiKey = "";
+          continue;
+        }
+        const json = await response.json();
+        const part = (json?.candidates?.[0]?.content?.parts || []).find(p => p?.inlineData?.data);
+        if(!part) continue;
+        const bin = atob(part.inlineData.data);
+        const bytes = new Uint8Array(bin.length);
+        for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const mime = String(part.inlineData.mimeType || "").toLowerCase();
+        blob = mime.includes("wav")
+          ? new Blob([bytes], { type: "audio/wav" })
+          : wrapPcm16AsWavBlob(bytes, Number(mime.match(/rate=(\d+)/)?.[1]) || 24000);
+        break;
+      }
+      if(!blob) throw new Error(lastErr);
 
-      if(!response.ok) throw new Error(await responseErrorMessage(response));
-
-      const blob = await response.blob();
       const previous = state.recordings.get(customerId);
       if(previous?.url) URL.revokeObjectURL(previous.url);
       state.recordings.set(customerId, {
         blob,
         url: URL.createObjectURL(blob),
-        type: blob.type || "audio/mpeg",
+        type: blob.type || "audio/wav",
         createdAt: new Date(),
         generated: true
       });
@@ -669,10 +720,7 @@
     }catch(error){
       console.error(error);
       setRecorderButtons(customerId, false);
-      const failedToFetch = /failed to fetch|networkerror|load failed/i.test(String(error.message || error));
-      setRecorderStatus(customerId, failedToFetch
-        ? "AI voice backend could not be reached. It must be deployed on a public HTTPS URL and configured for this page."
-        : "AI voice failed: " + (error.message || "Unknown error"), "error");
+      setRecorderStatus(customerId, "AI voice failed: " + (error.message || "Unknown error"), "error");
     }
   }
 

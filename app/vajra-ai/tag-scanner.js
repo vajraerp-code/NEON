@@ -3,7 +3,7 @@
 // Modes (Top 4 buttons): Light (35% default), Others (0%), Plants & Clock (15%), Gate (25%)
 // Strictly SILENT (never speaks aloud!) — displays ONLY the final price below the camera.
 
-import { loadSettings } from "./config.js";
+import { getStaffGeminiApiKey, loadSettings } from "./config.js";
 
 export const MAYFLOWERI_MAP = {
   M: "1",
@@ -56,7 +56,7 @@ function formatRupee(val) {
 async function callVisionForTagCode(imageBase64, mimeType) {
   const settings = loadSettings();
   const proxyUrl = settings.geminiProxyUrl || "";
-  const apiKey = settings.geminiApiKey || "";
+  const apiKey = proxyUrl ? "" : (settings.geminiApiKey || await getStaffGeminiApiKey());
   // Fastest Vision-first chain: 3.1-flash-lite (~1.2s) -> 3.5-flash-lite (~2.1s) -> 2.5-flash zero-thinking (~2.6s)
   const modelChain = [
     "gemini-3.1-flash-lite",

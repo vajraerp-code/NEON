@@ -3916,58 +3916,121 @@
       }
     }
 
-    async function callPurchaseBillScanApi(preparedFiles, signal){
-      const endpoints = getPurchaseBillScanEndpoints();
-      let lastError = null;
-      const payload = JSON.stringify({
-        files: preparedFiles.map(file => ({
-          data: file.data,
-          mimeType: file.mimeType,
-          name: file.name
-        }))
-      });
+    let _cachedPurchaseGeminiKey = "";
+    async function getPurchaseStaffGeminiKey(){
+      if(_cachedPurchaseGeminiKey) return _cachedPurchaseGeminiKey;
+      const { data, error } = await sb.rpc("get_staff_gemini_config");
+      if(error) throw new Error(error.message || "Please sign in as approved VAJRA staff to scan purchase bills.");
+      const row = Array.isArray(data) ? data[0] : data;
+      const key = String(row?.api_key || "").trim();
+      if(!key) throw new Error("Gemini API key is not configured on Neon.");
+      _cachedPurchaseGeminiKey = key;
+      return key;
+    }
 
-      for(let i = 0; i < endpoints.length; i++){
-        const endpoint = endpoints[i];
-        const hasFallback = i < endpoints.length - 1;
+    async function callPurchaseBillScanApi(preparedFiles, signal){
+      const apiKey = await getPurchaseStaffGeminiKey();
+      const prompt = `You are an expert Indian GST purchase-invoice data extraction system for an electrical, lighting, and plumbing shop (VAJRA LIGHTS).
+Extract the SUPPLIER (never VAJRA LIGHTS) header and EVERY line item across all attached pages into strict JSON:
+{
+  "invoice": {
+    "gst_number": "15-char supplier GSTIN or empty",
+    "supplier_name": "SUPPLIER NAME",
+    "supplier_address": "SUPPLIER ADDRESS",
+    "invoice_number": "EXACT INVOICE NO",
+    "invoice_date": "YYYY-MM-DD",
+    "invoice_amount": 0,
+    "special_discount": 0,
+    "round_off": 0,
+    "other_charges": 0,
+    "taxable_total": 0,
+    "tax_total": 0,
+    "rate_includes_gst": false
+  },
+  "items": [
+    {
+      "hsn_code": "",
+      "item_code": "",
+      "barcode": "",
+      "item_name": "PRODUCT DESCRIPTION",
+      "quantity": 1,
+      "unit": "NOS",
+      "price": 0,
+      "discount_percent": 0,
+      "discount_amount": 0,
+      "taxable_amount": 0,
+      "gst_percent": 18,
+      "cgst_percent": 0,
+      "sgst_percent": 0,
+      "igst_percent": 0,
+      "gst_amount": 0,
+      "line_total": 0,
+      "line_total_includes_gst": true,
+      "mrp": 0,
+      "rate_includes_gst": false,
+      "rate_is_after_discount": false,
+      "confidence": 0.9,
+      "note": ""
+    }
+  ],
+  "warnings": []
+}
+CRITICAL: "price" MUST be the PER-UNIT rate BEFORE discount and BEFORE GST (pre-tax unit rate). If CGST 9% + SGST 9%, gst_percent = 18. Convert DD/MM/YYYY dates to YYYY-MM-DD. Never invent items.`;
+
+      const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+      let lastError = null;
+      for(let i = 0; i < models.length; i++){
+        const model = models[i];
         try{
-          const response = await fetch(endpoint, {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: payload,
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  ...preparedFiles.map(file => ({
+                    inlineData: {
+                      mimeType: file.mimeType === "image/jpg" ? "image/jpeg" : (file.mimeType || "image/jpeg"),
+                      data: String(file.data || "").replace(/^data:[^;]+;base64,/, "")
+                    }
+                  }))
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.05,
+                maxOutputTokens: 32768,
+                responseMimeType: "application/json"
+              }
+            }),
             signal
           });
           const rawText = await response.text();
-          let data;
-          const retryableStatus = [404, 500, 502, 503, 504].includes(response.status);
-          try{
-            data = JSON.parse(rawText);
-          }catch(_){
-            if(retryableStatus && hasFallback){
-              lastError = new Error(`Scanner server returned HTTP ${response.status}; trying fallback server.`);
-              continue;
-            }
-            throw new Error(
-              response.status === 404
-                ? "Bill Scanner API (/api/purchase-bill-scan) is not running on the backend yet. Start or deploy the updated server.js."
-                : `Bill Scanner server returned an invalid response (${response.status}).`
-            );
-          }
+          let json = {};
+          try { json = rawText ? JSON.parse(rawText) : {}; } catch(_) {}
           if(!response.ok){
-            if(retryableStatus && hasFallback){
-              lastError = new Error(data.error || `Server error (${response.status})`);
-              continue;
-            }
-            throw new Error(data.error || `Bill scan failed (${response.status})`);
+            if(response.status === 401 || response.status === 403) _cachedPurchaseGeminiKey = "";
+            lastError = new Error(json?.error?.message || `Gemini bill scan failed (${response.status})`);
+            if([404, 429, 500, 502, 503, 504].includes(response.status) && i < models.length - 1) continue;
+            throw lastError;
           }
-          return data;
+          const txt = (json?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+          let parsed = {};
+          try { parsed = JSON.parse(txt); } catch(_) {
+            const s = txt.indexOf("{"), e = txt.lastIndexOf("}");
+            if(s >= 0 && e > s) parsed = JSON.parse(txt.slice(s, e + 1));
+          }
+          return {
+            invoice: parsed.invoice || {},
+            items: Array.isArray(parsed.items) ? parsed.items : [],
+            warnings: Array.isArray(parsed.warnings) ? parsed.warnings : [],
+            pagesScanned: preparedFiles.length,
+            model
+          };
         }catch(err){
           if(err.name === "AbortError") throw err;
           lastError = err;
-          if(hasFallback) continue;
-          if(err instanceof TypeError){
-            throw new Error(`Cannot reach the Bill Scanner server (${new URL(endpoint).origin}). Start server.js locally or deploy it.`);
-          }
+          if(i < models.length - 1) continue;
           throw err;
         }
       }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { saveNeonAccessToken, sb } from '../lib/supabase';
 
 interface VoiceAIPageProps {
   onOpenStudio: () => void;
@@ -7,6 +8,22 @@ interface VoiceAIPageProps {
 export const VoiceAIPage: React.FC<VoiceAIPageProps> = ({ onOpenStudio }) => {
   const [bottomNavHeight, setBottomNavHeight] = useState(0);
   const [loaded, setLoaded] = useState(false);
+
+  // Keep fresh Neon Auth JWT synced in localStorage for the vajra-ai iframe (read-only queries + staff Gemini RPC)
+  useEffect(() => {
+    const syncToken = async () => {
+      try {
+        const { data } = await sb.auth.getSession();
+        const tok = data?.session?.access_token;
+        if (tok) saveNeonAccessToken(tok);
+      } catch {
+        // ignore
+      }
+    };
+    syncToken();
+    const interval = window.setInterval(syncToken, 4 * 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   // Measure the exact ERP bottom navigation height so the Voice AI app sits pixel-perfect flush above it
   useEffect(() => {

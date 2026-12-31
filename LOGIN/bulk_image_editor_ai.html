@@ -208,6 +208,52 @@
       return { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
     }
 
+    let cachedStaffGeminiKey = "";
+    async function getStaffGeminiKey() {
+      if (cachedStaffGeminiKey) return cachedStaffGeminiKey;
+      const { data, error } = await sb.rpc("get_staff_gemini_config");
+      if (error) throw new Error(error.message || "Please sign in as an approved staff user to use AI Studio");
+      const row = Array.isArray(data) ? data[0] : data;
+      const key = String(row?.api_key || "").trim();
+      if (!key) throw new Error("Gemini API key is not configured on Neon");
+      cachedStaffGeminiKey = key;
+      return key;
+    }
+
+    async function callDirectGeminiImageEdit(prompt, imageBase64, mimeType) {
+      const apiKey = await getStaffGeminiKey();
+      const models = ["gemini-2.5-flash-image", "gemini-3.1-flash-image-preview"];
+      let lastErr = "Gemini image editing failed";
+      for (const model of models) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: mimeType || "image/jpeg", data: imageBase64 } }] }],
+            generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+          })
+        });
+        const text = await res.text();
+        let json = {};
+        try { json = text ? JSON.parse(text) : {}; } catch (_) {}
+        if (res.ok) {
+          for (const cand of (json.candidates || [])) {
+            for (const part of (cand.content?.parts || [])) {
+              if (part?.inlineData?.data) {
+                return { imageBase64: part.inlineData.data, mimeType: part.inlineData.mimeType || "image/png", model };
+              }
+            }
+          }
+          lastErr = `Model ${model} returned no image output`;
+          continue;
+        }
+        if (res.status === 401 || res.status === 403) cachedStaffGeminiKey = "";
+        lastErr = json?.error?.message || `Gemini HTTP ${res.status}`;
+        if (![404, 429, 500, 502, 503, 504].includes(res.status)) break;
+      }
+      throw new Error(lastErr);
+    }
+
     async function editEntry(entry) {
       entry.stateEl.textContent = "Compressing and sending to Gemini...";
       entry.stateEl.className = "item-state";
@@ -218,23 +264,8 @@
         reader.onerror = () => reject(new Error("Could not read image"));
         reader.readAsDataURL(blob);
       });
-      const response = await fetch(getApiEndpoint(), {
-        method: "POST",
-        headers: await getAuthHeaders(),
-        body: JSON.stringify({ itemCode: entry.code, prompt: document.getElementById("editPrompt").value, imageBase64, mimeType: "image/jpeg" })
-      });
-      const responseText = await response.text();
-      let result = {};
-      try {
-        result = responseText ? JSON.parse(responseText) : {};
-      } catch (_) {
-        result = {};
-      }
-      if (!response.ok) {
-        const detail = result.error || responseText.slice(0, 300).trim();
-        throw new Error(detail || `Image edit request failed (${response.status} ${response.statusText})`);
-      }
-      if (!result.imageBase64) throw new Error("Image edit service returned no image data");
+      const prompt = document.getElementById("editPrompt").value || "Make this a clean product catalogue photo on a pure white background with soft studio lighting.";
+      const result = await callDirectGeminiImageEdit(prompt, imageBase64, "image/jpeg");
       const mimeType = result.mimeType || "image/png";
       const bytes = Uint8Array.from(atob(result.imageBase64), char => char.charCodeAt(0));
       entry.resultFile = new File([bytes], `${entry.code}.${mimeType.split("/")[1] || "png"}`, { type: mimeType });
