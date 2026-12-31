@@ -1534,33 +1534,26 @@ body.combo-mode .float-voice{display:none !important}
       </div>
     </div>
 
-    <div class="pay-live-pill" id="payLivePill">
-      <span class="pay-live-dot" aria-hidden="true"></span>
-      <span>Waiting for payment… confirms automatically</span>
-    </div>
-
-    <details class="pay-manual-details" id="manualPayDetails">
-      <summary class="pay-manual-summary">Already paid? Confirm with UTR / Screenshot ▾</summary>
-      <div class="pay-manual-body">
-        <div class="field" style="margin-bottom:8px">
-          <input id="gpayUtrInput" maxlength="50" placeholder="12-digit UTR / Transaction ID (optional)">
-        </div>
-        <label class="pay-attach-btn" for="gpayScreenshotInput">
-          <span>📎 Attach Payment Screenshot (optional)</span>
-        </label>
-        <input id="gpayScreenshotInput" type="file" accept="image/*" style="display:none" onchange="uploadGpayScreenshot(this)">
-        <div id="gpayScreenshotStatus" style="font-size:11.5px;font-weight:700;color:#047857;margin-bottom:8px;text-align:center"></div>
-        <button type="button" class="confirm-pay-btn" id="confirmGpayBtn" onclick="confirmGpayPayment()">✓ I Have Paid — Notify Shop</button>
-        <div class="error" id="gpayError"></div>
+    <div class="pay-manual-body" style="padding-top:4px">
+      <div class="field" style="margin-bottom:8px">
+        <input id="gpayUtrInput" maxlength="50" placeholder="12-digit UTR / Transaction ID (optional)">
       </div>
-    </details>
+      <label class="pay-attach-btn" for="gpayScreenshotInput">
+        <span>📎 Attach Payment Screenshot (optional)</span>
+      </label>
+      <input id="gpayScreenshotInput" type="file" accept="image/*" style="display:none" onchange="uploadGpayScreenshot(this)">
+      <div id="gpayScreenshotStatus" style="font-size:11.5px;font-weight:700;color:#047857;margin-bottom:8px;text-align:center"></div>
+      <button type="button" class="confirm-pay-btn" id="confirmGpayBtn" onclick="confirmGpayPayment()">✓ I Have Paid — Notify Shop</button>
+      <div class="error" id="gpayError"></div>
+    </div>
   </div>
 
   <div id="gpaySuccessView" class="pay-success-card" style="display:none">
     <div class="pay-success-icon">✓</div>
-    <h2 id="gpaySuccessTitle">Payment Confirmed!</h2>
-    <p id="gpaySuccessMsg">Thank you! Your combo order and UPI payment have been confirmed.</p>
-    <button type="button" class="primary" onclick="closePanels()">Done</button>
+    <h2 id="gpaySuccessTitle">Order Placed!</h2>
+    <p id="gpaySuccessMsg">Thank you! Your order has been placed successfully. Our team will contact you shortly.</p>
+    <button type="button" id="orderPlacedWaBtn" class="primary" style="background:#16a34a;margin-bottom:8px;display:none" onclick="openLastOrderWhatsApp()">💬 Send Order on WhatsApp</button>
+    <button type="button" class="secondary-outline-btn" onclick="closePanels()">Done</button>
   </div>
 </section>
 
@@ -1609,7 +1602,7 @@ if(isComboLinkVisit){
   const mDesc = document.getElementById('mobileModalDesc');
   const mBtn = document.getElementById('mobileModalBtn');
   if(mTitle) mTitle.textContent = 'Welcome to VAJRA Combos';
-  if(mDesc) mDesc.textContent = 'Enter your 10-digit mobile number to view your exclusive combo items, photos, and proceed with direct order & Google Pay.';
+  if(mDesc) mDesc.textContent = 'Enter your 10-digit mobile number to view your exclusive combo items, photos, and place your order.';
   if(mBtn) mBtn.textContent = 'View Combo Offer';
 }
 
@@ -1644,7 +1637,8 @@ async function loadCombosAndSettings(attempt = 1){
 
 function buildComboSpotlightHtml(combo, isSingleFocus){
   const items = Array.isArray(combo.items) ? combo.items : [];
-  const reg = Math.round(Number(combo.regular_total || 0));
+  const itemsSumMrp = items.reduce((s, it) => s + Math.round(Number(it.unit_price || 0)) * Math.max(1, Number(it.qty || 1)), 0);
+  const reg = itemsSumMrp || Math.round(Number(combo.regular_total || 0));
   const cp = Math.round(Number(combo.combo_price || 0));
   const save = reg > cp ? reg - cp : 0;
   const pct = save && reg ? Math.round((save / reg) * 100) : 0;
@@ -1701,13 +1695,13 @@ function buildComboSpotlightHtml(combo, isSingleFocus){
         <div class="combo-items-table">${rowsHtml}</div>
         <div class="combo-price-hero">
           <span class="combo-price-now">${formatPrice(cp)}</span>
-          ${reg > cp ? `<span class="combo-price-old">${formatPrice(reg)}</span><span class="combo-save-chip">Save ${formatPrice(save)} (${pct}% OFF)</span>` : ''}
+          ${reg > cp ? `<span class="combo-price-old">MRP ${formatPrice(reg)}</span><span class="combo-save-chip">Save ${formatPrice(save)} (${pct}% OFF)</span>` : ''}
         </div>
-        <div class="combo-fixed-note">Combined price for all ${items.length} items${allowGpay ? ' · Instant UPI payment' : ''}</div>
+        <div class="combo-fixed-note">Combined price for all ${items.length} items (Incl. GST)</div>
       </div>
 
       <div class="combo-cta-row">
-        <button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">${allowGpay ? 'Order & Pay Now' : 'Order This Combo'}</button>
+        <button type="button" class="btn-gpay-order" onclick="orderComboNow(${Number(combo.id)})">Place Order</button>
         <button type="button" class="btn-combo-cart" onclick="addComboToCart(${Number(combo.id)}, false)">+ Cart</button>
       </div>
     </div>
@@ -2276,20 +2270,17 @@ function renderCart(){
   const footNote = document.getElementById('cartFootNote');
   const checkoutBtn = document.getElementById('checkoutButton');
   const isComboCart = cartHasAnyCombo() || isComboLinkVisit;
-  const gpayEnabled = cartHasGpayCombo();
   if(totalLbl) totalLbl.textContent = isComboCart ? 'Combo Total' : 'Estimated Total';
   if(footNote){
-    footNote.textContent = gpayEnabled
-      ? '✓ Fixed special combo rate — Instant UPI payment (GPay / PhonePe / Paytm / QR)'
-      : (isComboCart ? '✓ Fixed special combo rate applied!' : '✓ Extra special shop discount will be applied after you proceed!');
+    footNote.textContent = isComboCart
+      ? '✓ Fixed special combo rate (Incl. GST) — Tap Place Order to confirm!'
+      : '✓ Extra special shop discount will be applied after you proceed!';
   }
   if(checkoutBtn){
-    checkoutBtn.textContent = gpayEnabled
-      ? 'Proceed & Pay Now (UPI)'
-      : (isComboCart ? 'Proceed to Order Combo' : 'Proceed for Extra Discount');
+    checkoutBtn.textContent = isComboCart ? 'Place Order' : 'Proceed for Extra Discount';
   }
 
-  if(!cart.length){ itemsBox.innerHTML=`<div class="empty" style="border:none;box-shadow:none;padding:30px 10px"><h3>Your cart is empty</h3><p>${isComboLinkVisit ? 'Select a combo offer to order & pay via Google Pay.' : 'Add products to request your special extra shop discount.'}</p></div>`; return; }
+  if(!cart.length){ itemsBox.innerHTML=`<div class="empty" style="border:none;box-shadow:none;padding:30px 10px"><h3>Your cart is empty</h3><p>${isComboLinkVisit ? 'Select a combo offer and tap Place Order.' : 'Add products to request your special extra shop discount.'}</p></div>`; return; }
   itemsBox.innerHTML = cart.map(item=>{
     const subItemsHtml = item.is_combo && Array.isArray(item.combo_items) && item.combo_items.length
       ? `<div class="cart-combo-sub">${item.combo_items.map(ci => `• ${escapeHtml(ci.item_name)} × ${Number(ci.qty || 1)}`).join('<br>')}</div>`
@@ -2589,18 +2580,15 @@ function openCheckout(){
   document.getElementById('checkoutMobile').value = customerMobile;
   document.getElementById('checkoutError').textContent = '';
   const total = cart.reduce((sum,item)=>sum + Number(item.displayed_price || 0) * Number(item.quantity || 0), 0);
-  const gpayMode = cartHasGpayCombo();
   const isCombo = cartHasAnyCombo() || isComboLinkVisit;
   const titleEl = document.getElementById('checkoutModalTitle');
   const descEl = document.getElementById('checkoutModalDesc');
   const submitBtn = document.getElementById('submitCheckout');
-  if(titleEl) titleEl.textContent = gpayMode ? 'Confirm Combo Order & Pay Now' : (isCombo ? 'Confirm Your Combo Order' : 'Send Your Cart Enquiry');
-  if(descEl) descEl.textContent = gpayMode
-    ? `Enter your details below to proceed immediately to UPI Payment (${formatPrice(total)}) via Google Pay, PhonePe, Paytm or QR.`
-    : (isCombo
-        ? `Confirm your combo order (${formatPrice(total)}). Our team will arrange your delivery shortly.`
-        : 'We will receive your selected items and contact you shortly with our special extra shop discount & delivery details.');
-  if(submitBtn) submitBtn.textContent = gpayMode ? `💳 Proceed & Pay Now (${formatPrice(total)})` : (isCombo ? 'Submit Combo Order' : 'Submit Enquiry');
+  if(titleEl) titleEl.textContent = isCombo ? 'Place Your Order' : 'Send Your Cart Enquiry';
+  if(descEl) descEl.textContent = isCombo
+    ? `Enter your details below to place your order (${formatPrice(total)}). WhatsApp will open to confirm your order with our team.`
+    : 'We will receive your selected items and contact you shortly with our special extra shop discount & delivery details.';
+  if(submitBtn) submitBtn.textContent = isCombo ? `Place Order (${formatPrice(total)})` : 'Place Order';
   updateLocationUI();
   showModal('checkoutModal');
 }
@@ -2758,16 +2746,8 @@ function loadPendingGpaySession(){
 
 function updatePendingPayBanner(){
   const banner = document.getElementById('pendingPayBanner');
-  const txt = document.getElementById('pendingPayText');
-  if(!banner) return;
-  const sess = activeGpaySession || loadPendingGpaySession();
-  if(sess && !sess.confirmed){
-    activeGpaySession = sess;
-    if(txt) txt.textContent = `Order #${sess.enquiry_id} (${formatExactINR(sess.amount)}) — Tap to view QR & complete payment.`;
-    banner.classList.add('show');
-  } else {
-    banner.classList.remove('show');
-  }
+  if(banner) banner.classList.remove('show');
+  try{ sessionStorage.removeItem(PENDING_GPAY_KEY); }catch(_){}
 }
 
 function openGpayPaymentModal(sess){
@@ -2875,17 +2855,57 @@ function sendGpayReceiptWhatsApp(){
   openWhatsApp(msg);
 }
 
-async function submitCheckout(wantGpay = true){
+let lastPlacedOrderWaUrl = '';
+
+function openLastOrderWhatsApp(){
+  if(!lastPlacedOrderWaUrl) return;
+  window.location.href = lastPlacedOrderWaUrl;
+}
+
+function buildOrderPlacedWhatsAppUrl({ orderId, customerName, mobile, items, total, address, note, locUrl, isCombo }){
+  const itemLines = (items || []).map((item, idx) => {
+    const qty = Math.max(1, Number(item.quantity || 1));
+    const lineTot = Number(item.displayed_price || 0) * qty;
+    let line = `${idx + 1}. ${item.item_name} × ${qty} — ${formatPrice(lineTot)}`;
+    if(item.is_combo && Array.isArray(item.combo_items) && item.combo_items.length){
+      const sub = item.combo_items.map(ci => `   • ${ci.item_name} × ${Math.max(1, Number(ci.qty || 1))}`).join('\n');
+      line += `\n${sub}`;
+    }
+    return line;
+  }).join('\n');
+
+  const lines = [
+    `Hello *VAJRA LIGHTS & ELECTRICALS*,`,
+    `I have placed ${isCombo ? 'a Combo Order' : 'an Order'} on your website!`,
+    '',
+    orderId ? `*Order ID:* #${orderId}` : '',
+    customerName ? `*Name:* ${customerName}` : '',
+    `*Mobile:* +91 ${mobile}`,
+    '',
+    `*Order Items:*`,
+    itemLines,
+    '',
+    `*Total Amount:* ${formatPrice(total)}`,
+    address ? `*Address:* ${address}` : '',
+    locUrl ? `*Location:* ${locUrl}` : '',
+    note ? `*Note:* ${note}` : '',
+    '',
+    `Please confirm payment & delivery details. Thank you!`
+  ].filter(v => v !== '');
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+async function submitCheckout(){
   const mobileInput = document.getElementById('checkoutMobile');
   const errorBox = document.getElementById('checkoutError');
   if(!validMobile(mobileInput.value)){ errorBox.textContent='Please enter a valid 10-digit mobile number.'; return; }
   const button = document.getElementById('submitCheckout');
   const prevLabel = button.textContent;
   button.disabled = true;
-  button.textContent = 'Saving order...';
+  button.textContent = 'Placing order...';
   errorBox.textContent = '';
 
-  const useGpay = Boolean(wantGpay && cartHasGpayCombo());
   try{
     const items = cart.slice(0,100).map(item => {
       const base = {
@@ -2906,14 +2926,16 @@ async function submitCheckout(wantGpay = true){
     });
     const estimatedTotal = items.reduce((sum,item)=>sum + item.displayed_price * item.quantity, 0);
     const totalCount = items.reduce((sum,item)=>sum + item.quantity, 0);
-    const addressVal = document.getElementById('customerAddress')?.value || '';
-    const noteVal = document.getElementById('customerNote')?.value || '';
+    const addressVal = (document.getElementById('customerAddress')?.value || '').trim();
+    const noteVal = (document.getElementById('customerNote')?.value || '').trim();
+    const locUrl = capturedLocation?.mapsUrl || '';
     const combinedNote = buildEnquiryNote(addressVal, noteVal, capturedLocation);
     const custName = (document.getElementById('customerName').value || '').trim().slice(0, 100) || null;
     const cleanMob = normalizedMobile(mobileInput.value);
     const firstComboCart = cart.find(i => i.is_combo);
     const primaryComboId = firstComboCart ? Number(firstComboCart.combo_id || 0) || null : (requestedComboId || null);
-    const orderSource = (isComboLinkVisit || Boolean(firstComboCart)) ? 'website_combo' : 'website';
+    const isComboOrder = isComboLinkVisit || Boolean(firstComboCart);
+    const orderSource = isComboOrder ? 'website_combo' : 'website';
 
     let createdRow = null;
     const { data: rpcData, error: rpcErr } = await sb.rpc('create_website_enquiry', {
@@ -2925,13 +2947,13 @@ async function submitCheckout(wantGpay = true){
       p_estimated_total: estimatedTotal,
       p_source: orderSource,
       p_combo_id: primaryComboId,
-      p_payment_method: useGpay ? 'Google Pay / UPI' : 'Enquiry Only'
+      p_payment_method: 'Order Placed'
     });
 
     if(!rpcErr && rpcData){
       createdRow = Array.isArray(rpcData) ? rpcData[0] : rpcData;
-    } else if(!useGpay){
-      const { error: insErr } = await sb.from('website_enquiries').insert({
+    } else {
+      const { data: insData, error: insErr } = await sb.from('website_enquiries').insert({
         customer_name: custName,
         mobile: '91' + cleanMob,
         note: combinedNote,
@@ -2941,47 +2963,46 @@ async function submitCheckout(wantGpay = true){
         status: 'new',
         source: orderSource,
         combo_id: primaryComboId
-      });
+      }).select('id').maybeSingle();
       if(insErr) throw insErr;
-    } else {
-      throw rpcErr || new Error('Could not start Google Pay order.');
+      if(insData?.id) createdRow = { enquiry_id: insData.id };
     }
 
+    const orderId = Number(createdRow?.enquiry_id || 0) || null;
     customerMobile = cleanMob;
     localStorage.setItem('vajra_customer_mobile', customerMobile);
     if(document.getElementById('customerAddress')) document.getElementById('customerAddress').value = '';
     if(document.getElementById('customerNote')) document.getElementById('customerNote').value = '';
     clearCapturedLocation();
 
-    const summaryTitle = firstComboCart ? firstComboCart.item_name : (items[0]?.item_name || 'VAJRA Order');
-    const upiId = firstComboCart?.upi_id || shopUpiSettings.upi_id;
-    const upiName = firstComboCart?.upi_name || shopUpiSettings.upi_name;
-
     cart = [];
     saveCart();
 
-    if(useGpay && createdRow && createdRow.enquiry_id && createdRow.payment_token){
-      const uniquePayable = Number(createdRow.payable_amount || estimatedTotal) || estimatedTotal;
-      const sess = {
-        enquiry_id: Number(createdRow.enquiry_id),
-        payment_token: createdRow.payment_token,
-        amount: uniquePayable,
-        baseAmount: estimatedTotal,
-        summaryTitle,
-        mobile: cleanMob,
-        upi_id: upiId,
-        upi_name: upiName,
-        createdAt: Date.now(),
-        confirmed: false
-      };
-      savePendingGpaySession(sess);
-      openGpayPaymentModal(sess);
-    } else {
-      closePanels();
-      showToast(isComboLinkVisit || Boolean(firstComboCart)
-        ? 'Combo order submitted! Our team will contact you shortly.'
-        : 'Enquiry submitted! We will contact you shortly with your special discount.');
-    }
+    lastPlacedOrderWaUrl = buildOrderPlacedWhatsAppUrl({
+      orderId,
+      customerName: custName,
+      mobile: cleanMob,
+      items,
+      total: estimatedTotal,
+      address: addressVal,
+      note: noteVal,
+      locUrl,
+      isCombo: isComboOrder
+    });
+
+    document.getElementById('gpayPayView').style.display = 'none';
+    document.getElementById('gpaySuccessView').style.display = 'block';
+    const titleEl = document.getElementById('gpaySuccessTitle');
+    if(titleEl) titleEl.textContent = 'Order Placed!';
+    document.getElementById('gpaySuccessMsg').textContent =
+      `${orderId ? `Order #${orderId} ` : 'Your order '}(${formatPrice(estimatedTotal)}) has been placed! Opening WhatsApp to send your order confirmation to VAJRA Lights & Electricals.`;
+    const waBtn = document.getElementById('orderPlacedWaBtn');
+    if(waBtn) waBtn.style.display = 'block';
+    showModal('gpayModal');
+
+    setTimeout(() => {
+      openLastOrderWhatsApp();
+    }, 350);
   }catch(err){
     errorBox.textContent = err?.message || String(err);
   }finally{
