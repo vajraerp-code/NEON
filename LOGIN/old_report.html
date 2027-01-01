@@ -1069,10 +1069,40 @@
                 return;
             }
 
+            const hasPurchaseExtra = currentMode === "purchase" && items.some(it =>
+                Number(it.mrp || 0) > 0 ||
+                Number(it.selling_rate || 0) > 0 ||
+                Number(it.free_qty || 0) > 0 ||
+                Number(it.item_disc_pct || 0) > 0 ||
+                Number(it.bill_disc_pct || 0) > 0
+            );
+
             let sub = 0;
             const rowsHtml = items.map((it, idx) => {
                 const lt = Number(it.line_total || 0);
                 sub += lt;
+                if (hasPurchaseExtra) {
+                    const freeQty = Number(it.free_qty || 0);
+                    const discParts = [];
+                    if (Number(it.item_disc_pct || 0) > 0) discParts.push(`${Number(it.item_disc_pct)}%`);
+                    if (Number(it.bill_disc_pct || 0) > 0) discParts.push(`Bill ${Number(it.bill_disc_pct)}%`);
+                    const discNote = discParts.length ? `<div style="font-size:11px;color:#555;">(${escapeHTML(discParts.join(" + "))})</div>` : "";
+                    return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td>${escapeHTML(it.item_name || "-")}</td>
+                            <td>${Number(it.qty || 0)}</td>
+                            <td>${freeQty > 0 ? `<strong style="color:#15803d;">+${freeQty}</strong>` : "-"}</td>
+                            <td>${fmtMoney(it.rate)}</td>
+                            <td>${Number(it.selling_rate || 0) > 0 ? fmtMoney(it.selling_rate) : "-"}</td>
+                            <td>${Number(it.mrp || 0) > 0 ? fmtMoney(it.mrp) : "-"}</td>
+                            <td>${fmtMoney(it.discount)}${discNote}</td>
+                            <td>${Number(it.tax_percent || 0).toFixed(2)}%</td>
+                            <td>${fmtMoney(it.tax_amount)}</td>
+                            <td><strong>${fmtMoney(lt)}</strong></td>
+                        </tr>
+                    `;
+                }
                 return `
                     <tr>
                         <td>${idx + 1}</td>
@@ -1097,36 +1127,53 @@
                 header?.source ? `Source: ${escapeHTML(header.source)}` : ""
             ].filter(Boolean).join(" &nbsp;|&nbsp; ");
 
+            const theadHtml = hasPurchaseExtra
+                ? `<tr>
+                        <th>#</th>
+                        <th>Item Name</th>
+                        <th>Qty</th>
+                        <th>Free</th>
+                        <th>Pur Rate</th>
+                        <th>Selling Rate</th>
+                        <th>MRP</th>
+                        <th>Discount</th>
+                        <th>Tax %</th>
+                        <th>Tax Amt</th>
+                        <th>Total</th>
+                    </tr>`
+                : `<tr>
+                        <th>#</th>
+                        <th>Item Code</th>
+                        <th>Item Name</th>
+                        <th>HSN</th>
+                        <th>Qty</th>
+                        <th>Rate</th>
+                        <th>Discount</th>
+                        <th>Tax %</th>
+                        <th>Tax Amt</th>
+                        <th>Total</th>
+                    </tr>`;
+            const summaryColSpan = hasPurchaseExtra ? 10 : 9;
+
             container.innerHTML = `
                 <div class="dropdown-wood">
                     ${metaLine ? `<div class="dropdown-meta">${metaLine}</div>` : ""}
                     <table>
                         <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Item Code</th>
-                                <th>Item Name</th>
-                                <th>HSN</th>
-                                <th>Qty</th>
-                                <th>Rate</th>
-                                <th>Discount</th>
-                                <th>Tax %</th>
-                                <th>Tax Amt</th>
-                                <th>Total</th>
-                            </tr>
+                            ${theadHtml}
                         </thead>
                         <tbody>
                             ${rowsHtml}
                             <tr class="total-row">
-                                <td colspan="9">ITEM SUBTOTAL</td>
+                                <td colspan="${summaryColSpan}">ITEM SUBTOTAL</td>
                                 <td>${fmtMoney(sub)}</td>
                             </tr>
                             <tr class="total-row">
-                                <td colspan="9">ROUND OFF / ADJUSTMENT</td>
+                                <td colspan="${summaryColSpan}">ROUND OFF / ADJUSTMENT</td>
                                 <td>${fmtMoney(roundOff)}</td>
                             </tr>
                             <tr class="total-row">
-                                <td colspan="9">BILL TOTAL</td>
+                                <td colspan="${summaryColSpan}">BILL TOTAL</td>
                                 <td>${fmtMoney(headerTotal)}</td>
                             </tr>
                         </tbody>
@@ -1148,9 +1195,12 @@
 
         const docTitle = currentMode === "purchase" ? "OLD PURCHASE BILL" : (currentMode === "sales_order" ? "OLD SALES ORDER" : "OLD SALES BILL");
         const num = header[cfg.numCol] || header.purchase_bill_no || id;
-        const lines = items.slice(0, 30).map((it, i) =>
-            `${i + 1}. ${it.item_name || it.item_code} x ${Number(it.qty || 0)} = ${fmtMoney(it.line_total)}`
-        );
+        const lines = items.slice(0, 30).map((it, i) => {
+            const q = Number(it.qty || 0);
+            const fq = Number(it.free_qty || 0);
+            const qtyLabel = fq > 0 ? (q > 0 ? `${q}+${fq} Free` : `${fq} Free`) : `${q}`;
+            return `${i + 1}. ${it.item_name || it.item_code} x ${qtyLabel} = ${fmtMoney(it.line_total)}`;
+        });
         if (items.length > 30) lines.push(`... and ${items.length - 30} more items`);
 
         const msg = [
@@ -1178,11 +1228,34 @@
         const docTitle = currentMode === "purchase" ? "OLD PURCHASE INVOICE" : (currentMode === "sales_order" ? "OLD SALES ORDER" : "OLD SALES BILL");
         const num = header[cfg.numCol] || header.purchase_bill_no || id;
         const headerTotal = Number(header[cfg.amountCol] || 0);
+        const hasPurchaseExtra = currentMode === "purchase" && items.some(it =>
+            Number(it.mrp || 0) > 0 ||
+            Number(it.selling_rate || 0) > 0 ||
+            Number(it.free_qty || 0) > 0 ||
+            Number(it.item_disc_pct || 0) > 0 ||
+            Number(it.bill_disc_pct || 0) > 0
+        );
         let sub = 0;
 
         const rowsHtml = items.map((it, idx) => {
             const lt = Number(it.line_total || 0);
             sub += lt;
+            if (hasPurchaseExtra) {
+                const fq = Number(it.free_qty || 0);
+                return `<tr>
+                    <td>${idx + 1}</td>
+                    <td>${escapeHTML(it.item_name || "-")}</td>
+                    <td style="text-align:right">${Number(it.qty || 0)}</td>
+                    <td style="text-align:right">${fq > 0 ? `+${fq}` : "-"}</td>
+                    <td style="text-align:right">${Number(it.rate || 0).toFixed(2)}</td>
+                    <td style="text-align:right">${Number(it.selling_rate || 0) > 0 ? Number(it.selling_rate).toFixed(2) : "-"}</td>
+                    <td style="text-align:right">${Number(it.mrp || 0) > 0 ? Number(it.mrp).toFixed(2) : "-"}</td>
+                    <td style="text-align:right">${Number(it.discount || 0).toFixed(2)}</td>
+                    <td style="text-align:right">${Number(it.tax_percent || 0).toFixed(1)}%</td>
+                    <td style="text-align:right">${Number(it.tax_amount || 0).toFixed(2)}</td>
+                    <td style="text-align:right">${lt.toFixed(2)}</td>
+                </tr>`;
+            }
             return `<tr>
                 <td>${idx + 1}</td>
                 <td>${escapeHTML(it.item_code || "-")}</td>
@@ -1195,6 +1268,11 @@
                 <td style="text-align:right">${lt.toFixed(2)}</td>
             </tr>`;
         }).join("");
+
+        const printThead = hasPurchaseExtra
+            ? `<tr><th>#</th><th>Item Name</th><th>Qty</th><th>Free</th><th>Pur Rate</th><th>Selling</th><th>MRP</th><th>Disc</th><th>Tax%</th><th>Tax</th><th>Total</th></tr>`
+            : `<tr><th>#</th><th>Code</th><th>Item Name</th><th>HSN</th><th>Qty</th><th>Rate</th><th>Tax%</th><th>Tax</th><th>Total</th></tr>`;
+        const printColSpan = hasPurchaseExtra ? 10 : 8;
 
         const w = window.open("", "_blank", "width=900,height=700");
         if (!w) { alert("Popup blocked. Please allow popups to print."); return; }
@@ -1228,11 +1306,11 @@
                 </div>
             </div>
             <table>
-                <thead><tr><th>#</th><th>Code</th><th>Item Name</th><th>HSN</th><th>Qty</th><th>Rate</th><th>Tax%</th><th>Tax</th><th>Total</th></tr></thead>
+                <thead>${printThead}</thead>
                 <tbody>
                     ${rowsHtml}
-                    <tr class="tot"><td colspan="8" style="text-align:right;">ITEM SUBTOTAL</td><td style="text-align:right;">₹${sub.toFixed(2)}</td></tr>
-                    <tr class="tot"><td colspan="8" style="text-align:right;">GRAND TOTAL</td><td style="text-align:right;">₹${headerTotal.toFixed(2)}</td></tr>
+                    <tr class="tot"><td colspan="${printColSpan}" style="text-align:right;">ITEM SUBTOTAL</td><td style="text-align:right;">₹${sub.toFixed(2)}</td></tr>
+                    <tr class="tot"><td colspan="${printColSpan}" style="text-align:right;">GRAND TOTAL</td><td style="text-align:right;">₹${headerTotal.toFixed(2)}</td></tr>
                 </tbody>
             </table>
         </body></html>`);
